@@ -1,0 +1,40 @@
+{
+ "name": "mnemos_cp2",
+ "timesteps": 3000320,
+ "seed": 0,
+ "n_envs": 4,
+ "opponents": [
+  "random",
+  "greedy",
+  "turtle",
+  "healer",
+  "combo",
+  "adaptive",
+  "noisy"
+ ],
+ "reward_shaping": 0.0,
+ "hyperparameters": {
+  "n_steps": 512,
+  "batch_size": 256,
+  "learning_rate": 0.0003,
+  "ent_coef": 0.01,
+  "n_epochs": 10,
+  "net_arch": "sb3 default MLP (64, 64)"
+ },
+ "eval": {
+  "episodes_per_bot": 200,
+  "seed": 1000000,
+  "deterministic": true
+ },
+ "seconds": 2377.0,
+ "final_eval": {
+  "timesteps": 3000320,
+  "random": 0.915,
+  "greedy": 0.535,
+  "turtle": 0.855,
+  "healer": 0.515,
+  "combo": 0.405,
+  "adaptive": 0.64,
+  "noisy": 0.645
+ }
+}
