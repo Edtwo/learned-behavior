@@ -52,11 +52,13 @@ class MnemosEnv(gym.Env):
     metadata = {"render_modes": ["ansi"]}
 
     def __init__(self, tier: int | None = None, opponents=None, reward_shaping: float = 0.0,
-                 render_mode: str | None = None):
+                 render_mode: str | None = None, classes=None):
         """tier: fixed difficulty tier, or None to randomize. opponents: bot names to train against.
-        reward_shaping: weight of the optional per-step HP-swing bonus (0 = only win/loss reward)."""
+        reward_shaping: weight of the optional per-step HP-swing bonus (0 = only win/loss reward).
+        classes: class ids to draw from (None = all three; used by evaluation to test one class at a time)."""
         super().__init__()
         self.tier = tier
+        self.class_ids = tuple(classes) if classes else CLASS_IDS
         self.opponents = list(opponents or BOTS)
         self.reward_shaping = reward_shaping
         self.render_mode = render_mode
@@ -70,7 +72,7 @@ class MnemosEnv(gym.Env):
         super().reset(seed=seed)
         self.rng = random.Random(int(self.np_random.integers(0, 2**31 - 1)))
         r = self.rng
-        class_id = r.choice(CLASS_IDS)
+        class_id = r.choice(self.class_ids)
         cdef = classes()[class_id]
         tier = self.tier if self.tier is not None else r.randint(0, 3)
         round_no = r.randint(1, mnemos_cfg()["rounds_per_run"])

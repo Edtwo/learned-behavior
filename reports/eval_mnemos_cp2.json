@@ -1,0 +1,863 @@
+{
+ "config": {
+  "model": "models/mnemos_cp2.zip",
+  "bots": [
+   "random",
+   "greedy",
+   "turtle",
+   "healer",
+   "combo",
+   "adaptive",
+   "noisy"
+  ],
+  "classes": [
+   "bastion",
+   "hexweaver",
+   "trickster"
+  ],
+  "tiers": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "episodes": 200,
+  "seed": 10000,
+  "deterministic": true,
+  "synthetic": true,
+  "win_means": "Mnemos won the fight"
+ },
+ "by_bot": {
+  "random": {
+   "episodes": 2400,
+   "mnemos_win_rate": 0.9133,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.8267,
+   "mean_episode_length": 6.131,
+   "kairos_per_fight": 0.1033,
+   "kairos_success_rate": 0.4839
+  },
+  "greedy": {
+   "episodes": 2400,
+   "mnemos_win_rate": 0.5971,
+   "timeout_rate": 0.0008,
+   "mean_reward": 0.195,
+   "mean_episode_length": 5.62,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "turtle": {
+   "episodes": 2400,
+   "mnemos_win_rate": 0.8971,
+   "timeout_rate": 0.0004,
+   "mean_reward": 0.7946,
+   "mean_episode_length": 6.843,
+   "kairos_per_fight": 0.2517,
+   "kairos_success_rate": 0.8228
+  },
+  "healer": {
+   "episodes": 2400,
+   "mnemos_win_rate": 0.5771,
+   "timeout_rate": 0.0004,
+   "mean_reward": 0.1546,
+   "mean_episode_length": 5.71,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "combo": {
+   "episodes": 2400,
+   "mnemos_win_rate": 0.4546,
+   "timeout_rate": 0.0004,
+   "mean_reward": -0.0904,
+   "mean_episode_length": 5.191,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "adaptive": {
+   "episodes": 2400,
+   "mnemos_win_rate": 0.6821,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.3642,
+   "mean_episode_length": 6.058,
+   "kairos_per_fight": 0.1108,
+   "kairos_success_rate": 0.8271
+  },
+  "noisy": {
+   "episodes": 2400,
+   "mnemos_win_rate": 0.68,
+   "timeout_rate": 0.0004,
+   "mean_reward": 0.3604,
+   "mean_episode_length": 5.983,
+   "kairos_per_fight": 0.0138,
+   "kairos_success_rate": 0.4848
+  }
+ },
+ "by_bot_class_tier": {
+  "random/bastion/t0": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.99,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.98,
+   "mean_episode_length": 6.775,
+   "kairos_per_fight": 0.355,
+   "kairos_success_rate": 0.4789
+  },
+  "random/bastion/t1": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.99,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.98,
+   "mean_episode_length": 6.525,
+   "kairos_per_fight": 0.365,
+   "kairos_success_rate": 0.4658
+  },
+  "random/bastion/t2": {
+   "episodes": 200,
+   "mnemos_win_rate": 1.0,
+   "timeout_rate": 0.0,
+   "mean_reward": 1.0,
+   "mean_episode_length": 6.45,
+   "kairos_per_fight": 0.325,
+   "kairos_success_rate": 0.4615
+  },
+  "random/bastion/t3": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.995,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.99,
+   "mean_episode_length": 6.415,
+   "kairos_per_fight": 0.17,
+   "kairos_success_rate": 0.5882
+  },
+  "random/hexweaver/t0": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.615,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.23,
+   "mean_episode_length": 5.755,
+   "kairos_per_fight": 0.005,
+   "kairos_success_rate": 0.0
+  },
+  "random/hexweaver/t1": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.735,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.47,
+   "mean_episode_length": 5.67,
+   "kairos_per_fight": 0.005,
+   "kairos_success_rate": 0.0
+  },
+  "random/hexweaver/t2": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.84,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.68,
+   "mean_episode_length": 5.435,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "random/hexweaver/t3": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.89,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.78,
+   "mean_episode_length": 5.175,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "random/trickster/t0": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.945,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.89,
+   "mean_episode_length": 6.895,
+   "kairos_per_fight": 0.01,
+   "kairos_success_rate": 0.5
+  },
+  "random/trickster/t1": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.98,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.96,
+   "mean_episode_length": 6.535,
+   "kairos_per_fight": 0.005,
+   "kairos_success_rate": 1.0
+  },
+  "random/trickster/t2": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.985,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.97,
+   "mean_episode_length": 6.125,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "random/trickster/t3": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.995,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.99,
+   "mean_episode_length": 5.815,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "greedy/bastion/t0": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.56,
+   "timeout_rate": 0.005,
+   "mean_reward": 0.125,
+   "mean_episode_length": 8.01,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "greedy/bastion/t1": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.675,
+   "timeout_rate": 0.005,
+   "mean_reward": 0.355,
+   "mean_episode_length": 7.005,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "greedy/bastion/t2": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.785,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.57,
+   "mean_episode_length": 6.605,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "greedy/bastion/t3": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.9,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.8,
+   "mean_episode_length": 6.03,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "greedy/hexweaver/t0": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.41,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.18,
+   "mean_episode_length": 6.155,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "greedy/hexweaver/t1": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.605,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.21,
+   "mean_episode_length": 5.87,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "greedy/hexweaver/t2": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.735,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.47,
+   "mean_episode_length": 5.365,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "greedy/hexweaver/t3": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.91,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.82,
+   "mean_episode_length": 4.635,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "greedy/trickster/t0": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.1,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.8,
+   "mean_episode_length": 4.275,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "greedy/trickster/t1": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.31,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.38,
+   "mean_episode_length": 4.65,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "greedy/trickster/t2": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.46,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.08,
+   "mean_episode_length": 4.485,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "greedy/trickster/t3": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.715,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.43,
+   "mean_episode_length": 4.355,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "turtle/bastion/t0": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.985,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.97,
+   "mean_episode_length": 6.395,
+   "kairos_per_fight": 0.865,
+   "kairos_success_rate": 0.8382
+  },
+  "turtle/bastion/t1": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.985,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.97,
+   "mean_episode_length": 6.62,
+   "kairos_per_fight": 0.83,
+   "kairos_success_rate": 0.8313
+  },
+  "turtle/bastion/t2": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.995,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.99,
+   "mean_episode_length": 6.76,
+   "kairos_per_fight": 0.73,
+   "kairos_success_rate": 0.8014
+  },
+  "turtle/bastion/t3": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.995,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.99,
+   "mean_episode_length": 7.135,
+   "kairos_per_fight": 0.595,
+   "kairos_success_rate": 0.8151
+  },
+  "turtle/hexweaver/t0": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.9,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.8,
+   "mean_episode_length": 7.89,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "turtle/hexweaver/t1": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.925,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.85,
+   "mean_episode_length": 7.02,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "turtle/hexweaver/t2": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.95,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.9,
+   "mean_episode_length": 6.58,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "turtle/hexweaver/t3": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.97,
+   "timeout_rate": 0.005,
+   "mean_reward": 0.945,
+   "mean_episode_length": 6.26,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "turtle/trickster/t0": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.565,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.13,
+   "mean_episode_length": 7.405,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "turtle/trickster/t1": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.775,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.55,
+   "mean_episode_length": 7.08,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "turtle/trickster/t2": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.82,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.64,
+   "mean_episode_length": 6.655,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "turtle/trickster/t3": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.9,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.8,
+   "mean_episode_length": 6.32,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "healer/bastion/t0": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.545,
+   "timeout_rate": 0.005,
+   "mean_reward": 0.095,
+   "mean_episode_length": 7.735,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "healer/bastion/t1": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.64,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.28,
+   "mean_episode_length": 6.9,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "healer/bastion/t2": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.785,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.57,
+   "mean_episode_length": 6.605,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "healer/bastion/t3": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.89,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.78,
+   "mean_episode_length": 6.11,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "healer/hexweaver/t0": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.405,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.19,
+   "mean_episode_length": 6.235,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "healer/hexweaver/t1": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.585,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.17,
+   "mean_episode_length": 6.005,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "healer/hexweaver/t2": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.71,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.42,
+   "mean_episode_length": 5.525,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "healer/hexweaver/t3": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.885,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.77,
+   "mean_episode_length": 4.9,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "healer/trickster/t0": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.095,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.81,
+   "mean_episode_length": 4.335,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "healer/trickster/t1": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.28,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.44,
+   "mean_episode_length": 4.755,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "healer/trickster/t2": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.425,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.15,
+   "mean_episode_length": 4.72,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "healer/trickster/t3": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.68,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.36,
+   "mean_episode_length": 4.69,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "combo/bastion/t0": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.555,
+   "timeout_rate": 0.005,
+   "mean_reward": 0.115,
+   "mean_episode_length": 7.645,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "combo/bastion/t1": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.655,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.31,
+   "mean_episode_length": 6.855,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "combo/bastion/t2": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.795,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.59,
+   "mean_episode_length": 6.58,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "combo/bastion/t3": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.89,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.78,
+   "mean_episode_length": 6.09,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "combo/hexweaver/t0": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.065,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.87,
+   "mean_episode_length": 3.82,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "combo/hexweaver/t1": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.175,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.65,
+   "mean_episode_length": 4.115,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "combo/hexweaver/t2": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.31,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.38,
+   "mean_episode_length": 4.2,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "combo/hexweaver/t3": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.535,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.07,
+   "mean_episode_length": 4.1,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "combo/trickster/t0": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.095,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.81,
+   "mean_episode_length": 4.41,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "combo/trickster/t1": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.29,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.42,
+   "mean_episode_length": 4.83,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "combo/trickster/t2": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.425,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.15,
+   "mean_episode_length": 4.815,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "combo/trickster/t3": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.665,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.33,
+   "mean_episode_length": 4.835,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "adaptive/bastion/t0": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.745,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.49,
+   "mean_episode_length": 7.195,
+   "kairos_per_fight": 0.39,
+   "kairos_success_rate": 0.8462
+  },
+  "adaptive/bastion/t1": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.79,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.58,
+   "mean_episode_length": 6.655,
+   "kairos_per_fight": 0.38,
+   "kairos_success_rate": 0.8421
+  },
+  "adaptive/bastion/t2": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.855,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.71,
+   "mean_episode_length": 6.69,
+   "kairos_per_fight": 0.31,
+   "kairos_success_rate": 0.8065
+  },
+  "adaptive/bastion/t3": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.93,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.86,
+   "mean_episode_length": 6.565,
+   "kairos_per_fight": 0.25,
+   "kairos_success_rate": 0.8
+  },
+  "adaptive/hexweaver/t0": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.485,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.03,
+   "mean_episode_length": 6.375,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "adaptive/hexweaver/t1": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.585,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.17,
+   "mean_episode_length": 6.07,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "adaptive/hexweaver/t2": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.715,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.43,
+   "mean_episode_length": 5.755,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "adaptive/hexweaver/t3": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.895,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.79,
+   "mean_episode_length": 5.1,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "adaptive/trickster/t0": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.325,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.35,
+   "mean_episode_length": 5.745,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "adaptive/trickster/t1": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.485,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.03,
+   "mean_episode_length": 5.745,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "adaptive/trickster/t2": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.6,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.2,
+   "mean_episode_length": 5.44,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "adaptive/trickster/t3": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.775,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.55,
+   "mean_episode_length": 5.355,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "noisy/bastion/t0": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.685,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.37,
+   "mean_episode_length": 7.635,
+   "kairos_per_fight": 0.04,
+   "kairos_success_rate": 0.5
+  },
+  "noisy/bastion/t1": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.77,
+   "timeout_rate": 0.005,
+   "mean_reward": 0.545,
+   "mean_episode_length": 7.03,
+   "kairos_per_fight": 0.07,
+   "kairos_success_rate": 0.5
+  },
+  "noisy/bastion/t2": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.91,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.82,
+   "mean_episode_length": 6.53,
+   "kairos_per_fight": 0.05,
+   "kairos_success_rate": 0.4
+  },
+  "noisy/bastion/t3": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.955,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.91,
+   "mean_episode_length": 6.16,
+   "kairos_per_fight": 0.005,
+   "kairos_success_rate": 1.0
+  },
+  "noisy/hexweaver/t0": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.36,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.28,
+   "mean_episode_length": 5.585,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "noisy/hexweaver/t1": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.55,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.1,
+   "mean_episode_length": 5.625,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "noisy/hexweaver/t2": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.69,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.38,
+   "mean_episode_length": 5.46,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "noisy/hexweaver/t3": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.85,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.7,
+   "mean_episode_length": 4.955,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "noisy/trickster/t0": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.315,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.37,
+   "mean_episode_length": 5.84,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "noisy/trickster/t1": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.5,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.0,
+   "mean_episode_length": 5.955,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "noisy/trickster/t2": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.72,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.44,
+   "mean_episode_length": 5.73,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "noisy/trickster/t3": {
+   "episodes": 200,
+   "mnemos_win_rate": 0.855,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.71,
+   "mean_episode_length": 5.295,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  }
+ },
+ "overall": {
+  "episodes": 16800,
+  "mnemos_win_rate": 0.6859,
+  "timeout_rate": 0.0004,
+  "mean_reward": 0.3721,
+  "mean_episode_length": 5.934,
+  "kairos_per_fight": 0.0685,
+  "kairos_success_rate": 0.7411
+ },
+ "seconds": 67.4
+}

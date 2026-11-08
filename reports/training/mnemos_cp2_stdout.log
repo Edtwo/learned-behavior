@@ -1,0 +1,65 @@
+[        0 steps,      7s] mnemos win: random=0.60 greedy=0.10 turtle=0.41 healer=0.09 combo=0.04 adaptive=0.23 noisy=0.18
+[   50,000 steps,     44s] mnemos win: random=0.86 greedy=0.39 turtle=0.56 healer=0.37 combo=0.30 adaptive=0.47 noisy=0.55
+[  100,000 steps,     81s] mnemos win: random=0.89 greedy=0.43 turtle=0.60 healer=0.41 combo=0.35 adaptive=0.51 noisy=0.56
+[  150,000 steps,    120s] mnemos win: random=0.90 greedy=0.50 turtle=0.60 healer=0.48 combo=0.41 adaptive=0.53 noisy=0.63
+[  200,000 steps,    162s] mnemos win: random=0.92 greedy=0.51 turtle=0.68 healer=0.48 combo=0.40 adaptive=0.55 noisy=0.62
+[  250,000 steps,    201s] mnemos win: random=0.91 greedy=0.52 turtle=0.72 healer=0.49 combo=0.41 adaptive=0.56 noisy=0.60
+[  300,000 steps,    240s] mnemos win: random=0.91 greedy=0.51 turtle=0.73 healer=0.48 combo=0.41 adaptive=0.57 noisy=0.59
+[  350,000 steps,    278s] mnemos win: random=0.91 greedy=0.54 turtle=0.73 healer=0.51 combo=0.41 adaptive=0.57 noisy=0.62
+[  400,000 steps,    315s] mnemos win: random=0.93 greedy=0.51 turtle=0.78 healer=0.49 combo=0.40 adaptive=0.58 noisy=0.61
+[  450,000 steps,    352s] mnemos win: random=0.92 greedy=0.53 turtle=0.76 healer=0.51 combo=0.42 adaptive=0.59 noisy=0.63
+[  500,000 steps,    389s] mnemos win: random=0.92 greedy=0.53 turtle=0.74 healer=0.51 combo=0.42 adaptive=0.59 noisy=0.62
+[  550,000 steps,    425s] mnemos win: random=0.91 greedy=0.52 turtle=0.75 healer=0.51 combo=0.41 adaptive=0.58 noisy=0.63
+[  600,000 steps,    461s] mnemos win: random=0.92 greedy=0.50 turtle=0.76 healer=0.50 combo=0.40 adaptive=0.58 noisy=0.62
+[  650,000 steps,    499s] mnemos win: random=0.92 greedy=0.51 turtle=0.76 healer=0.49 combo=0.41 adaptive=0.60 noisy=0.63
+[  700,000 steps,    535s] mnemos win: random=0.92 greedy=0.53 turtle=0.76 healer=0.52 combo=0.42 adaptive=0.61 noisy=0.64
+[  750,000 steps,    571s] mnemos win: random=0.92 greedy=0.51 turtle=0.76 healer=0.49 combo=0.41 adaptive=0.61 noisy=0.64
+[  800,000 steps,    607s] mnemos win: random=0.92 greedy=0.52 turtle=0.77 healer=0.50 combo=0.40 adaptive=0.59 noisy=0.63
+[  850,000 steps,    644s] mnemos win: random=0.91 greedy=0.52 turtle=0.76 healer=0.51 combo=0.41 adaptive=0.59 noisy=0.62
+[  900,000 steps,    681s] mnemos win: random=0.91 greedy=0.48 turtle=0.79 healer=0.48 combo=0.40 adaptive=0.60 noisy=0.62
+[  950,000 steps,    719s] mnemos win: random=0.92 greedy=0.51 turtle=0.78 healer=0.49 combo=0.41 adaptive=0.59 noisy=0.64
+[1,000,000 steps,    755s] mnemos win: random=0.92 greedy=0.49 turtle=0.78 healer=0.47 combo=0.40 adaptive=0.60 noisy=0.62
+[1,050,000 steps,    795s] mnemos win: random=0.92 greedy=0.51 turtle=0.78 healer=0.49 combo=0.41 adaptive=0.61 noisy=0.64
+[1,100,000 steps,    840s] mnemos win: random=0.91 greedy=0.53 turtle=0.77 healer=0.51 combo=0.41 adaptive=0.60 noisy=0.64
+[1,150,000 steps,    883s] mnemos win: random=0.91 greedy=0.51 turtle=0.78 healer=0.49 combo=0.41 adaptive=0.60 noisy=0.63
+[1,200,000 steps,    930s] mnemos win: random=0.92 greedy=0.50 turtle=0.79 healer=0.48 combo=0.40 adaptive=0.60 noisy=0.61
+[1,250,000 steps,    975s] mnemos win: random=0.91 greedy=0.51 turtle=0.78 healer=0.50 combo=0.41 adaptive=0.60 noisy=0.64
+[1,300,000 steps,   1023s] mnemos win: random=0.90 greedy=0.53 turtle=0.75 healer=0.52 combo=0.42 adaptive=0.60 noisy=0.63
+[1,350,000 steps,   1066s] mnemos win: random=0.90 greedy=0.52 turtle=0.78 healer=0.50 combo=0.41 adaptive=0.61 noisy=0.62
+[1,400,000 steps,   1106s] mnemos win: random=0.91 greedy=0.53 turtle=0.77 healer=0.53 combo=0.42 adaptive=0.62 noisy=0.60
+[1,450,000 steps,   1152s] mnemos win: random=0.91 greedy=0.53 turtle=0.75 healer=0.52 combo=0.41 adaptive=0.60 noisy=0.63
+[1,500,000 steps,   1195s] mnemos win: random=0.91 greedy=0.53 turtle=0.76 healer=0.51 combo=0.41 adaptive=0.61 noisy=0.63
+[1,550,000 steps,   1240s] mnemos win: random=0.92 greedy=0.51 turtle=0.77 healer=0.50 combo=0.40 adaptive=0.59 noisy=0.62
+[1,600,000 steps,   1289s] mnemos win: random=0.91 greedy=0.51 turtle=0.77 healer=0.49 combo=0.41 adaptive=0.60 noisy=0.61
+[1,650,000 steps,   1334s] mnemos win: random=0.91 greedy=0.51 turtle=0.78 healer=0.51 combo=0.41 adaptive=0.60 noisy=0.64
+[1,700,000 steps,   1377s] mnemos win: random=0.92 greedy=0.50 turtle=0.78 healer=0.50 combo=0.41 adaptive=0.61 noisy=0.63
+[1,750,000 steps,   1419s] mnemos win: random=0.92 greedy=0.49 turtle=0.77 healer=0.49 combo=0.42 adaptive=0.61 noisy=0.61
+[1,800,000 steps,   1458s] mnemos win: random=0.90 greedy=0.49 turtle=0.79 healer=0.49 combo=0.41 adaptive=0.61 noisy=0.62
+[1,850,000 steps,   1495s] mnemos win: random=0.91 greedy=0.50 turtle=0.82 healer=0.49 combo=0.40 adaptive=0.62 noisy=0.63
+[1,900,000 steps,   1534s] mnemos win: random=0.92 greedy=0.51 turtle=0.81 healer=0.50 combo=0.41 adaptive=0.61 noisy=0.59
+[1,950,000 steps,   1573s] mnemos win: random=0.91 greedy=0.52 turtle=0.84 healer=0.52 combo=0.41 adaptive=0.62 noisy=0.63
+[2,000,000 steps,   1611s] mnemos win: random=0.91 greedy=0.52 turtle=0.81 healer=0.52 combo=0.41 adaptive=0.63 noisy=0.63
+[2,050,000 steps,   1650s] mnemos win: random=0.93 greedy=0.51 turtle=0.81 healer=0.49 combo=0.40 adaptive=0.61 noisy=0.61
+[2,100,000 steps,   1690s] mnemos win: random=0.92 greedy=0.53 turtle=0.85 healer=0.53 combo=0.42 adaptive=0.66 noisy=0.64
+[2,150,000 steps,   1728s] mnemos win: random=0.92 greedy=0.53 turtle=0.85 healer=0.52 combo=0.42 adaptive=0.64 noisy=0.65
+[2,200,000 steps,   1765s] mnemos win: random=0.92 greedy=0.54 turtle=0.84 healer=0.53 combo=0.43 adaptive=0.65 noisy=0.65
+[2,250,000 steps,   1805s] mnemos win: random=0.92 greedy=0.53 turtle=0.85 healer=0.53 combo=0.42 adaptive=0.64 noisy=0.64
+[2,300,000 steps,   1843s] mnemos win: random=0.92 greedy=0.55 turtle=0.82 healer=0.54 combo=0.42 adaptive=0.65 noisy=0.65
+[2,350,000 steps,   1880s] mnemos win: random=0.92 greedy=0.56 turtle=0.83 healer=0.54 combo=0.43 adaptive=0.67 noisy=0.65
+[2,400,000 steps,   1917s] mnemos win: random=0.93 greedy=0.53 turtle=0.83 healer=0.52 combo=0.42 adaptive=0.63 noisy=0.62
+[2,450,000 steps,   1954s] mnemos win: random=0.92 greedy=0.55 turtle=0.84 healer=0.54 combo=0.42 adaptive=0.65 noisy=0.65
+[2,500,000 steps,   1992s] mnemos win: random=0.91 greedy=0.56 turtle=0.83 healer=0.54 combo=0.42 adaptive=0.64 noisy=0.64
+[2,550,000 steps,   2029s] mnemos win: random=0.92 greedy=0.54 turtle=0.83 healer=0.52 combo=0.43 adaptive=0.65 noisy=0.65
+[2,600,000 steps,   2065s] mnemos win: random=0.92 greedy=0.54 turtle=0.83 healer=0.52 combo=0.43 adaptive=0.64 noisy=0.65
+[2,650,000 steps,   2102s] mnemos win: random=0.92 greedy=0.56 turtle=0.85 healer=0.53 combo=0.42 adaptive=0.65 noisy=0.64
+[2,700,000 steps,   2141s] mnemos win: random=0.93 greedy=0.55 turtle=0.87 healer=0.54 combo=0.42 adaptive=0.66 noisy=0.64
+[2,750,000 steps,   2179s] mnemos win: random=0.91 greedy=0.54 turtle=0.86 healer=0.53 combo=0.43 adaptive=0.66 noisy=0.61
+[2,800,000 steps,   2217s] mnemos win: random=0.92 greedy=0.56 turtle=0.85 healer=0.55 combo=0.43 adaptive=0.67 noisy=0.64
+[2,850,000 steps,   2255s] mnemos win: random=0.91 greedy=0.51 turtle=0.84 healer=0.50 combo=0.40 adaptive=0.62 noisy=0.61
+[2,900,000 steps,   2296s] mnemos win: random=0.91 greedy=0.52 turtle=0.81 healer=0.50 combo=0.41 adaptive=0.60 noisy=0.61
+[2,950,000 steps,   2335s] mnemos win: random=0.91 greedy=0.53 turtle=0.83 healer=0.51 combo=0.41 adaptive=0.61 noisy=0.64
+[3,000,000 steps,   2371s] mnemos win: random=0.92 greedy=0.54 turtle=0.84 healer=0.53 combo=0.41 adaptive=0.64 noisy=0.66
+[3,000,320 steps,   2377s] mnemos win: random=0.92 greedy=0.54 turtle=0.85 healer=0.52 combo=0.41 adaptive=0.64 noisy=0.65
+plot -> reports/plots/mnemos_cp2_winrate_per_bot.png
+plot -> reports/plots/mnemos_cp2_episode_reward.png
+final model -> models/mnemos_cp2.zip
