@@ -3,6 +3,7 @@
 Examples:
     python -m sim.run --boss-tier 1 --opponent greedy --games 1000 --seed 0 --out reports/
     python -m sim.run --class all --boss-tier all --opponent all --games 1000 --workers 8
+    python -m sim.run --boss neural --model models/mnemos_cp2.zip --opponent random --games 300
 
 Every game runs the invariant checks after every action. A crash or invariant failure is counted
 (and the first few tracebacks saved), never silently ignored.
@@ -29,10 +30,23 @@ from sim.metrics import aggregate
 MAX_STEPS_PER_RUN = 20_000
 
 
-def play_game(class_id: str, tier: int, bot_name: str, seed: int, check: bool = True) -> dict:
+def policy_factory(boss: str = "scripted", model_path: str | None = None):
+    """How Mnemos picks intents: "scripted" (CP1 rules, default) or "neural" (the trained network).
+    None means Run's own default (ScriptedPolicy). The ai/ package (and torch) is only imported for neural."""
+    if boss == "scripted":
+        return None
+    if boss == "neural":
+        from ai.mnemos_policy import DEFAULT_MODEL, NeuralPolicy, load_model
+        model = load_model(model_path or DEFAULT_MODEL)
+        return lambda rng: NeuralPolicy(rng, model=model)
+    raise ValueError(f"unknown boss {boss!r} (use 'scripted' or 'neural')")
+
+
+def play_game(class_id: str, tier: int, bot_name: str, seed: int, check: bool = True,
+              boss: str = "scripted", model_path: str | None = None) -> dict:
     """Play one full run. Returns {"summary": ...} or {"error": kind, "trace": ...}."""
     try:
-        run = Run(class_id, tier=tier, seed=seed)
+        run = Run(class_id, tier=tier, seed=seed, policy_factory=policy_factory(boss, model_path))
         bot = BOTS[bot_name](random.Random(f"{seed}-bot-{bot_name}"))
         steps = 0
         while not run.over:
@@ -54,14 +68,15 @@ def play_game(class_id: str, tier: int, bot_name: str, seed: int, check: bool = 
 
 
 def _batch(args):
-    class_id, tier, bot, seeds, check = args
-    return [play_game(class_id, tier, bot, s, check) for s in seeds]
+    class_id, tier, bot, seeds, check, boss, model_path = args
+    return [play_game(class_id, tier, bot, s, check, boss, model_path) for s in seeds]
 
 
-def run_combo(class_id, tier, bot, games, seed, workers, check=True, save_logs=None):
+def run_combo(class_id, tier, bot, games, seed, workers, check=True, save_logs=None,
+              boss="scripted", model_path=None):
     seeds = list(range(seed, seed + games))
     chunk = max(1, games // (workers * 4)) if workers > 1 else games
-    jobs = [(class_id, tier, bot, seeds[i:i + chunk], check) for i in range(0, games, chunk)]
+    jobs = [(class_id, tier, bot, seeds[i:i + chunk], check, boss, model_path) for i in range(0, games, chunk)]
     results = []
     if workers > 1:
         with ProcessPoolExecutor(max_workers=workers) as ex:
@@ -78,7 +93,8 @@ def run_combo(class_id, tier, bot, games, seed, workers, check=True, save_logs=N
                         stalls=sum(e["error"] == "stall" for e in errors))
     metrics["error_samples"] = [e["trace"][-1500:] for e in errors[:3]]
     if save_logs:
-        path = Path(save_logs) / f"{class_id}_t{tier}_{bot}_s{seed}.jsonl"
+        tag = "" if boss == "scripted" else f"_{boss}"
+        path = Path(save_logs) / f"{class_id}_t{tier}_{bot}_s{seed}{tag}.jsonl"
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
             for s in summaries:
@@ -102,6 +118,9 @@ def main(argv=None):
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--save-logs", default=None, help="write per-run summaries (JSONL) to this folder, e.g. data/synthetic/")
     ap.add_argument("--no-checks", action="store_true", help="skip invariant checks (faster; not for testing)")
+    ap.add_argument("--boss", choices=("scripted", "neural"), default="scripted",
+                    help="Mnemos policy: scripted CP1 rules (default) or the trained network")
+    ap.add_argument("--model", default=None, help="model file for --boss neural (default models/mnemos_cp2.zip)")
     args = ap.parse_args(argv)
 
     class_ids = _expand(args.cls, sorted(classes()))
@@ -110,7 +129,8 @@ def main(argv=None):
 
     t0 = time.time()
     report = {"config": {"classes": class_ids, "tiers": tiers, "bots": bots, "games": args.games,
-                         "seed": args.seed, "checks": not args.no_checks, "synthetic": True},
+                         "seed": args.seed, "checks": not args.no_checks, "synthetic": True,
+                         "boss": args.boss, "model": args.model if args.boss == "neural" else None},
               "results": {}}
     all_summaries = []
     by_class = {c: [] for c in class_ids}
@@ -118,7 +138,8 @@ def main(argv=None):
         for t in tiers:
             for b in bots:
                 m, sums = run_combo(c, t, b, args.games, args.seed, args.workers,
-                                    check=not args.no_checks, save_logs=args.save_logs)
+                                    check=not args.no_checks, save_logs=args.save_logs,
+                                    boss=args.boss, model_path=args.model)
                 key = f"{c}/t{t}/{b}"
                 report["results"][key] = m
                 all_summaries.extend(sums)
@@ -144,6 +165,8 @@ def main(argv=None):
     name = args.name or f"sim_{'-'.join(class_ids)}_t{'-'.join(map(str, tiers))}_{'-'.join(bots)}_g{args.games}_s{args.seed}.json"
     if len(name) > 120:
         name = f"sim_g{args.games}_s{args.seed}.json"
+    if args.boss != "scripted" and not args.name:
+        name = name.replace("sim_", f"sim_{args.boss}_", 1)
     path = out / name
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(report, fh, indent=1)
