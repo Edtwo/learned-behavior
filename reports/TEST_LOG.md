@@ -4,6 +4,39 @@ Dated summaries of every test cycle: version, what changed, results, open issues
 
 ---
 
+## 2026-11-08 — CP2: base Mnemos trained with MaskablePPO (branch cp2-train, NOT tagged)
+- **Changed:**
+  - New `ai/train_boss.py`, `ai/evaluate_boss.py`, `ai/plot_training.py`, `ai/compare_bosses.py` and `ai/mnemos_policy.py` (`NeuralPolicy`).
+  - `--boss neural|scripted` flag in `sim/run.py` and `sim/play_cli.py`. Scripted is still the default.
+  - `MnemosEnv(classes=...)` filter. Seeds are unchanged when it isn't used.
+  - Trained model `models/mnemos_cp2.zip` (3,000,000 steps, 2,377 s on 4 CPU cores). The reward, masks and observation are the confirmed defaults, unchanged. No engine, balance or data changes.
+- **pytest:** 941 passed, 15 skipped.
+  - 15 new tests are mine (`tests/test_neural_boss.py`).
+  - 105 come from the independent rules-auditor (`tests/test_audit_cp2.py`).
+  - The 9 new skips are Challenge 02, which skips until attempted.
+- **Training result (CP2 target ≥ 90% vs Random): met.**
+  - Held-out single fights at seed 10000, 2,400 per bot: random **0.913**, turtle 0.897, noisy 0.680, adaptive 0.682, greedy 0.597, healer 0.577, combo 0.455.
+  - Independent ai-evaluator check at seed 777000, 1,800 per bot: random **0.917**.
+  - The untrained network starts at 0.60 vs random. It crosses 0.90 at about 150k steps.
+- **Frozen neural vs scripted, full runs, same seeds:** Mnemos fight win rate vs random goes from 0.341 to 0.781, and vs noisy from 0.090 to 0.508. Every bot improves (`reports/compare_frozen_vs_scripted_g100_t0-1_s5000.json`).
+- **ai-evaluator:** found no bugs and no reward hacking.
+  - Weak spots: Hexweaver at tier 0 (0.56 vs random), and Combo/Greedy/Healer vs Hexweaver or Trickster at low tiers.
+  - Kairos is almost unused: 0 vs greedy, healer and combo.
+  - Deterministic network plus deterministic bot means the same fight repeats in `sim.run` cells.
+  - Train/serve shift: memory is fresh per training fight but persists in real runs.
+  - All of these are in design/AI_DECISIONS.md, proposals P1–P6.
+- **sim-tester:**
+  - Scripted default: within 6.1 points of the baseline in every combo, class spread 3.8 points, 0 crashes, 0 invariant failures, 0 stalls.
+  - Neural boss: 3,360 runs across all classes, tiers and bots. 0 crashes, 0 invariant failures, 0 stalls, 0 timeouts, average 6.76 turns. Run win rate is 1.6% (6.2% at t0, about 0 at t1–t3).
+  - The play_cli `--boss neural` smoke test is OK.
+- **rules-auditor:** 1 mismatch, fixed. `NeuralPolicy` trusted the model to respect the mask; it now falls back to Strike like `MnemosEnv.step`. 1 ambiguity, now proposal P7: "It has come prepared" never fires with the neural boss.
+- **Fix-and-retest cycles:** 1.
+- **Open issues:**
+  - Proposals P1–P7 await the student's decisions.
+  - Pre-existing, not from CP2: sim results vary with `PYTHONHASHSEED` (3 of 21 combos on v0.1), which breaks "deterministic seeding everywhere". Logged as a separate task.
+  - Environment note: the CPU-only torch index was blocked in the cloud session, so the PyPI torch wheel was used. It runs on CPU and nothing in the repo changed.
+- **Not done (needs approval):** tag v0.2, update `reports/baseline.json`.
+
 ## 2026-11-08 — v0.1 + Phase E (Gymnasium environment skeleton, not yet committed)
 - **Changed:**
   - The engine can now pause at Mnemos's decision point (`policy=None`, then `commit_intent()`).
