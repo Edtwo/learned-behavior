@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import random
 
-from ai.gym_env import MnemosEnv
+from ai.gym_env import ACTIONS, MnemosEnv
 
 DEFAULT_MODEL = "models/mnemos_cp2.zip"
 
@@ -46,5 +46,8 @@ class NeuralPolicy:
         obs = v._obs()                      # read BEFORE the Obscure scale is consumed (same order as training)
         mask = v.action_masks()
         action, _ = self.model.predict(obs, action_masks=mask, deterministic=self.deterministic)
-        self.last_action = int(action)
+        action = int(action)
+        if not mask[action]:                # safety net for models that ignore masks (same fallback as MnemosEnv.step)
+            action = ACTIONS.index("strike")
+        self.last_action = action
         return v._make_intent(self.last_action)   # consumes memory.take_scale(), like every policy
