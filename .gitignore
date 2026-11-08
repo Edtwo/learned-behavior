@@ -17,9 +17,11 @@ Thumbs.db
 .DS_Store
 
 # Trained models (large; regenerate or store releases separately)
-models/
+# Only the final CP2 base Mnemos (a small ~0.5 MB MLP) is committed, so sim/play_cli work out of the box.
+models/*
 *.zip
 *.pt
+!models/mnemos_cp2.zip
 
 # Bulk simulation output (keep summaries, baseline and the test log)
 reports/runs/

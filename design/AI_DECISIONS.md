@@ -16,6 +16,24 @@ These are the choices that will matter most once Mnemos becomes a neural network
 | 9 | **Network size and training budget** | sb3 default MLP (2×64), CPU | Must train in reasonable time on a laptop; CP4 between-round fine-tuning must fit in 30–60 s | Smaller net for CP4 speed |
 | 10 | **Frozen vs adaptive experiment** | Same starting weights; adaptive fine-tunes between rounds | This is the experiment's independent variable | Decide the exact fine-tune budget per tier (15/30/45/60 s from the GDD) |
 
+## Status (CP2)
+
+The student chose to use the defaults for CP2 training:
+
+| # | Decision | Status |
+|---|---|---|
+| 1 | Reward: +1 / −1 / 0, `reward_shaping=0` | **confirmed default (2026-11-08)** |
+| 2 | The network decides WHETHER to Kairos; memory supplies the guess | **confirmed default (2026-11-08)** |
+| 4 | Mask real rules only | **confirmed default (2026-11-08)** |
+| 6 | One fight per episode, randomized class/deck/round/HP | **confirmed default (2026-11-08)** |
+| 7 | Train against all 7 bots equally | **confirmed default (2026-11-08)** |
+| 9 | Default sb3 MLP (2×64), CPU only | **confirmed default (2026-11-08)** |
+| 3, 5, 10 | Action space, observation, frozen-vs-adaptive budget | unchanged defaults, not yet discussed (5 and 10 matter again in CP3/CP4) |
+| 8 | CP2 "win" = fight win rate vs Random | used as the target; noisy and every other bot are reported too (`reports/training/`, `reports/eval_*.json`) |
+
+PPO settings that are *not* design decisions (pure training knobs, see `ai/train_boss.py`): 4 parallel envs,
+`n_steps=512`, `batch_size=256`, `learning_rate=3e-4`, `n_epochs=10`, `ent_coef=0.01`.
+
 **Known balance backlog that the network will interact with** (design/FUN_REPORT.md §R3.3):
 - Feint + playing the opposite is a deterministic dodge.
 - A 100% attacker is always read.
