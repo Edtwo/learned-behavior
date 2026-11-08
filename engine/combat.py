@@ -1,0 +1,705 @@
+"""The battle engine: one fight between the player and Mnemos.
+
+Pure Python, no UI, no AI libraries, so thousands of fights can run headless.
+
+How a fight is driven (by a bot, the CLI, or later the Gymnasium env):
+    fight = Fight(...); fight.start()
+    while not fight.over:
+        action = choose_from(fight.legal_actions())   # {"type": "play", "slot": i} or {"type": "end_turn"}
+        fight.step(action)
+
+Turn order (design/GDD.md section 2):
+    1. player turn start  (Block reset, Venom, Energy, cooldowns, start-of-turn Rituals)
+    2. Mnemos chooses its intent  <- it commits BEFORE the player acts
+    3. player plays cards, ends turn (player-side timed statuses tick)
+    4. Mnemos turn start  (Block reset, Venom)
+    5. intent resolves (Kairos checks its prediction here), Mnemos-side timed statuses tick
+"""
+from __future__ import annotations
+
+import random
+
+from engine import statuses as st
+from engine.content import TAGS, classes, mnemos_cfg
+from engine.memory import Memory, hp_band
+from engine.state import Mnemos, OwnedCard, PlayerFighter
+
+BASE_ENERGY = 3
+BULWARK_KEEP = 0.25
+MOURNING_VEIL_BLOCK = 12
+MOURNING_VEIL_THRESHOLD = 0.30
+
+
+def tier_cfg(tier: int) -> dict:
+    return mnemos_cfg()["tiers"][str(tier)]
+
+
+class Fight:
+    def __init__(self, player: PlayerFighter, mnemos: Mnemos, policy, *, memory: Memory | None = None,
+                 tier: int = 0, round_no: int = 1, fight_index: int = 0, habits: tuple = (),
+                 turn_limit: int | None = None):
+        self.player = player
+        self.mnemos = mnemos
+        self.policy = policy
+        self.memory = memory if memory is not None else Memory()
+        self.tier = tier
+        self.round_no = round_no
+        self.fight_index = fight_index
+        self.habits = habits                       # unlocked intel habits (used by the scripted policy)
+        self.turn_limit = turn_limit or mnemos_cfg()["turn_limit"]
+
+        self.turn = 0
+        self.over = False
+        self.result: str | None = None             # "win" | "loss" | "timeout" (from the player's view)
+        self.events: list[dict] = []               # what happened (for the CLI, logs and invariant checks)
+        self.turn_log: list[dict] = []             # every finished player turn record this fight
+
+        self.kairos_attempts = 0
+        self.kairos_hits = 0
+        self.kairos_misses = 0
+        self.last_kairos_missed = False
+        self.kairos_revealed = False               # Feint
+        self.lethe_used = False                    # Glass of Lethe relic
+
+        self.player_min_hp_pct = player.hp_pct
+        self.mnemos_min_hp_pct = 1.0
+        self.damage_by_card: dict[str, int] = {}
+        self.turn_rec: dict = {}
+        self._rec_open = False                     # True while the current player turn is unrecorded
+        self.eye_confidence = 0.0                  # Mnemos's prediction confidence this turn
+        self.prepared_habits: list[str] = []       # intel lines (text) that shaped this turn's intent
+        self._hp_lost_this_enemy_turn = 0
+
+    # ------------------------------------------------------------------
+    # Factory for tests and quick experiments
+    # ------------------------------------------------------------------
+    @classmethod
+    def quick(cls, class_id: str = "bastion", deck=None, *, hp=None, mnemos_hp=None, policy=None,
+              tier=0, round_no=1, relics=(), seed=0, upgraded=(), memory=None, habits=()):
+        """Build a ready-to-start fight with sensible defaults. `deck` is a list of card ids."""
+        from engine.mnemos import ScriptedPolicy, mnemos_max_hp  # local import avoids a cycle
+        cdef = classes()[class_id]
+        deck_ids = list(deck if deck is not None else cdef.starting_deck)
+        owned = [OwnedCard(cid, cid in upgraded) for cid in deck_ids]
+        player = PlayerFighter(class_id, cdef.hp, cdef.hp if hp is None else hp, owned, tuple(relics))
+        boss = Mnemos(mnemos_hp if mnemos_hp is not None else mnemos_max_hp(round_no, tier))
+        pol = policy if policy is not None else ScriptedPolicy(random.Random(seed))
+        return cls(player, boss, pol, memory=memory, tier=tier, round_no=round_no, habits=habits)
+
+    # ------------------------------------------------------------------
+    # Public driving API
+    # ------------------------------------------------------------------
+    def start(self) -> None:
+        self._begin_player_turn()
+
+    def legal_actions(self) -> list[dict]:
+        if self.over:
+            return []
+        acts = [{"type": "play", "slot": i} for i in range(len(self.player.slots)) if self.can_play(i)]
+        acts.append({"type": "end_turn"})
+        return acts
+
+    def can_play(self, slot_idx: int) -> bool:
+        if self.over or not (0 <= slot_idx < len(self.player.slots)):
+            return False
+        s = self.player.slots[slot_idx]
+        return (not s.used_up) and s.cooldown_left == 0 and s.stats.cost <= self.player.energy
+
+    def step(self, action: dict) -> None:
+        if self.over:
+            raise ValueError("fight is over")
+        kind = action.get("type")
+        if kind == "play":
+            self.play(action["slot"])
+        elif kind == "end_turn":
+            self.end_turn()
+        else:
+            raise ValueError(f"unknown action {action!r}")
+
+    def pop_events(self) -> list[dict]:
+        ev, self.events = self.events, []
+        return ev
+
+    # ------------------------------------------------------------------
+    # Player turn
+    # ------------------------------------------------------------------
+    def _begin_player_turn(self) -> None:
+        self.turn += 1
+        if self.turn > self.turn_limit:
+            self._finish("timeout")
+            return
+        p, m = self.player, self.mnemos
+        self._event("turn_start", turn=self.turn)
+
+        # 1. Block resets (Bastion's Bulwark keeps 25%)
+        kept = int(p.block * BULWARK_KEEP) if p.class_id == "bastion" else 0
+        self._event("block_reset", who="player", before=p.block, after=kept)
+        p.block = kept
+
+        # 2. Venom
+        lost = st.venom_tick(p)
+        if lost:
+            self._event("venom", who="player", amount=lost)
+            self._after_player_hp_loss()
+            if self.over:
+                return
+
+        # 3. Energy and cooldowns
+        p.energy = BASE_ENERGY + p.bonus_energy_next
+        p.bonus_energy_next = 0
+        if self.turn == 1 and "cracked_hourglass" in p.relics:
+            p.energy += 1
+        for s in p.slots:
+            if s.cooldown_left > 0:
+                s.cooldown_left -= 1
+
+        # 4. Start-of-turn Rituals
+        if "iron_memory" in p.rituals:
+            p.block += p.rituals["iron_memory"]
+        if "venom_shroud" in p.rituals:
+            p.block += st.get(m, "venom")
+
+        # 5. Mnemos commits to its intent BEFORE the player acts
+        self.kairos_revealed = False
+        self.prepared_habits = []                  # filled by the policy when a shown habit shapes its choice
+        m.intent = self.policy.choose_intent(self)
+        m.intent_history.append(m.intent["kind"])
+        if self.prepared_habits:                   # G4: "It has come prepared" is shown, never hidden
+            self._event("prepared", habits=list(self.prepared_habits))
+        if m.intent["kind"] == "kairos":
+            m.last_kairos_turn = self.turn
+        self._event("intent", intent=self.public_intent())
+
+        # 6. Start this turn's decision record (what the player saw, then what they did)
+        band = hp_band(p.hp_pct)
+        if m.intent["kind"] == "kairos":
+            pred_cat, pred_conf = m.intent["prediction"], m.intent["confidence"]
+        else:
+            pred = self.memory.predict(m.intent["cat"], band)
+            pred_cat, pred_conf = pred.best, pred.confidence
+        self.eye_confidence = pred_conf          # what "The Eye" UI glows with
+        self.turn_rec = {
+            "fight": self.fight_index, "round": self.round_no, "turn": self.turn,
+            "class": p.class_id,
+            "intent_kind": m.intent["kind"], "intent_cat": m.intent["cat"],
+            "intent_damage": self.intent_total_damage(),
+            "hp": p.hp, "max_hp": p.max_hp, "hp_pct": round(p.hp_pct, 4), "hp_band": band,
+            "mnemos_hp_pct": round(m.hp_pct, 4),
+            "mnemos_exposed": st.has(m, "exposed"),
+            "after_kairos_miss": self.last_kairos_missed,
+            "hp_lost_prev": p.hp_lost_last_enemy_turn,
+            "available": [s.card.id for i, s in enumerate(p.slots) if self.can_play(i)],
+            "meaningful": self.count_meaningful_choices(),
+            "prediction": pred_cat, "prediction_conf": round(pred_conf, 4),
+            "cards": [], "energy_by_tag": {t: 0.0 for t in TAGS}, "first_tag": None,
+            "damage_dealt": 0, "healed": 0,
+        }
+        self._rec_open = True
+
+    def play(self, slot_idx: int) -> None:
+        if not self.can_play(slot_idx):
+            raise ValueError(f"illegal play: slot {slot_idx}")
+        p = self.player
+        s = p.slots[slot_idx]
+        card, stats = s.card, s.stats
+        p.energy -= stats.cost
+        if card.is_ritual or card.is_consume:
+            s.used_up = True
+        elif not card.is_echo:
+            s.cooldown_left = stats.cooldown
+        s.plays += 1
+
+        rec = self.turn_rec
+        rec["cards"].append({"id": card.id, "tag": card.tag, "cost": stats.cost, "type": card.type})
+        rec["energy_by_tag"][card.tag] += stats.cost if stats.cost > 0 else 0.5
+        if rec["first_tag"] is None:
+            rec["first_tag"] = card.tag
+        self._event("play", card=stats.name, slot=slot_idx)
+
+        for eff in stats.effects:
+            self._apply_effect(eff, s)
+            if self.over:
+                return
+
+    def _close_turn_record(self) -> None:
+        """Finish this turn's decision record and hand it to Mnemos's memory (exactly once per turn)."""
+        if not self._rec_open:
+            return
+        self._rec_open = False
+        rec = self.turn_rec
+        rec["category"] = self.turn_category(rec)
+        rec["energy_left"] = self.player.energy
+        self.memory.record(rec)
+        self.turn_log.append(rec)
+
+    def end_turn(self) -> None:
+        if self.over:
+            raise ValueError("fight is over")
+        p, m = self.player, self.mnemos
+        rec = self.turn_rec
+        self._close_turn_record()
+
+        # Thousand Faces (Trickster Ritual): 3+ different tags this turn -> +1 energy next turn
+        if "thousand_faces" in p.rituals and len({c["tag"] for c in rec["cards"]}) >= 3:
+            p.bonus_energy_next += 1
+
+        self._end_of_turn_ticks("player")
+        self._mnemos_turn()
+
+    @staticmethod
+    def turn_category(rec: dict) -> str:
+        """The tag the player spent the most energy on (0-cost cards count 0.5).
+        Ties go to the tag of the first card played. An empty turn counts as 'defend'."""
+        if not rec["cards"]:
+            return "defend"
+        spent = rec["energy_by_tag"]
+        top = max(spent.values())
+        tied = [t for t in TAGS if spent[t] == top]
+        if len(tied) == 1:
+            return tied[0]
+        for c in rec["cards"]:
+            if c["tag"] in tied:
+                return c["tag"]
+        return tied[0]
+
+    # ------------------------------------------------------------------
+    # Mnemos turn
+    # ------------------------------------------------------------------
+    def _mnemos_turn(self) -> None:
+        p, m = self.player, self.mnemos
+        self._event("block_reset", who="mnemos", before=m.block, after=0)
+        m.block = 0
+
+        lost = st.venom_tick(m)
+        if lost:
+            self._event("venom", who="mnemos", amount=lost)
+            self._after_mnemos_hp_loss()
+            if self.over:
+                return
+
+        # Enrage (FUN_REPORT F2): long fights get dangerous, so stalling never works.
+        enrage = mnemos_cfg()["enrage"]
+        if self.turn >= enrage["from_turn"]:
+            st.add(m, "might", enrage["might_per_turn"])
+            self._event("enrage", might=st.get(m, "might"))
+
+        self._hp_lost_this_enemy_turn = 0
+        self.last_kairos_missed = False
+        self._resolve_intent()
+        p.hp_lost_last_enemy_turn = self._hp_lost_this_enemy_turn
+        if self.over:
+            return
+
+        self._end_of_turn_ticks("mnemos")
+        self._begin_player_turn()
+
+    def _resolve_intent(self) -> None:
+        m, p = self.mnemos, self.player
+        it = m.intent
+        if it["kind"] == "kairos":
+            self._resolve_kairos()
+            return
+        self._event("mnemos_acts", intent=it["name"])
+        for _ in range(it.get("hits", 1) if it.get("damage") else 0):
+            self._mnemos_attack(it["damage"])
+            if self.over:
+                return
+        if it.get("block"):
+            m.block += it["block"]
+        if it.get("might"):
+            st.add(m, "might", it["might"])
+        if it.get("heal"):
+            m.hp = min(m.max_hp, m.hp + it["heal"])
+        for name, amt in it.get("apply", {}).items():
+            before = st.get(p, name)
+            st.add(p, name, amt, fresh=True)
+            self._event("status", target="player", status=name, amount=st.get(p, name) - before)
+
+    def _resolve_kairos(self) -> None:
+        m, p = self.mnemos, self.player
+        it = m.intent
+        rec = self.turn_rec
+        actual = rec["category"]
+        pred = it["prediction"]
+        self.kairos_attempts += 1
+
+        auto_miss = False
+        if "glass_of_lethe" in p.relics and not self.lethe_used:
+            self.lethe_used = True
+            auto_miss = True
+        hit = (pred == actual) and not auto_miss
+        counters = mnemos_cfg()["kairos"]["counters"]
+        rec["kairos"] = {"prediction": pred, "actual": actual, "hit": hit}
+        self._event("kairos", prediction=pred, actual=actual, hit=hit,
+                    counter=counters[pred]["name"], auto_miss=auto_miss)
+
+        if not hit:
+            # Miss: Mnemos is Staggered (takes +50% damage on the player's next turn)
+            self.kairos_misses += 1
+            self.last_kairos_missed = True
+            trickster = p.class_id == "trickster"
+            st.add(m, "staggered", 2 if trickster else 1)
+            if trickster:
+                p.bonus_energy_next += 1     # Unreadable passive
+            return
+
+        self.kairos_hits += 1
+        c = counters[pred]
+        dmg_mult = tier_cfg(self.tier)["dmg_mult"]
+        if pred == "attack":       # Turnabout: reflect 75% of what the player dealt (min 10)
+            base = max(int(c["min_damage"] * dmg_mult), int(rec["damage_dealt"] * c["reflect"]))
+        elif pred == "defend":     # Shatter: break all Block, then hit
+            p.block = 0
+            base = int(c["damage"] * dmg_mult)
+        elif pred == "heal":       # Unmend: punish the heal
+            base = int(c["damage"] * dmg_mult) + c["per_heal"] * rec["healed"]
+        else:                      # Unweave: strip Mnemos's debuffs, HALVE its Venom, then hit
+            for name in ("exposed", "sapped", "staggered"):
+                st.remove(m, name)
+            v = st.get(m, "venom") // 2
+            if v:
+                m.statuses["venom"] = v
+            else:
+                st.remove(m, "venom")
+            base = int(c["damage"] * dmg_mult)
+        self._mnemos_attack(base)
+
+    # ------------------------------------------------------------------
+    # Damage and healing
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _take_damage(unit, dmg: int) -> tuple[int, int]:
+        """Block absorbs first, the rest comes off HP. Returns (blocked, hp_lost)."""
+        blocked = min(unit.block, dmg)
+        unit.block -= blocked
+        lost = min(unit.hp, dmg - blocked)
+        unit.hp -= lost
+        return blocked, lost
+
+    def _mnemos_attack(self, base: int) -> None:
+        p, m = self.player, self.mnemos
+        dmg = st.attack_damage(base, m, p)
+        p.was_hit = m.attacked = True
+        blocked, lost = self._take_damage(p, dmg)
+        self._hp_lost_this_enemy_turn += lost
+        self._event("damage", target="player", amount=dmg, blocked=blocked, hp_lost=lost)
+        self._after_player_hp_loss()
+        if self.over:
+            return
+        if "thornwall" in p.rituals:   # Thornwall: every hit deals damage back (Block still absorbs it)
+            b, l = self._take_damage(m, p.rituals["thornwall"])
+            self._event("thorns", amount=p.rituals["thornwall"], blocked=b, hp_lost=l)
+            self._after_mnemos_hp_loss()
+
+    def _player_attack(self, base: int, slot, mult: int = 1) -> None:
+        p, m = self.player, self.mnemos
+        dmg = st.attack_damage(base, p, m) * mult
+        m.was_hit = p.attacked = True
+        blocked, lost = self._take_damage(m, dmg)
+        self.turn_rec["damage_dealt"] += blocked + lost
+        cid = slot.card.id
+        self.damage_by_card[cid] = self.damage_by_card.get(cid, 0) + lost
+        self._event("damage", target="mnemos", amount=dmg, blocked=blocked, hp_lost=lost)
+        if "eclipse" in p.rituals and st.has(m, "exposed"):
+            self._apply_to_mnemos("venom", 1)
+        self._after_mnemos_hp_loss()
+
+    def _heal_player(self, amount: int) -> None:
+        p = self.player
+        healed = max(0, min(amount, p.max_hp - p.hp))
+        p.hp += healed
+        self.turn_rec["healed"] += healed
+        self._event("heal", amount=healed)
+
+    def _apply_to_mnemos(self, name: str, amount: int) -> None:
+        """Statuses the player applies. Hexweaver's Lingering Hex and the Ink of Ruin relic each add +1."""
+        bonus = (1 if self.player.class_id == "hexweaver" else 0) + (1 if "ink_of_ruin" in self.player.relics else 0)
+        before = st.get(self.mnemos, name)
+        st.add(self.mnemos, name, amount + bonus)
+        added = st.get(self.mnemos, name) - before          # after the Exposed/Sapped cap
+        self._event("status", target="mnemos", status=name, amount=added)
+
+    def _after_player_hp_loss(self) -> None:
+        p = self.player
+        self.player_min_hp_pct = min(self.player_min_hp_pct, p.hp_pct)
+        if p.hp <= 0:
+            self._finish("loss")
+            return
+        if "mourning_veil" in p.relics and not p.veil_used and p.hp_pct < MOURNING_VEIL_THRESHOLD:
+            p.veil_used = True
+            p.block += MOURNING_VEIL_BLOCK
+            self._event("relic", relic="Mourning Veil", block=MOURNING_VEIL_BLOCK)
+
+    def _after_mnemos_hp_loss(self) -> None:
+        m = self.mnemos
+        self.mnemos_min_hp_pct = min(self.mnemos_min_hp_pct, m.hp_pct)
+        if m.hp <= 0:
+            self._finish("win")
+            return
+        if m.phase == 1 and m.hp_pct < tier_cfg(self.tier)["phase_threshold"]:
+            # "The Third Eye Opens"
+            m.phase = 2
+            st.remove(m, "exposed")
+            st.remove(m, "sapped")
+            st.add(m, "might", mnemos_cfg()["phase2"]["might"])
+            self._event("phase_change", phase=2)
+
+    # ------------------------------------------------------------------
+    # Card effects
+    # ------------------------------------------------------------------
+    def _apply_effect(self, e: dict, slot) -> None:
+        p, m = self.player, self.mnemos
+        op = e["op"]
+        if op == "damage":
+            base = e["amount"]
+            if e.get("bonus_if_block") and p.block > 0:
+                base += e["bonus_if_block"]
+            if e.get("bonus_if_enemy_status") and any(st.has(m, d) for d in st.DEBUFFS):
+                base += e["bonus_if_enemy_status"]
+            if e.get("plus_hp_lost"):
+                base += p.hp_lost_last_enemy_turn
+            if e.get("per_enemy_status"):
+                base += e["per_enemy_status"] * sum(1 for d in st.DEBUFFS if st.has(m, d))
+            if e.get("per_kairos_miss"):
+                base += e["per_kairos_miss"] * self.kairos_misses
+            mult = e["staggered_mult"] if e.get("staggered_mult") and st.has(m, "staggered") else 1
+            for _ in range(e.get("hits", 1)):
+                self._player_attack(base, slot, mult)
+                if self.over:
+                    return
+        elif op == "damage_equal_block":
+            self._player_attack(p.block, slot)
+        elif op == "block":
+            amt = e["amount"]
+            if e.get("bonus_if_attack_intent") and self.mnemos.intent and self.mnemos.intent["cat"] == "attack":
+                amt += e["bonus_if_attack_intent"]
+            p.block += amt
+            self._event("block", who="player", amount=amt)
+        elif op == "heal":
+            self._heal_player(e["amount"])
+        elif op == "apply":
+            self._apply_to_mnemos(e["status"], e["amount"])
+        elif op == "energy":
+            p.energy += e["amount"]
+        elif op == "might":
+            st.add(p, "might", e["amount"])
+        elif op == "cleanse":
+            for name in ("exposed", "sapped", "venom"):
+                st.remove(p, name)
+        elif op == "ritual":
+            p.rituals[e["ritual"]] = e.get("amount", 1)
+        elif op == "double_venom":
+            v = st.get(m, "venom")
+            if v:
+                m.statuses["venom"] = v * 2
+        elif op == "reveal_kairos":
+            if m.intent and m.intent["kind"] == "kairos":
+                self.kairos_revealed = True
+                self._event("reveal", prediction=m.intent["prediction"])
+        elif op == "obscure":
+            self.memory.scale_next(e["factor"])
+        elif op == "forget":
+            n = self.memory.forget_recent(e["turns"])
+            self._event("forget", turns=n)
+        elif op == "kairos_reset":
+            # Kairos's cooldown restarts from now: no Kairos for the next few turns.
+            m.last_kairos_turn = self.turn
+            self._event("kairos_reset")
+        else:
+            raise ValueError(f"unknown effect op {op!r}")
+
+    # ------------------------------------------------------------------
+    # Helpers for bots, the CLI and metrics
+    # ------------------------------------------------------------------
+    def _tick(self, unit, whose: str) -> None:
+        mattered = {"exposed": unit.was_hit, "sapped": unit.attacked}
+        for name, before, after in st.tick_timed(unit, whose, mattered):
+            self._event("status_tick", who=unit.name, status=name, before=before, after=after)
+
+    def _end_of_turn_ticks(self, whose_turn: str) -> None:
+        """Tick both units' timed statuses at the end of a turn, then clear the per-turn hit flags."""
+        own, opp = (self.player, self.mnemos) if whose_turn == "player" else (self.mnemos, self.player)
+        self._tick(own, "own")
+        self._tick(opp, "opp")
+        for u in (self.player, self.mnemos):
+            u.was_hit = False
+            u.attacked = False
+
+    def _finish(self, result: str) -> None:
+        # If the fight ends mid-player-turn (e.g. the killing blow), still log that turn.
+        self._close_turn_record()
+        if not self.over:
+            self.over = True
+            self.result = result
+            self._event("fight_over", result=result)
+
+    def _event(self, kind: str, **data) -> None:
+        data["type"] = kind
+        self.events.append(data)
+
+    def pending_enrage(self) -> int:
+        """Might that enrage will add before this turn's intent resolves (0 before turn 15)."""
+        e = mnemos_cfg()["enrage"]
+        return e["might_per_turn"] if self.turn >= e["from_turn"] else 0
+
+    def intent_hit_damage(self) -> int:
+        """Damage of ONE hit of the current intent as it will actually land: current Might/Sapped/Exposed
+        plus the enrage Might that is added before it resolves (FUN_REPORT G1: the telegraph never lies)."""
+        it = self.mnemos.intent
+        if not it or not it.get("damage"):
+            return 0
+        return st.attack_damage(it["damage"] + self.pending_enrage(), self.mnemos, self.player)
+
+    def intent_total_damage(self) -> int:
+        """Damage Mnemos's current intent would deal, all hits."""
+        it = self.mnemos.intent
+        if not it or not it.get("damage"):
+            return 0
+        return self.intent_hit_damage() * it.get("hits", 1)
+
+    def public_intent(self) -> dict:
+        it = self.mnemos.intent
+        if it is None:
+            return {}
+        if it["kind"] == "kairos":
+            out = {"kind": "kairos", "name": "Kairos", "cat": "kairos", "text": "?"}
+            if self.kairos_revealed:
+                out["prediction"] = it["prediction"]
+                out["counter"] = mnemos_cfg()["kairos"]["counters"][it["prediction"]]["name"]
+            return out
+        out = {k: v for k, v in it.items() if k not in ("prediction", "confidence")}
+        if it.get("damage"):
+            out["damage_now"] = self.intent_hit_damage()
+        out["text"] = intent_text(it, out.get("damage_now"))
+        if self.pending_enrage():
+            out["enraged"] = True
+            out["text"] += f"  [Enraged: +{self.pending_enrage()} Might]"
+        return out
+
+    def preview(self, slot_idx: int) -> dict:
+        """What playing this card would do right now (approximate; used by bots and the CLI)."""
+        p, m = self.player, self.mnemos
+        s = p.slots[slot_idx]
+        out = {"damage": 0, "block": 0, "heal": 0, "applies": {}, "setup": 0}
+        for e in s.stats.effects:
+            op = e["op"]
+            if op == "damage":
+                base = e["amount"]
+                if e.get("bonus_if_block") and (p.block > 0 or out["block"] > 0):
+                    base += e["bonus_if_block"]
+                if e.get("bonus_if_enemy_status") and any(st.has(m, d) for d in st.DEBUFFS):
+                    base += e["bonus_if_enemy_status"]
+                if e.get("plus_hp_lost"):
+                    base += p.hp_lost_last_enemy_turn
+                if e.get("per_enemy_status"):
+                    base += e["per_enemy_status"] * sum(1 for d in st.DEBUFFS if st.has(m, d))
+                if e.get("per_kairos_miss"):
+                    base += e["per_kairos_miss"] * self.kairos_misses
+                mult = e["staggered_mult"] if e.get("staggered_mult") and st.has(m, "staggered") else 1
+                out["damage"] += st.attack_damage(base, p, m) * mult * e.get("hits", 1)
+            elif op == "damage_equal_block":
+                out["damage"] += st.attack_damage(p.block, p, m)
+            elif op == "block":
+                amt = e["amount"]
+                if e.get("bonus_if_attack_intent") and m.intent and m.intent["cat"] == "attack":
+                    amt += e["bonus_if_attack_intent"]
+                out["block"] += amt
+            elif op == "heal":
+                out["heal"] += max(0, min(e["amount"], p.max_hp - p.hp))
+            elif op == "apply":
+                out["applies"][e["status"]] = out["applies"].get(e["status"], 0) + e["amount"]
+                out["setup"] += e["amount"]
+            elif op == "double_venom":
+                out["setup"] += st.get(m, "venom")
+            elif op == "cleanse":
+                out["setup"] += sum(st.get(p, d) for d in ("exposed", "sapped", "venom"))
+            else:  # energy, might, ritual, reveal, obscure, forget
+                out["setup"] += e.get("amount", 2) if op != "ritual" else 4
+        return out
+
+    def kairos_ready_in(self) -> int:
+        """How many more player turns until Mnemos is ALLOWED to use Kairos (0 = next turn).
+        Allowed is not the same as will: it also needs to be confident enough."""
+        k = mnemos_cfg()["kairos"]
+        cd = k["cooldown_phase2"] if self.mnemos.phase == 2 else k["cooldown"]
+        next_allowed = max(self.mnemos.last_kairos_turn + cd, k["min_turn"])
+        return max(0, next_allowed - (self.turn + 1))
+
+    def count_meaningful_choices(self) -> int:
+        """Legal cards this turn that are not obviously wasted (fun metric: 'meaningful choices')."""
+        p, m = self.player, self.mnemos
+        n = 0
+        for i, s in enumerate(p.slots):
+            if not self.can_play(i):
+                continue
+            ops = {e["op"] for e in s.stats.effects}
+            if ops == {"heal"} and p.hp >= 0.9 * p.max_hp:
+                continue
+            if ops == {"cleanse"} and not any(st.has(p, d) for d in ("exposed", "sapped", "venom")):
+                continue
+            if ops == {"double_venom"} and not st.has(m, "venom"):
+                continue
+            if ops == {"damage_equal_block"} and p.block == 0:
+                continue
+            n += 1
+        return n
+
+    def public_state(self) -> dict:
+        p, m = self.player, self.mnemos
+        return {
+            "turn": self.turn, "round": self.round_no, "tier": self.tier,
+            "player": {
+                "class": p.class_id, "hp": p.hp, "max_hp": p.max_hp, "block": p.block,
+                "energy": p.energy, "statuses": dict(p.statuses), "rituals": dict(p.rituals),
+                "relics": sorted(p.relics),
+                "cards": [
+                    {"slot": i, "id": s.card.id, "name": s.stats.name, "cost": s.stats.cost,
+                     "type": s.card.type, "tag": s.card.tag, "text": s.stats.text,
+                     "cooldown_left": s.cooldown_left, "used_up": s.used_up, "playable": self.can_play(i)}
+                    for i, s in enumerate(p.slots)
+                ],
+            },
+            "mnemos": {
+                "hp": m.hp, "max_hp": m.max_hp, "block": m.block, "statuses": dict(m.statuses),
+                "phase": m.phase, "intent": self.public_intent(),
+                "certainty": eye_level(self.eye_confidence),       # The Eye's glow, 0-3 (F6)
+                "kairos_ready_in": self.kairos_ready_in(),         # 0 = Kairos possible next turn (F6)
+            },
+            "turn_counts_as": (self.turn_category(self.turn_rec) if self._rec_open else None),   # F5
+            "cards_played_this_turn": len(self.turn_rec.get("cards", [])) if self._rec_open else 0,   # G2
+            "over": self.over, "result": self.result,
+        }
+
+
+EYE_STEPS = (0.4, 0.55, 0.75)   # confidence cut-offs for The Eye's 4 glow levels (0-3)
+
+STATUS_EXPLAIN = {
+    "exposed": "you take +50% damage",
+    "sapped": "you deal -25% damage",
+    "venom": "lose HP each turn",
+}
+
+
+def eye_level(confidence: float) -> int:
+    """The Eye glows in 4 steps: 0 = no idea, 3 = 'I know what you will do' (GDD juice list)."""
+    return sum(confidence >= s for s in EYE_STEPS)
+
+
+def intent_text(it: dict, damage_now: int | None = None) -> str:
+    dmg = damage_now if damage_now is not None else it.get("damage")
+    parts = []
+    if it.get("damage"):
+        hits = it.get("hits", 1)
+        parts.append(f"Attack {dmg}" + (f"x{hits}" if hits > 1 else ""))
+    if it.get("block"):
+        parts.append(f"Defend {it['block']}")
+    if it.get("might"):
+        parts.append(f"Buff +{it['might']} Might")
+    if it.get("heal"):
+        parts.append(f"Heal {it['heal']}")
+    for name, amt in it.get("apply", {}).items():
+        parts.append(f"{name.capitalize()} {amt} ({STATUS_EXPLAIN.get(name, 'debuff')})")
+    text = " + ".join(parts) or it.get("name", "?")
+    if it.get("recall_card"):
+        text = f"Recall {it['recall_card']}: {text}"
+    return text

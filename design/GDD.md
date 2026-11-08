@@ -1,0 +1,376 @@
+# Learned Behavior — Game Design Document
+
+**Version:** 1.2 (2026-11-08) · **Status:** approved. v1.1 applied fun-round-1 changes (A1–E4); v1.2 applies fun-round-2 changes (F1–F8, design/FUN_REPORT.md §R2.4)
+All names, cards and art are original. Numbers are starting values; the fun-testing loop (Phase D) will tune them.
+
+---
+
+## 1. Design pillars
+
+1. **Every turn is a mind game.** Mnemos commits before you act. You read its intent; it reads you. Kairos turns that into a duel of guesses.
+2. **Your habits are your enemy.** The thing that won you the last fight is what Mnemos will punish next. Changing how you play is a real strategy, not a gimmick.
+3. **Everything it knows, it shows.** Intents are visible, intel lines come only from measured data, and every loss can be traced to a habit you can see. Mnemos is scary because it is fair.
+
+---
+
+## 2. Core rules summary
+
+| Rule | Value |
+|---|---|
+| Energy | 3 per turn, unspent energy is lost |
+| Equipped cards | start with 5, max 6 (all available every turn, no draw pile) |
+| Card availability | **Cooldown (CD) N** = after playing, the card is unavailable for the next N−1 turns. **CD1 = once per turn.** CD2 = skip one turn. |
+| Echo | no cooldown: can be played several times in the same turn, but costs more than a comparable card |
+| Consume | after use, gone for the rest of this fight |
+| Ritual | played once per fight; its effect lasts the whole fight |
+| Block | absorbs damage; resets at the start of its owner's next turn |
+| Player HP | **carries over between fights** (heal via Sanctum, Mend, Last Light) |
+| Losing a fight | ends the run |
+
+### Turn order
+
+```
+Fight start
+└─ Repeat:
+   1. Player turn start: player Block resets (Bulwark keeps 25%), Venom ticks, Energy = 3,
+      cooldowns count down, start-of-turn Rituals trigger
+   2. Mnemos chooses its intent (shown to the player)          ← commits BEFORE the player acts
+   3. Player plays cards (any order, energy and cooldowns permitting), then ends turn
+      → timed statuses that count the player's turns tick down
+   4. Mnemos turn start: Mnemos Block resets, Venom ticks
+   5. Mnemos's intent resolves (Kairos checks its prediction here)
+      → timed statuses that count Mnemos's turns tick down
+```
+
+**Duration rule** (refined 2026-11-07): a timed status counts down only on turns where it *actually does something*.
+- **Exposed** counts down at the end of a turn in which its owner was hit by an attack.
+- **Sapped** counts down at the end of a turn in which its owner attacked.
+- **Staggered** always lasts exactly the next player turn (2 for the Trickster).
+
+If the player applies a status mid-turn and attacks in that same turn, that turn counts (so Weak Point → Sharp Recall works).
+Result: "Exposed 2" always means two turns of being hit harder, and a status never runs out unused.
+
+**Other rulings (2026-11-07):** Drain counts as an **Attack** intent (for Stand Unbroken and Mnemos's memory). Hex Bolt's bonus counts only Exposed, Sapped or Venom.
+
+### Status effects
+
+| Status | Effect | Duration |
+|---|---|---|
+| Exposed | takes 50% more damage | 2 turns (max 4) |
+| Sapped | deals 25% less damage | 2 turns (max 4) |
+| Might X | +X damage on each attack hit | rest of the fight |
+| Venom X | lose X HP at turn start, then X drops by 1 | until 0 |
+| Staggered (Mnemos only) | takes 50% more damage | next player turn (Kairos miss) |
+
+Multipliers **add** (Exposed + Staggered = +100%, not ×2.25). Damage is rounded down after all modifiers.
+
+### Turn category (used by Kairos and by Mnemos's memory)
+
+Every card has one **tag**: `attack`, `defend`, `heal` or `setup`. A turn's category is the tag with the most energy spent that turn (0-cost cards count as 0.5; ties go to the first card played). **A turn with no cards counts as `defend`** (so passing is not a free Kairos dodge).
+
+---
+
+## 3. Classes
+
+All three classes use the same Mnemos. Each is designed to stress a different part of its learning.
+
+### 3.1 The Bastion — "the wall that remembers every blow"
+
+- **HP:** 76
+- **Passive — Bulwark:** keep 25% of your unused Block (rounded down) at the start of your turn.
+- **Starting loadout:** Flicker, Hold Fast, Rampart, Answer in Kind, Shield Bash
+- **Identity:** stable, high block, punishes Mnemos for attacking.
+- **Relationship with Mnemos's learning:** the most predictable class. It blocks against Attack intents almost every time, so a learning Mnemos should discover Shatter (anti-block Kairos) and Debuff turns. **Tests: does Mnemos learn to exploit predictable players?**
+- **Build A — Thornfort (retaliation):** Thornwall, Reprisal, Stand Unbroken, Unyielding. Win by surviving and letting Mnemos hurt itself.
+- **Build B — Living Wall (block-as-damage):** Iron Memory, Bulwark Slam, Rampart, Kindled Will. Stack block, then convert it to damage.
+
+### 3.2 The Hexweaver — "patience, then ruin"
+
+- **HP:** 80
+- **Passive — Lingering Hex:** statuses you apply to Mnemos last 1 extra turn, and Venom you apply gets +1.
+- **Starting loadout:** Flicker, Hold Fast, Seep, Hex Bolt, Echoing Blow
+- **Identity:** slow setup turns that pay off in big bursts or long poison.
+- **Relationship with Mnemos's learning:** its turns follow a clear *setup → payoff* rhythm. A learning Mnemos should strike hardest on setup turns (Unweave Kairos, big attacks when the player is spending energy on statuses). **Tests: does Mnemos learn to punish setup turns?**
+- **Build A — Rot (Venom attrition):** Seep, Bloom of Rot, Venom Shroud, Festering Mark. Stack Venom, hide behind Venom Shroud.
+- **Build B — Unravel (Exposed burst):** Festering Mark, Weak Point, Eclipse, Crescendo. Pile statuses, then one huge hit.
+
+### 3.3 The Trickster — "be someone else every turn"
+
+- **HP:** 80
+- **Passive — Unreadable:** when Kairos misses you, Staggered lasts 2 turns instead of 1 and you gain 1 Energy next turn.
+- **Starting loadout:** Flicker, Hold Fast, Quick Cut, Feint, Echoing Blow
+- **Identity:** cheap, flexible cards plus tools that attack Mnemos's model directly.
+- **Relationship with Mnemos's learning:** tries to *resist being modeled*. Obscure and Forget act through defined hooks on Mnemos's memory (see §8). **Tests: can a player deliberately resist being modeled, and does Mnemos learn when NOT to gamble on Kairos?**
+- **Build A — Bait (punish Kairos):** Feint, Exploit the Gap, Patient Knife, Obscure. Invite Kairos, dodge it, hit the Staggered boss.
+- **Build B — Many Faces (variety tempo):** Thousand Faces, Quick Cut, Slip Away, Forget. Mix categories every turn for bonus energy and stay unreadable.
+
+---
+
+## 4. Cards (36)
+
+Columns: **Cost · Type · Rarity · CD/keyword · Tag · Effect · Card+ · Enables.**
+Every card's data also stores features for the Ghost (damage, block, heal, cost, type, tag, statuses applied) so the network can generalize to new cards.
+
+### 4.1 Shared pool (12)
+
+| Card | Cost | Type | Rarity | CD | Tag | Effect | Card+ | Enables |
+|---|---|---|---|---|---|---|---|---|
+| Flicker | 1 | Strike | Common (starter) | 1 | attack | Deal 6 | Deal 9 | baseline damage |
+| Hold Fast | 1 | Technique | Common (starter) | 1 | defend | Gain 6 Block | Gain 9 Block | baseline defense |
+| Echoing Blow | 1 | Strike | Common | Echo | attack | Deal 4 | Deal 6 | dumping spare energy; very predictable if spammed |
+| Mend | 1 | Technique | Common | 3 | heal | Heal 9 | Heal 12 | sustain across a run |
+| Sharp Recall | 2 | Strike | Common | 1 | attack | Deal 12 | Deal 16 | big single hit, pairs with Exposed |
+| Steady Breath | 0 | Technique | Common | 3 | setup | Gain 1 Energy | CD 2 | 4-energy turns for Rituals / bursts |
+| Shield Bash | 2 | Strike | Uncommon | 2 | attack | Deal 7, gain 7 Block | 9 / 9 | hybrid turns that confuse Kairos |
+| Weak Point | 1 | Technique | Uncommon | 2 | setup | Apply Exposed 2 | Cost 0 | burst setup for any class |
+| Dull the Blade | 1 | Technique | Uncommon | 2 | setup | Apply Sapped 2, gain 3 Block | 6 Block | answers big Attack intents |
+| Clean Slate | 1 | Technique | Uncommon | 3 | setup | Remove your Exposed, Sapped and Venom | also gain 5 Block | answers Mnemos debuff turns |
+| Last Light | 2 | Technique | Rare | Consume | heal | Heal 20 | Heal 28 | one emergency comeback per fight |
+| Kindled Will | 2 | Ritual | Rare | Ritual | setup | Gain 2 Might | Gain 3 Might | scaling for any attack build |
+
+### 4.2 Bastion (8)
+
+| Card | Cost | Type | Rarity | CD | Tag | Effect | Card+ | Enables |
+|---|---|---|---|---|---|---|---|---|
+| Rampart | 2 | Technique | Common (starter) | 1 | defend | Gain 12 Block | 16 Block | core defense, feeds Bulwark |
+| Answer in Kind | 1 | Strike | Common (starter) | 1 | attack | Deal 4; +4 if you have Block | 6 / +5 | rewards blocking first |
+| Stand Unbroken | 1 | Technique | Common | 2 | defend | Gain 8 Block; +4 if Mnemos's intent is an Attack | 10 / +5 | reading intents (Thornfort) |
+| Bulwark Slam | 1 | Strike | Uncommon | 2 | attack | Deal damage equal to your Block | CD 1 | Living Wall payoff |
+| Thornwall | 1 | Ritual | Uncommon | Ritual | setup | Whenever Mnemos hits you, deal 3 damage back | 5 back | Thornfort core |
+| Reprisal | 2 | Strike | Uncommon | 2 | attack | Deal 8 + the HP you lost during Mnemos's last turn | Deal 11 + | comebacks, punishes big hits |
+| Iron Memory | 2 | Ritual | Rare | Ritual | setup | At the start of your turn, gain 4 Block | 6 Block | Living Wall engine |
+| Unyielding | 2 | Technique | Rare | Consume | defend | Gain 30 Block | 40 Block | survive a phase-2 burst or Kairos |
+
+### 4.3 Hexweaver (8)
+
+| Card | Cost | Type | Rarity | CD | Tag | Effect | Card+ | Enables |
+|---|---|---|---|---|---|---|---|---|
+| Seep | 1 | Technique | Common (starter) | 1 | setup | Apply 3 Venom | 4 Venom | Rot core |
+| Hex Bolt | 1 | Strike | Common (starter) | 1 | attack | Deal 5; +3 if Mnemos has Exposed, Sapped or Venom | 7 / +3 | basic payoff for any status |
+| Wither Hex | 1 | Technique | Common | 2 | setup | Apply Sapped 2 | Sapped 3 | defensive setup |
+| Festering Mark | 1 | Technique | Uncommon | 2 | setup | Apply Exposed 1 and Venom 2 | Venom 4 | bridges both builds |
+| Bloom of Rot | 1 | Technique | Uncommon | 2 | setup | Double Mnemos's Venom | Cost 0 | Rot burst |
+| Venom Shroud | 1 | Ritual | Uncommon | Ritual | setup | At the start of your turn, gain Block equal to Mnemos's Venom | Cost 0 | Rot defense |
+| Crescendo | 3 | Strike | Rare | 3 | attack | Deal 10 + 5 per different status on Mnemos | Deal 14 + 5 | Unravel payoff |
+| Eclipse | 2 | Ritual | Rare | Ritual | setup | Gain 2 Might; your attacks on an Exposed Mnemos also apply 1 Venom | 3 Might | Unravel engine, links both builds |
+
+### 4.4 Trickster (8)
+
+| Card | Cost | Type | Rarity | CD | Tag | Effect | Card+ | Enables |
+|---|---|---|---|---|---|---|---|---|
+| Quick Cut | 0 | Strike | Common (starter) | 1 | attack | Deal 4 | Deal 6 | free damage, cheap category mixing |
+| Feint | 1 | Technique | Common (starter) | 3 | defend | Gain 4 Block. If the intent is Kairos, **reveal which move it predicted** | Cost 0 | seeing the counter and switching your play |
+| Slip Away | 1 | Technique | Common | 1 | defend | Gain 7 Block | 10 Block | reliable defense |
+| Obscure | 1 | Technique | Uncommon | 2 | setup | Gain 5 Block. Next turn, Mnemos is too unsure of you to use Kairos (its confidence is halved) | 8 Block | makes Kairos a bad gamble |
+| Exploit the Gap | 2 | Strike | Uncommon | 2 | attack | Deal 9; triple damage if Mnemos is Staggered | Deal 12 | Bait payoff |
+| Patient Knife | 1 | Strike | Uncommon | Echo | attack | Deal 3, +3 for each Kairos miss this fight | 4 / +3 | Bait scaling |
+| Thousand Faces | 1 | Ritual | Rare | Ritual | setup | Each turn you play cards with 3+ different tags, gain 1 Energy next turn | Cost 0 | Many Faces engine |
+| Forget | 1 | Technique | Rare | Consume | setup | Mnemos forgets your last 3 turns and can't use Kairos on its next 2 turns | Last 5 turns | resets a habit Mnemos just learned |
+
+---
+
+## 5. Relics (5)
+
+Offered after rounds 3 and 6: pick 1 of 2 random relics (or skip).
+
+| Relic | Effect | Supports |
+|---|---|---|
+| Cracked Hourglass | +1 Energy on turn 1 of every fight | Ritual-heavy openers (Iron Memory, Eclipse, Thousand Faces) |
+| Mourning Veil | The first time each fight you drop below 30% HP, gain 12 Block | Comebacks, Bastion Thornfort, Reprisal |
+| Glass of Lethe | The first Kairos each fight automatically misses | Trickster Bait; any class that fears Kairos |
+| Ink of Ruin | Statuses you apply last +1 turn; Venom you apply +1 | Hexweaver (both builds), Weak Point / Dull the Blade users |
+| Seventh Slot | Equip up to 7 cards | Run variety, hybrid builds |
+
+---
+
+## 6. Mnemos, the One Who Remembers
+
+### 6.1 Stats
+
+HP is full at the start of every fight and grows by round.
+
+| | Tier 0 | Tier 1 | Tier 2 | Tier 3 |
+|---|---|---|---|---|
+| HP (round r) | 60 + 4(r−1) | ×1.15 | ×1.30 | ×1.45 |
+| Damage multiplier | ×1.0 | ×1.1 | ×1.2 | ×1.3 |
+| Attack bonus per round | +1 every 2 rounds | same | same | same |
+| Between-round training budget (CP4) | 15 s | 30 s | 45 s | 60 s |
+
+Round 1, Tier 0: 60 HP. Round 8, Tier 3: about 128 HP. Ward and Guarded Strike Block do not scale.
+
+### 6.2 Intent pool (same for every class)
+
+The pool is identical for all classes so one network can learn them all and the experiment is clean. What changes is *which* intents Mnemos learns to pick against each player.
+
+| # | Intent | Icon | Effect (round 1, tier 0) |
+|---|---|---|---|
+| 1 | Strike | sword | Attack 7 |
+| 2 | Crush | sword (big) | Attack 11 (never twice in a row) |
+| 3 | Barrage | sword ×3 | Attack 3 ×3 (each hit checks Block; Might applies per hit) |
+| 4 | Ward | shield | Gain 14 Block (protects during your next turn) |
+| 5 | Guarded Strike | sword + shield | Attack 5, gain 7 Block |
+| 6 | Gather | arrow up | Gain 2 Might |
+| 7 | Unravel | skull | Apply Exposed 2 to you |
+| 8 | Drain | skull + sword | Attack 4, apply Sapped 2 to you (counts as an Attack intent) |
+| 9 | Blight | skull (green) | Apply Venom 4 to you |
+| 10 | **Kairos** | glowing eye "?" | Predict-and-counter (§6.3). Cooldown 3 turns, never on turn 1 |
+| 11 | Recall *(phase 2 only)* | eye + card | Uses your **most-played card this fight** against you: a Strike hits you for its damage, a Block card gives Mnemos its Block, a heal heals Mnemos for half, a status card applies its status to you |
+
+### 6.3 Kairos
+
+When Mnemos chooses Kairos it secretly commits to a prediction of your turn's **category** (attack, defend, heal or setup) and the matching counter. You see only the "?" eye.
+
+| Prediction | Counter (if correct) |
+|---|---|
+| attack | **Turnabout:** reflects 50% of the damage you dealt this turn (minimum 6) |
+| defend | **Shatter:** removes all your Block, then deals 8 |
+| heal | **Unmend:** deals 6 + twice the HP you healed this turn |
+| setup | **Unweave:** removes Mnemos's Exposed, Sapped and Staggered, **halves** its Venom, then deals 8 |
+
+- **The guess is sampled (v1.2):** confidence decides *whether* Mnemos gambles. The predicted category is then drawn from its beliefs: if it thinks "attack 70%, defend 20%, ...", it guesses attack about 70% of the time. A mostly-predictable player can still slip through.
+- **Shown to the player (v1.2):**
+  - **Certainty** is The Eye's glow, 0–3, showing how sure Mnemos is about your next move.
+  - **"Kairos possible next turn / not for N turns"** shows the cooldown.
+  - **"Eyes"** now only means the habit eyes Mnemos has opened (§7).
+- **Correct:** counter resolves, "PREDICTED" stamp, The Eye flares.
+- **Wrong:** Kairos misses completely; Mnemos is **Staggered** (takes +50% damage during your next turn).
+- **Confidence:** Mnemos tracks how sure it is. In CP1 (scripted) confidence = how often you played the predicted category in similar situations (§8). It only uses Kairos when confidence ≥ 0.55 **+ 0.10 per Kairos miss this fight** (it grows cautious after being fooled; the CP4 network must learn this on its own). From CP4, the network receives the Ghost's confidence as an input and must **learn** when to gamble.
+
+### 6.4 Phase change: "The Third Eye Opens" (below 50% HP, once per fight)
+
+- **Effect:** Mnemos removes its Exposed and Sapped (not Venom), gains 1 Might, unlocks **Recall**, and Kairos cooldown drops from 3 to 2.
+- **Visual:** body cracks with violet light, background tint shifts from slate to dark violet, a large central eye opens over 3 frames, all habit eyes snap open at once.
+- **Sound:** low drone swell, glass crack.
+
+### 6.4b Enrage (v1.2)
+
+From **turn 15** of a fight, Mnemos gains **+2 Might** at the start of each of its turns. Long fights become dangerous, so pure stalling never works. It also adds a late-fight swing.
+
+### 6.5 Scripted policy (CP1 only)
+
+Until the neural network replaces it in CP2, Mnemos picks intents by seeded weighted random with simple rules:
+
+1. If Kairos is ready, it is turn 3+, and confidence ≥ 0.55 → Kairos (predicting the most likely category).
+2. Otherwise weighted pick: attacks 55%, Ward/Guarded 20%, Gather 8%, debuffs 17% (Recall 15% in phase 2, taken evenly from the others).
+3. Never the same attack intent 3 times in a row; Gather at most once every 3 turns.
+4. **Habit counters:** each unlocked intel line (§7) shifts the weights in a defined way (e.g., "heals below 40%" raises Kairos-heal and Blight when you are low). This makes "It has come prepared" *true* even before the network exists.
+
+---
+
+## 7. Intel line library
+
+Intel lines are produced by `engine/habits.py`, which measures the player's logged decisions. A line unlocks only when its trigger is met **and** the minimum sample size is reached. Each unlocked "major habit" opens a new eye on Mnemos (max 8). `{card}` fills in from data.
+
+| # | Intel line | Exact trigger (measured) | Min sample | Scripted counter (CP1) |
+|---|---|---|---|---|
+| 1 | "Mnemos has noticed you heal below 40% HP. It has come prepared." | ≥70% of your turns below 40% HP include a heal card (v1.2: any heal card counts, not only majority-heal turns) | 5 such turns | Kairos-heal (Unmend) weight ×3 when you are below 40% |
+| 2 | "You raise your shield whenever it raises its blade." | ≥80% of turns facing an Attack intent ≥12 are `defend` turns | 6 | More Unravel/Blight on turns it would have attacked; Kairos-defend |
+| 3 | "You always strike first. Mnemos will be ready." | first card of the fight is a Strike in ≥80% of fights | 3 fights | Ward or Guarded Strike on turn 1 |
+| 4 | "Mnemos has memorized {card}." | {card} is played in ≥60% of your turns | 10 turns | Recall weight ×2; Kairos predicts {card}'s tag |
+| 5 | "You open every battle with {card}." | {card} played on turn 1 in ≥75% of fights | 3 fights | Turn-1 intent counters {card}'s tag |
+| 6 | "Its shield does not stop you. It notices." | ≥70% of turns facing a Ward intent are still `attack` turns | 5 | Ward → Guarded Strike / Kairos-attack (Turnabout) |
+| 7 | "You prepare before you strike. Mnemos watches the preparation." | a `setup` turn precedes ≥60% of your turns that play a 2+ cost Strike | 5 | Big attacks and Kairos-setup (Unweave) on setup turns |
+| 8 | "You wake your rituals at once. Mnemos strikes before they settle." | all Rituals played within turns 1–2 in ≥80% of fights | 3 fights | Crush on turn 1–2 |
+| 9 | "When the Eye asks, you hide." | ≥70% of Kairos turns are `defend` turns | 4 Kairos turns | Kairos-defend (Shatter) weight ×3 |
+| 10 | "You pounce on weakness." | ≥85% of turns while Mnemos is Exposed are `attack` turns | 5 | Ward when Exposed; Kairos-attack (Turnabout) |
+| 11 | "Wounded, you turn to stone." | after losing ≥15 HP in one Mnemos turn, ≥75% of next turns are `defend` | 4 | Debuff or Kairos-defend after a big hit |
+| 12 | "{cardA}, then {cardB}. Always." | {cardA} then {cardB} in the same turn in ≥60% of turns where both are available | 6 | Kairos predicts the pair's dominant tag |
+| 13 | "Cornered, you lash out." | ≥80% of turns below 30% HP are `attack` turns | 4 | Kairos-attack (Turnabout) when you are low |
+| 14 | "When it stumbles, you charge." | ≥80% of turns right after a Kairos miss are `attack` turns | 3 | Ward after its own Kairos miss |
+| 15 | "You move to a rhythm. Mnemos hears it." | your turn category is predicted by the category 2 turns earlier with ≥70% accuracy | 8 | Kairos uses the rhythm prediction (confidence bonus) |
+| 16 | "You leave power unspent." | ≥40% of turns end with 1+ unused energy | 8 | More Crush (you are holding back anyway) |
+| 17 | "You retreat to the Sanctum when wounded." | chose Sanctum every time HP was below 50% at a path choice | 3 choices | Blight and Drain earlier in fights (attrition) |
+| 18 | "You hold your deck close. Few new faces." | skipped ≥60% of drafts | 3 drafts | Kairos confidence bonus (your deck is familiar) |
+
+| 19 | "You only know how to strike." | ≥85% of all your turns are `attack` turns (added v1.2) | 10 | Kairos-attack (Turnabout) bias; Ward ×2 |
+
+**This turn counts as (v1.2):** while you play, the screen shows which category your turn will be recorded as. The Intel screen shows how Mnemos labelled your last 3 turns.
+
+**Display rule (v1.1):**
+- A line is **shown** only while its current rate meets its trigger, so it's always true when you read it.
+- Once a habit unlocks, its **eye** stays open until the rate drops below *half* the trigger. While between half and the full trigger, the line is "fading": the eye is still open but the line is hidden.
+- Mnemos only counters habits whose lines are currently shown.
+- The "opener" line (#5) measures the **first** card played on turn 1.
+
+### 7.1 Relearning lines
+
+Trigger: Mnemos's prediction accuracy over the last 2 fights drops **≥20 points** below its rolling average, **or** an unlocked habit's measured rate falls below half its trigger threshold.
+
+- "You have changed. Mnemos is relearning you." (accuracy drop)
+- "The pattern broke. Mnemos closes an eye." (one habit lost: that eye closes)
+- "You are not who you were. Mnemos studies you again." (2+ habits lost in one round)
+- "It does not know you anymore. Not yet." (accuracy below 40% after having been above 60%)
+
+---
+
+## 8. Mnemos's memory (CP1 scripted version, AI hooks)
+
+- **Decision log:** every player turn is logged with: game state, the **visible intent at that moment**, cards played (in order), energy spent, turn category, HP before/after. Every path choice is logged too (Draft / Forge / Sanctum / Relic / Skip). Synthetic runs go to `data/synthetic/`.
+- **CP1 predictor:** a frequency counter (not a neural network): "in situations like this (intent type, HP band), how often did the player do each category?" Its best guess and confidence drive Kairos. The Ghost network replaces this in CP3 behind the **same interface**: `predict(state) → (category, confidence)`.
+- **Trickster hooks** (defined interface, never hidden sabotage):
+  - `memory.scale_confidence(factor, turns=1)` ← Obscure (factor 0.5)
+  - `memory.forget_recent(n_turns)` ← Forget (3, or 5 upgraded)
+  - `memory.reveal_prediction()` ← Feint (shown to the player only)
+
+---
+
+## 9. Run structure
+
+1. **Class select** (Bastion / Hexweaver / Trickster) and **tier select** (0–3, only tiers you've beaten +1 unlocked).
+2. **8 rounds**, each a fight against Mnemos (full HP, scaled by round and tier). Your HP carries over.
+3. After each won fight (rounds 1–7):
+
+| After round | Choice |
+|---|---|
+| 1, 2, 4, 5, 7 | **Draft** / **Forge** / **Sanctum** (pick one) |
+| 3, 6 | **Relic** (pick 1 of 2, or skip), then rest: heal 15% of max HP |
+
+- **Draft:** 3 cards from your class + shared pool, weighted Common 60% / Uncommon 30% / Rare 10%. If you already have 6 cards you must replace one. **Skip** gives +5 max HP and your next draft shows 4 cards. Skipping also keeps your deck familiar to Mnemos, which is the trade-off.
+- **Forge:** upgrade one equipped card to Card+ (each card once).
+- **Sanctum:** heal 30% of max HP.
+4. Before each fight from round 2: **Study** ("Mnemos is studying you...") then **Intel** screen.
+5. Win round 8 → victory. Lose any fight → run over ("Mnemos remembers you.").
+
+### Difficulty tiers
+
+| Tier | Mnemos HP | Mnemos damage | Training budget (CP4) | Extra |
+|---|---|---|---|---|
+| 0 | ×1.0 | ×1.0 | 15 s | — |
+| 1 | ×1.15 | ×1.1 | 30 s | — |
+| 2 | ×1.30 | ×1.2 | 45 s | Sanctum heals 25% instead of 30% |
+| 3 | ×1.45 | ×1.3 | 60 s | Phase change at 60% HP instead of 50% |
+
+---
+
+## 10. Juice list
+
+| Moment | Look (320×180, palette only) | Sound |
+|---|---|---|
+| **Kairos lands** | Gold "PREDICTED" stamp slams in with a 1-frame white flash; 3 px screen shake; The Eye jumps to max glow; counter name types out | Deep "thoom" + glass chime |
+| **Kairos misses** | The Eye flickers and dims to level 0; Mnemos recoils 2 px; red "STAGGERED" text; 1-frame violet flash on the player | Whoosh, cracked-glass tick |
+| **New eye opens** | Screen dims (navy overlay); new eye opens over 3 frames at its anchor; intel line types out letter by letter | Single heartbeat, rising tone |
+| **Relearning** | Habit eye closes over 3 frames; "You have changed…" in pale lavender; The Eye drops 2 levels | Descending chime |
+| **Phase change** | Cracks of glow violet across the body, background slate → dark violet, central eye opens, all eyes snap open | Low drone swell |
+| **Big hit (≥15)** | Hit flash (full white, 2 frames), 2 px shake, large red damage number | Heavy impact |
+| **Fully blocked** | Blue "BLOCKED" pops, shield icon flashes | Metal clang |
+| **Venom tick** | Green numbers drip down 4 px | Soft hiss |
+| **Comeback win** (won after being below 30%) | Freeze 6 frames on the final hit, gold border flash, "UNBROKEN" stamp | Rising arpeggio |
+| **Close win** (<25% HP) | Pale-gold vignette pulse | Sustained chord |
+| **Run victory** | Mnemos's eyes close one by one; "Mnemos forgets… for now." | Quiet resolve |
+| **Run defeat** | All eyes open and stare; "Mnemos remembers you." | Single low bell |
+| **Card upgraded (Forge)** | Card frame flashes gold, "+" appears | Anvil ring |
+
+---
+
+## 11. Open questions for you
+
+1. **Rounds per run:** fixed at 8 for every tier? (Alternative: 7 at tier 0 up to 10 at tier 3.)
+2. **Kairos in CP1:** use the scripted frequency-counter Kairos now (so fun-testing includes the mind game), with the Ghost replacing it later?
+3. **Cooldown model:** is "CD1 = once per turn, Echo = repeatable in a turn" the rule you want?
+4. **Losing a fight ends the run**, and **HP carries over** between fights: both OK?
+5. **Empty turn counts as `defend`** for Kairos (stops "pass to dodge Kairos"): OK?
+6. **Skip reward:** +5 max HP and a 4-card next draft. Enough to make skipping real?
+7. **Phase change removes Mnemos's Exposed/Sapped** (but not Venom). This hurts the Hexweaver Unravel build a little; keep or drop?
+8. **Class names:** keep Bastion / Hexweaver / Trickster, or do you want memory-themed names (e.g., the Warden, the Hexweaver, the Masque)?
+9. **Starting loadout of 4 cards** (2 shared + 2 class), max 6: OK?
+10. **Recall** (Mnemos uses your most-played card against you): keep it as the phase-2 signature, or too confusing?

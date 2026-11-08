@@ -1,0 +1,14 @@
+{
+  "_comment": "Playable classes (design/GDD.md section 3). Passives are implemented in engine/combat.py by id.",
+  "classes": [
+    {"id": "bastion", "name": "The Bastion", "title": "the wall that remembers every blow", "hp": 76,
+     "passive": {"id": "bulwark", "name": "Bulwark", "text": "Keep 25% of your unused Block at the start of your turn."},
+     "starting_deck": ["flicker", "hold_fast", "rampart", "answer_in_kind", "shield_bash"]},
+    {"id": "hexweaver", "name": "The Hexweaver", "title": "patience, then ruin", "hp": 80,
+     "passive": {"id": "lingering_hex", "name": "Lingering Hex", "text": "Statuses you apply to Mnemos last 1 extra turn, and Venom you apply gets +1."},
+     "starting_deck": ["flicker", "hold_fast", "seep", "hex_bolt", "echoing_blow"]},
+    {"id": "trickster", "name": "The Trickster", "title": "be someone else every turn", "hp": 80,
+     "passive": {"id": "unreadable", "name": "Unreadable", "text": "When Kairos misses you, Staggered lasts 2 turns and you gain 1 Energy next turn."},
+     "starting_deck": ["flicker", "hold_fast", "quick_cut", "feint", "echoing_blow"]}
+  ]
+}

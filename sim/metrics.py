@@ -1,0 +1,144 @@
+"""Turns a list of run summaries into the metrics every report tracks."""
+from __future__ import annotations
+
+import itertools
+import random
+from collections import Counter, defaultdict
+
+from engine.content import cards, classes
+
+TARGETS = {
+    "close_game_rate": "0.30 to 0.35",     # reframed 2026-11-08 (was >= 0.40)
+    "comeback_rate": ">= 0.35",
+    "meaningful_choices": ">= 3",
+    "avg_fight_turns": "5 to 10",
+    "dominant_share": "<= 0.60",
+    "dead_card_pick_rate": ">= 0.05",
+}
+
+
+def _mean(xs):
+    xs = list(xs)
+    return sum(xs) / len(xs) if xs else None
+
+
+def _r(x, d=4):
+    return None if x is None else round(x, d)
+
+
+def aggregate(summaries: list[dict], crashes: int = 0, invariant_failures: int = 0, stalls: int = 0) -> dict:
+    runs = [s for s in summaries if s is not None]
+    fights = [f for s in runs for f in s["fights"]]
+    decided = [f for f in fights if f["result"] in ("win", "loss")]
+    wins = [s for s in runs if s["won"]]
+
+    # --- fun metrics -----------------------------------------------------
+    def winner_end(f):   # winner's HP% at the end
+        return f["player_hp_pct"] if f["result"] == "win" else f["mnemos_hp_pct"]
+
+    def winner_min(f):
+        return f["player_min_hp_pct"] if f["result"] == "win" else f["mnemos_min_hp_pct"]
+
+    close = _mean(winner_end(f) < 0.25 for f in decided)
+    comeback = _mean(winner_min(f) < 0.30 for f in decided)
+    meaningful = _mean(t["meaningful"] for s in runs for t in s["turns"])
+    turns = _mean(f["turns"] for f in fights)
+
+    # --- dominant strategies (in winning runs) ----------------------------
+    win_n = len(wins)
+    # Cards from the class's starting deck are always present, so they can't be a "strategy".
+    def starting(s):
+        return set(classes()[s["class"]].starting_deck)
+
+    card_in_wins = Counter(cid for s in wins for cid in set(c.rstrip("+") for c in s["final_deck"])
+                           if cid not in starting(s) and not cards()[cid].starter)
+    relic_in_wins = Counter(r for s in wins for r in set(s["relics"]))
+    path_counts = Counter(("skip" if p.get("skipped") else p["choice"]) for s in wins for p in s["paths"])
+    total_paths = sum(path_counts.values())
+    dominant = []
+    for cid, n in card_in_wins.items():
+        if win_n >= 20 and n / win_n > 0.6:
+            dominant.append({"kind": "card", "id": cid, "share": _r(n / win_n)})
+    for rid, n in relic_in_wins.items():
+        if win_n >= 20 and n / win_n > 0.6:
+            dominant.append({"kind": "relic", "id": rid, "share": _r(n / win_n)})
+    for ch, n in path_counts.items():
+        if total_paths >= 20 and n / total_paths > 0.6:
+            dominant.append({"kind": "path", "id": ch, "share": _r(n / total_paths)})
+
+    # --- card stats --------------------------------------------------------
+    offered, picked = Counter(), Counter()
+    for s in runs:
+        for d in s["drafts"]:
+            offered.update(d["offers"])
+            if d.get("picked"):
+                picked[d["picked"]] += 1
+    overall_wr = len(wins) / len(runs) if runs else 0.0
+    with_card = defaultdict(lambda: [0, 0])
+    for s in runs:
+        for cid in set(c.rstrip("+") for c in s["final_deck"]):
+            with_card[cid][0] += 1
+            with_card[cid][1] += s["won"]
+    dmg, plays = Counter(), Counter()
+    for f in fights:
+        dmg.update(f["damage_by_card"])
+        plays.update(f["plays_by_card"])
+    card_stats = {}
+    for cid in sorted(cards()):
+        n_with, w_with = with_card.get(cid, (0, 0))
+        card_stats[cid] = {
+            "offered": offered[cid], "picked": picked[cid],
+            "pick_rate": _r(picked[cid] / offered[cid]) if offered[cid] else None,
+            "runs_with": n_with,
+            "win_contribution": _r(w_with / n_with - overall_wr) if n_with >= 10 else None,
+            "plays": plays[cid], "damage_per_play": _r(dmg[cid] / plays[cid], 2) if plays[cid] else None,
+        }
+    dead = [cid for cid, c in card_stats.items()
+            if not cards()[cid].starter and c["offered"] >= 20 and (c["pick_rate"] or 0) < 0.05]
+
+    # --- run variety (mean pairwise Jaccard distance of winning decks) ----
+    decks = [frozenset(c.rstrip("+") for c in s["final_deck"]) for s in wins]
+    if len(decks) > 200:
+        decks = random.Random(0).sample(decks, 200)
+    pairs = list(itertools.combinations(decks, 2))
+    variety = _mean(1 - len(a & b) / len(a | b) for a, b in pairs) if pairs else None
+
+    # --- Kairos and prediction ----------------------------------------------
+    k_att = sum(f["kairos_attempts"] for f in fights)
+    k_hit = sum(f["kairos_hits"] for f in fights)
+    acc_by_round = defaultdict(list)
+    for f in fights:
+        if f["prediction_accuracy"] is not None:
+            acc_by_round[f["round"]].append(f["prediction_accuracy"])
+    win_by_round = defaultdict(list)
+    for f in fights:
+        win_by_round[f["round"]].append(f["result"] == "win")
+
+    return {
+        "runs": len(runs), "fights": len(fights),
+        "run_win_rate": _r(overall_wr),
+        "avg_rounds_cleared": _r(_mean(s["rounds_cleared"] for s in runs), 2),
+        "fight_win_rate": _r(_mean(f["result"] == "win" for f in fights)),
+        "timeouts": sum(f["result"] == "timeout" for f in fights),
+        "crashes": crashes, "invariant_failures": invariant_failures, "stalls": stalls,
+        "fun": {
+            "close_game_rate": _r(close),
+            "comeback_rate": _r(comeback),
+            "meaningful_choices": _r(meaningful, 2),
+            "avg_fight_turns": _r(turns, 2),
+            "run_variety": _r(variety),
+            "dominant_strategies": dominant,
+            "dead_cards": dead,
+        },
+        "kairos": {"attempts": k_att, "hits": k_hit, "success_rate": _r(k_hit / k_att) if k_att else None},
+        "prediction_accuracy_by_round": {r: _r(_mean(v)) for r, v in sorted(acc_by_round.items())},
+        "player_win_rate_by_round": {r: _r(_mean(v)) for r, v in sorted(win_by_round.items())},
+        "avg_eyes_at_end": _r(_mean(s["eyes"] for s in runs), 2),
+        "intel_line_frequency": dict(Counter(i for s in runs for i in s["intel_lines"]).most_common()),
+        "path_choice_share": {k: _r(v / sum(Counter(("skip" if p.get("skipped") else p["choice"])
+                                                         for s in runs for p in s["paths"]).values()))
+                              for k, v in Counter(("skip" if p.get("skipped") else p["choice"])
+                                                  for s in runs for p in s["paths"]).items()},
+        "relic_pick_counts": dict(Counter(r for s in runs for r in s["relics"])),
+        "cards": card_stats,
+    }

@@ -1,0 +1,24 @@
+# Learned Behavior - Python dependencies
+# Install inside the virtual environment (see README.md "Setup").
+# PyTorch is installed from the CPU-only index (no GPU needed) - see README.
+
+# Core math
+numpy>=2.1
+
+# Neural networks (the Ghost player model, and PPO under the hood)
+torch>=2.9
+
+# Reinforcement learning
+gymnasium>=1.1          # standard "environment" interface the boss trains in
+stable-baselines3>=2.6  # PPO implementation
+sb3-contrib>=2.6        # MaskablePPO (PPO that never picks illegal moves)
+
+# Analysis and plots
+pandas>=2.2
+matplotlib>=3.9
+
+# Testing
+pytest>=8.3
+
+# UI (only needed from Checkpoint 5 onward)
+pygame-ce>=2.5          # community edition of Pygame; still imported as `import pygame`

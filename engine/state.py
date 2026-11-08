@@ -1,0 +1,84 @@
+"""Plain data objects that hold the game state. No rules live here (those are in combat.py / run.py)."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from engine.content import CardDef, CardStats, cards
+
+
+class Combatant:
+    """Anything with HP, Block and statuses (the player or Mnemos)."""
+
+    def __init__(self, name: str, max_hp: int, hp: int | None = None):
+        self.name = name
+        self.max_hp = max_hp
+        self.hp = max_hp if hp is None else hp
+        self.block = 0
+        self.statuses: dict[str, int] = {}
+        self.fresh: set[str] = set()   # statuses applied this turn by Mnemos (see statuses.py)
+        self.was_hit = False           # hit by an attack this turn (Exposed counts down)
+        self.attacked = False          # made an attack this turn (Sapped counts down)
+
+    @property
+    def hp_pct(self) -> float:
+        return self.hp / self.max_hp if self.max_hp else 0.0
+
+    @property
+    def alive(self) -> bool:
+        return self.hp > 0
+
+
+@dataclass
+class OwnedCard:
+    """A card in the player's run deck (persists between fights)."""
+    card_id: str
+    upgraded: bool = False
+
+    @property
+    def card(self) -> CardDef:
+        return cards()[self.card_id]
+
+    @property
+    def stats(self) -> CardStats:
+        return self.card.stats(self.upgraded)
+
+
+@dataclass
+class Slot:
+    """An equipped card during a fight, with its fight-only state."""
+    owned: OwnedCard
+    cooldown_left: int = 0      # 0 = ready
+    used_up: bool = False       # Consume cards after use, Rituals after their one play
+    plays: int = 0              # times played this fight
+
+    @property
+    def card(self) -> CardDef:
+        return self.owned.card
+
+    @property
+    def stats(self) -> CardStats:
+        return self.owned.stats
+
+
+class PlayerFighter(Combatant):
+    """The player inside one fight."""
+
+    def __init__(self, class_id: str, max_hp: int, hp: int, deck: list[OwnedCard], relics: tuple = ()):
+        super().__init__("Player", max_hp, hp)
+        self.class_id = class_id
+        self.slots = [Slot(owned=c) for c in deck]
+        self.relics = set(relics)
+        self.energy = 0
+        self.bonus_energy_next = 0        # extra energy promised for next turn
+        self.rituals: dict[str, int] = {}  # active Ritual effects -> value
+        self.hp_lost_last_enemy_turn = 0  # for Reprisal
+        self.veil_used = False            # Mourning Veil (once per fight)
+
+
+class Mnemos(Combatant):
+    def __init__(self, max_hp: int):
+        super().__init__("Mnemos", max_hp)
+        self.intent: dict | None = None
+        self.phase = 1
+        self.last_kairos_turn = -99
+        self.intent_history: list[str] = []
