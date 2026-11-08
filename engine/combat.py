@@ -66,6 +66,7 @@ class Fight:
         self.damage_by_card: dict[str, int] = {}
         self.turn_rec: dict = {}
         self._rec_open = False                     # True while the current player turn is unrecorded
+        self.awaiting_intent = False               # True when policy is None and Mnemos must decide
         self.eye_confidence = 0.0                  # Mnemos's prediction confidence this turn
         self.prepared_habits: list[str] = []       # intel lines (text) that shaped this turn's intent
         self._hp_lost_this_enemy_turn = 0
@@ -93,7 +94,7 @@ class Fight:
         self._begin_player_turn()
 
     def legal_actions(self) -> list[dict]:
-        if self.over:
+        if self.over or self.awaiting_intent:
             return []
         acts = [{"type": "play", "slot": i} for i in range(len(self.player.slots)) if self.can_play(i)]
         acts.append({"type": "end_turn"})
@@ -162,7 +163,18 @@ class Fight:
         # 5. Mnemos commits to its intent BEFORE the player acts
         self.kairos_revealed = False
         self.prepared_habits = []                  # filled by the policy when a shown habit shapes its choice
-        m.intent = self.policy.choose_intent(self)
+        if self.policy is None:
+            # External control (the Gymnasium env): pause here. The env reads the observation,
+            # its agent picks an intent, and calls commit_intent() to continue.
+            self.awaiting_intent = True
+            return
+        self.commit_intent(self.policy.choose_intent(self))
+
+    def commit_intent(self, intent: dict) -> None:
+        """Lock in Mnemos's intent for this turn and open the player's decision record."""
+        p, m = self.player, self.mnemos
+        self.awaiting_intent = False
+        m.intent = intent
         m.intent_history.append(m.intent["kind"])
         if self.prepared_habits:                   # G4: "It has come prepared" is shown, never hidden
             self._event("prepared", habits=list(self.prepared_habits))

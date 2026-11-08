@@ -172,6 +172,7 @@ data/human/      real human playtester data ONLY.
 Mnemos uses a **scripted** policy. Work in order, stopping for approval at each STOP:
 - **Phase A** Setup — repo structure, CLAUDE.md, environment. ✅ done 2026-11-07
 - **Phase B** `design/GDD.md` ✅ approved 2026-11-07 (all open questions answered with defaults). **The GDD is the source of truth for card/boss numbers and rules.**
+- **Phase E** ✅ done 2026-11-08: `ai/gym_env.py` (MnemosEnv: 223-number observation, 11 masked intent actions, ±1 reward, one fight per episode; MaskablePPO-compatible, no training yet), `ai/features.py`, `design/AI_DECISIONS.md` (10 decisions to confirm before CP2), Challenge 01 (`learning/challenges/challenge_01_reward.py`, student's, do not overwrite). **Next: CP2, train the base Mnemos.**
 - **Phases C + D** ✅ done 2026-11-08: engine, 3 classes, run loop, harness, 7 bots, 6 subagents, 3 fun rounds (design/FUN_REPORT.md). **Tagged v0.1**; `reports/baseline.json` saved. GDD is v1.2.
 - *(original plan, kept for reference)* **Phase C** headless engine (Bastion + shared pool first, then Hexweaver, then Trickster; statuses one at a time), scripted Mnemos, full run loop, full pytest coverage, play_cli.py, run.py, six bots.
 - **Phase D** create subagents; ≥1,000 games per bot per class per tier; class win rates within 10 points; ≥4 personas; `design/FUN_REPORT.md` with top 5 fun problems. **STOP for approval**; up to 3 rounds; tag v0.1 + baseline.json.

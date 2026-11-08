@@ -4,6 +4,18 @@ Dated summaries of every test cycle: version, what changed, results, open issues
 
 ---
 
+## 2026-11-08 — v0.1 + Phase E (Gymnasium environment skeleton, not yet committed)
+- **Changed:**
+  - The engine can now pause at Mnemos's decision point (`policy=None`, then `commit_intent()`).
+  - `ai/features.py` describes cards by features.
+  - `ai/gym_env.py`: `MnemosEnv` with a 223-number observation, 11 actions, action masking, ±1 reward and optional shaping.
+  - New docs and exercises: `design/AI_DECISIONS.md`, `learning/NOTES.md` (8 concepts), and Challenge 01.
+- **pytest:** 821 passed, 6 skipped (Challenge 01, waiting for the student).
+  - The Gymnasium `check_env` passes.
+  - 30 masked random episodes all end, and masks are never violated.
+  - Same seed gives the same episode.
+  - MaskablePPO builds and predicts with masks. No training was done.
+
 ## 2026-11-08 — **v0.1** (CP1 text prototype, tagged)
 - **Changed:** the honesty fixes, all display-only:
   - G1: the enrage Might is included in the shown intent damage and labelled "Enraged".
