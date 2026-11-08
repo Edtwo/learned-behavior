@@ -1,0 +1,153 @@
+{
+ "config": {
+  "games": 100,
+  "boss_tier": "0,1",
+  "cls": "all",
+  "opponent": "all",
+  "seed": 5000,
+  "model": "models/mnemos_cp2.zip",
+  "workers": 3,
+  "out": "reports/",
+  "synthetic": true,
+  "note": "Same seeds for both bosses. Frozen = no learning during play."
+ },
+ "by_bot": {
+  "random": {
+   "scripted": {
+    "mnemos_fight_win_rate": 0.3407,
+    "avg_rounds_cleared_by_player": 1.935,
+    "kairos_success_rate": 0.4911,
+    "kairos_per_fight": 1.501
+   },
+   "neural": {
+    "mnemos_fight_win_rate": 0.7812,
+    "avg_rounds_cleared_by_player": 0.28,
+    "kairos_success_rate": 0.5636,
+    "kairos_per_fight": 0.072
+   },
+   "delta_mnemos_fight_win_rate": 0.4405
+  },
+  "greedy": {
+   "scripted": {
+    "mnemos_fight_win_rate": 0.1693,
+    "avg_rounds_cleared_by_player": 4.17,
+    "kairos_success_rate": 0.884,
+    "kairos_per_fight": 1.268
+   },
+   "neural": {
+    "mnemos_fight_win_rate": 0.2962,
+    "avg_rounds_cleared_by_player": 2.198,
+    "kairos_success_rate": null,
+    "kairos_per_fight": 0.0
+   },
+   "delta_mnemos_fight_win_rate": 0.1269
+  },
+  "turtle": {
+   "scripted": {
+    "mnemos_fight_win_rate": 0.1221,
+    "avg_rounds_cleared_by_player": 4.315,
+    "kairos_success_rate": 0.708,
+    "kairos_per_fight": 3.015
+   },
+   "neural": {
+    "mnemos_fight_win_rate": 1.0,
+    "avg_rounds_cleared_by_player": 0.0,
+    "kairos_success_rate": 1.0,
+    "kairos_per_fight": 0.333
+   },
+   "delta_mnemos_fight_win_rate": 0.8779
+  },
+  "healer": {
+   "scripted": {
+    "mnemos_fight_win_rate": 0.0722,
+    "avg_rounds_cleared_by_player": 6.343,
+    "kairos_success_rate": 0.8504,
+    "kairos_per_fight": 1.718
+   },
+   "neural": {
+    "mnemos_fight_win_rate": 0.2815,
+    "avg_rounds_cleared_by_player": 2.37,
+    "kairos_success_rate": null,
+    "kairos_per_fight": 0.0
+   },
+   "delta_mnemos_fight_win_rate": 0.2093
+  },
+  "combo": {
+   "scripted": {
+    "mnemos_fight_win_rate": 0.0859,
+    "avg_rounds_cleared_by_player": 6.157,
+    "kairos_success_rate": 0.8778,
+    "kairos_per_fight": 1.286
+   },
+   "neural": {
+    "mnemos_fight_win_rate": 0.2551,
+    "avg_rounds_cleared_by_player": 2.725,
+    "kairos_success_rate": null,
+    "kairos_per_fight": 0.0
+   },
+   "delta_mnemos_fight_win_rate": 0.1692
+  },
+  "adaptive": {
+   "scripted": {
+    "mnemos_fight_win_rate": 0.1326,
+    "avg_rounds_cleared_by_player": 4.773,
+    "kairos_success_rate": 0.7759,
+    "kairos_per_fight": 1.616
+   },
+   "neural": {
+    "mnemos_fight_win_rate": 0.3487,
+    "avg_rounds_cleared_by_player": 1.808,
+    "kairos_success_rate": null,
+    "kairos_per_fight": 0.0
+   },
+   "delta_mnemos_fight_win_rate": 0.2161
+  },
+  "noisy": {
+   "scripted": {
+    "mnemos_fight_win_rate": 0.0904,
+    "avg_rounds_cleared_by_player": 5.853,
+    "kairos_success_rate": 0.681,
+    "kairos_per_fight": 1.927
+   },
+   "neural": {
+    "mnemos_fight_win_rate": 0.5076,
+    "avg_rounds_cleared_by_player": 0.97,
+    "kairos_success_rate": null,
+    "kairos_per_fight": 0.0
+   },
+   "delta_mnemos_fight_win_rate": 0.4172
+  }
+ },
+ "overall": {
+  "scripted": {
+   "run_win_rate": 0.3095,
+   "fight_win_rate": 0.8741,
+   "avg_rounds_cleared": 4.79
+  },
+  "neural": {
+   "run_win_rate": 0.035,
+   "fight_win_rate": 0.6051,
+   "avg_rounds_cleared": 1.48
+  },
+  "scripted_fun": {
+   "close_game_rate": 0.2677,
+   "comeback_rate": 0.3441,
+   "meaningful_choices": 5.23,
+   "avg_fight_turns": 6.62,
+   "run_variety": 0.6811,
+   "dominant_strategies": [],
+   "dead_cards": []
+  },
+  "neural_fun": {
+   "close_game_rate": 0.4079,
+   "comeback_rate": 0.4899,
+   "meaningful_choices": 5.2,
+   "avg_fight_turns": 6.68,
+   "run_variety": 0.5119,
+   "dominant_strategies": [],
+   "dead_cards": []
+  },
+  "neural_crashes": 0,
+  "neural_invariant_failures": 0
+ }
+}

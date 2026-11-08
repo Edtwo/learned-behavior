@@ -220,6 +220,9 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--json", action="store_true", help="machine-readable mode for agents")
     ap.add_argument("--log-dir", default="data/synthetic")
+    ap.add_argument("--boss", choices=("scripted", "neural"), default="scripted",
+                    help="Mnemos policy: scripted CP1 rules (default) or the trained network")
+    ap.add_argument("--model", default=None, help="model file for --boss neural (default models/mnemos_cp2.zip)")
     args = ap.parse_args(argv)
 
     seed = args.seed if args.seed is not None else int(time.time()) % 100_000
@@ -236,7 +239,8 @@ def main(argv=None):
                 cls = names[int(pick)]
     cls = cls or "bastion"
 
-    run = Run(cls, tier=args.tier, seed=seed)
+    from sim.run import policy_factory
+    run = Run(cls, tier=args.tier, seed=seed, policy_factory=policy_factory(args.boss, args.model))
     if not args.json:
         cd = classes()[cls]
         print(f"\nYou are {cd.name}, {cd.title}. Seed {seed}. Mnemos, the One Who Remembers, awaits.")
@@ -274,7 +278,8 @@ def main(argv=None):
     log_dir = Path(args.log_dir)
     log_dir.mkdir(parents=True, exist_ok=True)
     path = log_dir / f"cli_{cls}_t{args.tier}_s{seed}_{int(time.time())}.json"
-    full = {"summary": summary, "turn_log": run.turn_log, "path_log": run.path_log, "synthetic": True}
+    full = {"summary": summary, "turn_log": run.turn_log, "path_log": run.path_log, "synthetic": True,
+            "boss": args.boss}
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(full, fh)
     if args.json:

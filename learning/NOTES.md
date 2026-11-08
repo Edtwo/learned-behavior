@@ -13,6 +13,18 @@ Each entry: the concept, a plain-words explanation using *Learned Behavior* as t
 | 6 | Episode | 2026-11-08 (Phase E) | `ai/gym_env.py` (`reset`) |
 | 7 | Action masking | 2026-11-08 (Phase E) | `ai/gym_env.py` (`action_masks`) |
 | 8 | Features (vs IDs) | 2026-11-08 (Phase E) | `ai/features.py` (`card_features`) |
+| 9 | Neural network | 2026-11-08 (CP2) | `ai/train_boss.py` (`"MlpPolicy"`), `ai/mnemos_policy.py` |
+| 10 | Weights | 2026-11-08 (CP2) | inside `models/mnemos_cp2.zip` |
+| 11 | Loss | 2026-11-08 (CP2) | sb3-contrib `MaskablePPO.train()` (called by `ai/train_boss.py`) |
+| 12 | Gradient descent | 2026-11-08 (CP2) | `learning_rate` in `ai/train_boss.py` |
+| 13 | Backpropagation | 2026-11-08 (CP2) | PyTorch `loss.backward()` inside MaskablePPO |
+| 14 | PPO (and MaskablePPO) | 2026-11-08 (CP2) | `ai/train_boss.py` (`train`) |
+| 15 | Value function | 2026-11-08 (CP2) | the "critic" half of `MlpPolicy` |
+| 16 | Advantage | 2026-11-08 (CP2) | MaskablePPO rollout buffer (`gamma`, `gae_lambda`) |
+| 17 | Entropy | 2026-11-08 (CP2) | `ent_coef` in `ai/train_boss.py`; Challenge 02 |
+| 18 | Learning curve | 2026-11-08 (CP2) | `reports/training/*_eval.csv`, `ai/plot_training.py`, `reports/plots/` |
+| 19 | Overfitting (and evaluation on unseen fights) | 2026-11-08 (CP2) | `ai/evaluate_boss.py` (`eval_seed`, deterministic eval) |
+| 20 | Vectorized environments | 2026-11-08 (CP2) | `ai/train_boss.py` (`n_envs`, `SubprocVecEnv`) |
 
 ---
 
@@ -72,6 +84,88 @@ A network can't read "Sharp Recall"; it needs numbers. One lazy option is an **I
 
 **In the code:** `ai/features.py` (`card_features`, `slot_features`).
 
+## 9. Neural network
+
+A **neural network** is a function built from layers of simple maths: multiply the inputs by numbers, add them up, squash the result, and repeat. Mnemos's network takes the 223-number observation in, passes it through two hidden layers of 64 "neurons" each, and outputs 11 scores, one per intent. Each neuron is a tiny weighted vote: one might learn to fire when "player HP is low and they hold a heal card". The layers let the network combine simple patterns into more complex ones. Nobody writes those patterns by hand. They appear during training. It's the same "policy" idea as `ScriptedPolicy`, but the if-statements are replaced by about 20,000 adjustable numbers. Our network is deliberately small (sb3's default 2×64 MLP, "multi-layer perceptron") so it trains on a laptop CPU in minutes.
+
+**In the code:** `ai/train_boss.py` builds it with `MaskablePPO("MlpPolicy", ...)`. `ai/mnemos_policy.py` (`NeuralPolicy`) runs it during play.
+
+## 10. Weights
+
+The **weights** are those adjustable numbers inside the network: every connection between two neurons has one. At the start they're random, which is why the untrained Mnemos plays like a coin-flipper (it won 60% vs the Random bot at timestep 0, roughly what random intents get). Training changes only the weights, never the code. So "Mnemos learned to Blight the turtle" really means "a few thousand weights shifted so the Blight score goes up when the observation looks turtle-ish". When we save a model (`models/mnemos_cp2.zip`), we're saving the weights. That's why the file is only ~0.5 MB, and why `NeuralPolicy` can load it and play without retraining.
+
+**In the code:** saved by `model.save(...)` in `ai/train_boss.py` and loaded by `load_model` in `ai/mnemos_policy.py`.
+
+## 11. Loss
+
+A **loss** is a single number that says how wrong the network currently is. Training means "make the loss smaller". In PPO the loss has three parts:
+- **Policy loss**: make intents that turned out better than expected more likely.
+- **Value loss**: make the critic's win/lose guesses closer to what really happened.
+- **Entropy bonus**: don't become 100% certain too early.
+
+For Mnemos, a big policy loss on a batch means "you chose Ward a lot in fights you went on to lose, and the critic didn't see it coming". Note that the loss is not the score: reward is what we want more of, loss is the maths that gets us there.
+
+**In the code:** computed inside sb3-contrib's `MaskablePPO.train()`, which `model.learn()` in `ai/train_boss.py` calls once per rollout.
+
+## 12. Gradient descent
+
+**Gradient descent** is how the weights get changed. For each weight, work out "if I nudge this weight up a tiny bit, does the loss go up or down?". That slope is the **gradient**. Then move every weight a small step downhill. The size of the step is the **learning rate** (we use 0.0003). Too big and Mnemos overshoots: it might go from "never Blight" to "always Blight" in one update. Too small and training takes forever. Imagine walking down a foggy hill by always stepping in the steepest downhill direction you can feel under your feet. Each PPO update does this for 10 passes ("epochs") over the latest 2,048 decisions, in mini-batches of 256.
+
+**In the code:** `learning_rate`, `n_epochs` and `batch_size` in `ai/train_boss.py` (`train`). PyTorch's Adam optimizer does the stepping.
+
+## 13. Backpropagation
+
+To do gradient descent you need the gradient for *every* weight, about 20,000 of them. Testing each one separately would be far too slow. **Backpropagation** is the trick that gets them all at once. It starts from the loss at the output and works **backwards** layer by layer, using the chain rule from calculus: "how much did this weight affect the next layer, and how much did that affect the loss?". It's like tracing blame backwards: Mnemos lost, the Ward score was too high, which neuron pushed Ward up, and which input weights made that neuron fire. PyTorch does it automatically with one call, `loss.backward()`. We never write it ourselves, but it's what makes training networks practical.
+
+**In the code:** inside MaskablePPO (PyTorch autograd); triggered every update by `model.learn()` in `ai/train_boss.py`.
+
+## 14. PPO (Proximal Policy Optimization) and MaskablePPO
+
+**PPO** is the reinforcement-learning recipe we use. It repeats one loop:
+1. Play: 4 games × 512 decisions with the current network.
+2. Score: work out how much better or worse each decision went than expected (the advantage).
+3. Update: change the weights so good decisions become more likely.
+
+The "**proximal**" part means each update is **clipped**: a decision's probability can't change by more than about 20% per update. So one lucky fight where Crush happened to win can't suddenly turn Mnemos into a Crush-spammer. That safety makes PPO stable and popular. **MaskablePPO** (from sb3-contrib) is PPO plus action masking: illegal intents get probability 0 *before* sampling and during the update. For Mnemos, that means it never wastes practice on Recall in phase 1.
+
+**In the code:** `ai/train_boss.py` (`train`): `MaskablePPO("MlpPolicy", venv, ...)` then `model.learn(...)`.
+
+## 15. Value function (the critic)
+
+The network actually has two "heads". The **actor** picks intents. The **critic**, or **value function**, predicts "from this situation, how much reward will I end up with?", which here means roughly "how likely is Mnemos to win from here?" (−1 to +1). Example: turn 2, player at full HP with a strong Hexweaver deck, Mnemos at 40%. The critic might say −0.6, "I'm probably losing this". The critic never chooses anything. Its job is to give the actor a fair baseline, so that a win in an easy fight counts for less than a win in a hard one. That's what makes the next idea, advantage, possible.
+
+**In the code:** part of `MlpPolicy`; trained by the value loss inside MaskablePPO. Training stats in `reports/training/mnemos_cp2_train.csv`.
+
+## 16. Advantage
+
+The **advantage** of a decision is "how much better did this turn out than the critic expected?". If the critic said −0.6 (probably losing), Mnemos chose Blight, and Mnemos then *won*, the advantage is big and positive, so Blight in that situation gets more likely. If the critic said +0.8 (easy win) and Mnemos won, the advantage is small: winning was expected, so the choice gets little credit. This solves the **credit-assignment** problem from sparse rewards. The +1 arrives only at the end of a ~8-turn fight, and the advantage spreads it fairly over the decisions that actually mattered. PPO uses a smoothed version called GAE, with settings `gamma=0.99` and `gae_lambda=0.95` (the sb3 defaults).
+
+**In the code:** computed in MaskablePPO's rollout buffer before each update (`ai/train_boss.py` keeps the default `gamma`/`gae_lambda`).
+
+## 17. Entropy
+
+**Entropy** measures how spread out the policy's choices are. It's 0 when Mnemos always picks the same intent, and highest when all legal intents are equally likely. Early in training, high entropy is good: Mnemos needs to *try* Ward, Gather and Unravel to find out whether they work (**exploration**). If entropy collapses too early, Mnemos might lock into "always Crush" without ever discovering that Blight beats turtles. So PPO adds a small **entropy bonus** to the loss (`ent_coef=0.01`), a gentle "stay curious" push. As training goes on, entropy naturally drops: Mnemos becomes confident about what works. Challenge 02 has you compute entropy yourself.
+
+**In the code:** `ent_coef` in `ai/train_boss.py`; `learning/challenges/challenge_02_masked_policy.py` (`entropy`).
+
+## 18. Learning curve
+
+A **learning curve** is a graph of performance (y) against practice (x, timesteps). Ours plots Mnemos's win rate against each bot at every 50,000 training decisions. It is measured on the **same fixed set of 200 unseen fights** each time, so the points are comparable. A healthy curve climbs fast at first (the easy lessons: "Ward and Gather alone don't win fights"), then flattens (the hard lessons). A curve that drops after rising can mean instability (learning rate too high) or overfitting. Separately we plot **episode reward** during training. It's noisier, because it includes the exploration dice, but it is the number PPO is actually maximizing. These graphs are your CP2 slide evidence.
+
+**In the code:** `ai/train_boss.py` (`EvalLogger`) writes `reports/training/mnemos_cp2_eval.csv` and `_train.csv`. `ai/plot_training.py` draws `reports/plots/mnemos_cp2_*.png`.
+
+## 19. Overfitting (and why we evaluate on unseen fights)
+
+**Overfitting** is when a network memorizes its practice material instead of learning the general skill, like a student who memorized last year's test answers. For Mnemos, it would mean winning the exact fights it trained on but not new decks, classes or bots. Two things protect us. First, every training episode is a freshly randomized fight, so there's little to memorize. Second, evaluation uses seeds (1,000,000+ during training, 10,000+ in `evaluate_boss.py`) that training never touched, and plays **deterministically** (always the top intent, no dice). A third, harder check is **full runs** in `sim.run --boss neural`: 8 rounds, memory carried across fights and later rounds than in training. If the network had overfit to single fights, that's where it would show.
+
+**In the code:** `ai/evaluate_boss.py` (`run_episode(..., deterministic=True)`, `--seed`); `ai/compare_bosses.py`.
+
+## 20. Vectorized environments
+
+Training needs hundreds of thousands of fights. A **vectorized environment** runs several copies of the game side by side: 4 here, one per CPU core. The network chooses intents for all 4 at once, which is faster than doing them one by one. Each copy gets its own seed (seed, seed+1, ...), so the whole run is still reproducible: same command, same model. On this machine that's about 1,300 Mnemos decisions per second, including the evaluation pauses.
+
+**In the code:** `ai/train_boss.py` (`make_vec_env(..., n_envs, seed, vec_env_cls=SubprocVecEnv)`).
+
 ---
 
 ## Session log
@@ -87,3 +181,11 @@ A network can't read "Sharp Recall"; it needs numbers. One lazy option is an **I
 - Built the Gymnasium environment skeleton (`ai/gym_env.py`); no training yet.
 - Concepts: **observation, action, reward (and reward hacking), episode, action masking, features vs IDs**.
 - Your-turn challenge 01 offered: `learning/challenges/challenge_01_reward.py`.
+
+### 2026-11-08 — Checkpoint 2: training the base Mnemos
+- Trained Mnemos with **MaskablePPO** for 3,000,000 decisions (~40 min on 4 CPU cores): `python -m ai.train_boss --timesteps 3000000 --seed 0 --name mnemos_cp2`.
+- **Result:** Mnemos wins **91.3%** of 2,400 never-seen fights vs the Random bot (CP2 target: 90%). It crossed 90% after only ~150,000 decisions. The rest of training mostly improved the harder bots (Turtle 41% → 90%).
+- Untrained (random weights) it won 60% vs Random. Scripted CP1 Mnemos wins 45% on the same fights.
+- What it learned (measured, not guessed): Blight is its favourite intent (~35%), then Crush, Ward, Barrage and Unravel. It almost never uses Kairos, because with fresh memory each fight the gamble rarely pays (see `design/AI_DECISIONS.md` P1).
+- Concepts: **neural network, weights, loss, gradient descent, backpropagation, PPO/MaskablePPO, value function, advantage, entropy, learning curve, overfitting, vectorized environments**.
+- Your-turn challenge 02 offered: `learning/challenges/challenge_02_masked_policy.py` (masked softmax + entropy).
