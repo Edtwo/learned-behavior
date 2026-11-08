@@ -1,0 +1,188 @@
+# CLAUDE.md — Learned Behavior
+
+This file is the project memory. Read it fully at the start of every session.
+
+## 1. Who and why
+
+- The developer is a **high school student** building this as their **Independent Study Project (ISP)**.
+- Main goal: **actually learn how neural networks and reinforcement learning work**, not just get working code.
+- Claude acts as a **coding mentor** while building. The ISP rubric includes "Neural network understanding", so learning evidence matters as much as the code.
+- Platform: Windows 11, VS Code, Python 3.14 in `.venv` (repo lives at `C:\dev\learned-behavior`, deliberately outside OneDrive).
+
+## 2. Learn-as-you-go rules (always follow)
+
+1. **First use of any AI concept** (neural network, loss, backpropagation, gradient descent, policy, reward, observation, action, PPO, action masking, behavior cloning, overfitting, ...): stop and explain it in plain language, using THIS game as the example, in **5–10 sentences max**.
+2. **Keep `learning/NOTES.md` updated every session**: each concept learned, a one-paragraph plain-words explanation, and where it appears in the code (file paths). This is rubric evidence.
+3. **About once per major AI feature**, offer an optional **"your turn" challenge**: a small piece of AI code for the student to write/modify, with a pytest test that says if it's right. Challenges live in `learning/challenges/`.
+4. **Never overwrite code the student wrote for a "your turn" challenge without asking first.**
+5. Keep code readable and well commented. **Ask before big design decisions.**
+
+## 3. Project summary
+
+**Learned Behavior** is a turn-based roguelike card game. The boss, **Mnemos, "the One Who Remembers"**, is a neural network that learns each player's habits between rounds and counters them.
+
+### Core loop (7–10 rounds per run)
+1. **Fight**: player battles Mnemos with up to 6 equipped cards.
+2. **Study**: Mnemos trains against a model of the player ("Mnemos is studying you...").
+3. **Intel**: pre-fight screen shows what it learned, e.g. "Mnemos has noticed you heal below 40% HP. It has come prepared." **Every intel line MUST be generated from measured data, never hardcoded.**
+4. **Path choice**: Draft, Forge, or Sanctum (every 3rd round: Relic).
+5. **Rematch.**
+
+### Kairos (signature move)
+Mnemos predicts the player's next move and commits to a counter. Correct prediction = big hit. Wrong = Kairos misses and Mnemos is **Staggered** (takes extra damage next turn). The boss network receives the Ghost's confidence as an input and must **learn when to gamble** on Kairos.
+
+### Visible learning
+- "The Eye" UI glows with prediction confidence (4 brightness steps).
+- "PREDICTED" stamp when it reads you correctly.
+- Mnemos gains a new eye sprite per major habit learned (max 8 extra eyes).
+- "You have changed. Mnemos is relearning you." when prediction accuracy drops.
+
+## 4. Game rules (spec — engine must match this exactly)
+
+Inspired by Slay the Spire **mechanics**; all names, cards and art are **original**.
+
+- **Intent system**: at the start of each player turn, Mnemos chooses its action and shows an intent (Attack N, Defend, Buff, Debuff). It resolves **after** the player's turn. Mnemos commits BEFORE the player acts, so the only way to counter is to predict.
+- **Kairos intent**: a glowing eye with "?" instead of a number. Player knows a counter is coming, not which.
+- **Energy**: 3 per turn. Cards cost 0–3. Unspent energy is lost.
+- **Block**: absorbs damage; resets at the start of the owner's next turn.
+- **Status effects** (keep the set small):
+  - Exposed: takes 50% more damage (2 turns)
+  - Sapped: deals 25% less damage (2 turns)
+  - Might: +X damage on attacks (permanent this fight)
+  - Venom: lose X HP at turn start, then X decreases by 1
+- **Card types**: Strike (attack), Technique (skill), Ritual (power: permanent for the fight, played once).
+- **Keywords**: Consume (removed for rest of fight after use), Echo (cooldown-free but costs more).
+- **Rarity**: Common, Uncommon, Rare. Drafts show 3 cards weighted by rarity + Skip (Skip must be a real strategic choice).
+- **Upgrades**: each card has one upgraded version (Card+).
+- **Between-round path**: Draft (new card) / Forge (upgrade one card) / Sanctum (heal 30% max HP). Every 3rd round a Relic is offered instead (~5 relics, passive).
+- **NO random draw pile**: all equipped cards (max 6) are available every turn, limited by energy and cooldowns. Reason: random draws would add noise to the Ghost's training data (can't tell "skipped a card" from "didn't have it").
+- **Classes** (names/cards/passives are placeholders until finalized in `design/GDD.md`):
+  1. **Bastion** (defense/counter): strong block and retaliation; predictable. Passive idea: keep 25% of unused block. Tests whether Mnemos exploits predictable players.
+  2. **Hexweaver** (status combos): sets up Venom/Exposed/Might before payoffs. Tests whether Mnemos punishes setup turns.
+  3. **Trickster** (anti-prediction): Obscure (lowers Ghost confidence next turn), Feint (switch action after seeing intent, at energy cost), Forget (erase part of Ghost's recent memory). Tests whether players can resist being modeled.
+  - Each class: own starting loadout, unique passive, ~8 class cards. Shared neutral pool ~12 cards. ~36 cards total. Each class needs ≥2 viable build directions.
+- **Difficulty tiers 0–3** (like Ascension): raise Mnemos HP, damage, and between-round training budget. These double as experiment difficulty settings.
+
+## 5. Architecture and constraints
+
+### Repo layout
+```
+engine/          pure-Python rules. NO UI imports, NO torch imports. Must run thousands of battles/min headless.
+  data/          cards.json, relics.json, classes.json, intel.json (data-driven content)
+  mnemos.py      scripted boss policy (CP1); replaced by the network in CP2
+ai/              Gymnasium env, MaskablePPO boss, Ghost player model, card feature encoding
+sim/             run.py (batch CLI), play_cli.py (JSON turn-by-turn play), bots/, metrics.py, invariants.py
+ui/              Pygame layer (CP5). Reads engine state, never contains rules.
+art/             palette.json, manifest.json, programmatic placeholder sprites
+assets/fonts/    open-licensed pixel font + its license file
+design/          GDD.md, FUN_REPORT.md
+learning/        NOTES.md, challenges/ ("your turn" exercises + tests)
+tests/           pytest, one file per mechanic
+reports/         TEST_LOG.md, baseline.json, plots, sim JSON output
+data/synthetic/  bot + persona-agent data. NEVER used in experiment results.
+data/human/      real human playtester data ONLY.
+.claude/agents/  six testing subagents (all `model: sonnet`)
+```
+
+### Hard rules
+- Game logic, AI, UI and art live in **separate modules**.
+- **Deterministic seeding everywhere** (pass explicit `random.Random(seed)` / numpy Generators; never use global random state).
+- Build mechanics **incrementally**: Strike, Technique, block, energy, intents first. Status effects one at a time, each with its own tests.
+- Must run on a **normal laptop, no GPU**.
+- Scope: 1 boss, 3 classes, ~36 cards, ~5 relics. **AI quality over content.** If time is tight, cut to 2 classes before cutting AI features.
+
+### AI architecture (target)
+1. **Base boss**: RL with **MaskablePPO** (sb3-contrib). Action space = intent choice (Kairos is one intent). Trained vs scripted bots with randomized decks.
+2. **The Ghost**: small PyTorch network trained with **behavior cloning** to predict the player's next move from game state. Cards represented by **features** (damage, block, heal, cost, type, ...), not IDs, so it generalizes to newly drafted cards.
+3. **Between-round adaptation**: Mnemos fine-tunes vs the Ghost for thousands of simulated battles, capped ~30–60 s on a laptop.
+4. **Experiment mode**: adaptive boss vs frozen boss (same starting weights). Log Ghost accuracy per round, boss win rate per round, Kairos success rate, build/move diversity, survey data.
+
+### AI implications
+- Observation vector includes: energy, block, all statuses with durations, cooldowns, both HPs, turn number, Mnemos's current intent, Ghost's predicted move + confidence, player class one-hot.
+- Log every player decision **with the visible intent at that moment**.
+- Log every between-round path choice (Draft/Forge/Sanctum/Skip).
+- ONE Mnemos model for all classes, trained vs bots of every class.
+- Trickster effects that touch the AI (Obscure, Forget) act through **clearly defined hooks into the Ghost** (scale confidence, drop recent log entries), never by secretly breaking the model.
+- Experiment control: class is a variable — in human playtests either everyone plays the same class or class is randomized and recorded.
+
+## 6. Art style (low priority until CP4; final art in CP5)
+
+- Retro pixel art, dark/mysterious: navy/black backgrounds, glowing violet magic, gold highlights. Mnemos feels ancient and watchful.
+- Render at **320x180**, scale **4x to 1280x720 with nearest-neighbor**. No smoothing/blur/anti-aliasing anywhere. All positions snap to whole pixels.
+- One shared palette file `art/palette.json` (~24 colors); every sprite/UI/effect uses only these. Base palette:
+  - Background: `#0B0A14` near-black, `#141A33` deep navy, `#2A2F4F` slate
+  - Mnemos/magic: `#3B1F5C` dark violet, `#6B3FA0` violet, `#A77BFF` glow violet, `#D9C8FF` pale lavender
+  - Accents: `#E8B83A` gold, `#FFE29A` pale gold
+  - Player/UI: `#EDE6D6` off-white, `#8A8798` gray
+  - Combat: `#D9453B` damage red, `#4A8FE7` block blue, `#5CC46B` heal green, `#8BC34A` venom green
+- Font: open-licensed pixel font (Press Start 2P or m5x7) with license in `assets/fonts/`.
+- Sprite sizes: Mnemos 96x96 in layers (body, base eye, up to 8 extra eyes at anchor points; eyes blink on random timer, 2–3 frames). Player 32x32. Cards 48x64 frame, 32x24 art, cost gem top-left, frame color by type (Strike red, Technique blue, Ritual violet), rarity border (Common gray, Uncommon blue, Rare gold). Intent icons 16x16 (sword, shield, arrow up, skull; Kairos = pulsing eye with "?"). Status icons 8x8. Relic icons 16x16.
+- Feedback: 2–4 frame animations only; hit flash = full white 2 frames; 2–3 px screen shake on big hits; floating pixel damage numbers; gold "PREDICTED" stamp with 1-frame flash; Eye glows in 4 steps; new eye = screen dim, eye opens over 3 frames, intel line types out.
+- Workflow: **programmatic placeholder sprites first**. All sprite paths and anchors live in `art/manifest.json` so hand-drawn sprites (Aseprite/Piskel) swap in without code changes. Third-party assets must be CC0/open-licensed, credited in `CREDITS.md`, never copied from an existing game.
+
+## 7. Testing system
+
+### Harness
+- `python -m sim.run --boss-tier 1 --opponent greedy --games 1000 --seed 0 --out reports/` → JSON metrics: win rates, avg turns, damage per card, card pick rates, Kairos success rate, crash count, fun metrics.
+- `python -m sim.play_cli` → prints full state as JSON each turn, accepts an action as JSON. Agents and humans can play with it.
+- Bots: Random, Greedy (max damage), Turtle (blocks a lot), Healer (heals below 40% HP), Combo (sets up statuses before big hits), Adaptive (changes style every 3 rounds).
+- Invariants checked in every simulated game: no crashes; HP and energy in valid ranges; block resets correctly; status durations tick down; illegal actions always masked; every game ends within a turn limit.
+
+### Fun metrics (computed by sim/run.py, tracked in every report)
+- Close-game rate: % of fights won with winner under 25% HP (target **30–35%**; reframed from 40%+ by the student on 2026-11-08 because 40% conflicts with winnability, see design/FUN_REPORT.md R2).
+- Comeback rate: % of wins where winner was below 30% HP at some point (target **≥ 35%**).
+- Meaningful choices: avg number of legal, non-obviously-bad plays per turn (target 3+).
+- Dominant strategy: no single card, relic or path choice in >60% of winning runs.
+- Dead cards: picked in <5% of drafts or near-zero win contribution.
+- Fight length: avg turns per fight (target 5–10).
+- Run variety: how different winning decks are across runs.
+
+### Subagents (`.claude/agents/`, all `model: sonnet`)
+- **rules-auditor** — writes pytest edge-case tests for every mechanic from this spec; reports spec mismatches. Tools: Read, Grep, Glob, Bash, Write (tests/ only).
+- **sim-tester** — runs sim/run.py across bots and tiers, checks invariants, compares to `reports/baseline.json`, flags regressions (crashes, win rate moves >10 points, stalls). Tools: Read, Bash.
+- **persona-playtester** — plays 3–5 runs via play_cli.py as a persona; reports unfair/confusing/exploitable moments and whether intel lines matched behavior. Tools: Read, Bash.
+- **balance-analyst** — flags OP/useless cards and relics, dominant strategies, boss reward hacking. Suggests numbers, NEVER applies them. Tools: Read, Bash.
+- **fun-critic** — scores fun metrics vs previous version, names 3 biggest fun problems with concrete suggestions (never applies). Tools: Read, Bash.
+- **ai-evaluator** — base boss win rate per bot (target 90%+ vs Random), Ghost accuracy per round per bot, Kairos success rate, between-round training under 60 s; plots learning curves to reports/. Tools: Read, Bash.
+
+### Workflow after every feature/change
+1. Run `pytest`.
+2. Spawn relevant subagents **in parallel**: rules-auditor + sim-tester for engine changes; + ai-evaluator for AI changes; + balance-analyst + persona-playtester + fun-critic for new cards/mechanics/design changes.
+3. Fix real bugs and re-run. **Stop after 3 fix-and-retest cycles** and ask the student if problems remain.
+4. Append a dated summary to `reports/TEST_LOG.md` (version, what changed, results, open issues).
+5. Tag stable versions in Git (v0.1, v0.2, ...) and update `reports/baseline.json` **only after the student approves**.
+
+### Testing rules
+- Testers are independent: the agent that wrote a feature must not verify it.
+- Agents may write tests and reports but must NOT change balance numbers, reward functions or design decisions without asking.
+- Bot/persona data is SYNTHETIC → `data/synthetic/`. Never in experiment results (those come only from `data/human/`).
+- Prefer scripted bots for big batches; use persona-playtester sparingly.
+
+## 8. Milestones
+
+- **CP1, Nov 20**: full GDD for 3 classes; playable text prototype with ≥1 complete class + shared pool + scripted Mnemos (other classes may finish early Dec); harness, six subagents and fun-testing loop running; v0.1 approved; Gymnasium env skeleton.
+- **CP2, Dec 18**: base Mnemos trained with MaskablePPO, beats random bot 90%+; first learning curves.
+- **CP3, Jan 29**: Ghost player model working.
+- **CP4, Feb 26**: between-round training loop (<60 s), Kairos, status effects.
+- **CP5, Mar 26**: playable Pygame version with pixel art; human playtesting.
+- **CP6, Apr 16**: analysis and graphs. Final presentation Apr 30.
+
+## 9. Current phase: Checkpoint 1 (no neural networks yet)
+
+Mnemos uses a **scripted** policy. Work in order, stopping for approval at each STOP:
+- **Phase A** Setup — repo structure, CLAUDE.md, environment. ✅ done 2026-11-07
+- **Phase B** `design/GDD.md` ✅ approved 2026-11-07 (all open questions answered with defaults). **The GDD is the source of truth for card/boss numbers and rules.**
+- **Phases C + D** ✅ done 2026-11-08: engine, 3 classes, run loop, harness, 7 bots, 6 subagents, 3 fun rounds (design/FUN_REPORT.md). **Tagged v0.1**; `reports/baseline.json` saved. GDD is v1.2.
+- *(original plan, kept for reference)* **Phase C** headless engine (Bastion + shared pool first, then Hexweaver, then Trickster; statuses one at a time), scripted Mnemos, full run loop, full pytest coverage, play_cli.py, run.py, six bots.
+- **Phase D** create subagents; ≥1,000 games per bot per class per tier; class win rates within 10 points; ≥4 personas; `design/FUN_REPORT.md` with top 5 fun problems. **STOP for approval**; up to 3 rounds; tag v0.1 + baseline.json.
+- **Phase E** Gymnasium env skeleton (observation vector, masked action space, no training); explain observation/action/reward/policy in NOTES.md; list key design decisions for the neural Mnemos.
+- **Finish**: list screenshots/recordings for the CP1 slide.
+
+## 10. Commands
+
+```powershell
+.\.venv\Scripts\Activate.ps1          # activate environment
+python -m pytest                       # run all tests
+python -m sim.run --boss-tier 1 --opponent greedy --games 1000 --seed 0 --out reports/
+python -m sim.play_cli                 # play in the terminal
+```

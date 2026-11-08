@@ -1,0 +1,32 @@
+{
+  "_comment": "Intel lines (design/GDD.md section 7). Each line unlocks ONLY when engine/habits.py measures rate >= threshold over at least min_n samples. {card}/{cardA}/{cardB} are filled from the measurement.",
+  "habits": [
+    {"id": "heal_low",           "threshold": 0.70, "min_n": 5, "text": "Mnemos has noticed you heal below 40% HP. It has come prepared."},
+    {"id": "block_big_attack",   "threshold": 0.80, "min_n": 6, "text": "You raise your shield whenever it raises its blade."},
+    {"id": "strike_first",       "threshold": 0.80, "min_n": 3, "text": "You always strike first. Mnemos will be ready."},
+    {"id": "favorite_card",      "threshold": 0.60, "min_n": 10, "text": "Mnemos has memorized {card}."},
+    {"id": "opener_card",        "threshold": 0.75, "min_n": 3, "text": "You open every battle with {card}."},
+    {"id": "attack_into_ward",   "threshold": 0.70, "min_n": 5, "text": "Its shield does not stop you. It notices."},
+    {"id": "setup_before_burst", "threshold": 0.60, "min_n": 5, "text": "You prepare before you strike. Mnemos watches the preparation."},
+    {"id": "rituals_early",      "threshold": 0.80, "min_n": 3, "text": "You wake your rituals at once. Mnemos strikes before they settle."},
+    {"id": "hide_from_kairos",   "threshold": 0.70, "min_n": 4, "text": "When the Eye asks, you hide."},
+    {"id": "pounce_exposed",     "threshold": 0.85, "min_n": 5, "text": "You pounce on weakness."},
+    {"id": "turtle_after_hit",   "threshold": 0.75, "min_n": 4, "text": "Wounded, you turn to stone."},
+    {"id": "card_pair",          "threshold": 0.60, "min_n": 6, "text": "{cardA}, then {cardB}. Always."},
+    {"id": "cornered_attack",    "threshold": 0.80, "min_n": 4, "text": "Cornered, you lash out."},
+    {"id": "charge_after_miss",  "threshold": 0.80, "min_n": 3, "text": "When it stumbles, you charge."},
+    {"id": "rhythm",             "threshold": 0.70, "min_n": 8, "text": "You move to a rhythm. Mnemos hears it."},
+    {"id": "unspent_energy",     "threshold": 0.40, "min_n": 8, "text": "You leave power unspent."},
+    {"id": "sanctum_retreat",    "threshold": 1.00, "min_n": 3, "text": "You retreat to the Sanctum when wounded."},
+    {"id": "skip_drafts",        "threshold": 0.60, "min_n": 3, "text": "You hold your deck close. Few new faces."},
+    {"id": "always_attack",      "threshold": 0.85, "min_n": 10, "text": "You only know how to strike."}
+  ],
+  "relearn": {
+    "accuracy_drop": "You have changed. Mnemos is relearning you.",
+    "habit_lost": "The pattern broke. Mnemos closes an eye.",
+    "many_habits_lost": "You are not who you were. Mnemos studies you again.",
+    "lost_track": "It does not know you anymore. Not yet."
+  },
+  "max_eyes": 8,
+  "accuracy_drop_points": 0.20
+}

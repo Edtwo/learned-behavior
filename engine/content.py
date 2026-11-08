@@ -1,0 +1,146 @@
+"""Loads game content (cards, classes, relics, Mnemos numbers, intel lines) from engine/data/*.json.
+
+Keeping content in JSON means numbers can change without touching rules code,
+and the AI can later read card *features* (damage, block, cost...) straight from this data.
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+
+DATA_DIR = Path(__file__).parent / "data"
+
+# Every card has exactly one tag. A turn's "category" (used by Kairos and Mnemos's memory)
+# is whichever tag the player spent the most energy on that turn.
+TAGS = ("attack", "defend", "heal", "setup")
+CARD_TYPES = ("strike", "technique", "ritual")
+RARITIES = ("common", "uncommon", "rare")
+
+
+@dataclass(frozen=True, eq=False)
+class CardStats:
+    """The numbers for one version of a card (base or upgraded)."""
+    name: str
+    cost: int
+    cooldown: int        # CD N: unavailable for the next N-1 turns after playing. 1 = once per turn. 0 = Echo.
+    effects: tuple       # tuple of effect dicts, run in order by the engine
+    text: str
+
+
+@dataclass(frozen=True, eq=False)
+class CardDef:
+    id: str
+    name: str
+    owner: str           # "shared" or a class id
+    type: str            # strike / technique / ritual
+    rarity: str
+    tag: str             # attack / defend / heal / setup
+    keywords: tuple      # "echo", "consume"
+    starter: bool
+    base: CardStats
+    plus: CardStats
+
+    def stats(self, upgraded: bool) -> CardStats:
+        return self.plus if upgraded else self.base
+
+    @property
+    def is_echo(self) -> bool:
+        return "echo" in self.keywords
+
+    @property
+    def is_consume(self) -> bool:
+        return "consume" in self.keywords
+
+    @property
+    def is_ritual(self) -> bool:
+        return self.type == "ritual"
+
+
+@dataclass(frozen=True, eq=False)
+class ClassDef:
+    id: str
+    name: str
+    title: str
+    hp: int
+    passive_id: str
+    passive_name: str
+    passive_text: str
+    starting_deck: tuple
+
+
+@dataclass(frozen=True, eq=False)
+class RelicDef:
+    id: str
+    name: str
+    text: str
+
+
+def _load(name: str) -> dict:
+    with open(DATA_DIR / name, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _card_from_json(d: dict) -> CardDef:
+    base = CardStats(
+        name=d["name"],
+        cost=d["cost"],
+        cooldown=d.get("cooldown", 1),
+        effects=tuple(d["effects"]),
+        text=d["text"],
+    )
+    p = d.get("plus", {})
+    plus = CardStats(
+        name=d["name"] + "+",
+        cost=p.get("cost", base.cost),
+        cooldown=p.get("cooldown", base.cooldown),
+        effects=tuple(p.get("effects", d["effects"])),
+        text=p.get("text", base.text),
+    )
+    return CardDef(
+        id=d["id"], name=d["name"], owner=d["owner"], type=d["type"], rarity=d["rarity"],
+        tag=d["tag"], keywords=tuple(d.get("keywords", [])), starter=d.get("starter", False),
+        base=base, plus=plus,
+    )
+
+
+@lru_cache(maxsize=None)
+def cards() -> dict[str, CardDef]:
+    return {c["id"]: _card_from_json(c) for c in _load("cards.json")["cards"]}
+
+
+@lru_cache(maxsize=None)
+def classes() -> dict[str, ClassDef]:
+    out = {}
+    for c in _load("classes.json")["classes"]:
+        out[c["id"]] = ClassDef(
+            id=c["id"], name=c["name"], title=c["title"], hp=c["hp"],
+            passive_id=c["passive"]["id"], passive_name=c["passive"]["name"],
+            passive_text=c["passive"]["text"], starting_deck=tuple(c["starting_deck"]),
+        )
+    return out
+
+
+@lru_cache(maxsize=None)
+def relics() -> dict[str, RelicDef]:
+    path = DATA_DIR / "relics.json"
+    if not path.exists():
+        return {}
+    return {r["id"]: RelicDef(r["id"], r["name"], r["text"]) for r in _load("relics.json")["relics"]}
+
+
+@lru_cache(maxsize=None)
+def mnemos_cfg() -> dict:
+    return _load("mnemos.json")
+
+
+@lru_cache(maxsize=None)
+def intel_cfg() -> dict:
+    path = DATA_DIR / "intel.json"
+    return _load("intel.json") if path.exists() else {"habits": [], "relearn": {}}
+
+
+def draft_pool(class_id: str) -> list[CardDef]:
+    """Cards a class can be offered in a Draft: its own class cards + the shared pool (starters excluded)."""
+    return [c for c in cards().values() if c.owner in ("shared", class_id) and not c.starter]
