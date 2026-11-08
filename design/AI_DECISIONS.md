@@ -38,3 +38,17 @@ PPO settings that are *not* design decisions (pure training knobs, see `ai/train
 - Feint + playing the opposite is a deterministic dodge.
 - A 100% attacker is always read.
 - Hexweaver Rot fights are very short.
+
+## Proposals from CP2 training (2026-11-08), NOT applied, need the student's decision
+
+Training used the confirmed defaults unchanged. These are things the results suggest, written as proposals only.
+Numbers: `reports/eval_mnemos_cp2.json` (2,400 unseen fights per bot, seed 10000).
+
+| # | What training showed | Why it matters | Proposal (options) |
+|---|---|---|---|
+| P1 | **Kairos is almost never used**: 0.10 per fight vs Random, ~0 vs Greedy/Healer/Combo. Success when used: 48% vs Random/Noisy, 82% vs Turtle/Adaptive. | Kairos is the signature move. The network has learned "gambling rarely pays", mostly because every episode starts with **fresh memory** (decision 6), so Kairos is often masked or the guess is weak. | (a) Multi-fight episodes with persistent memory (closer to a real run). (b) Wait for the Ghost (CP3) to supply better guesses, then retrain. Not recommended: a Kairos-use bonus in the reward (reward-hacking risk). |
+| P2 | **Deterministic network + deterministic bot = the same fight every seed** (e.g. Turtle round 1 lasts exactly 7 turns in all 100 Bastion runs). | Full-run stats vs Turtle/Greedy/Healer/Combo are effectively a handful of distinct fights, and a human could memorize a fully deterministic boss. | `NeuralPolicy(deterministic=False)` with a seeded sampler for play, keeping deterministic for evaluation. Design call: should Mnemos be predictable-but-strong or a bit random? |
+| P3 | **Weak spot: Hexweaver at tier 0** (61.5% vs Random, 36% vs Noisy) while Bastion/Trickster vs Random are 94–100%. | Matches the known backlog item "Hexweaver Rot fights are very short". | Balance-analyst pass on Hexweaver Rot; or weight training toward Hexweaver (decision 7). |
+| P4 | **Blight is the favorite intent** (31–38% of all intents; opens with Blight 56% of fights). | Possibly the Venom 4 number is strong vs bots that never cleanse. Not degenerate (6 intents in regular use), but worth a look. | Balance-analyst check of Blight/Venom vs scripted bots. No number changed. |
+| P5 | **Single fight vs full run gap**: 91% vs Random in single fights, ~78% Mnemos fight win rate in full runs (`reports/compare_frozen_vs_scripted_g100_t0-1_s5000.json`). | Training fights have fresh memory and no intel habits; full runs carry memory across 8 rounds. | Same as P1(a); or add a few run-like episodes to training. |
+| P6 | **Harder bots plateau**: Greedy 60%, Healer 58%, Combo 46%, Noisy 68% (vs scripted Mnemos's 7–17% in full runs). | CP2 target met, but the "honest" number (decision 8) is noisy at 68%. | Decision 5 option: add the player's last 3 turn categories to the observation; decision 7: weight noisy/combo more. |

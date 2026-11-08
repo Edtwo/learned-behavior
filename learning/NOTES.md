@@ -181,3 +181,11 @@ Training needs hundreds of thousands of fights. A **vectorized environment** run
 - Built the Gymnasium environment skeleton (`ai/gym_env.py`); no training yet.
 - Concepts: **observation, action, reward (and reward hacking), episode, action masking, features vs IDs**.
 - Your-turn challenge 01 offered: `learning/challenges/challenge_01_reward.py`.
+
+### 2026-11-08 — Checkpoint 2: training the base Mnemos
+- Trained Mnemos with **MaskablePPO** for 3,000,000 decisions (~40 min on 4 CPU cores): `python -m ai.train_boss --timesteps 3000000 --seed 0 --name mnemos_cp2`.
+- **Result:** Mnemos wins **91.3%** of 2,400 never-seen fights vs the Random bot (CP2 target: 90%). It crossed 90% after only ~150,000 decisions. The rest of training mostly improved the harder bots (Turtle 41% → 90%).
+- Untrained (random weights) it won 60% vs Random. Scripted CP1 Mnemos wins 45% on the same fights.
+- What it learned (measured, not guessed): Blight is its favourite intent (~35%), then Crush, Ward, Barrage and Unravel. It almost never uses Kairos, because with fresh memory each fight the gamble rarely pays (see `design/AI_DECISIONS.md` P1).
+- Concepts: **neural network, weights, loss, gradient descent, backpropagation, PPO/MaskablePPO, value function, advantage, entropy, learning curve, overfitting, vectorized environments**.
+- Your-turn challenge 02 offered: `learning/challenges/challenge_02_masked_policy.py` (masked softmax + entropy).
