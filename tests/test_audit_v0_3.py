@@ -13,7 +13,7 @@ import pytest
 
 from engine import statuses as st
 from engine.combat import Fight, eye_level, intent_text
-from engine.content import classes, mnemos_cfg
+from engine.content import cards, classes, intel_cfg, mnemos_cfg
 from engine.habits import IntelTracker, measure_all
 from engine.memory import Memory
 from engine.mnemos import FixedPolicy, ScriptedPolicy, habit_counters
@@ -750,7 +750,7 @@ def _opener_fights(orders, memory=None):
 def test_opener_is_the_first_card_played_not_slot_order():
     mem = _opener_fights([["hold_fast", "flicker"]] * 3)
     m = measure_all(mem.records, [])["opener_card"]
-    assert m["params"]["card"] == "Hold Fast" and m["params"]["tag"] == "defend"
+    assert m["params"]["card"] == cards()["hold_fast"].name and m["params"]["tag"] == "defend"
     assert m["rate"] == 1.0 and m["n"] == 3
 
 
@@ -758,7 +758,8 @@ def test_opener_line_text_and_unlock_from_real_fights():
     mem = _opener_fights([["hold_fast", "flicker"]] * 3)
     out = IntelTracker().update(mem.records, [], [])
     texts = [l["text"] for l in out["lines"] if l["id"] == "opener_card"]
-    assert texts == ["You open every battle with Hold Fast."]
+    tmpl = next(h["text"] for h in intel_cfg()["habits"] if h["id"] == "opener_card")
+    assert texts == [tmpl.format(card=cards()["hold_fast"].name)]
 
 
 def test_opener_at_exactly_75_percent_unlocks_and_two_thirds_does_not():
@@ -803,17 +804,17 @@ def _text(intent, **kw):
 
 def test_exposed_text_matches_the_actual_rule_numbers():
     t = _text("unravel")
-    assert t == f"Exposed 2 (you take +{round(st.EXPOSED_BONUS * 100)}% damage)"
+    assert t == f"{st.STATUS_NAMES['exposed']} 2 (you take +{round(st.EXPOSED_BONUS * 100)}% damage)"
 
 
 def test_sapped_text_on_drain_matches_the_actual_rule_numbers():
     dmg = mnemos_cfg()["intents"]["drain"]["damage"]
-    assert _text("drain") == f"Attack {dmg} + Sapped 2 (you deal -{round(st.SAPPED_PENALTY * 100)}% damage)"
+    assert _text("drain") == f"Attack {dmg} + {st.STATUS_NAMES['sapped']} 2 (you deal -{round(st.SAPPED_PENALTY * 100)}% damage)"
 
 
 def test_venom_text_explains_the_tick():
     t = _text("blight")
-    assert t.startswith("Venom 4 (") and "HP" in t and "turn" in t
+    assert t.startswith(f"{st.STATUS_NAMES['venom']} 4 (") and "HP" in t and "turn" in t
 
 
 def test_every_status_mnemos_can_inflict_has_a_real_explanation():
@@ -827,7 +828,7 @@ def test_non_status_intents_have_no_parenthetical():
     ic = mnemos_cfg()["intents"]
     assert _text("strike") == f"Attack {ic['strike']['damage']}"
     assert _text("ward") == f"Defend {ic['ward']['block']}"
-    assert _text("gather") == f"Buff +{ic['gather']['might']} Might"
+    assert _text("gather") == f"Buff +{ic['gather']['might']} {st.STATUS_NAMES['might']}"
     assert _text("guarded") == f"Attack {ic['guarded']['damage']} + Defend {ic['guarded']['block']}"
     assert _text("barrage") == f"Attack {ic['barrage']['damage']}x{ic['barrage']['hits']}"
     assert "(" not in _text("strike")
@@ -847,7 +848,7 @@ def test_recall_of_a_status_card_explains_the_status():
     f = make_fight(["weak_point"], intents=["gather", "recall"])
     play(f, "weak_point")
     f.end_turn()
-    assert f.public_intent()["text"] == f"Recall Weak Point: Exposed 2 (you take +{round(st.EXPOSED_BONUS * 100)}% damage)"
+    assert f.public_intent()["text"] == f"Mimicry ({cards()['weak_point'].name}): {st.STATUS_NAMES['exposed']} 2 (you take +{round(st.EXPOSED_BONUS * 100)}% damage)"
     f.end_turn()
     assert st.get(f.player, "exposed") == 2
 
@@ -855,10 +856,10 @@ def test_recall_of_a_status_card_explains_the_status():
 def test_kairos_text_is_only_a_question_mark_until_feint_reveals():
     f = make_fight(["feint"], class_id="trickster", intents=[("kairos", "heal")])
     pub = f.public_intent()
-    assert pub == {"kind": "kairos", "name": "Kairos", "cat": "kairos", "text": "?"}
+    assert pub == {"kind": "kairos", "name": mnemos_cfg()["intents"]["kairos"]["name"], "cat": "kairos", "text": "?"}
     play(f, "feint")
     pub = f.public_intent()
-    assert pub["text"] == "?" and pub["prediction"] == "heal" and pub["counter"] == "Unmend"
+    assert pub["text"] == "?" and pub["prediction"] == "heal" and pub["counter"] == mnemos_cfg()["kairos"]["counters"]["heal"]["name"]
     assert "confidence" not in pub
 
 

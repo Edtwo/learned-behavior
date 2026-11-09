@@ -1,194 +1,1007 @@
 {
-  "_comment": "All cards. 'effects' is a list of operations the engine runs in order (see engine/combat.py _apply_effect). 'plus' overrides fields for the upgraded Card+. Numbers come from design/GDD.md section 4.",
+  "_comment": "All cards. 'effects' is a list of operations the engine runs in order (see engine/combat.py _apply_effect). 'plus' overrides fields for the upgraded Card+. Numbers come from design/GDD.md section 4. Names/text follow design/RETHEME.md (The Wolf That Remembers).",
   "cards": [
-    {"id": "flicker", "name": "Flicker", "owner": "shared", "type": "strike", "rarity": "common", "starter": true,
-     "cost": 1, "cooldown": 1, "tag": "attack",
-     "effects": [{"op": "damage", "amount": 6}], "text": "Deal 6.",
-     "plus": {"effects": [{"op": "damage", "amount": 9}], "text": "Deal 9."}},
-
-    {"id": "hold_fast", "name": "Hold Fast", "owner": "shared", "type": "technique", "rarity": "common", "starter": true,
-     "cost": 1, "cooldown": 1, "tag": "defend",
-     "effects": [{"op": "block", "amount": 6}], "text": "Gain 6 Block.",
-     "plus": {"effects": [{"op": "block", "amount": 9}], "text": "Gain 9 Block."}},
-
-    {"id": "echoing_blow", "name": "Echoing Blow", "owner": "shared", "type": "strike", "rarity": "common",
-     "cost": 1, "cooldown": 0, "keywords": ["echo"], "tag": "attack",
-     "effects": [{"op": "damage", "amount": 4}], "text": "Echo. Deal 4.",
-     "plus": {"effects": [{"op": "damage", "amount": 6}], "text": "Echo. Deal 6."}},
-
-    {"id": "mend", "name": "Mend", "owner": "shared", "type": "technique", "rarity": "common",
-     "cost": 1, "cooldown": 3, "tag": "heal",
-     "effects": [{"op": "heal", "amount": 9}], "text": "Heal 9.",
-     "plus": {"effects": [{"op": "heal", "amount": 12}], "text": "Heal 12."}},
-
-    {"id": "sharp_recall", "name": "Sharp Recall", "owner": "shared", "type": "strike", "rarity": "common",
-     "cost": 2, "cooldown": 1, "tag": "attack",
-     "effects": [{"op": "damage", "amount": 12}], "text": "Deal 12.",
-     "plus": {"effects": [{"op": "damage", "amount": 16}], "text": "Deal 16."}},
-
-    {"id": "steady_breath", "name": "Steady Breath", "owner": "shared", "type": "technique", "rarity": "common",
-     "cost": 0, "cooldown": 3, "tag": "setup",
-     "effects": [{"op": "energy", "amount": 1}], "text": "Gain 1 Energy. Cooldown 3.",
-     "plus": {"cooldown": 2, "text": "Gain 1 Energy. Cooldown 2."}},
-
-    {"id": "shield_bash", "name": "Shield Bash", "owner": "shared", "type": "strike", "rarity": "uncommon",
-     "cost": 2, "cooldown": 2, "tag": "attack",
-     "effects": [{"op": "damage", "amount": 7}, {"op": "block", "amount": 7}], "text": "Deal 7. Gain 7 Block.",
-     "plus": {"effects": [{"op": "damage", "amount": 9}, {"op": "block", "amount": 9}], "text": "Deal 9. Gain 9 Block."}},
-
-    {"id": "weak_point", "name": "Weak Point", "owner": "shared", "type": "technique", "rarity": "uncommon",
-     "cost": 1, "cooldown": 2, "tag": "setup",
-     "effects": [{"op": "apply", "status": "exposed", "amount": 2}], "text": "Apply Exposed 2.",
-     "plus": {"cost": 0, "text": "Apply Exposed 2. (Costs 0.)"}},
-
-    {"id": "dull_the_blade", "name": "Dull the Blade", "owner": "shared", "type": "technique", "rarity": "uncommon",
-     "cost": 1, "cooldown": 2, "tag": "setup",
-     "effects": [{"op": "apply", "status": "sapped", "amount": 2}, {"op": "block", "amount": 3}], "text": "Apply Sapped 2. Gain 3 Block.",
-     "plus": {"effects": [{"op": "apply", "status": "sapped", "amount": 2}, {"op": "block", "amount": 6}], "text": "Apply Sapped 2. Gain 6 Block."}},
-
-    {"id": "clean_slate", "name": "Clean Slate", "owner": "shared", "type": "technique", "rarity": "uncommon",
-     "cost": 1, "cooldown": 3, "tag": "setup",
-     "effects": [{"op": "cleanse"}], "text": "Remove your Exposed, Sapped and Venom.",
-     "plus": {"effects": [{"op": "cleanse"}, {"op": "block", "amount": 5}], "text": "Remove your Exposed, Sapped and Venom. Gain 5 Block."}},
-
-    {"id": "last_light", "name": "Last Light", "owner": "shared", "type": "technique", "rarity": "rare",
-     "cost": 2, "cooldown": 1, "keywords": ["consume"], "tag": "heal",
-     "effects": [{"op": "heal", "amount": 20}], "text": "Consume. Heal 20.",
-     "plus": {"effects": [{"op": "heal", "amount": 28}], "text": "Consume. Heal 28."}},
-
-    {"id": "kindled_will", "name": "Kindled Will", "owner": "shared", "type": "ritual", "rarity": "rare",
-     "cost": 2, "cooldown": 1, "tag": "setup",
-     "effects": [{"op": "might", "amount": 2}], "text": "Ritual. Gain 2 Might.",
-     "plus": {"effects": [{"op": "might", "amount": 3}], "text": "Ritual. Gain 3 Might."}},
-
-    {"id": "rampart", "name": "Rampart", "owner": "bastion", "type": "technique", "rarity": "common", "starter": true,
-     "cost": 2, "cooldown": 1, "tag": "defend",
-     "effects": [{"op": "block", "amount": 12}], "text": "Gain 12 Block.",
-     "plus": {"effects": [{"op": "block", "amount": 16}], "text": "Gain 16 Block."}},
-
-    {"id": "answer_in_kind", "name": "Answer in Kind", "owner": "bastion", "type": "strike", "rarity": "common", "starter": true,
-     "cost": 1, "cooldown": 1, "tag": "attack",
-     "effects": [{"op": "damage", "amount": 4, "bonus_if_block": 4}], "text": "Deal 4. +4 if you have Block.",
-     "plus": {"effects": [{"op": "damage", "amount": 6, "bonus_if_block": 5}], "text": "Deal 6. +5 if you have Block."}},
-
-    {"id": "stand_unbroken", "name": "Stand Unbroken", "owner": "bastion", "type": "technique", "rarity": "common",
-     "cost": 1, "cooldown": 2, "tag": "defend",
-     "effects": [{"op": "block", "amount": 8, "bonus_if_attack_intent": 4}], "text": "Gain 8 Block. +4 if Mnemos intends to attack.",
-     "plus": {"effects": [{"op": "block", "amount": 10, "bonus_if_attack_intent": 5}], "text": "Gain 10 Block. +5 if Mnemos intends to attack."}},
-
-    {"id": "bulwark_slam", "name": "Bulwark Slam", "owner": "bastion", "type": "strike", "rarity": "uncommon",
-     "cost": 1, "cooldown": 2, "tag": "attack",
-     "effects": [{"op": "damage_equal_block"}], "text": "Deal damage equal to your Block. Cooldown 2.",
-     "plus": {"cooldown": 1, "text": "Deal damage equal to your Block. Cooldown 1."}},
-
-    {"id": "thornwall", "name": "Thornwall", "owner": "bastion", "type": "ritual", "rarity": "uncommon",
-     "cost": 1, "cooldown": 1, "tag": "setup",
-     "effects": [{"op": "ritual", "ritual": "thornwall", "amount": 3}], "text": "Ritual. Whenever Mnemos hits you, deal 3 damage back.",
-     "plus": {"effects": [{"op": "ritual", "ritual": "thornwall", "amount": 5}], "text": "Ritual. Whenever Mnemos hits you, deal 5 damage back."}},
-
-    {"id": "reprisal", "name": "Reprisal", "owner": "bastion", "type": "strike", "rarity": "uncommon",
-     "cost": 2, "cooldown": 2, "tag": "attack",
-     "effects": [{"op": "damage", "amount": 8, "plus_hp_lost": true}], "text": "Deal 8 + the HP you lost during Mnemos's last turn.",
-     "plus": {"effects": [{"op": "damage", "amount": 11, "plus_hp_lost": true}], "text": "Deal 11 + the HP you lost during Mnemos's last turn."}},
-
-    {"id": "iron_memory", "name": "Iron Memory", "owner": "bastion", "type": "ritual", "rarity": "rare",
-     "cost": 2, "cooldown": 1, "tag": "setup",
-     "effects": [{"op": "ritual", "ritual": "iron_memory", "amount": 4}], "text": "Ritual. At the start of your turn, gain 4 Block.",
-     "plus": {"effects": [{"op": "ritual", "ritual": "iron_memory", "amount": 6}], "text": "Ritual. At the start of your turn, gain 6 Block."}},
-
-    {"id": "unyielding", "name": "Unyielding", "owner": "bastion", "type": "technique", "rarity": "rare",
-     "cost": 2, "cooldown": 1, "keywords": ["consume"], "tag": "defend",
-     "effects": [{"op": "block", "amount": 30}], "text": "Consume. Gain 30 Block.",
-     "plus": {"effects": [{"op": "block", "amount": 40}], "text": "Consume. Gain 40 Block."}},
-
-    {"id": "seep", "name": "Seep", "owner": "hexweaver", "type": "technique", "rarity": "common", "starter": true,
-     "cost": 1, "cooldown": 1, "tag": "setup",
-     "effects": [{"op": "apply", "status": "venom", "amount": 3}], "text": "Apply 3 Venom.",
-     "plus": {"effects": [{"op": "apply", "status": "venom", "amount": 4}], "text": "Apply 4 Venom."}},
-
-    {"id": "hex_bolt", "name": "Hex Bolt", "owner": "hexweaver", "type": "strike", "rarity": "common", "starter": true,
-     "cost": 1, "cooldown": 1, "tag": "attack",
-     "effects": [{"op": "damage", "amount": 5, "bonus_if_enemy_status": 3}], "text": "Deal 5. +3 if Mnemos has Exposed, Sapped or Venom.",
-     "plus": {"effects": [{"op": "damage", "amount": 7, "bonus_if_enemy_status": 3}], "text": "Deal 7. +3 if Mnemos has Exposed, Sapped or Venom."}},
-
-    {"id": "wither_hex", "name": "Wither Hex", "owner": "hexweaver", "type": "technique", "rarity": "common",
-     "cost": 1, "cooldown": 2, "tag": "setup",
-     "effects": [{"op": "apply", "status": "sapped", "amount": 2}], "text": "Apply Sapped 2.",
-     "plus": {"effects": [{"op": "apply", "status": "sapped", "amount": 3}], "text": "Apply Sapped 3."}},
-
-    {"id": "festering_mark", "name": "Festering Mark", "owner": "hexweaver", "type": "technique", "rarity": "uncommon",
-     "cost": 1, "cooldown": 2, "tag": "setup",
-     "effects": [{"op": "apply", "status": "exposed", "amount": 1}, {"op": "apply", "status": "venom", "amount": 2}],
-     "text": "Apply Exposed 1 and 2 Venom.",
-     "plus": {"effects": [{"op": "apply", "status": "exposed", "amount": 1}, {"op": "apply", "status": "venom", "amount": 4}],
-              "text": "Apply Exposed 1 and 4 Venom."}},
-
-    {"id": "bloom_of_rot", "name": "Bloom of Rot", "owner": "hexweaver", "type": "technique", "rarity": "uncommon",
-     "cost": 1, "cooldown": 2, "tag": "setup",
-     "effects": [{"op": "double_venom"}], "text": "Double Mnemos's Venom.",
-     "plus": {"cost": 0, "text": "Double Mnemos's Venom. (Costs 0.)"}},
-
-    {"id": "venom_shroud", "name": "Venom Shroud", "owner": "hexweaver", "type": "ritual", "rarity": "uncommon",
-     "cost": 1, "cooldown": 1, "tag": "setup",
-     "effects": [{"op": "ritual", "ritual": "venom_shroud"}], "text": "Ritual. At the start of your turn, gain Block equal to Mnemos's Venom.",
-     "plus": {"cost": 0, "text": "Ritual. At the start of your turn, gain Block equal to Mnemos's Venom. (Costs 0.)"}},
-
-    {"id": "crescendo", "name": "Crescendo", "owner": "hexweaver", "type": "strike", "rarity": "rare",
-     "cost": 3, "cooldown": 3, "tag": "attack",
-     "effects": [{"op": "damage", "amount": 10, "per_enemy_status": 5}], "text": "Deal 10, +5 for each different status on Mnemos (Exposed, Sapped, Venom).",
-     "plus": {"effects": [{"op": "damage", "amount": 14, "per_enemy_status": 5}], "text": "Deal 14, +5 for each different status on Mnemos (Exposed, Sapped, Venom)."}},
-
-    {"id": "eclipse", "name": "Eclipse", "owner": "hexweaver", "type": "ritual", "rarity": "rare",
-     "cost": 2, "cooldown": 1, "tag": "setup",
-     "effects": [{"op": "might", "amount": 2}, {"op": "ritual", "ritual": "eclipse"}],
-     "text": "Ritual. Gain 2 Might. Your attacks on an Exposed Mnemos also apply 1 Venom.",
-     "plus": {"effects": [{"op": "might", "amount": 3}, {"op": "ritual", "ritual": "eclipse"}],
-              "text": "Ritual. Gain 3 Might. Your attacks on an Exposed Mnemos also apply 1 Venom."}},
-
-    {"id": "quick_cut", "name": "Quick Cut", "owner": "trickster", "type": "strike", "rarity": "common", "starter": true,
-     "cost": 0, "cooldown": 1, "tag": "attack",
-     "effects": [{"op": "damage", "amount": 4}], "text": "Deal 4.",
-     "plus": {"effects": [{"op": "damage", "amount": 6}], "text": "Deal 6."}},
-
-    {"id": "feint", "name": "Feint", "owner": "trickster", "type": "technique", "rarity": "common", "starter": true,
-     "cost": 1, "cooldown": 3, "tag": "defend",
-     "effects": [{"op": "block", "amount": 4}, {"op": "reveal_kairos"}],
-     "text": "Gain 4 Block. If the intent is Kairos, reveal which move it predicted.",
-     "plus": {"cost": 0, "text": "Gain 4 Block. If the intent is Kairos, reveal which move it predicted. (Costs 0.)"}},
-
-    {"id": "slip_away", "name": "Slip Away", "owner": "trickster", "type": "technique", "rarity": "common",
-     "cost": 1, "cooldown": 1, "tag": "defend",
-     "effects": [{"op": "block", "amount": 7}], "text": "Gain 7 Block.",
-     "plus": {"effects": [{"op": "block", "amount": 10}], "text": "Gain 10 Block."}},
-
-    {"id": "obscure", "name": "Obscure", "owner": "trickster", "type": "technique", "rarity": "uncommon",
-     "cost": 1, "cooldown": 2, "tag": "setup",
-     "effects": [{"op": "block", "amount": 5}, {"op": "obscure", "factor": 0.5}],
-     "text": "Gain 5 Block. Next turn, Mnemos is too unsure of you to use Kairos.",
-     "plus": {"effects": [{"op": "block", "amount": 8}, {"op": "obscure", "factor": 0.5}],
-              "text": "Gain 8 Block. Next turn, Mnemos is too unsure of you to use Kairos."}},
-
-    {"id": "exploit_the_gap", "name": "Exploit the Gap", "owner": "trickster", "type": "strike", "rarity": "uncommon",
-     "cost": 2, "cooldown": 2, "tag": "attack",
-     "effects": [{"op": "damage", "amount": 9, "staggered_mult": 3}], "text": "Deal 9. Triple damage if Mnemos is Staggered.",
-     "plus": {"effects": [{"op": "damage", "amount": 12, "staggered_mult": 3}], "text": "Deal 12. Triple damage if Mnemos is Staggered."}},
-
-    {"id": "patient_knife", "name": "Patient Knife", "owner": "trickster", "type": "strike", "rarity": "uncommon",
-     "cost": 1, "cooldown": 0, "keywords": ["echo"], "tag": "attack",
-     "effects": [{"op": "damage", "amount": 3, "per_kairos_miss": 3}], "text": "Echo. Deal 3, +3 for each Kairos miss this fight.",
-     "plus": {"effects": [{"op": "damage", "amount": 4, "per_kairos_miss": 3}], "text": "Echo. Deal 4, +3 for each Kairos miss this fight."}},
-
-    {"id": "thousand_faces", "name": "Thousand Faces", "owner": "trickster", "type": "ritual", "rarity": "rare",
-     "cost": 1, "cooldown": 1, "tag": "setup",
-     "effects": [{"op": "ritual", "ritual": "thousand_faces"}],
-     "text": "Ritual. Each turn you play cards with 3+ different tags, gain 1 Energy next turn.",
-     "plus": {"cost": 0, "text": "Ritual. Each turn you play cards with 3+ different tags, gain 1 Energy next turn. (Costs 0.)"}},
-
-    {"id": "forget", "name": "Forget", "owner": "trickster", "type": "technique", "rarity": "rare",
-     "cost": 1, "cooldown": 1, "keywords": ["consume"], "tag": "setup",
-     "effects": [{"op": "forget", "turns": 3}, {"op": "kairos_reset"}],
-     "text": "Consume. Mnemos forgets your last 3 turns and can't use Kairos on its next 2 turns.",
-     "plus": {"effects": [{"op": "forget", "turns": 5}, {"op": "kairos_reset"}],
-              "text": "Consume. Mnemos forgets your last 5 turns and can't use Kairos on its next 2 turns."}}
+    {
+      "id": "flicker",
+      "name": "Hazel Switch",
+      "owner": "shared",
+      "type": "strike",
+      "rarity": "common",
+      "starter": true,
+      "cost": 1,
+      "cooldown": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 6
+        }
+      ],
+      "text": "Deal 6.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 9
+          }
+        ],
+        "text": "Deal 9."
+      }
+    },
+    {
+      "id": "hold_fast",
+      "name": "Pull the Hood Tight",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "common",
+      "starter": true,
+      "cost": 1,
+      "cooldown": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 6
+        }
+      ],
+      "text": "Gain 6 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 9
+          }
+        ],
+        "text": "Gain 9 Block."
+      }
+    },
+    {
+      "id": "echoing_blow",
+      "name": "Pebble Toss",
+      "owner": "shared",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 1,
+      "cooldown": 0,
+      "keywords": [
+        "echo"
+      ],
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 4
+        }
+      ],
+      "text": "Echo. Deal 4.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 6
+          }
+        ],
+        "text": "Echo. Deal 6."
+      }
+    },
+    {
+      "id": "mend",
+      "name": "Honey Cake",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "cooldown": 3,
+      "tag": "heal",
+      "effects": [
+        {
+          "op": "heal",
+          "amount": 9
+        }
+      ],
+      "text": "Heal 9.",
+      "plus": {
+        "effects": [
+          {
+            "op": "heal",
+            "amount": 12
+          }
+        ],
+        "text": "Heal 12."
+      }
+    },
+    {
+      "id": "sharp_recall",
+      "name": "Hatpin Lunge",
+      "owner": "shared",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 2,
+      "cooldown": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 12
+        }
+      ],
+      "text": "Deal 12.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 16
+          }
+        ],
+        "text": "Deal 16."
+      }
+    },
+    {
+      "id": "steady_breath",
+      "name": "Catch Your Breath",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 0,
+      "cooldown": 3,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "energy",
+          "amount": 1
+        }
+      ],
+      "text": "Gain 1 Energy. Cooldown 3.",
+      "plus": {
+        "cooldown": 2,
+        "text": "Gain 1 Energy. Cooldown 2."
+      }
+    },
+    {
+      "id": "shield_bash",
+      "name": "Basket Swing",
+      "owner": "shared",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 2,
+      "cooldown": 2,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 7
+        },
+        {
+          "op": "block",
+          "amount": 7
+        }
+      ],
+      "text": "Deal 7. Gain 7 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 9
+          },
+          {
+            "op": "block",
+            "amount": 9
+          }
+        ],
+        "text": "Deal 9. Gain 9 Block."
+      }
+    },
+    {
+      "id": "weak_point",
+      "name": "Find the Old Scar",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "cooldown": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "exposed",
+          "amount": 2
+        }
+      ],
+      "text": "Apply Torn 2.",
+      "plus": {
+        "cost": 0,
+        "text": "Apply Torn 2. (Costs 0.)"
+      }
+    },
+    {
+      "id": "dull_the_blade",
+      "name": "Pepper in Its Eyes",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "cooldown": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "sapped",
+          "amount": 2
+        },
+        {
+          "op": "block",
+          "amount": 3
+        }
+      ],
+      "text": "Apply Weary 2. Gain 3 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "sapped",
+            "amount": 2
+          },
+          {
+            "op": "block",
+            "amount": 6
+          }
+        ],
+        "text": "Apply Weary 2. Gain 6 Block."
+      }
+    },
+    {
+      "id": "clean_slate",
+      "name": "Shake It Off",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "cooldown": 3,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "cleanse"
+        }
+      ],
+      "text": "Remove your Torn, Weary and Poison.",
+      "plus": {
+        "effects": [
+          {
+            "op": "cleanse"
+          },
+          {
+            "op": "block",
+            "amount": 5
+          }
+        ],
+        "text": "Remove your Torn, Weary and Poison. Gain 5 Block."
+      }
+    },
+    {
+      "id": "last_light",
+      "name": "Grandmother's Wine",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "rare",
+      "cost": 2,
+      "cooldown": 1,
+      "keywords": [
+        "consume"
+      ],
+      "tag": "heal",
+      "effects": [
+        {
+          "op": "heal",
+          "amount": 20
+        }
+      ],
+      "text": "Consume. Heal 20.",
+      "plus": {
+        "effects": [
+          {
+            "op": "heal",
+            "amount": 28
+          }
+        ],
+        "text": "Consume. Heal 28."
+      }
+    },
+    {
+      "id": "kindled_will",
+      "name": "Red's Resolve",
+      "owner": "shared",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 2,
+      "cooldown": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "might",
+          "amount": 2
+        }
+      ],
+      "text": "Ritual. Gain 2 Fury.",
+      "plus": {
+        "effects": [
+          {
+            "op": "might",
+            "amount": 3
+          }
+        ],
+        "text": "Ritual. Gain 3 Fury."
+      }
+    },
+    {
+      "id": "rampart",
+      "name": "Woodpile Wall",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "common",
+      "starter": true,
+      "cost": 2,
+      "cooldown": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 12
+        }
+      ],
+      "text": "Gain 12 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 16
+          }
+        ],
+        "text": "Gain 16 Block."
+      }
+    },
+    {
+      "id": "answer_in_kind",
+      "name": "Answer the Axe",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "common",
+      "starter": true,
+      "cost": 1,
+      "cooldown": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 4,
+          "bonus_if_block": 4
+        }
+      ],
+      "text": "Deal 4. +4 if you have Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 6,
+            "bonus_if_block": 5
+          }
+        ],
+        "text": "Deal 6. +5 if you have Block."
+      }
+    },
+    {
+      "id": "stand_unbroken",
+      "name": "Rooted Like Oak",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "cooldown": 2,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 8,
+          "bonus_if_attack_intent": 4
+        }
+      ],
+      "text": "Gain 8 Block. +4 if the Wolf intends to attack.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 10,
+            "bonus_if_attack_intent": 5
+          }
+        ],
+        "text": "Gain 10 Block. +5 if the Wolf intends to attack."
+      }
+    },
+    {
+      "id": "bulwark_slam",
+      "name": "Timber!",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 1,
+      "cooldown": 2,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage_equal_block"
+        }
+      ],
+      "text": "Deal damage equal to your Block. Cooldown 2.",
+      "plus": {
+        "cooldown": 1,
+        "text": "Deal damage equal to your Block. Cooldown 1."
+      }
+    },
+    {
+      "id": "thornwall",
+      "name": "Bramble Hedge",
+      "owner": "bastion",
+      "type": "ritual",
+      "rarity": "uncommon",
+      "cost": 1,
+      "cooldown": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "ritual",
+          "ritual": "thornwall",
+          "amount": 3
+        }
+      ],
+      "text": "Ritual. Whenever the Wolf hits you, deal 3 damage back.",
+      "plus": {
+        "effects": [
+          {
+            "op": "ritual",
+            "ritual": "thornwall",
+            "amount": 5
+          }
+        ],
+        "text": "Ritual. Whenever the Wolf hits you, deal 5 damage back."
+      }
+    },
+    {
+      "id": "reprisal",
+      "name": "Settle the Score",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 2,
+      "cooldown": 2,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 8,
+          "plus_hp_lost": true
+        }
+      ],
+      "text": "Deal 8 + the HP you lost during the Wolf's last turn.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 11,
+            "plus_hp_lost": true
+          }
+        ],
+        "text": "Deal 11 + the HP you lost during the Wolf's last turn."
+      }
+    },
+    {
+      "id": "iron_memory",
+      "name": "Father's Lessons",
+      "owner": "bastion",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 2,
+      "cooldown": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "ritual",
+          "ritual": "iron_memory",
+          "amount": 4
+        }
+      ],
+      "text": "Ritual. At the start of your turn, gain 4 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "ritual",
+            "ritual": "iron_memory",
+            "amount": 6
+          }
+        ],
+        "text": "Ritual. At the start of your turn, gain 6 Block."
+      }
+    },
+    {
+      "id": "unyielding",
+      "name": "Heartwood",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "rare",
+      "cost": 2,
+      "cooldown": 1,
+      "keywords": [
+        "consume"
+      ],
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 30
+        }
+      ],
+      "text": "Consume. Gain 30 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 40
+          }
+        ],
+        "text": "Consume. Gain 40 Block."
+      }
+    },
+    {
+      "id": "seep",
+      "name": "Nightshade Drops",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "common",
+      "starter": true,
+      "cost": 1,
+      "cooldown": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 3
+        }
+      ],
+      "text": "Apply 3 Poison.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 4
+          }
+        ],
+        "text": "Apply 4 Poison."
+      }
+    },
+    {
+      "id": "hex_bolt",
+      "name": "Thorn Dart",
+      "owner": "hexweaver",
+      "type": "strike",
+      "rarity": "common",
+      "starter": true,
+      "cost": 1,
+      "cooldown": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 5,
+          "bonus_if_enemy_status": 3
+        }
+      ],
+      "text": "Deal 5. +3 if the Wolf is Torn, Weary or Poisoned.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 7,
+            "bonus_if_enemy_status": 3
+          }
+        ],
+        "text": "Deal 7. +3 if the Wolf is Torn, Weary or Poisoned."
+      }
+    },
+    {
+      "id": "wither_hex",
+      "name": "Drowsy Poppy",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "cooldown": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "sapped",
+          "amount": 2
+        }
+      ],
+      "text": "Apply Weary 2.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "sapped",
+            "amount": 3
+          }
+        ],
+        "text": "Apply Weary 3."
+      }
+    },
+    {
+      "id": "festering_mark",
+      "name": "Nettle Rash",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "cooldown": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "exposed",
+          "amount": 1
+        },
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 2
+        }
+      ],
+      "text": "Apply Torn 1 and 2 Poison.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "exposed",
+            "amount": 1
+          },
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 4
+          }
+        ],
+        "text": "Apply Torn 1 and 4 Poison."
+      }
+    },
+    {
+      "id": "bloom_of_rot",
+      "name": "Let It Steep",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "cooldown": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "double_venom"
+        }
+      ],
+      "text": "Double the Wolf's Poison.",
+      "plus": {
+        "cost": 0,
+        "text": "Double the Wolf's Poison. (Costs 0.)"
+      }
+    },
+    {
+      "id": "venom_shroud",
+      "name": "Wormwood Smoke",
+      "owner": "hexweaver",
+      "type": "ritual",
+      "rarity": "uncommon",
+      "cost": 1,
+      "cooldown": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "ritual",
+          "ritual": "venom_shroud"
+        }
+      ],
+      "text": "Ritual. At the start of your turn, gain Block equal to the Wolf's Poison.",
+      "plus": {
+        "cost": 0,
+        "text": "Ritual. At the start of your turn, gain Block equal to the Wolf's Poison. (Costs 0.)"
+      }
+    },
+    {
+      "id": "crescendo",
+      "name": "Bitter Harvest",
+      "owner": "hexweaver",
+      "type": "strike",
+      "rarity": "rare",
+      "cost": 3,
+      "cooldown": 3,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 10,
+          "per_enemy_status": 5
+        }
+      ],
+      "text": "Deal 10, +5 for each different status on the Wolf (Torn, Weary, Poison).",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 14,
+            "per_enemy_status": 5
+          }
+        ],
+        "text": "Deal 14, +5 for each different status on the Wolf (Torn, Weary, Poison)."
+      }
+    },
+    {
+      "id": "eclipse",
+      "name": "Wolfsbane Brew",
+      "owner": "hexweaver",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 2,
+      "cooldown": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "might",
+          "amount": 2
+        },
+        {
+          "op": "ritual",
+          "ritual": "eclipse"
+        }
+      ],
+      "text": "Ritual. Gain 2 Fury. Your attacks on a Torn Wolf also apply 1 Poison.",
+      "plus": {
+        "effects": [
+          {
+            "op": "might",
+            "amount": 3
+          },
+          {
+            "op": "ritual",
+            "ritual": "eclipse"
+          }
+        ],
+        "text": "Ritual. Gain 3 Fury. Your attacks on a Torn Wolf also apply 1 Poison."
+      }
+    },
+    {
+      "id": "quick_cut",
+      "name": "Pocket Knife",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "common",
+      "starter": true,
+      "cost": 0,
+      "cooldown": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 4
+        }
+      ],
+      "text": "Deal 4.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 6
+          }
+        ],
+        "text": "Deal 6."
+      }
+    },
+    {
+      "id": "feint",
+      "name": "Read the Tracks",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "common",
+      "starter": true,
+      "cost": 1,
+      "cooldown": 3,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 4
+        },
+        {
+          "op": "reveal_kairos"
+        }
+      ],
+      "text": "Gain 4 Block. If the Wolf is about to Pounce, reveal which move it expects.",
+      "plus": {
+        "cost": 0,
+        "text": "Gain 4 Block. If the Wolf is about to Pounce, reveal which move it expects. (Costs 0.)"
+      }
+    },
+    {
+      "id": "slip_away",
+      "name": "Duck the Branches",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "cooldown": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 7
+        }
+      ],
+      "text": "Gain 7 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 10
+          }
+        ],
+        "text": "Gain 10 Block."
+      }
+    },
+    {
+      "id": "obscure",
+      "name": "Fog in the Hollow",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "cooldown": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 5
+        },
+        {
+          "op": "obscure",
+          "factor": 0.5
+        }
+      ],
+      "text": "Gain 5 Block. Next turn, the Wolf is too unsure of you to Pounce.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 8
+          },
+          {
+            "op": "obscure",
+            "factor": 0.5
+          }
+        ],
+        "text": "Gain 8 Block. Next turn, the Wolf is too unsure of you to Pounce."
+      }
+    },
+    {
+      "id": "exploit_the_gap",
+      "name": "While It Stumbles",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 2,
+      "cooldown": 2,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 9,
+          "staggered_mult": 3
+        }
+      ],
+      "text": "Deal 9. Triple damage if the Wolf is Startled.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 12,
+            "staggered_mult": 3
+          }
+        ],
+        "text": "Deal 12. Triple damage if the Wolf is Startled."
+      }
+    },
+    {
+      "id": "patient_knife",
+      "name": "Whittled Patience",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 1,
+      "cooldown": 0,
+      "keywords": [
+        "echo"
+      ],
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 3,
+          "per_kairos_miss": 3
+        }
+      ],
+      "text": "Echo. Deal 3, +3 for each missed Pounce this fight.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 4,
+            "per_kairos_miss": 3
+          }
+        ],
+        "text": "Echo. Deal 4, +3 for each missed Pounce this fight."
+      }
+    },
+    {
+      "id": "thousand_faces",
+      "name": "Many Hoods",
+      "owner": "trickster",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 1,
+      "cooldown": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "ritual",
+          "ritual": "thousand_faces"
+        }
+      ],
+      "text": "Ritual. Each turn you play cards with 3+ different tags, gain 1 Energy next turn.",
+      "plus": {
+        "cost": 0,
+        "text": "Ritual. Each turn you play cards with 3+ different tags, gain 1 Energy next turn. (Costs 0.)"
+      }
+    },
+    {
+      "id": "forget",
+      "name": "Scatter the Scent",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "rare",
+      "cost": 1,
+      "cooldown": 1,
+      "keywords": [
+        "consume"
+      ],
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "forget",
+          "turns": 3
+        },
+        {
+          "op": "kairos_reset"
+        }
+      ],
+      "text": "Consume. The Wolf loses your scent: it forgets your last 3 turns and can't Pounce on its next 2 turns.",
+      "plus": {
+        "effects": [
+          {
+            "op": "forget",
+            "turns": 5
+          },
+          {
+            "op": "kairos_reset"
+          }
+        ],
+        "text": "Consume. The Wolf loses your scent: it forgets your last 5 turns and can't Pounce on its next 2 turns."
+      }
+    }
   ]
 }
