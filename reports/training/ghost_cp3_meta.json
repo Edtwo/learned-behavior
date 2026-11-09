@@ -1,0 +1,22 @@
+{
+ "n_features": 231,
+ "hidden": [
+  128,
+  64
+ ],
+ "dropout": 0.1,
+ "tags": [
+  "attack",
+  "defend",
+  "heal",
+  "setup"
+ ],
+ "train_turns": 144939,
+ "val_turns": 16266,
+ "data": "data\\synthetic\\ghost\\ghost_data_s100000_r60.npz",
+ "best_epoch": 26,
+ "val_acc": 0.9009,
+ "val_baseline_acc_frequency_counter": 0.8307,
+ "train_seconds": 18.5,
+ "synthetic": true
+}
