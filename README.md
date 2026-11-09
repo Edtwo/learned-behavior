@@ -1,6 +1,8 @@
-# Learned Behavior
+# The Wolf That Remembers
 
-A turn-based roguelike card game where the boss, **Mnemos, the One Who Remembers**, is a neural network that learns your habits between rounds and counters them.
+*(project code name: Learned Behavior)*
+
+A turn-based roguelike card game based on Little Red Riding Hood. You are Red, walking the woods to Grandmother's cottage; the boss, **Greymaw, the Wolf That Remembers**, is a neural network that learns your habits between rounds and counters them. (The data files are being renamed from the old placeholder names: Mnemos, Bastion, ... See `design/RETHEME.md`.)
 
 Independent Study Project. The game design document will live in [design/GDD.md](design/GDD.md); what I've learned about neural networks is in [learning/NOTES.md](learning/NOTES.md).
 

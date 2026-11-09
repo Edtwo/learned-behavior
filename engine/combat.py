@@ -37,7 +37,7 @@ def tier_cfg(tier: int) -> dict:
 class Fight:
     def __init__(self, player: PlayerFighter, mnemos: Mnemos, policy, *, memory: Memory | None = None,
                  tier: int = 0, round_no: int = 1, fight_index: int = 0, habits: tuple = (),
-                 turn_limit: int | None = None):
+                 turn_limit: int | None = None, predictor=None):
         self.player = player
         self.mnemos = mnemos
         self.policy = policy
@@ -46,6 +46,10 @@ class Fight:
         self.round_no = round_no
         self.fight_index = fight_index
         self.habits = habits                       # unlocked intel habits (used by the scripted policy)
+        # The player model. None = the CP1 frequency counter in Memory. From CP3 it can be the Ghost
+        # (ai/ghost.py). The engine only calls predictor.predict(fight, intent_cat) and
+        # predictor.on_turn_open(fight, rec), so it never needs to import torch.
+        self.predictor = predictor
         self.turn_limit = turn_limit or mnemos_cfg()["turn_limit"]
 
         self.turn = 0
@@ -187,7 +191,7 @@ class Fight:
         if m.intent["kind"] == "kairos":
             pred_cat, pred_conf = m.intent["prediction"], m.intent["confidence"]
         else:
-            pred = self.memory.predict(m.intent["cat"], band)
+            pred = self.predict_next(m.intent["cat"])
             pred_cat, pred_conf = pred.best, pred.confidence
         self.eye_confidence = pred_conf          # what "The Eye" UI glows with
         self.turn_rec = {
@@ -207,6 +211,8 @@ class Fight:
             "damage_dealt": 0, "healed": 0,
         }
         self._rec_open = True
+        if self.predictor is not None and hasattr(self.predictor, "on_turn_open"):
+            self.predictor.on_turn_open(self, self.turn_rec)   # e.g. the Ghost snapshots what the player sees
 
     def play(self, slot_idx: int) -> None:
         if not self.can_play(slot_idx):
@@ -548,6 +554,13 @@ class Fight:
     def _event(self, kind: str, **data) -> None:
         data["type"] = kind
         self.events.append(data)
+
+    def predict_next(self, intent_cat: str):
+        """What will the player do this turn, if Mnemos shows an intent of category `intent_cat`?
+        Uses the Ghost when one is plugged in, otherwise the frequency counter (both return a Prediction)."""
+        if self.predictor is not None:
+            return self.predictor.predict(self, intent_cat)
+        return self.memory.predict(intent_cat, hp_band(self.player.hp_pct))
 
     def pending_enrage(self) -> int:
         """Might that enrage will add before this turn's intent resolves (0 before turn 15)."""

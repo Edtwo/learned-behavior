@@ -42,11 +42,23 @@ def policy_factory(boss: str = "scripted", model_path: str | None = None):
     raise ValueError(f"unknown boss {boss!r} (use 'scripted' or 'neural')")
 
 
+def make_predictor(player_model: str = "counter", seed: int = 0):
+    """Mnemos's player model: "counter" (CP1 frequency counter, default) or "ghost" (the CP3 network,
+    which also studies the player between rounds). torch is only imported for the Ghost."""
+    if player_model == "counter":
+        return None
+    if player_model == "ghost":
+        from ai.ghost import GhostPredictor
+        return GhostPredictor(seed=seed)
+    raise ValueError(f"unknown player model {player_model!r} (use 'counter' or 'ghost')")
+
+
 def play_game(class_id: str, tier: int, bot_name: str, seed: int, check: bool = True,
-              boss: str = "scripted", model_path: str | None = None) -> dict:
+              boss: str = "scripted", model_path: str | None = None, player_model: str = "counter") -> dict:
     """Play one full run. Returns {"summary": ...} or {"error": kind, "trace": ...}."""
     try:
-        run = Run(class_id, tier=tier, seed=seed, policy_factory=policy_factory(boss, model_path))
+        run = Run(class_id, tier=tier, seed=seed, policy_factory=policy_factory(boss, model_path),
+                  predictor=make_predictor(player_model, seed))
         bot = BOTS[bot_name](random.Random(f"{seed}-bot-{bot_name}"))
         steps = 0
         while not run.over:
@@ -68,17 +80,23 @@ def play_game(class_id: str, tier: int, bot_name: str, seed: int, check: bool = 
 
 
 def _batch(args):
-    class_id, tier, bot, seeds, check, boss, model_path = args
-    return [play_game(class_id, tier, bot, s, check, boss, model_path) for s in seeds]
+    class_id, tier, bot, seeds, check, boss, model_path, player_model = args
+    return [play_game(class_id, tier, bot, s, check, boss, model_path, player_model) for s in seeds]
 
 
 def run_combo(class_id, tier, bot, games, seed, workers, check=True, save_logs=None,
-              boss="scripted", model_path=None):
+              boss="scripted", model_path=None, player_model="counter", executor=None):
+    """executor: an already-running process pool to reuse (main() shares one across all combos, so worker
+    processes, and heavy imports like torch, start only once instead of once per combo)."""
     seeds = list(range(seed, seed + games))
     chunk = max(1, games // (workers * 4)) if workers > 1 else games
-    jobs = [(class_id, tier, bot, seeds[i:i + chunk], check, boss, model_path) for i in range(0, games, chunk)]
+    jobs = [(class_id, tier, bot, seeds[i:i + chunk], check, boss, model_path, player_model)
+            for i in range(0, games, chunk)]
     results = []
-    if workers > 1:
+    if executor is not None:
+        for part in executor.map(_batch, jobs):
+            results.extend(part)
+    elif workers > 1:
         with ProcessPoolExecutor(max_workers=workers) as ex:
             for part in ex.map(_batch, jobs):
                 results.extend(part)
@@ -121,6 +139,8 @@ def main(argv=None):
     ap.add_argument("--boss", choices=("scripted", "neural"), default="scripted",
                     help="Mnemos policy: scripted CP1 rules (default) or the trained network")
     ap.add_argument("--model", default=None, help="model file for --boss neural (default models/mnemos_cp2.zip)")
+    ap.add_argument("--player-model", choices=("counter", "ghost"), default="counter",
+                    help="how Mnemos predicts the player: CP1 frequency counter (default) or the CP3 Ghost")
     args = ap.parse_args(argv)
 
     class_ids = _expand(args.cls, sorted(classes()))
@@ -130,25 +150,29 @@ def main(argv=None):
     t0 = time.time()
     report = {"config": {"classes": class_ids, "tiers": tiers, "bots": bots, "games": args.games,
                          "seed": args.seed, "checks": not args.no_checks, "synthetic": True,
-                         "boss": args.boss, "model": args.model if args.boss == "neural" else None},
+                         "boss": args.boss, "model": args.model if args.boss == "neural" else None,
+                         "player_model": args.player_model},
               "results": {}}
     all_summaries = []
     by_class = {c: [] for c in class_ids}
-    for c in class_ids:
-        for t in tiers:
-            for b in bots:
-                m, sums = run_combo(c, t, b, args.games, args.seed, args.workers,
-                                    check=not args.no_checks, save_logs=args.save_logs,
-                                    boss=args.boss, model_path=args.model)
-                key = f"{c}/t{t}/{b}"
-                report["results"][key] = m
-                all_summaries.extend(sums)
-                by_class[c].extend(sums)
-                f = m["fun"]
-                print(f"{key:28s} runs={m['runs']:5d} win={m['run_win_rate']!s:7s} rounds={m['avg_rounds_cleared']!s:5s} "
-                      f"turns={f['avg_fight_turns']!s:6s} close={f['close_game_rate']!s:7s} "
-                      f"kairos={m['kairos']['success_rate']!s:7s} crash={m['crashes']} inv={m['invariant_failures']}")
+    pool = ProcessPoolExecutor(max_workers=args.workers) if args.workers > 1 else None
+    combos = [(c, t, b) for c in class_ids for t in tiers for b in bots]
+    for c, t, b in combos:
+        m, sums = run_combo(c, t, b, args.games, args.seed, args.workers,
+                            check=not args.no_checks, save_logs=args.save_logs,
+                            boss=args.boss, model_path=args.model, player_model=args.player_model,
+                            executor=pool)
+        key = f"{c}/t{t}/{b}"
+        report["results"][key] = m
+        all_summaries.extend(sums)
+        by_class[c].extend(sums)
+        f = m["fun"]
+        print(f"{key:28s} runs={m['runs']:5d} win={m['run_win_rate']!s:7s} rounds={m['avg_rounds_cleared']!s:5s} "
+              f"turns={f['avg_fight_turns']!s:6s} close={f['close_game_rate']!s:7s} "
+              f"kairos={m['kairos']['success_rate']!s:7s} crash={m['crashes']} inv={m['invariant_failures']}")
 
+    if pool is not None:
+        pool.shutdown()
     total_errors = sum(m["crashes"] for m in report["results"].values())
     total_inv = sum(m["invariant_failures"] for m in report["results"].values())
     total_stall = sum(m["stalls"] for m in report["results"].values())
