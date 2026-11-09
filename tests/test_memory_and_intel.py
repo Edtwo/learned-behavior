@@ -1,4 +1,5 @@
 """Mnemos's memory (frequency predictor), Trickster hooks, and measured intel lines."""
+from engine.content import cards
 from engine.habits import IntelTracker, measure_all
 from engine.memory import Memory
 
@@ -61,7 +62,7 @@ def test_intel_unlocks_only_when_threshold_and_sample_met():
     enough = few + [rec(hp_pct=0.3, category="heal", cards=[HEAL_CARD], turn=10)]
     out = t.update(enough, [], [])
     line = next(l for l in out["lines"] if l["id"] == "heal_low")
-    assert "heal below 40%" in line["text"] and line["rate"] == 1.0 and line["n"] == 5
+    assert "mend when you bleed" in line["text"] and line["rate"] == 1.0 and line["n"] == 5
     assert "heal_low" in out["new"] and out["eyes"] >= 1
 
 
@@ -72,20 +73,20 @@ def test_habit_eye_closes_when_pattern_breaks():
     broken = heals + [rec(hp_pct=0.3, category="attack", turn=10 + i) for i in range(15)]  # 25% < 35%
     out = t.update(broken, [], [])
     assert "heal_low" in out["lost"]
-    assert any("closes an eye" in s or "not who you were" in s for s in out["relearn"])
+    assert any("eye in the dark closes" in s or "not who you were" in s for s in out["relearn"])
 
 
 def test_accuracy_drop_triggers_relearning_line():
     t = IntelTracker()
     out = t.update([], [], [0.8, 0.7, 0.75, 0.4, 0.45])
-    assert "You have changed. Mnemos is relearning you." in out["relearn"]
+    assert "Your scent has changed. The Wolf is learning you again." in out["relearn"]
 
 
 def test_favorite_card_line_uses_card_name():
     records = [rec(turn=i, cards=[{"id": "flicker", "tag": "attack", "cost": 1, "type": "strike"}]) for i in range(10)]
     t = IntelTracker()
     out = t.update(records, [], [])
-    assert any(l["text"] == "Mnemos has memorized Flicker." for l in out["lines"])
+    assert any(l["text"] == f"The Wolf knows your {cards()['flicker'].name} by heart." for l in out["lines"])
 
 
 def test_sanctum_retreat_from_path_log():

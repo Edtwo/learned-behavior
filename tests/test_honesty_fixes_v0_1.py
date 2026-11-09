@@ -28,7 +28,7 @@ def test_cli_says_nothing_played_yet():
     r = Run("bastion", seed=1)
     text = render_fight(r.public_state())
     assert "nothing played yet" in text
-    assert "Kairos: allowed from next turn" in text or "Kairos: not allowed for" in text
+    assert "Pounce: allowed from next turn" in text or "Pounce: not allowed for" in text
     r.step({"type": "play", "slot": 0})
     assert "This turn counts as: ATTACK" in render_fight(r.public_state())
 
@@ -44,8 +44,8 @@ def test_prepared_event_names_the_shown_habit():
                     habits=t.active_habits())
     f.start()
     ev = [e for e in f.events if e["type"] == "prepared"]
-    assert ev and "You only know how to strike." in ev[0]["habits"]
-    assert "come prepared" in render_event(ev[0])
+    assert ev and "You only know how to bite back." in ev[0]["habits"]
+    assert "The Wolf remembers" in render_event(ev[0])
 
 
 def test_no_prepared_event_without_habits():

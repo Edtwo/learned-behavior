@@ -1,5 +1,6 @@
 """Trickster cards, its passive (Unreadable) and the memory hooks (Obscure, Forget, Feint)."""
 from engine import statuses as st
+from engine.content import mnemos_cfg
 from engine.memory import Memory
 from tests.conftest import make_fight, play
 
@@ -27,7 +28,7 @@ def test_feint_reveals_kairos_prediction():
     assert "prediction" not in f.public_intent()
     play(f, "feint")
     assert f.public_intent()["prediction"] == "attack"
-    assert f.public_intent()["counter"] == "Turnabout"
+    assert f.public_intent()["counter"] == mnemos_cfg()["kairos"]["counters"]["attack"]["name"]
     assert f.player.block == 4
 
 

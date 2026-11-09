@@ -25,6 +25,9 @@ DEBUFFS = ("exposed", "sapped", "venom")
 # Whose turn-end makes each timed status tick: "own" = the unit carrying it, "opp" = its opponent.
 TICKS_ON = {"exposed": "opp", "staggered": "opp", "sapped": "own"}
 
+# What the player SEES (design/RETHEME.md 2.3). The ids above stay the same everywhere in the code.
+STATUS_NAMES = {"exposed": "Torn", "sapped": "Weary", "might": "Fury", "venom": "Poison", "staggered": "Startled"}
+
 MAX_TURNS = {"exposed": 4, "sapped": 4}   # approved 2026-11-07 (FUN_REPORT B3): no endless stacking
 
 EXPOSED_BONUS = 0.5     # +50% damage taken

@@ -1,33 +1,117 @@
 {
-  "_comment": "Mnemos numbers (design/GDD.md section 6). Base values are round 1, tier 0.",
+  "_comment": "Greymaw, the Wolf That Remembers (internal name: mnemos). Numbers from design/GDD.md section 6; names from design/RETHEME.md. Base values are round 1, tier 0.",
   "base_hp": 60,
   "hp_per_round": 4,
   "rounds_per_run": 8,
   "turn_limit": 50,
   "tiers": {
-    "0": {"hp_mult": 1.0,  "dmg_mult": 1.0, "train_seconds": 15, "sanctum_heal": 0.30, "phase_threshold": 0.5},
-    "1": {"hp_mult": 1.15, "dmg_mult": 1.1, "train_seconds": 30, "sanctum_heal": 0.30, "phase_threshold": 0.5},
-    "2": {"hp_mult": 1.30, "dmg_mult": 1.2, "train_seconds": 45, "sanctum_heal": 0.25, "phase_threshold": 0.5},
-    "3": {"hp_mult": 1.45, "dmg_mult": 1.3, "train_seconds": 60, "sanctum_heal": 0.25, "phase_threshold": 0.6}
+    "0": {
+      "hp_mult": 1.0,
+      "dmg_mult": 1.0,
+      "train_seconds": 15,
+      "sanctum_heal": 0.3,
+      "phase_threshold": 0.5
+    },
+    "1": {
+      "hp_mult": 1.15,
+      "dmg_mult": 1.1,
+      "train_seconds": 30,
+      "sanctum_heal": 0.3,
+      "phase_threshold": 0.5
+    },
+    "2": {
+      "hp_mult": 1.3,
+      "dmg_mult": 1.2,
+      "train_seconds": 45,
+      "sanctum_heal": 0.25,
+      "phase_threshold": 0.5
+    },
+    "3": {
+      "hp_mult": 1.45,
+      "dmg_mult": 1.3,
+      "train_seconds": 60,
+      "sanctum_heal": 0.25,
+      "phase_threshold": 0.6
+    }
   },
   "intents": {
-    "strike":   {"name": "Strike",         "cat": "attack", "damage": 7,  "hits": 1},
-    "crush":    {"name": "Crush",          "cat": "attack", "damage": 11, "hits": 1},
-    "barrage":  {"name": "Barrage",        "cat": "attack", "damage": 3,  "hits": 3},
-    "ward":     {"name": "Ward",           "cat": "defend", "block": 14},
-    "guarded":  {"name": "Guarded Strike", "cat": "attack", "damage": 5, "hits": 1, "block": 7},
-    "gather":   {"name": "Gather",         "cat": "buff",   "might": 2},
-    "unravel":  {"name": "Unravel",        "cat": "debuff", "apply": {"exposed": 2}},
-    "drain":    {"name": "Drain",          "cat": "attack", "damage": 4, "hits": 1, "apply": {"sapped": 2}},
-    "blight":   {"name": "Blight",         "cat": "debuff", "apply": {"venom": 4}},
-    "kairos":   {"name": "Kairos",         "cat": "kairos"},
-    "recall":   {"name": "Recall",         "cat": "special"}
+    "strike": {
+      "name": "Claw",
+      "cat": "attack",
+      "damage": 7,
+      "hits": 1
+    },
+    "crush": {
+      "name": "Maul",
+      "cat": "attack",
+      "damage": 11,
+      "hits": 1
+    },
+    "barrage": {
+      "name": "Snapping Frenzy",
+      "cat": "attack",
+      "damage": 3,
+      "hits": 3
+    },
+    "ward": {
+      "name": "Bristle",
+      "cat": "defend",
+      "block": 14
+    },
+    "guarded": {
+      "name": "Circle and Swipe",
+      "cat": "attack",
+      "damage": 5,
+      "hits": 1,
+      "block": 7
+    },
+    "gather": {
+      "name": "Howl",
+      "cat": "buff",
+      "might": 2
+    },
+    "unravel": {
+      "name": "Stalk",
+      "cat": "debuff",
+      "apply": {
+        "exposed": 2
+      }
+    },
+    "drain": {
+      "name": "Gnaw",
+      "cat": "attack",
+      "damage": 4,
+      "hits": 1,
+      "apply": {
+        "sapped": 2
+      }
+    },
+    "blight": {
+      "name": "Foul Bite",
+      "cat": "debuff",
+      "apply": {
+        "venom": 4
+      }
+    },
+    "kairos": {
+      "name": "the Pounce",
+      "cat": "kairos"
+    },
+    "recall": {
+      "name": "Mimicry",
+      "cat": "special"
+    }
   },
   "scripted_weights": {
-    "strike": 22, "crush": 15, "barrage": 18,
-    "ward": 10, "guarded": 10,
+    "strike": 22,
+    "crush": 15,
+    "barrage": 18,
+    "ward": 10,
+    "guarded": 10,
     "gather": 8,
-    "unravel": 6, "drain": 6, "blight": 5,
+    "unravel": 6,
+    "drain": 6,
+    "blight": 5,
     "recall_phase2": 15
   },
   "kairos": {
@@ -35,16 +119,45 @@
     "cooldown_phase2": 2,
     "min_turn": 3,
     "confidence_threshold": 0.55,
-    "threshold_per_miss": 0.10,
+    "threshold_per_miss": 0.1,
     "sample_guess": true,
     "counters": {
-      "attack":  {"name": "Turnabout", "reflect": 0.5, "min_damage": 6},
-      "defend":  {"name": "Shatter",   "damage": 8},
-      "heal":    {"name": "Unmend",    "damage": 6, "per_heal": 2},
-      "setup":   {"name": "Unweave",   "damage": 8}
+      "attack": {
+        "name": "Turn the Bite",
+        "reflect": 0.5,
+        "min_damage": 6
+      },
+      "defend": {
+        "name": "Tear the Cloak",
+        "damage": 8
+      },
+      "heal": {
+        "name": "Smell the Blood",
+        "damage": 6,
+        "per_heal": 2
+      },
+      "setup": {
+        "name": "Snuff the Charm",
+        "damage": 8
+      }
     }
   },
-  "phase2": {"might": 1},
-  "enrage": {"from_turn": 15, "might_per_turn": 2},
-  "relic_round_heal": 0.15
+  "phase2": {
+    "might": 1
+  },
+  "enrage": {
+    "from_turn": 15,
+    "might_per_turn": 2
+  },
+  "relic_round_heal": 0.15,
+  "path_names": [
+    "The Edge of the Village",
+    "Birch Hollow",
+    "The Old Mill",
+    "The Bramble Path",
+    "The Black Pond",
+    "The Toll Bridge",
+    "The Deep Woods",
+    "Grandmother's Cottage"
+  ]
 }
