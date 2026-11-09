@@ -55,11 +55,16 @@ OLD_WORDS = ["Mnemos", "Kairos", "Exposed", "Sapped", "Venom", "Might", "Stagger
 OLD_RE = re.compile(r"\b(" + "|".join(OLD_WORDS) + r")\b", re.IGNORECASE)
 
 
+# The last commit BEFORE the re-theme (the CP3 docs commit). Pinned, because comparing against the moving
+# `main` branch broke these tests the moment the re-theme itself was merged into main.
+PRE_RETHEME = "067182f"
+
+
 def _main(fname):
-    out = subprocess.run(["git", "show", f"main:engine/data/{fname}"], capture_output=True, text=True,
+    out = subprocess.run(["git", "show", f"{PRE_RETHEME}:engine/data/{fname}"], capture_output=True, text=True,
                          encoding="utf8", cwd=ROOT)
     if out.returncode != 0:
-        pytest.skip(f"git show main:{fname} unavailable: {out.stderr.strip()}")
+        pytest.skip(f"git show {PRE_RETHEME}:{fname} unavailable: {out.stderr.strip()}")
     return json.loads(out.stdout)
 
 
