@@ -383,5 +383,6 @@ def test_habit_ties_break_the_same_way_under_any_hash_seed():
 
 def test_habit_tie_breaks_to_first_played_card():
     out = json.loads(_habits("5"))
-    assert out["favorite_card"]["params"]["card"] == "Flicker"
-    assert out["card_pair"]["params"]["cardA"] == "Flicker"
+    from engine.content import cards as _cards
+    assert out["favorite_card"]["params"]["card"] == _cards()["flicker"].name
+    assert out["card_pair"]["params"]["cardA"] == _cards()["flicker"].name

@@ -1,6 +1,6 @@
 # Re-theme: Little Red Riding Hood — design doc (draft)
 
-**Status:** APPROVED by the student (2026-11-08). The §7 answers are folded in. Data files get renamed in a separate change.
+**Status:** APPROVED by the student (2026-11-08). The §7 answers are folded in. **Applied 2026-11-08** (branch `retheme-wolf`): data files, intent text and the terminal player.
 **Scope:** names, story, text and art direction only. **Rules, numbers and the AI don't change.** Code keeps its internal names (`mnemos`, `kairos`, `bastion`, ...); only data files and on-screen text get the new names once this is approved.
 
 ---

@@ -69,7 +69,8 @@ def test_heal_low_counts_mend_plus_attacks():
 def test_always_attack_line():
     recs = [rec(turn=i, category="attack") for i in range(10)]
     out = IntelTracker().update(recs, [], [])
-    assert "You only know how to strike." in [l["text"] for l in out["lines"]]
+    assert "always_attack" in [l["id"] for l in out["lines"]]
+    assert "You only know how to bite back." in [l["text"] for l in out["lines"]]
 
 
 # F5/F6: what the player can see

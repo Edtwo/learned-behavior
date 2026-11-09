@@ -1,10 +1,30 @@
 {
-  "_comment": "Relics (design/GDD.md section 5). Effects are implemented in engine/combat.py and engine/run.py by id.",
+  "_comment": "Keepsakes (design/RETHEME.md 2.6). Effects implemented in engine/combat.py and engine/run.py by id.",
   "relics": [
-    {"id": "cracked_hourglass", "name": "Cracked Hourglass", "text": "+1 Energy on turn 1 of every fight."},
-    {"id": "mourning_veil",     "name": "Mourning Veil",     "text": "The first time each fight you drop below 30% HP, gain 12 Block."},
-    {"id": "glass_of_lethe",    "name": "Glass of Lethe",    "text": "The first Kairos each fight automatically misses."},
-    {"id": "ink_of_ruin",       "name": "Ink of Ruin",       "text": "Statuses you apply last 1 turn longer; Venom you apply +1."},
-    {"id": "seventh_slot",      "name": "Seventh Slot",      "text": "Equip up to 7 cards."}
+    {
+      "id": "cracked_hourglass",
+      "name": "Grandmother's Pocket Watch",
+      "text": "+1 Energy on turn 1 of every fight."
+    },
+    {
+      "id": "mourning_veil",
+      "name": "Mother's Shawl",
+      "text": "The first time each fight you drop below 30% HP, gain 12 Block."
+    },
+    {
+      "id": "glass_of_lethe",
+      "name": "Lavender Sachet",
+      "text": "The first Pounce each fight always misses: it can't find your scent."
+    },
+    {
+      "id": "ink_of_ruin",
+      "name": "Mortar and Pestle",
+      "text": "Statuses you apply last 1 turn longer; Poison you apply +1."
+    },
+    {
+      "id": "seventh_slot",
+      "name": "A Bigger Basket",
+      "text": "Carry up to 7 cards."
+    }
   ]
 }

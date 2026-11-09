@@ -1376,7 +1376,7 @@ def test_forge_each_card_once_and_forge_unavailable_when_all_upgraded():
     r.step({"type": "path", "choice": "forge"})
     assert len(r.legal_actions()) == len(r.deck) == 5
     r.step({"type": "forge", "slot": 2})
-    assert r.deck[2].upgraded and r.fight.player.slots[2].stats.name == "Rampart+"
+    assert r.deck[2].upgraded and r.fight.player.slots[2].stats.name == cards()["rampart"].name + "+"
     win_fight(r)
     r.step({"type": "path", "choice": "forge"})
     assert {"type": "forge", "slot": 2} not in r.legal_actions()

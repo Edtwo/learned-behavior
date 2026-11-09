@@ -20,7 +20,7 @@ from __future__ import annotations
 import random
 
 from engine import statuses as st
-from engine.content import TAGS, classes, mnemos_cfg
+from engine.content import TAGS, classes, mnemos_cfg, relics
 from engine.memory import Memory, hp_band
 from engine.state import Mnemos, OwnedCard, PlayerFighter
 
@@ -446,7 +446,7 @@ class Fight:
         if "mourning_veil" in p.relics and not p.veil_used and p.hp_pct < MOURNING_VEIL_THRESHOLD:
             p.veil_used = True
             p.block += MOURNING_VEIL_BLOCK
-            self._event("relic", relic="Mourning Veil", block=MOURNING_VEIL_BLOCK)
+            self._event("relic", relic=relics()["mourning_veil"].name, block=MOURNING_VEIL_BLOCK)
 
     def _after_mnemos_hp_loss(self) -> None:
         m = self.mnemos
@@ -587,7 +587,7 @@ class Fight:
         if it is None:
             return {}
         if it["kind"] == "kairos":
-            out = {"kind": "kairos", "name": "Kairos", "cat": "kairos", "text": "?"}
+            out = {"kind": "kairos", "name": mnemos_cfg()["intents"]["kairos"]["name"], "cat": "kairos", "text": "?"}
             if self.kairos_revealed:
                 out["prediction"] = it["prediction"]
                 out["counter"] = mnemos_cfg()["kairos"]["counters"][it["prediction"]]["name"]
@@ -598,7 +598,7 @@ class Fight:
         out["text"] = intent_text(it, out.get("damage_now"))
         if self.pending_enrage():
             out["enraged"] = True
-            out["text"] += f"  [Enraged: +{self.pending_enrage()} Might]"
+            out["text"] += f"  [Starving: +{self.pending_enrage()} {st.STATUS_NAMES['might']}]"
         return out
 
     def preview(self, slot_idx: int) -> dict:
@@ -719,12 +719,12 @@ def intent_text(it: dict, damage_now: int | None = None) -> str:
     if it.get("block"):
         parts.append(f"Defend {it['block']}")
     if it.get("might"):
-        parts.append(f"Buff +{it['might']} Might")
+        parts.append(f"Buff +{it['might']} {st.STATUS_NAMES['might']}")
     if it.get("heal"):
         parts.append(f"Heal {it['heal']}")
     for name, amt in it.get("apply", {}).items():
-        parts.append(f"{name.capitalize()} {amt} ({STATUS_EXPLAIN.get(name, 'debuff')})")
+        parts.append(f"{st.STATUS_NAMES.get(name, name.capitalize())} {amt} ({STATUS_EXPLAIN.get(name, 'debuff')})")
     text = " + ".join(parts) or it.get("name", "?")
     if it.get("recall_card"):
-        text = f"Recall {it['recall_card']}: {text}"
+        text = f"Mimicry ({it['recall_card']}): {text}"
     return text

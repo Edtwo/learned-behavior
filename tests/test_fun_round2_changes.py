@@ -3,6 +3,7 @@ import random
 
 from engine import statuses as st
 from engine.combat import Fight, eye_level
+from engine.content import cards
 from engine.habits import IntelTracker, measure_all
 from engine.memory import Memory
 from engine.mnemos import FixedPolicy, ScriptedPolicy
@@ -120,7 +121,7 @@ def test_opener_uses_first_card_only():
     card = lambda cid, tag="attack", typ="strike": {"id": cid, "tag": tag, "cost": 1, "type": typ}
     recs = [rec(fight=i, turn=1, cards=[card("hold_fast", "defend", "technique"), card("flicker")]) for i in range(4)]
     m = measure_all(recs, [])["opener_card"]
-    assert m["params"]["card"] == "Hold Fast" and m["rate"] == 1.0
+    assert m["params"]["card"] == cards()["hold_fast"].name and m["rate"] == 1.0
 
 
 # E3: intent text explains statuses
