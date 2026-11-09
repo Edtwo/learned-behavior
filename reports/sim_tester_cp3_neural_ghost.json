@@ -1,0 +1,2707 @@
+{
+ "config": {
+  "classes": [
+   "bastion",
+   "hexweaver",
+   "trickster"
+  ],
+  "tiers": [
+   0
+  ],
+  "bots": [
+   "noisy",
+   "random"
+  ],
+  "games": 100,
+  "seed": 3000,
+  "checks": true,
+  "synthetic": true,
+  "boss": "neural",
+  "model": null,
+  "player_model": "ghost"
+ },
+ "results": {
+  "bastion/t0/noisy": {
+   "runs": 100,
+   "fights": 101,
+   "run_win_rate": 0.0,
+   "avg_rounds_cleared": 0.01,
+   "fight_win_rate": 0.0099,
+   "timeouts": 0,
+   "crashes": 0,
+   "invariant_failures": 0,
+   "stalls": 0,
+   "fun": {
+    "close_game_rate": 0.8119,
+    "comeback_rate": 0.9109,
+    "meaningful_choices": 4.92,
+    "avg_fight_turns": 14.13,
+    "run_variety": null,
+    "dominant_strategies": [],
+    "dead_cards": []
+   },
+   "kairos": {
+    "attempts": 0,
+    "hits": 0,
+    "success_rate": null
+   },
+   "prediction_accuracy_by_round": {
+    "1": 0.7862,
+    "2": 1.0
+   },
+   "player_win_rate_by_round": {
+    "1": 0.01,
+    "2": 0.0
+   },
+   "avg_eyes_at_end": 0.0,
+   "intel_line_frequency": {},
+   "path_choice_share": {
+    "draft": 1.0
+   },
+   "relic_pick_counts": {},
+   "cards": {
+    "answer_in_kind": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 1222,
+     "damage_per_play": 2.19
+    },
+    "bloom_of_rot": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "bulwark_slam": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "clean_slate": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "crescendo": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "dull_the_blade": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "echoing_blow": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "eclipse": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "exploit_the_gap": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "feint": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "festering_mark": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "flicker": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 1055,
+     "damage_per_play": 1.94
+    },
+    "forget": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "hex_bolt": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "hold_fast": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 898,
+     "damage_per_play": 0.0
+    },
+    "iron_memory": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "kindled_will": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "last_light": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "mend": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "obscure": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "patient_knife": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "quick_cut": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "rampart": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 131,
+     "damage_per_play": 0.0
+    },
+    "reprisal": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "seep": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "sharp_recall": {
+     "offered": 1,
+     "picked": 0,
+     "pick_rate": 0.0,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "shield_bash": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 125,
+     "damage_per_play": 2.34
+    },
+    "slip_away": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "stand_unbroken": {
+     "offered": 1,
+     "picked": 1,
+     "pick_rate": 1.0,
+     "runs_with": 1,
+     "win_contribution": null,
+     "plays": 1,
+     "damage_per_play": 0.0
+    },
+    "steady_breath": {
+     "offered": 1,
+     "picked": 0,
+     "pick_rate": 0.0,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "thornwall": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "thousand_faces": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "unyielding": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "venom_shroud": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "weak_point": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "wither_hex": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    }
+   },
+   "error_samples": []
+  },
+  "bastion/t0/random": {
+   "runs": 100,
+   "fights": 100,
+   "run_win_rate": 0.0,
+   "avg_rounds_cleared": 0.0,
+   "fight_win_rate": 0.0,
+   "timeouts": 0,
+   "crashes": 0,
+   "invariant_failures": 0,
+   "stalls": 0,
+   "fun": {
+    "close_game_rate": 0.18,
+    "comeback_rate": 0.3,
+    "meaningful_choices": 4.81,
+    "avg_fight_turns": 9.06,
+    "run_variety": null,
+    "dominant_strategies": [],
+    "dead_cards": []
+   },
+   "kairos": {
+    "attempts": 1,
+    "hits": 1,
+    "success_rate": 1.0
+   },
+   "prediction_accuracy_by_round": {
+    "1": 0.4944
+   },
+   "player_win_rate_by_round": {
+    "1": 0.0
+   },
+   "avg_eyes_at_end": 0.0,
+   "intel_line_frequency": {},
+   "path_choice_share": {},
+   "relic_pick_counts": {},
+   "cards": {
+    "answer_in_kind": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 312,
+     "damage_per_play": 4.87
+    },
+    "bloom_of_rot": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "bulwark_slam": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "clean_slate": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "crescendo": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "dull_the_blade": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "echoing_blow": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "eclipse": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "exploit_the_gap": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "feint": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "festering_mark": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "flicker": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 309,
+     "damage_per_play": 4.17
+    },
+    "forget": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "hex_bolt": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "hold_fast": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 292,
+     "damage_per_play": 0.0
+    },
+    "iron_memory": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "kindled_will": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "last_light": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "mend": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "obscure": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "patient_knife": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "quick_cut": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "rampart": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 217,
+     "damage_per_play": 0.0
+    },
+    "reprisal": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "seep": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "sharp_recall": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "shield_bash": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 172,
+     "damage_per_play": 4.95
+    },
+    "slip_away": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "stand_unbroken": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "steady_breath": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "thornwall": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "thousand_faces": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "unyielding": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "venom_shroud": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "weak_point": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "wither_hex": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    }
+   },
+   "error_samples": []
+  },
+  "hexweaver/t0/noisy": {
+   "runs": 100,
+   "fights": 288,
+   "run_win_rate": 0.0,
+   "avg_rounds_cleared": 1.88,
+   "fight_win_rate": 0.6528,
+   "timeouts": 0,
+   "crashes": 0,
+   "invariant_failures": 0,
+   "stalls": 0,
+   "fun": {
+    "close_game_rate": 0.4375,
+    "comeback_rate": 0.5382,
+    "meaningful_choices": 5.25,
+    "avg_fight_turns": 7.21,
+    "run_variety": null,
+    "dominant_strategies": [],
+    "dead_cards": []
+   },
+   "kairos": {
+    "attempts": 0,
+    "hits": 0,
+    "success_rate": null
+   },
+   "prediction_accuracy_by_round": {
+    "1": 0.924,
+    "2": 0.8872,
+    "3": 0.8803,
+    "4": 0.8583,
+    "5": 0.8583,
+    "6": 0.933,
+    "7": 0.7917
+   },
+   "player_win_rate_by_round": {
+    "1": 0.92,
+    "2": 0.5978,
+    "3": 0.4909,
+    "4": 0.2963,
+    "5": 0.5,
+    "6": 0.5,
+    "7": 0.0
+   },
+   "avg_eyes_at_end": 2.72,
+   "intel_line_frequency": {
+    "attack_into_ward": 61,
+    "favorite_card": 57,
+    "always_attack": 48,
+    "card_pair": 43,
+    "cornered_attack": 19,
+    "strike_first": 18,
+    "opener_card": 13,
+    "sanctum_retreat": 2,
+    "unspent_energy": 1
+   },
+   "path_choice_share": {
+    "draft": 0.2926,
+    "sanctum": 0.4415,
+    "relic": 0.1543,
+    "forge": 0.0957,
+    "skip": 0.016
+   },
+   "relic_pick_counts": {
+    "mourning_veil": 5,
+    "seventh_slot": 4,
+    "cracked_hourglass": 4,
+    "ink_of_ruin": 8,
+    "glass_of_lethe": 5
+   },
+   "cards": {
+    "answer_in_kind": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "bloom_of_rot": {
+     "offered": 9,
+     "picked": 2,
+     "pick_rate": 0.2222,
+     "runs_with": 2,
+     "win_contribution": null,
+     "plays": 5,
+     "damage_per_play": 0.0
+    },
+    "bulwark_slam": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "clean_slate": {
+     "offered": 12,
+     "picked": 2,
+     "pick_rate": 0.1667,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 3,
+     "damage_per_play": 0.0
+    },
+    "crescendo": {
+     "offered": 2,
+     "picked": 1,
+     "pick_rate": 0.5,
+     "runs_with": 1,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "dull_the_blade": {
+     "offered": 7,
+     "picked": 3,
+     "pick_rate": 0.4286,
+     "runs_with": 3,
+     "win_contribution": null,
+     "plays": 5,
+     "damage_per_play": 0.0
+    },
+    "echoing_blow": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 1107,
+     "damage_per_play": 2.92
+    },
+    "eclipse": {
+     "offered": 5,
+     "picked": 3,
+     "pick_rate": 0.6,
+     "runs_with": 3,
+     "win_contribution": null,
+     "plays": 3,
+     "damage_per_play": 0.0
+    },
+    "exploit_the_gap": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "feint": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "festering_mark": {
+     "offered": 8,
+     "picked": 0,
+     "pick_rate": 0.0,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "flicker": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 98,
+     "win_contribution": 0.0,
+     "plays": 1706,
+     "damage_per_play": 3.45
+    },
+    "forget": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "hex_bolt": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 1635,
+     "damage_per_play": 3.38
+    },
+    "hold_fast": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 322,
+     "damage_per_play": 0.0
+    },
+    "iron_memory": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "kindled_will": {
+     "offered": 9,
+     "picked": 0,
+     "pick_rate": 0.0,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "last_light": {
+     "offered": 3,
+     "picked": 2,
+     "pick_rate": 0.6667,
+     "runs_with": 2,
+     "win_contribution": null,
+     "plays": 3,
+     "damage_per_play": 0.0
+    },
+    "mend": {
+     "offered": 27,
+     "picked": 23,
+     "pick_rate": 0.8519,
+     "runs_with": 23,
+     "win_contribution": 0.0,
+     "plays": 127,
+     "damage_per_play": 0.0
+    },
+    "obscure": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "patient_knife": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "quick_cut": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "rampart": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "reprisal": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "seep": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 96,
+     "win_contribution": 0.0,
+     "plays": 302,
+     "damage_per_play": 0.0
+    },
+    "sharp_recall": {
+     "offered": 16,
+     "picked": 5,
+     "pick_rate": 0.3125,
+     "runs_with": 5,
+     "win_contribution": null,
+     "plays": 64,
+     "damage_per_play": 7.2
+    },
+    "shield_bash": {
+     "offered": 9,
+     "picked": 4,
+     "pick_rate": 0.4444,
+     "runs_with": 4,
+     "win_contribution": null,
+     "plays": 1,
+     "damage_per_play": 7.0
+    },
+    "slip_away": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "stand_unbroken": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "steady_breath": {
+     "offered": 27,
+     "picked": 6,
+     "pick_rate": 0.2222,
+     "runs_with": 6,
+     "win_contribution": null,
+     "plays": 29,
+     "damage_per_play": 0.0
+    },
+    "thornwall": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "thousand_faces": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "unyielding": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "venom_shroud": {
+     "offered": 8,
+     "picked": 1,
+     "pick_rate": 0.125,
+     "runs_with": 1,
+     "win_contribution": null,
+     "plays": 1,
+     "damage_per_play": 0.0
+    },
+    "weak_point": {
+     "offered": 6,
+     "picked": 1,
+     "pick_rate": 0.1667,
+     "runs_with": 1,
+     "win_contribution": null,
+     "plays": 2,
+     "damage_per_play": 0.0
+    },
+    "wither_hex": {
+     "offered": 26,
+     "picked": 2,
+     "pick_rate": 0.0769,
+     "runs_with": 2,
+     "win_contribution": null,
+     "plays": 1,
+     "damage_per_play": 0.0
+    }
+   },
+   "error_samples": []
+  },
+  "hexweaver/t0/random": {
+   "runs": 100,
+   "fights": 193,
+   "run_win_rate": 0.0,
+   "avg_rounds_cleared": 0.93,
+   "fight_win_rate": 0.4819,
+   "timeouts": 0,
+   "crashes": 0,
+   "invariant_failures": 0,
+   "stalls": 0,
+   "fun": {
+    "close_game_rate": 0.342,
+    "comeback_rate": 0.4456,
+    "meaningful_choices": 5.08,
+    "avg_fight_turns": 6.38,
+    "run_variety": null,
+    "dominant_strategies": [],
+    "dead_cards": []
+   },
+   "kairos": {
+    "attempts": 0,
+    "hits": 0,
+    "success_rate": null
+   },
+   "prediction_accuracy_by_round": {
+    "1": 0.6295,
+    "2": 0.5026,
+    "3": 0.6481,
+    "4": 0.2,
+    "5": 0.2
+   },
+   "player_win_rate_by_round": {
+    "1": 0.71,
+    "2": 0.2817,
+    "3": 0.05,
+    "4": 1.0,
+    "5": 0.0
+   },
+   "avg_eyes_at_end": 0.31,
+   "intel_line_frequency": {
+    "unspent_energy": 16,
+    "favorite_card": 10,
+    "attack_into_ward": 2,
+    "card_pair": 1
+   },
+   "path_choice_share": {
+    "draft": 0.2473,
+    "sanctum": 0.3978,
+    "forge": 0.2796,
+    "skip": 0.0645,
+    "relic": 0.0108
+   },
+   "relic_pick_counts": {
+    "ink_of_ruin": 1
+   },
+   "cards": {
+    "answer_in_kind": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "bloom_of_rot": {
+     "offered": 4,
+     "picked": 2,
+     "pick_rate": 0.5,
+     "runs_with": 2,
+     "win_contribution": null,
+     "plays": 2,
+     "damage_per_play": 0.0
+    },
+    "bulwark_slam": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "clean_slate": {
+     "offered": 3,
+     "picked": 2,
+     "pick_rate": 0.6667,
+     "runs_with": 2,
+     "win_contribution": null,
+     "plays": 6,
+     "damage_per_play": 0.0
+    },
+    "crescendo": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "dull_the_blade": {
+     "offered": 3,
+     "picked": 0,
+     "pick_rate": 0.0,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "echoing_blow": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 516,
+     "damage_per_play": 3.07
+    },
+    "eclipse": {
+     "offered": 2,
+     "picked": 0,
+     "pick_rate": 0.0,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "exploit_the_gap": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "feint": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "festering_mark": {
+     "offered": 4,
+     "picked": 0,
+     "pick_rate": 0.0,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "flicker": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 491,
+     "damage_per_play": 4.64
+    },
+    "forget": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "hex_bolt": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 98,
+     "win_contribution": 0.0,
+     "plays": 469,
+     "damage_per_play": 5.06
+    },
+    "hold_fast": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 445,
+     "damage_per_play": 0.0
+    },
+    "iron_memory": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "kindled_will": {
+     "offered": 7,
+     "picked": 1,
+     "pick_rate": 0.1429,
+     "runs_with": 1,
+     "win_contribution": null,
+     "plays": 1,
+     "damage_per_play": 0.0
+    },
+    "last_light": {
+     "offered": 1,
+     "picked": 1,
+     "pick_rate": 1.0,
+     "runs_with": 1,
+     "win_contribution": null,
+     "plays": 1,
+     "damage_per_play": 0.0
+    },
+    "mend": {
+     "offered": 15,
+     "picked": 5,
+     "pick_rate": 0.3333,
+     "runs_with": 5,
+     "win_contribution": null,
+     "plays": 7,
+     "damage_per_play": 0.0
+    },
+    "obscure": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "patient_knife": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "quick_cut": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "rampart": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "reprisal": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "seep": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 436,
+     "damage_per_play": 0.0
+    },
+    "sharp_recall": {
+     "offered": 9,
+     "picked": 1,
+     "pick_rate": 0.1111,
+     "runs_with": 1,
+     "win_contribution": null,
+     "plays": 1,
+     "damage_per_play": 12.0
+    },
+    "shield_bash": {
+     "offered": 8,
+     "picked": 2,
+     "pick_rate": 0.25,
+     "runs_with": 2,
+     "win_contribution": null,
+     "plays": 4,
+     "damage_per_play": 2.0
+    },
+    "slip_away": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "stand_unbroken": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "steady_breath": {
+     "offered": 13,
+     "picked": 3,
+     "pick_rate": 0.2308,
+     "runs_with": 3,
+     "win_contribution": null,
+     "plays": 4,
+     "damage_per_play": 0.0
+    },
+    "thornwall": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "thousand_faces": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "unyielding": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "venom_shroud": {
+     "offered": 2,
+     "picked": 1,
+     "pick_rate": 0.5,
+     "runs_with": 1,
+     "win_contribution": null,
+     "plays": 1,
+     "damage_per_play": 0.0
+    },
+    "weak_point": {
+     "offered": 4,
+     "picked": 0,
+     "pick_rate": 0.0,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "wither_hex": {
+     "offered": 13,
+     "picked": 5,
+     "pick_rate": 0.3846,
+     "runs_with": 5,
+     "win_contribution": null,
+     "plays": 6,
+     "damage_per_play": 0.0
+    }
+   },
+   "error_samples": []
+  },
+  "trickster/t0/noisy": {
+   "runs": 100,
+   "fights": 298,
+   "run_win_rate": 0.0,
+   "avg_rounds_cleared": 1.98,
+   "fight_win_rate": 0.6644,
+   "timeouts": 0,
+   "crashes": 0,
+   "invariant_failures": 0,
+   "stalls": 0,
+   "fun": {
+    "close_game_rate": 0.4329,
+    "comeback_rate": 0.5336,
+    "meaningful_choices": 5.0,
+    "avg_fight_turns": 7.33,
+    "run_variety": null,
+    "dominant_strategies": [],
+    "dead_cards": []
+   },
+   "kairos": {
+    "attempts": 0,
+    "hits": 0,
+    "success_rate": null
+   },
+   "prediction_accuracy_by_round": {
+    "1": 0.8887,
+    "2": 0.8641,
+    "3": 0.9057,
+    "4": 0.8655,
+    "5": 0.8316,
+    "6": 0.8932,
+    "7": 1.0,
+    "8": 1.0
+   },
+   "player_win_rate_by_round": {
+    "1": 0.95,
+    "2": 0.6316,
+    "3": 0.5,
+    "4": 0.2333,
+    "5": 0.4286,
+    "6": 0.6667,
+    "7": 0.5,
+    "8": 0.0
+   },
+   "avg_eyes_at_end": 3.35,
+   "intel_line_frequency": {
+    "card_pair": 79,
+    "favorite_card": 65,
+    "attack_into_ward": 59,
+    "always_attack": 54,
+    "cornered_attack": 25,
+    "strike_first": 21,
+    "opener_card": 15,
+    "unspent_energy": 9,
+    "sanctum_retreat": 3
+   },
+   "path_choice_share": {
+    "sanctum": 0.5,
+    "draft": 0.2626,
+    "forge": 0.0556,
+    "relic": 0.1616,
+    "skip": 0.0202
+   },
+   "relic_pick_counts": {
+    "seventh_slot": 10,
+    "mourning_veil": 5,
+    "glass_of_lethe": 6,
+    "ink_of_ruin": 7,
+    "cracked_hourglass": 4
+   },
+   "cards": {
+    "answer_in_kind": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "bloom_of_rot": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "bulwark_slam": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "clean_slate": {
+     "offered": 8,
+     "picked": 0,
+     "pick_rate": 0.0,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "crescendo": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "dull_the_blade": {
+     "offered": 4,
+     "picked": 1,
+     "pick_rate": 0.25,
+     "runs_with": 1,
+     "win_contribution": null,
+     "plays": 2,
+     "damage_per_play": 0.0
+    },
+    "echoing_blow": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 2257,
+     "damage_per_play": 2.77
+    },
+    "eclipse": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "exploit_the_gap": {
+     "offered": 11,
+     "picked": 6,
+     "pick_rate": 0.5455,
+     "runs_with": 6,
+     "win_contribution": null,
+     "plays": 30,
+     "damage_per_play": 5.97
+    },
+    "feint": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 99,
+     "win_contribution": 0.0,
+     "plays": 320,
+     "damage_per_play": 0.0
+    },
+    "festering_mark": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "flicker": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 1788,
+     "damage_per_play": 3.42
+    },
+    "forget": {
+     "offered": 5,
+     "picked": 1,
+     "pick_rate": 0.2,
+     "runs_with": 1,
+     "win_contribution": null,
+     "plays": 1,
+     "damage_per_play": 0.0
+    },
+    "hex_bolt": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "hold_fast": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 97,
+     "win_contribution": 0.0,
+     "plays": 466,
+     "damage_per_play": 0.0
+    },
+    "iron_memory": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "kindled_will": {
+     "offered": 7,
+     "picked": 0,
+     "pick_rate": 0.0,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "last_light": {
+     "offered": 3,
+     "picked": 0,
+     "pick_rate": 0.0,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "mend": {
+     "offered": 25,
+     "picked": 18,
+     "pick_rate": 0.72,
+     "runs_with": 18,
+     "win_contribution": 0.0,
+     "plays": 82,
+     "damage_per_play": 0.0
+    },
+    "obscure": {
+     "offered": 3,
+     "picked": 1,
+     "pick_rate": 0.3333,
+     "runs_with": 1,
+     "win_contribution": null,
+     "plays": 1,
+     "damage_per_play": 0.0
+    },
+    "patient_knife": {
+     "offered": 7,
+     "picked": 5,
+     "pick_rate": 0.7143,
+     "runs_with": 5,
+     "win_contribution": null,
+     "plays": 14,
+     "damage_per_play": 2.57
+    },
+    "quick_cut": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 1949,
+     "damage_per_play": 2.29
+    },
+    "rampart": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "reprisal": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "seep": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "sharp_recall": {
+     "offered": 26,
+     "picked": 9,
+     "pick_rate": 0.3462,
+     "runs_with": 9,
+     "win_contribution": null,
+     "plays": 101,
+     "damage_per_play": 8.77
+    },
+    "shield_bash": {
+     "offered": 9,
+     "picked": 2,
+     "pick_rate": 0.2222,
+     "runs_with": 2,
+     "win_contribution": null,
+     "plays": 7,
+     "damage_per_play": 3.86
+    },
+    "slip_away": {
+     "offered": 27,
+     "picked": 6,
+     "pick_rate": 0.2222,
+     "runs_with": 6,
+     "win_contribution": null,
+     "plays": 9,
+     "damage_per_play": 0.0
+    },
+    "stand_unbroken": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "steady_breath": {
+     "offered": 24,
+     "picked": 2,
+     "pick_rate": 0.0833,
+     "runs_with": 2,
+     "win_contribution": null,
+     "plays": 21,
+     "damage_per_play": 0.0
+    },
+    "thornwall": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "thousand_faces": {
+     "offered": 2,
+     "picked": 0,
+     "pick_rate": 0.0,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "unyielding": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "venom_shroud": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "weak_point": {
+     "offered": 8,
+     "picked": 1,
+     "pick_rate": 0.125,
+     "runs_with": 1,
+     "win_contribution": null,
+     "plays": 4,
+     "damage_per_play": 0.0
+    },
+    "wither_hex": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    }
+   },
+   "error_samples": []
+  },
+  "trickster/t0/random": {
+   "runs": 100,
+   "fights": 103,
+   "run_win_rate": 0.0,
+   "avg_rounds_cleared": 0.03,
+   "fight_win_rate": 0.0291,
+   "timeouts": 0,
+   "crashes": 0,
+   "invariant_failures": 0,
+   "stalls": 0,
+   "fun": {
+    "close_game_rate": 0.4369,
+    "comeback_rate": 0.5534,
+    "meaningful_choices": 4.58,
+    "avg_fight_turns": 10.07,
+    "run_variety": null,
+    "dominant_strategies": [],
+    "dead_cards": []
+   },
+   "kairos": {
+    "attempts": 0,
+    "hits": 0,
+    "success_rate": null
+   },
+   "prediction_accuracy_by_round": {
+    "1": 0.5686,
+    "2": 0.5078
+   },
+   "player_win_rate_by_round": {
+    "1": 0.03,
+    "2": 0.0
+   },
+   "avg_eyes_at_end": 0.03,
+   "intel_line_frequency": {
+    "card_pair": 1,
+    "favorite_card": 1,
+    "unspent_energy": 1
+   },
+   "path_choice_share": {
+    "forge": 0.3333,
+    "sanctum": 0.6667
+   },
+   "relic_pick_counts": {},
+   "cards": {
+    "answer_in_kind": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "bloom_of_rot": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "bulwark_slam": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "clean_slate": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "crescendo": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "dull_the_blade": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "echoing_blow": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 621,
+     "damage_per_play": 2.46
+    },
+    "eclipse": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "exploit_the_gap": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "feint": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 232,
+     "damage_per_play": 0.0
+    },
+    "festering_mark": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "flicker": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 443,
+     "damage_per_play": 3.8
+    },
+    "forget": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "hex_bolt": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "hold_fast": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 418,
+     "damage_per_play": 0.0
+    },
+    "iron_memory": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "kindled_will": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "last_light": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "mend": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "obscure": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "patient_knife": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "quick_cut": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 100,
+     "win_contribution": 0.0,
+     "plays": 472,
+     "damage_per_play": 2.49
+    },
+    "rampart": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "reprisal": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "seep": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "sharp_recall": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "shield_bash": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "slip_away": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "stand_unbroken": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "steady_breath": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "thornwall": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "thousand_faces": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "unyielding": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "venom_shroud": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "weak_point": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    },
+    "wither_hex": {
+     "offered": 0,
+     "picked": 0,
+     "pick_rate": null,
+     "runs_with": 0,
+     "win_contribution": null,
+     "plays": 0,
+     "damage_per_play": null
+    }
+   },
+   "error_samples": []
+  }
+ },
+ "overall": {
+  "runs": 600,
+  "fights": 1083,
+  "run_win_rate": 0.0,
+  "avg_rounds_cleared": 0.81,
+  "fight_win_rate": 0.446,
+  "timeouts": 0,
+  "crashes": 0,
+  "invariant_failures": 0,
+  "stalls": 0,
+  "fun": {
+   "close_game_rate": 0.4303,
+   "comeback_rate": 0.5346,
+   "meaningful_choices": 4.99,
+   "avg_fight_turns": 8.18,
+   "run_variety": null,
+   "dominant_strategies": [],
+   "dead_cards": [
+    "kindled_will"
+   ]
+  },
+  "kairos": {
+   "attempts": 1,
+   "hits": 1,
+   "success_rate": 1.0
+  },
+  "prediction_accuracy_by_round": {
+   "1": 0.7152,
+   "2": 0.7707,
+   "3": 0.8572,
+   "4": 0.8507,
+   "5": 0.8055,
+   "6": 0.9159,
+   "7": 0.8958,
+   "8": 1.0
+  },
+  "player_win_rate_by_round": {
+   "1": 0.4367,
+   "2": 0.5153,
+   "3": 0.4296,
+   "4": 0.2759,
+   "5": 0.4375,
+   "6": 0.5714,
+   "7": 0.25,
+   "8": 0.0
+  },
+  "avg_eyes_at_end": 1.07,
+  "intel_line_frequency": {
+   "favorite_card": 133,
+   "card_pair": 124,
+   "attack_into_ward": 122,
+   "always_attack": 102,
+   "cornered_attack": 44,
+   "strike_first": 39,
+   "opener_card": 28,
+   "unspent_energy": 27,
+   "sanctum_retreat": 5
+  },
+  "path_choice_share": {
+   "draft": 0.2712,
+   "sanctum": 0.4576,
+   "relic": 0.1284,
+   "forge": 0.1159,
+   "skip": 0.0269
+  },
+  "relic_pick_counts": {
+   "mourning_veil": 10,
+   "seventh_slot": 14,
+   "cracked_hourglass": 8,
+   "ink_of_ruin": 16,
+   "glass_of_lethe": 11
+  }
+ },
+ "overall_cards": {
+  "answer_in_kind": {
+   "offered": 0,
+   "picked": 0,
+   "pick_rate": null,
+   "runs_with": 200,
+   "win_contribution": 0.0,
+   "plays": 1534,
+   "damage_per_play": 2.73
+  },
+  "bloom_of_rot": {
+   "offered": 13,
+   "picked": 4,
+   "pick_rate": 0.3077,
+   "runs_with": 4,
+   "win_contribution": null,
+   "plays": 7,
+   "damage_per_play": 0.0
+  },
+  "bulwark_slam": {
+   "offered": 0,
+   "picked": 0,
+   "pick_rate": null,
+   "runs_with": 0,
+   "win_contribution": null,
+   "plays": 0,
+   "damage_per_play": null
+  },
+  "clean_slate": {
+   "offered": 23,
+   "picked": 4,
+   "pick_rate": 0.1739,
+   "runs_with": 2,
+   "win_contribution": null,
+   "plays": 9,
+   "damage_per_play": 0.0
+  },
+  "crescendo": {
+   "offered": 2,
+   "picked": 1,
+   "pick_rate": 0.5,
+   "runs_with": 1,
+   "win_contribution": null,
+   "plays": 0,
+   "damage_per_play": null
+  },
+  "dull_the_blade": {
+   "offered": 14,
+   "picked": 4,
+   "pick_rate": 0.2857,
+   "runs_with": 4,
+   "win_contribution": null,
+   "plays": 7,
+   "damage_per_play": 0.0
+  },
+  "echoing_blow": {
+   "offered": 0,
+   "picked": 0,
+   "pick_rate": null,
+   "runs_with": 400,
+   "win_contribution": 0.0,
+   "plays": 4501,
+   "damage_per_play": 2.8
+  },
+  "eclipse": {
+   "offered": 7,
+   "picked": 3,
+   "pick_rate": 0.4286,
+   "runs_with": 3,
+   "win_contribution": null,
+   "plays": 3,
+   "damage_per_play": 0.0
+  },
+  "exploit_the_gap": {
+   "offered": 11,
+   "picked": 6,
+   "pick_rate": 0.5455,
+   "runs_with": 6,
+   "win_contribution": null,
+   "plays": 30,
+   "damage_per_play": 5.97
+  },
+  "feint": {
+   "offered": 0,
+   "picked": 0,
+   "pick_rate": null,
+   "runs_with": 199,
+   "win_contribution": 0.0,
+   "plays": 552,
+   "damage_per_play": 0.0
+  },
+  "festering_mark": {
+   "offered": 12,
+   "picked": 0,
+   "pick_rate": 0.0,
+   "runs_with": 0,
+   "win_contribution": null,
+   "plays": 0,
+   "damage_per_play": null
+  },
+  "flicker": {
+   "offered": 0,
+   "picked": 0,
+   "pick_rate": null,
+   "runs_with": 598,
+   "win_contribution": 0.0,
+   "plays": 5792,
+   "damage_per_play": 3.33
+  },
+  "forget": {
+   "offered": 5,
+   "picked": 1,
+   "pick_rate": 0.2,
+   "runs_with": 1,
+   "win_contribution": null,
+   "plays": 1,
+   "damage_per_play": 0.0
+  },
+  "hex_bolt": {
+   "offered": 0,
+   "picked": 0,
+   "pick_rate": null,
+   "runs_with": 198,
+   "win_contribution": 0.0,
+   "plays": 2104,
+   "damage_per_play": 3.75
+  },
+  "hold_fast": {
+   "offered": 0,
+   "picked": 0,
+   "pick_rate": null,
+   "runs_with": 597,
+   "win_contribution": 0.0,
+   "plays": 2841,
+   "damage_per_play": 0.0
+  },
+  "iron_memory": {
+   "offered": 0,
+   "picked": 0,
+   "pick_rate": null,
+   "runs_with": 0,
+   "win_contribution": null,
+   "plays": 0,
+   "damage_per_play": null
+  },
+  "kindled_will": {
+   "offered": 23,
+   "picked": 1,
+   "pick_rate": 0.0435,
+   "runs_with": 1,
+   "win_contribution": null,
+   "plays": 1,
+   "damage_per_play": 0.0
+  },
+  "last_light": {
+   "offered": 7,
+   "picked": 3,
+   "pick_rate": 0.4286,
+   "runs_with": 3,
+   "win_contribution": null,
+   "plays": 4,
+   "damage_per_play": 0.0
+  },
+  "mend": {
+   "offered": 67,
+   "picked": 46,
+   "pick_rate": 0.6866,
+   "runs_with": 46,
+   "win_contribution": 0.0,
+   "plays": 216,
+   "damage_per_play": 0.0
+  },
+  "obscure": {
+   "offered": 3,
+   "picked": 1,
+   "pick_rate": 0.3333,
+   "runs_with": 1,
+   "win_contribution": null,
+   "plays": 1,
+   "damage_per_play": 0.0
+  },
+  "patient_knife": {
+   "offered": 7,
+   "picked": 5,
+   "pick_rate": 0.7143,
+   "runs_with": 5,
+   "win_contribution": null,
+   "plays": 14,
+   "damage_per_play": 2.57
+  },
+  "quick_cut": {
+   "offered": 0,
+   "picked": 0,
+   "pick_rate": null,
+   "runs_with": 200,
+   "win_contribution": 0.0,
+   "plays": 2421,
+   "damage_per_play": 2.33
+  },
+  "rampart": {
+   "offered": 0,
+   "picked": 0,
+   "pick_rate": null,
+   "runs_with": 200,
+   "win_contribution": 0.0,
+   "plays": 348,
+   "damage_per_play": 0.0
+  },
+  "reprisal": {
+   "offered": 0,
+   "picked": 0,
+   "pick_rate": null,
+   "runs_with": 0,
+   "win_contribution": null,
+   "plays": 0,
+   "damage_per_play": null
+  },
+  "seep": {
+   "offered": 0,
+   "picked": 0,
+   "pick_rate": null,
+   "runs_with": 196,
+   "win_contribution": 0.0,
+   "plays": 738,
+   "damage_per_play": 0.0
+  },
+  "sharp_recall": {
+   "offered": 52,
+   "picked": 15,
+   "pick_rate": 0.2885,
+   "runs_with": 15,
+   "win_contribution": 0.0,
+   "plays": 166,
+   "damage_per_play": 8.19
+  },
+  "shield_bash": {
+   "offered": 26,
+   "picked": 8,
+   "pick_rate": 0.3077,
+   "runs_with": 208,
+   "win_contribution": 0.0,
+   "plays": 309,
+   "damage_per_play": 3.83
+  },
+  "slip_away": {
+   "offered": 27,
+   "picked": 6,
+   "pick_rate": 0.2222,
+   "runs_with": 6,
+   "win_contribution": null,
+   "plays": 9,
+   "damage_per_play": 0.0
+  },
+  "stand_unbroken": {
+   "offered": 1,
+   "picked": 1,
+   "pick_rate": 1.0,
+   "runs_with": 1,
+   "win_contribution": null,
+   "plays": 1,
+   "damage_per_play": 0.0
+  },
+  "steady_breath": {
+   "offered": 65,
+   "picked": 11,
+   "pick_rate": 0.1692,
+   "runs_with": 11,
+   "win_contribution": 0.0,
+   "plays": 54,
+   "damage_per_play": 0.0
+  },
+  "thornwall": {
+   "offered": 0,
+   "picked": 0,
+   "pick_rate": null,
+   "runs_with": 0,
+   "win_contribution": null,
+   "plays": 0,
+   "damage_per_play": null
+  },
+  "thousand_faces": {
+   "offered": 2,
+   "picked": 0,
+   "pick_rate": 0.0,
+   "runs_with": 0,
+   "win_contribution": null,
+   "plays": 0,
+   "damage_per_play": null
+  },
+  "unyielding": {
+   "offered": 0,
+   "picked": 0,
+   "pick_rate": null,
+   "runs_with": 0,
+   "win_contribution": null,
+   "plays": 0,
+   "damage_per_play": null
+  },
+  "venom_shroud": {
+   "offered": 10,
+   "picked": 2,
+   "pick_rate": 0.2,
+   "runs_with": 2,
+   "win_contribution": null,
+   "plays": 2,
+   "damage_per_play": 0.0
+  },
+  "weak_point": {
+   "offered": 18,
+   "picked": 2,
+   "pick_rate": 0.1111,
+   "runs_with": 2,
+   "win_contribution": null,
+   "plays": 6,
+   "damage_per_play": 0.0
+  },
+  "wither_hex": {
+   "offered": 39,
+   "picked": 7,
+   "pick_rate": 0.1795,
+   "runs_with": 7,
+   "win_contribution": null,
+   "plays": 7,
+   "damage_per_play": 0.0
+  }
+ },
+ "class_balance": {
+  "bastion": 0.0,
+  "hexweaver": 0.0,
+  "trickster": 0.0
+ },
+ "class_balance_spread": 0.0,
+ "seconds": 6.1
+}

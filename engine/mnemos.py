@@ -117,7 +117,7 @@ class ScriptedPolicy:
         # 1. Kairos?
         cooldown = kcfg["cooldown_phase2"] if m.phase == 2 else kcfg["cooldown"]
         if fight.turn >= kcfg["min_turn"] and fight.turn - m.last_kairos_turn >= cooldown:
-            pred = fight.memory.predict("kairos", hp_band(fight.player.hp_pct))
+            pred = fight.predict_next("kairos")
             if pred.samples:
                 scores = {t: pred.probs[t] + bias.get(t, 0.0) + bias.get("all", 0.0) for t in TAGS}
                 best = max(TAGS, key=lambda t: scores[t])

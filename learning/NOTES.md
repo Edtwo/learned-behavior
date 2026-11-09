@@ -25,6 +25,16 @@ Each entry: the concept, a plain-words explanation using *Learned Behavior* as t
 | 18 | Learning curve | 2026-11-08 (CP2) | `reports/training/*_eval.csv`, `ai/plot_training.py`, `reports/plots/` |
 | 19 | Overfitting (and evaluation on unseen fights) | 2026-11-08 (CP2) | `ai/evaluate_boss.py` (`eval_seed`, deterministic eval) |
 | 20 | Vectorized environments | 2026-11-08 (CP2) | `ai/train_boss.py` (`n_envs`, `SubprocVecEnv`) |
+| 21 | Supervised learning, labels and behavior cloning | 2026-11-08 (CP3) | `ai/train_ghost.py` (`collect`, `train`) |
+| 22 | Cross-entropy loss (and softmax) | 2026-11-08 (CP3) | `ai/train_ghost.py` (`CrossEntropyLoss`), `ai/ghost.py` (`numpy_forward`) |
+| 23 | Train / validation split and data leakage | 2026-11-08 (CP3) | `ai/train_ghost.py` (`split_by_run`); Challenge 03 |
+| 24 | Early stopping | 2026-11-08 (CP3) | `ai/train_ghost.py` (`patience`), `reports/plots/ghost_cp3_learning_curve.png` |
+| 25 | Regularization: dropout and weight decay | 2026-11-08 (CP3) | `ai/ghost.py` (`build_net`, `fine_tune`) |
+| 26 | Fine-tuning (adapting a pretrained model) | 2026-11-08 (CP3) | `ai/ghost.py` (`GhostPredictor.adapt`, `fine_tune`) |
+| 27 | Generalization to unseen players (held-out test) | 2026-11-08 (CP3) | `reports/ghost_cp3_study_experiment.json` |
+| 28 | Calibration (confidence vs real accuracy) | 2026-11-08 (CP3) | `ai/ghost.py` (`Prediction.confidence`); open issue |
+| 29 | Inference vs training | 2026-11-08 (CP3) | `ai/ghost.py` (`numpy_forward` vs `fine_tune`) |
+| 30 | Class imbalance and the majority baseline (recall) | 2026-11-08 (CP3) | `ai/evaluate_ghost.py` (`always_attack`, `recall_by_category`) |
 
 ---
 
@@ -166,6 +176,63 @@ Training needs hundreds of thousands of fights. A **vectorized environment** run
 
 **In the code:** `ai/train_boss.py` (`make_vec_env(..., n_envs, seed, vec_env_cls=SubprocVecEnv)`).
 
+## 21. Supervised learning, labels and behavior cloning
+
+PPO (CP2) learned from a **reward**: try something, see if you won. The Ghost learns a different way, called **supervised learning**: we show it examples where the right answer is already known. Every recorded turn is one example: the *input* is what the player saw (Mnemos's intent, HPs, their cards, their last 3 turns: 231 numbers), and the **label** is what they actually did (attack, defend, heal or setup). The network's job is just to copy the mapping from situation to action. Copying a player's behavior this way is called **behavior cloning**. For pretraining we cloned about 150,000 turns played by the scripted bots. That data is synthetic, which is fine for teaching the Ghost "how card players act in general", but never counts as experiment results.
+
+**In the code:** `ai/train_ghost.py` (`collect` records the examples; `train` learns from them).
+
+## 22. Cross-entropy loss (and softmax)
+
+The Ghost outputs 4 raw scores, and **softmax** turns them into 4 probabilities that add up to 1 (attack 0.62, defend 0.21, ...). **Cross-entropy loss** grades those probabilities. If the player really attacked, the loss is −log(probability it gave to "attack"). If it said 0.9 the loss is small (0.1); if it said 0.05 the loss is huge (3.0). So the network is punished most for being *confidently wrong*, which is exactly what we want for Kairos, since a confident wrong guess is the expensive kind. Training is just gradient descent (concept 12) pushing this loss down, example by example.
+
+**In the code:** `torch.nn.CrossEntropyLoss` in `ai/train_ghost.py`; softmax written by hand in `numpy_forward` in `ai/ghost.py`.
+
+## 23. Train / validation split, and data leakage
+
+To know whether the Ghost really learned, we test it on turns it was **not** trained on: the **validation set**. The catch: we split by **run**, not by turn. Turns from the same run are very similar (same deck, same boss, same habits), so if turn 5 is in training and turn 6 in validation, the network gets graded on a near-copy of its homework. Its score would look great and mean nothing. That mistake is called **data leakage**. With a per-run split, the validation score (90.1%) is an honest estimate for *new* games. The final evaluation goes one step further and uses brand-new seeds the Ghost never touched.
+
+**In the code:** `split_by_run` in `ai/train_ghost.py`; your Challenge 03 is about exactly this.
+
+## 24. Early stopping
+
+Training goes in rounds called **epochs** (one pass over all the training data). After each epoch we check the validation loss. At first both training and validation loss fall. Later the training loss keeps falling while the validation loss stalls or rises: the network has started memorizing quirks of its training games instead of real patterns (overfitting, concept 19). **Early stopping** keeps the weights from the *best* validation epoch and stops after 5 epochs without improvement. Our Ghost peaked at epoch 26 and stopped at 31, after only 18 seconds of training.
+
+**In the code:** the `patience` setting in `ai/train_ghost.py`; the curve is in `reports/plots/ghost_cp3_learning_curve.png`.
+
+## 25. Regularization: dropout and weight decay
+
+**Regularization** is any trick that makes overfitting harder. **Dropout** switches off a random 10% of the neurons on every training step. The network can't rely on any single neuron "remembering" a particular game, so it has to learn patterns that survive missing pieces. During play dropout is turned off, so all neurons work. **Weight decay** gently pulls every weight toward zero on each step, so the network prefers simple explanations over extreme weights. We use it when the Ghost studies one player, where there are only a few dozen examples and overfitting is most likely.
+
+**In the code:** `build_net(dropout=0.1)` and `fine_tune(weight_decay=1e-3)` in `ai/ghost.py`.
+
+## 26. Fine-tuning: "Mnemos is studying you"
+
+Pretraining teaches the Ghost how *players in general* behave. **Fine-tuning** takes that pretrained network and trains it a little more on new, specific data, here one player's own turns, between rounds of a run. It always starts from a fresh copy of the pretrained weights, so one player's habits never leak into the next player's game. How *much* to fine-tune is the key choice. With 40 steps the Ghost over-trusted a handful of turns and got *worse* (overfitting again). With 10 small steps it kept nearly all the benefit. This is the "Study" step of the core loop, and it takes about 0.03 seconds.
+
+**In the code:** `GhostPredictor.adapt` and `fine_tune` in `ai/ghost.py`; called from `Run._start_next_fight` in `engine/run.py`.
+
+## 27. Generalization: testing on players the Ghost has never met
+
+A model **generalizes** if it works on data unlike its training data. Our first test was flawed: the test players were the *same bot styles* the Ghost trained on, so studying them had nothing new to teach. The fair test is **leave-one-out**: pretrain the Ghost *without* one bot style, then test on that style, the way a real human is a style it has never seen. Result: on an unseen "turtle" player the pretrained Ghost scored only 66%, *worse* than the simple counter (70%). After studying the player for 10 steps per round it reached 77%. Studying matters most exactly when the player is new, which is the whole point of the game.
+
+**In the code:** `reports/ghost_cp3_study_experiment.json` (the experiment).
+
+## 28. Calibration
+
+A model is **calibrated** if, when it says "70% sure", it's right about 70% of the time. We checked this by grouping 40,000 test predictions by confidence and comparing against how often they were right. **Overall the Ghost is well calibrated**: its 90%-sure guesses were right about 94% of the time, and its 55%-sure guesses about 54%. But it's **overconfident on unpredictable players**. On the random bot it averaged 68% confidence but was right only 55% of the time; on the noisy bot, 87% confidence against 84% right. A human is probably closer to the noisy bot than to the tidy scripted ones, so the Ghost will sometimes be surer about you than it should be. That matters because Kairos gambles on confidence. Fixes for later: "temperature scaling" (dividing the scores before softmax, tuned on noisy players), or training on noisier data.
+
+**In the code:** `Prediction.confidence` (from the Ghost's softmax), used by Kairos in `engine/mnemos.py`. The reliability table came from the independent ai-evaluator check.
+## 29. Inference vs training
+
+**Training** changes the weights (forward pass, loss, backpropagation, update). **Inference** just *uses* them: a forward pass only, multiplying the input by each layer's weights, adding the bias, applying ReLU, and finishing with softmax. Inference is so simple we wrote it by hand in NumPy, which is about 15× faster per turn than PyTorch, a library built for big training batches. That same simplicity is why the trained networks could run inside a phone or a web page later.
+
+**In the code:** `numpy_forward` vs `fine_tune` in `ai/ghost.py`.
+## 30. Class imbalance and the "dumbest possible" baseline
+
+About **80% of all recorded turns are attacks**. So a "model" that *always* says "attack" is already right 80% of the time without learning anything. That's the **majority-class baseline**, and every real model must beat it, or its accuracy is just the imbalance talking. The Ghost does beat it overall (90.7% vs 80.4%). The old frequency counter (76.9%) did **not**. But on the noisy bot, our human stand-in, "always attack" scores 85.3% and the Ghost 83.7%: there it is slightly *worse* than the dumb guess. That's why accuracy alone is misleading, and why we also measure **recall** per category: of all the turns that really were *heal*, what fraction did it predict? The Ghost catches 17% of heal turns and 16% of setup turns (the counter caught 7% and 4%). Those rare turns are the ones the heal-habit intel line and the Unmend/Unweave counters depend on, so they matter more than their 1% share. The lesson: always ask **"compared to what?"**
+
+**In the code:** `always_attack`, `share_of_turns` and `recall_by_category` in `ai/evaluate_ghost.py`; results in `reports/eval_ghost_cp3.json`.
 ---
 
 ## Session log
@@ -189,3 +256,9 @@ Training needs hundreds of thousands of fights. A **vectorized environment** run
 - What it learned (measured, not guessed): Blight is its favourite intent (~35%), then Crush, Ward, Barrage and Unravel. It almost never uses Kairos, because with fresh memory each fight the gamble rarely pays (see `design/AI_DECISIONS.md` P1).
 - Concepts: **neural network, weights, loss, gradient descent, backpropagation, PPO/MaskablePPO, value function, advantage, entropy, learning curve, overfitting, vectorized environments**.
 - Your-turn challenge 02 offered: `learning/challenges/challenge_02_masked_policy.py` (masked softmax + entropy).
+
+### 2026-11-08 — Checkpoint 3: the Ghost
+- Built and pretrained the Ghost (behavior cloning on synthetic bot games); it predicts players' turns at 90.7% vs the counter's 76.9% and the trivial "always attack" guess's 80.4% on fresh games. On the noisy bot (human stand-in) it is slightly below "always attack" (83.7% vs 85.3%): the class-imbalance lesson.
+- Experiment: studying the player helps most on styles the Ghost never saw (+2.5 points on average, turtle +11); too much studying overfits.
+- Concepts: **supervised learning / behavior cloning, cross-entropy, validation split and data leakage, early stopping, regularization, fine-tuning, generalization, calibration, inference vs training**.
+- Challenge 03 offered: `learning/challenges/challenge_03_split.py`.

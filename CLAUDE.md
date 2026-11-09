@@ -1,4 +1,4 @@
-# CLAUDE.md — Learned Behavior
+# CLAUDE.md — The Wolf That Remembers (project code name: Learned Behavior)
 
 This file is the project memory. Read it fully at the start of every session.
 
@@ -105,16 +105,18 @@ data/human/      real human playtester data ONLY.
 - Trickster effects that touch the AI (Obscure, Forget) act through **clearly defined hooks into the Ghost** (scale confidence, drop recent log entries), never by secretly breaking the model.
 - Experiment control: class is a variable — in human playtests either everyone plays the same class or class is randomized and recorded.
 
-## 6. Art style (low priority until CP4; final art in CP5)
+## 5b. Platform, theme and art direction (decided by the student 2026-11-08)
 
-- Retro pixel art, dark/mysterious: navy/black backgrounds, glowing violet magic, gold highlights. Mnemos feels ancient and watchful.
-- Render at **320x180**, scale **4x to 1280x720 with nearest-neighbor**. No smoothing/blur/anti-aliasing anywhere. All positions snap to whole pixels.
-- One shared palette file `art/palette.json` (~24 colors); every sprite/UI/effect uses only these. Base palette:
-  - Background: `#0B0A14` near-black, `#141A33` deep navy, `#2A2F4F` slate
-  - Mnemos/magic: `#3B1F5C` dark violet, `#6B3FA0` violet, `#A77BFF` glow violet, `#D9C8FF` pale lavender
-  - Accents: `#E8B83A` gold, `#FFE29A` pale gold
-  - Player/UI: `#EDE6D6` off-white, `#8A8798` gray
-  - Combat: `#D9453B` damage red, `#4A8FE7` block blue, `#5CC46B` heal green, `#8BC34A` venom green
+- **Platform:** **web first** (plays in a phone's browser), with an **iOS App Store app as the end goal** (the student has a Mac, so the web build can later be wrapped as a native app). The Pygame plan is replaced.
+- **Web tech:** **the same Python engine runs in the browser via Pyodide**, with a JavaScript/canvas front end on top. One copy of the rules: the tests and AI keep working. AI *inference* in the browser uses NumPy (the Ghost already does; the boss network will be exported to NumPy). Python stays the "lab" for training, simulation and the experiment.
+- **Theme (APPROVED 2026-11-08):** **Little Red Riding Hood**. Game title: **The Wolf That Remembers** ("Learned Behavior" is now only the project/repo code name). Mnemos becomes **Greymaw, the Wolf That Remembers**; the player is **Red**, with three upbringings (Woodcutter = Axe/Bastion, Grandmother = Basket/Hexweaver, the Road = Stray/Trickster). Kairos = the Pounce, habit eyes = eyes in the dark. Every old → new name is in `design/RETHEME.md`, which is the source of truth for names, text and palette (the GDD stays the source of truth for rules and numbers). **Until the rename change is applied, the data files still use the old names.** Code identifiers (`mnemos`, `kairos`, ...) stay as internal names either way; only data and UI text change.
+- **Art:** **dark storybook pixel art** (pixel rules in section 6 still apply; the palette will be replaced by the one in `design/RETHEME.md` once approved).
+- **Inspiration boundary:** the student loves *Night of the Full Moon* (itself a Little Red Riding Hood card game). Borrow only its **mood** (dark, eerie fairy-tale storybook, muted colors with red as the accent). **Never** copy its character designs, roster or names, card frames, map or UI layouts, or story beats. All art and names must be original.
+## 6. Art style (final art in CP5; web/phone build)
+
+- **Dark storybook pixel art**: a night forest in cold blues and mossy greens, Red's hood the only warm color, Greymaw's amber eyes glinting in the trees. The Wolf feels ancient and watchful.
+- Render at **180x320 (portrait, decided 2026-11-08)**, scale **4x to 720x1280 with nearest-neighbor**. Layout: the Wolf and path in the top half; Red, statuses and the hand (two rows of three 48x64 cards) in the bottom half. No smoothing/blur/anti-aliasing anywhere. All positions snap to whole pixels.
+- One shared palette file `art/palette.json` (24 colors); every sprite/UI/effect uses only these. **Dark storybook palette (approved, `design/RETHEME.md` §5):** night `#0B0A14` `#141A33`, forest `#1E2B22` `#2F4A36` `#4E6B4A`, wolf `#3A3D47` `#5A5F6B` `#8D93A0`, wolf eyes `#F2B33D` `#FFE29A`, Red `#7A1E22` `#C8322F` `#E8655A` (the only warm accent), folk/wood `#E9DFC7` `#C9A27E` `#7B5A3C` `#4A3426`, light `#DDE3EA` `#8A8798`, combat: damage `#FF6B5E`, block `#4A8FE7`, heal `#5CC46B`, poison `#8BC34A`, Pounce violet `#A77BFF` (the only magic color).
 - Font: open-licensed pixel font (Press Start 2P or m5x7) with license in `assets/fonts/`.
 - Sprite sizes: Mnemos 96x96 in layers (body, base eye, up to 8 extra eyes at anchor points; eyes blink on random timer, 2–3 frames). Player 32x32. Cards 48x64 frame, 32x24 art, cost gem top-left, frame color by type (Strike red, Technique blue, Ritual violet), rarity border (Common gray, Uncommon blue, Rare gold). Intent icons 16x16 (sword, shield, arrow up, skull; Kairos = pulsing eye with "?"). Status icons 8x8. Relic icons 16x16.
 - Feedback: 2–4 frame animations only; hit flash = full white 2 frames; 2–3 px screen shake on big hits; floating pixel damage numbers; gold "PREDICTED" stamp with 1-frame flash; Eye glows in 4 steps; new eye = screen dim, eye opens over 3 frames, intel line types out.
@@ -164,16 +166,17 @@ data/human/      real human playtester data ONLY.
 - **CP2, Dec 18**: base Mnemos trained with MaskablePPO, beats random bot 90%+; first learning curves.
 - **CP3, Jan 29**: Ghost player model working.
 - **CP4, Feb 26**: between-round training loop (<60 s), Kairos, status effects.
-- **CP5, Mar 26**: playable Pygame version with pixel art; human playtesting.
+- **CP5, Mar 26**: playable **web** version (Pyodide + canvas, portrait, works on phones) with pixel art; human playtesting. (App Store build later, on the student's Mac.)
 - **CP6, Apr 16**: analysis and graphs. Final presentation Apr 30.
 
-## 9. Current phase: Checkpoint 1 (no neural networks yet)
+## 9. Current phase: Checkpoint 3 done (Ghost) — next CP4
 
 Mnemos uses a **scripted** policy. Work in order, stopping for approval at each STOP:
 - **Phase A** Setup — repo structure, CLAUDE.md, environment. ✅ done 2026-11-07
 - **Phase B** `design/GDD.md` ✅ approved 2026-11-07 (all open questions answered with defaults). **The GDD is the source of truth for card/boss numbers and rules.**
 - **Phase E** ✅ done 2026-11-08: `ai/gym_env.py` (MnemosEnv: 223-number observation, 11 masked intent actions, ±1 reward, one fight per episode; MaskablePPO-compatible, no training yet), `ai/features.py`, `design/AI_DECISIONS.md` (10 decisions to confirm before CP2), Challenge 01 (`learning/challenges/challenge_01_reward.py`, student's, do not overwrite). **Next: CP2, train the base Mnemos.**
-- **CP2** ✅ trained 2026-11-08, **awaiting student review (PR open; v0.2 NOT tagged, baseline.json unchanged)**: `ai/train_boss.py` (MaskablePPO, 4 seeded vectorized envs, per-checkpoint eval CSVs in `reports/training/`), `ai/evaluate_boss.py`, `ai/plot_training.py`, `ai/compare_bosses.py`, `ai/mnemos_policy.py` (`NeuralPolicy`; `--boss neural|scripted` in sim.run/play_cli, scripted default). Model `models/mnemos_cp2.zip` (3M steps, the only committed model): **91.3% vs Random** on 2,400 unseen fights; Noisy 68%, Combo 46%. AI_DECISIONS defaults confirmed; proposals P1–P7 (Kairos almost unused, deterministic fights, Hexweaver t0 weak spot, "It has come prepared" with the neural boss) await decisions. Challenge 02 (`learning/challenges/challenge_02_masked_policy.py`). **Next: CP3, the Ghost.**
+- **CP3** ✅ built 2026-11-08, **PR #2 open (branch `cp3-ghost`), not merged**: the Ghost (`ai/ghost.py`, `ai/train_ghost.py`, `ai/evaluate_ghost.py`, `models/ghost_cp3.pt`) predicts the player's turn category, 90.7% vs counter 76.9% vs always-attack 80.4% on fresh synthetic runs (noisy bot: 83.7% vs 85.3% always-attack, the class-imbalance lesson); studies the player between rounds (10 fine-tune steps, ~0.02 s). Opt-in via `--player-model ghost` (default stays the counter until CP4 retrains Mnemos with it). Decisions/open issues in `design/AI_DECISIONS.md` (CP3 section: G1–G7, C1–C5). Challenge 03 (`learning/challenges/challenge_03_split.py`, student's). Fixed PYTHONHASHSEED nondeterminism in `engine/habits.py`. **Rivals design approved** (`design/RIVALS.md`), build after CP3. **Re-theme approved** (`design/RETHEME.md`): data/UI rename not applied yet.
+- **CP2** ✅ merged 2026-11-08 (PR #1; v0.2 NOT tagged, baseline.json unchanged): `ai/train_boss.py` (MaskablePPO, 4 seeded vectorized envs, per-checkpoint eval CSVs in `reports/training/`), `ai/evaluate_boss.py`, `ai/plot_training.py`, `ai/compare_bosses.py`, `ai/mnemos_policy.py` (`NeuralPolicy`; `--boss neural|scripted` in sim.run/play_cli, scripted default). Model `models/mnemos_cp2.zip` (3M steps, the only committed model): **91.3% vs Random** on 2,400 unseen fights; Noisy 68%, Combo 46%. AI_DECISIONS defaults confirmed; proposals P1–P7 (Kairos almost unused, deterministic fights, Hexweaver t0 weak spot, "It has come prepared" with the neural boss) await decisions. Challenge 02 (`learning/challenges/challenge_02_masked_policy.py`). **Next: CP3, the Ghost.**
 - **Phases C + D** ✅ done 2026-11-08: engine, 3 classes, run loop, harness, 7 bots, 6 subagents, 3 fun rounds (design/FUN_REPORT.md). **Tagged v0.1**; `reports/baseline.json` saved. GDD is v1.2.
 - *(original plan, kept for reference)* **Phase C** headless engine (Bastion + shared pool first, then Hexweaver, then Trickster; statuses one at a time), scripted Mnemos, full run loop, full pytest coverage, play_cli.py, run.py, six bots.
 - **Phase D** create subagents; ≥1,000 games per bot per class per tier; class win rates within 10 points; ≥4 personas; `design/FUN_REPORT.md` with top 5 fun problems. **STOP for approval**; up to 3 rounds; tag v0.1 + baseline.json.
@@ -192,4 +195,7 @@ python -m ai.train_boss --timesteps 3000000 --seed 0 --name mnemos_cp2   # train
 python -m ai.evaluate_boss --model models/mnemos_cp2.zip --episodes 200 --seed 10000
 python -m ai.compare_bosses --games 100 --boss-tier 0,1 --seed 5000     # frozen neural vs scripted
 python -m ai.plot_training --name mnemos_cp2                            # learning-curve PNGs
+python -m ai.train_ghost --runs-per-combo 60 --seed 100000               # pretrain the Ghost (~1 min data + ~20 s training)
+python -m ai.evaluate_ghost --runs-per-combo 15 --seed 900000           # Ghost vs frequency counter
+python -m sim.play_cli --player-model ghost                             # play against a Mnemos that studies you
 ```

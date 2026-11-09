@@ -4,6 +4,30 @@ Dated summaries of every test cycle: version, what changed, results, open issues
 
 ---
 
+## 2026-11-08 — CP3: the Ghost player model (local, not yet committed)
+- **Changed:**
+  - `ai/ghost.py`: Ghost features (231), MLP, `GhostPredictor` with record, predict and adapt, NumPy inference.
+  - `ai/train_ghost.py`: behavior cloning, split by run, early stopping.
+  - `ai/evaluate_ghost.py`: compares against "always attack", the counter, the Ghost and the Ghost+study, with recall per category.
+  - Engine hooks: `Fight(predictor=)`, `predict_next`, `on_turn_open`, and `Run(predictor=)` with a study step between rounds.
+  - `--player-model counter|ghost` in `sim.run` and `sim.play_cli`. The default stays the counter.
+  - The simulator reuses one worker pool, which cut a Ghost sweep from 111 s to 25 s.
+  - **PYTHONHASHSEED fix** in `engine/habits.py`, with a regression test.
+  - `models/ghost_cp3.pt` (156 KB), notes 21–30, and Challenge 03.
+- **Results (synthetic, fresh seeds):**
+  - Ghost 90.7% vs counter 76.9% vs always-attack 80.4%. The independent seed gave 89.7 / 76.3.
+  - Noisy bot: Ghost 83.7% vs always-attack 85.3% vs counter 75.2%.
+  - Recall: defend 63% (counter 44%), heal 17% (7%), setup 16% (4%).
+  - Study (10 steps): −0.7 pts on seen styles, +2.5 on unseen styles (leave-one-out; turtle 66% → 77%). Mean study time 0.02 s.
+  - Live with the scripted boss: Kairos success 78.7% → 83.7% (solid); player win rate −1.6 pts (within noise).
+- **pytest:** 989 passed, 19 skipped (Challenges 01–03).
+- **ai-evaluator:** claims confirmed on seed 777000. Calibration is good overall (expected calibration error 0.005) but overconfident on unpredictable bots. It flagged class imbalance, which is now measured.
+- **rules-auditor:** 31 tests, no mismatches, 4 design notes (AI_DECISIONS C5).
+- **sim-tester:**
+  - Default config unchanged vs the v0.1 baseline; no combo moved more than 10 pts.
+  - Ghost runs: 0 crashes, invariant failures, stalls or timeouts.
+  - Neural boss + Ghost: Kairos use falls (distribution shift; AI_DECISIONS C2).
+- **Open:** calibration (C1), Ghost as default only after CP4 retraining (C2), class imbalance (C4), the 3 student questions on theme/mobile.
 ## 2026-11-08 — CP2: base Mnemos trained with MaskablePPO (branch claude/lucid-planck-97g5ms, NOT tagged)
 - **Changed:**
   - New `ai/train_boss.py`, `ai/evaluate_boss.py`, `ai/plot_training.py`, `ai/compare_bosses.py` and `ai/mnemos_policy.py` (`NeuralPolicy`).
