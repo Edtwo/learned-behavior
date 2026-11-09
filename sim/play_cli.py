@@ -19,10 +19,13 @@ import sys
 import time
 from pathlib import Path
 
-from engine.content import classes
+from engine.content import cards, classes, mnemos_cfg, relics
+from engine.statuses import STATUS_NAMES
 from engine.run import Run
 
-STATUS_ICONS = {"exposed": "Exposed", "sapped": "Sapped", "might": "Might", "venom": "Venom", "staggered": "STAGGERED"}
+# Player-facing status names come from the engine (design/RETHEME.md); Startled is shouted because it matters.
+STATUS_ICONS = {**STATUS_NAMES, "staggered": STATUS_NAMES["staggered"].upper()}
+WOLF = "Greymaw"
 
 
 # ---------------------------------------------------------------------------
@@ -37,61 +40,64 @@ def render_event(e: dict) -> str | None:
     if t == "play":
         return f"  > You play {e['card']}."
     if t == "damage":
-        who = "Mnemos" if e["target"] == "mnemos" else "You"
         blocked = f" ({e['blocked']} blocked)" if e["blocked"] else ""
-        return f"    {who} take{'s' if who == 'Mnemos' else ''} {e['hp_lost']} damage{blocked}."
+        if e["target"] == "mnemos":
+            return f"    The Wolf takes {e['hp_lost']} damage{blocked}."
+        return f"    You take {e['hp_lost']} damage{blocked}."
     if t == "mnemos_acts":
-        return f"  < Mnemos uses {e['intent']}."
+        return f"  < The Wolf uses {e['intent']}."
     if t == "kairos":
         if e["hit"]:
-            return (f"  <<< KAIROS: {e['counter'].upper()} >>>  *** PREDICTED ***  "
-                    f"(it read you: {e['actual']})")
-        why = " (Glass of Lethe)" if e.get("auto_miss") else ""
-        return f"  <<< KAIROS MISSES{why} >>> It guessed {e['prediction']}, you played {e['actual']}. Mnemos is STAGGERED!"
+            return (f"  <<< THE POUNCE: {e['counter'].upper()} >>>  *** PREDICTED ***  "
+                    f"(it knew you would {e['actual']})")
+        why = f" ({relics()['glass_of_lethe'].name})" if e.get("auto_miss") else ""
+        return (f"  <<< THE POUNCE MISSES{why} >>> It expected you to {e['prediction']}, you chose {e['actual']}. "
+                "The Wolf is STARTLED!")
     if t == "phase_change":
-        return "\n  !!! THE THIRD EYE OPENS. Mnemos grows stronger. !!!\n"
+        return "\n  !!! THE JAWS OPEN. \"...all the better to eat you with.\" !!!\n"
     if t == "prepared":
-        return "\n".join(f"  ~ Mnemos has come prepared: \"{h}\"" for h in e["habits"])
+        return "\n".join(f"  ~ The Wolf remembers: \"{h}\"" for h in e["habits"])
     if t == "study":
         if not e.get("turns_studied"):
             return None
-        return (f"\n  ~ Mnemos is studying you... ({e['turns_studied']} of your turns, "
+        return (f"\n  ~ The Wolf circles. It is learning your scent... ({e['turns_studied']} of your turns, "
                 f"{e.get('seconds', 0):.2f}s)")
     if t == "enrage":
-        return f"    Mnemos grows impatient: Might {e['might']}."
+        return f"    The Wolf is starving: {STATUS_NAMES['might']} {e['might']}."
     if t == "venom":
-        return f"    Venom: {'you lose' if e['who'] == 'player' else 'Mnemos loses'} {e['amount']} HP."
+        return f"    {STATUS_NAMES['venom']}: {'you lose' if e['who'] == 'player' else 'the Wolf loses'} {e['amount']} HP."
     if t == "thorns":
-        return f"    Thornwall strikes back for {e['hp_lost']}."
+        return f"    {cards()['thornwall'].name} strikes back for {e['hp_lost']}."
     if t == "heal":
         return f"    You heal {e['amount']}."
     if t == "status":
-        who = "Mnemos gains" if e["target"] == "mnemos" else "You suffer"
+        who = "The Wolf gains" if e["target"] == "mnemos" else "You suffer"
         return f"    {who} {STATUS_ICONS.get(e['status'], e['status'])} {e['amount']}."
     if t == "reveal":
-        return f"    Feint reveals: Kairos predicted **{e['prediction'].upper()}**."
+        return f"    {cards()['feint'].name}: the Wolf expects you to **{e['prediction'].upper()}**."
     if t == "forget":
-        return f"    Mnemos forgets your last {e['turns']} turns."
+        return f"    The Wolf loses your scent: it forgets your last {e['turns']} turns."
     if t == "relic":
         healed = f" You rest and heal {e['healed']}." if e.get("healed") else ""
-        return f"    Relic: {e.get('relic') or e.get('picked') or 'skipped'}.{healed}"
+        name = e.get("relic") or (relics()[e["picked"]].name if e.get("picked") in relics() else e.get("picked"))
+        return f"    Keepsake: {name or 'skipped'}.{healed}"
     if t == "kairos_reset":
-        return "    Mnemos loses its read on you: no Kairos for a while."
+        return "    The Wolf can't find your scent: no Pounce for a while."
     if t == "fight_over":
-        return {"win": "\n  Mnemos falls... for now.", "loss": "\n  Mnemos remembers you.",
+        return {"win": "\n  The Wolf limps back into the trees... for now.", "loss": "\n  The Wolf remembers you.",
                 "timeout": "\n  The fight drags on forever. (Turn limit reached: counts as a loss.)"}[e["result"]]
     if t == "intel":
-        lines = ["", "  ~ Mnemos is studying you... ~"]
+        lines = ["", "  ~ WHAT THE WOLF KNOWS ~"]
         for line in e["lines"]:
-            new = "  (NEW EYE OPENS)" if line["id"] in e["new"] else ""
+            new = "  (new eyes open in the dark)" if line["id"] in e["new"] else ""
             lines.append(f"    \"{line['text']}\"  [{line['rate']:.0%} of {line['n']}]{new}")
         for r in e["relearn"]:
             lines.append(f"    \"{r}\"")
         if not e["lines"] and not e["relearn"]:
-            lines.append("    It has not found a pattern. Yet.")
+            lines.append("    It has not caught your scent. Yet.")
         if e.get("recent_turns"):
-            lines.append(f"    Your last turns, as Mnemos remembers them: {', '.join(e['recent_turns'])}")
-        lines.append(f"    Eyes open (habits learned): {e['eyes']}")
+            lines.append(f"    Your last turns, as the Wolf remembers them: {', '.join(e['recent_turns'])}")
+        lines.append(f"    Eyes in the dark (habits learned): {e['eyes']}")
         return "\n".join(lines)
     if t == "sanctum":
         return f"  You rest in the Sanctum and heal {e['healed']}."
@@ -102,33 +108,39 @@ def render_event(e: dict) -> str | None:
     return None
 
 
+def path_name(round_no: int) -> str:
+    """The stretch of the path to Grandmother's cottage for this round (design/RETHEME.md section 3)."""
+    names = mnemos_cfg().get("path_names", [])
+    return names[round_no - 1] if 0 < round_no <= len(names) else f"Round {round_no}"
+
+
 def render_fight(state: dict) -> str:
     f = state["fight"]
     p, m = f["player"], f["mnemos"]
     it = m["intent"]
     if it.get("kind") == "kairos":
-        intent = "( ? )  KAIROS - it has predicted your move and committed to a counter"
+        intent = "( ? )  THE POUNCE - it has guessed your move and is ready to lunge"
         if "prediction" in it:
-            intent += f"  [Feint: it expects {it['prediction'].upper()} -> {it['counter']}]"
+            intent += f"  [{cards()['feint'].name}: it expects you to {it['prediction'].upper()} -> {it['counter']}]"
     else:
-        intent = it.get("text", "?")
+        intent = f"{it['name']}: {it.get('text', '?')}" if it.get("name") else it.get("text", "?")
     rows = [
         "",
-        f"=== Round {state['round']}/{state['rounds']} | Tier {state['tier']} | Turn {f['turn']} ===",
-        f"MNEMOS  {m['hp']}/{m['max_hp']} HP  Block {m['block']}  {fmt_statuses(m['statuses'])}"
-        + ("  (Third Eye open)" if m["phase"] == 2 else ""),
+        f"=== {path_name(state['round'])} (round {state['round']}/{state['rounds']}) | Tier {state['tier']} | Turn {f['turn']} ===",
+        f"{WOLF.upper()}  {m['hp']}/{m['max_hp']} HP  Block {m['block']}  {fmt_statuses(m['statuses'])}"
+        + ("  (jaws open)" if m["phase"] == 2 else ""),
         f"  Intent: {intent}",
-        f"  Certainty: [{'#' * m['certainty']}{'.' * (3 - m['certainty'])}]  "
+        f"  The Gaze: [{'#' * m['certainty']}{'.' * (3 - m['certainty'])}]  "
         + ("it cannot read you", "it has a guess", "it thinks it knows you", "it is SURE what you'll do")[m["certainty"]]
-        + "   |  Kairos: " + ("allowed from next turn" if m["kairos_ready_in"] == 0
+        + "   |  Pounce: " + ("allowed from next turn" if m["kairos_ready_in"] == 0
                              else f"not allowed for {m['kairos_ready_in']} more turn(s)"),
-        f"YOU ({classes()[p['class']].name})  {p['hp']}/{p['max_hp']} HP  Block {p['block']}  "
+        f"RED ({classes()[p['class']].name})  {p['hp']}/{p['max_hp']} HP  Block {p['block']}  "
         f"Energy {p['energy']}  {fmt_statuses(p['statuses'])}",
     ]
     if p["rituals"]:
         rows.append("  Rituals: " + ", ".join(f"{k} {v}" for k, v in p["rituals"].items()))
     if p["relics"]:
-        rows.append("  Relics: " + ", ".join(p["relics"]))
+        rows.append("  Keepsakes: " + ", ".join(relics()[r].name if r in relics() else r for r in p["relics"]))
     rows.append("Cards:")
     for c in p["cards"]:
         if c["used_up"]:
@@ -139,7 +151,7 @@ def render_fight(state: dict) -> str:
             status = "no energy"
         else:
             status = "READY"
-        rows.append(f"  [{c['slot']}] {c['name']:<16s} ({c['cost']}) {c['tag']:<7s} {status:<11s} {c['text']}")
+        rows.append(f"  [{c['slot']}] {c['name']:<20s} ({c['cost']}) {c['tag']:<7s} {status:<11s} {c['text']}")
     if f.get("turn_counts_as"):
         if f.get("cards_played_this_turn", 0) == 0:
             rows.append("This turn counts as: nothing played yet (an empty turn counts as DEFEND)")
@@ -162,7 +174,7 @@ def render_choice(state: dict, legal: list[dict]) -> str:
     elif ph == "forge":
         rows.append("Forge (upgrade) a card:")
     elif ph == "relic":
-        rows.append("A relic is offered:")
+        rows.append("A kindness on the path: a keepsake is offered (then you rest):")
         for o in state["offers"]:
             rows.append(f"    {o['name']}: {o['text']}")
     for i, a in enumerate(legal):
@@ -226,10 +238,10 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true", help="machine-readable mode for agents")
     ap.add_argument("--log-dir", default="data/synthetic")
     ap.add_argument("--boss", choices=("scripted", "neural"), default="scripted",
-                    help="Mnemos policy: scripted CP1 rules (default) or the trained network")
+                    help="the Wolf's policy: scripted CP1 rules (default) or the trained network")
     ap.add_argument("--model", default=None, help="model file for --boss neural (default models/mnemos_cp2.zip)")
     ap.add_argument("--player-model", choices=("counter", "ghost"), default="counter",
-                    help="how Mnemos predicts you: CP1 frequency counter (default) or the CP3 Ghost network")
+                    help="how the Wolf predicts you: CP1 frequency counter (default) or the CP3 Ghost network")
     args = ap.parse_args(argv)
 
     seed = args.seed if args.seed is not None else int(time.time()) % 100_000
@@ -251,7 +263,7 @@ def main(argv=None):
               predictor=make_predictor(args.player_model, seed))
     if not args.json:
         cd = classes()[cls]
-        print(f"\nYou are {cd.name}, {cd.title}. Seed {seed}. Mnemos, the One Who Remembers, awaits.")
+        print(f"\nYou are Red, {cd.title}: the {cd.name}. Seed {seed}.\nThe path to Grandmother's cottage is long, and Greymaw, the Wolf That Remembers, is watching.")
 
     while not run.over:
         events = run.pop_events()
@@ -272,7 +284,7 @@ def main(argv=None):
                 return
             if line.strip().lower() in ("q", "quit"):
                 if not args.json:
-                    print("You walk away. Mnemos watches you go.")
+                    print("You turn back toward the village. The Wolf watches you go.")
                 return
             action = parse_action(line, run, legal, json_mode=args.json)
             if action is not None:
@@ -297,7 +309,8 @@ def main(argv=None):
             line = render_event(e)
             if line:
                 print(line)
-        verdict = "VICTORY. Mnemos forgets... for now." if summary["won"] else "DEFEAT."
+        verdict = ("VICTORY. You reach Grandmother's cottage. The Wolf forgets you... for now."
+                   if summary["won"] else "DEFEAT. The Wolf remembers you.")
         print(f"\n{verdict} Rounds cleared: {summary['rounds_cleared']}/{run.rounds}. Log saved to {path}")
 
 

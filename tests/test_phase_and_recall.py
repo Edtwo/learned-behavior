@@ -3,6 +3,7 @@ import random
 
 from engine import statuses as st
 from engine.combat import Fight
+from engine.content import cards
 from engine.mnemos import FixedPolicy, ScriptedPolicy, make_intent
 from tests.conftest import make_fight, play
 
@@ -41,14 +42,14 @@ def test_recall_uses_most_played_card():
         play(f, "flicker")
         f.end_turn()
     it = make_intent("recall", f)
-    assert it["recall_card"] == "Flicker" and it["damage"] == 6 and it["cat"] == "attack"
+    assert it["recall_card"] == cards()["flicker"].name and it["damage"] == 6 and it["cat"] == "attack"
 
 
 def test_recall_of_block_card_gives_mnemos_block():
     f = make_fight(["rampart"], intents=["gather", "recall"])
     play(f, "rampart")
     f.end_turn()                 # now Recall is chosen with Rampart as most played
-    assert f.mnemos.intent["recall_card"] == "Rampart"
+    assert f.mnemos.intent["recall_card"] == cards()["rampart"].name
     f.end_turn()
     assert f.mnemos.block == 12
 

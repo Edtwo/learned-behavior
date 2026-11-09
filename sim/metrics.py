@@ -127,7 +127,9 @@ def aggregate(summaries: list[dict], crashes: int = 0, invariant_failures: int =
             "meaningful_choices": _r(meaningful, 2),
             "avg_fight_turns": _r(turns, 2),
             "run_variety": _r(variety),
-            "dominant_strategies": dominant,
+            # sorted so reports are identical run to run (the counts are built from sets, whose order
+            # depends on PYTHONHASHSEED)
+            "dominant_strategies": sorted(dominant, key=lambda d: (-d["share"], d["kind"], d["id"])),
             "dead_cards": dead,
         },
         "kairos": {"attempts": k_att, "hits": k_hit, "success_rate": _r(k_hit / k_att) if k_att else None},

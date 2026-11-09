@@ -96,7 +96,7 @@ def test_enrage_telegraph_includes_the_pending_might_DECIDED():
     hp = f.player.hp
     f.end_turn()
     assert shown == STRIKE + STEP and hp - f.player.hp == shown
-    assert "Enraged" in intent["text"]
+    assert f"+{STEP} {st.STATUS_NAMES['might']}]" in intent["text"] and "Starving" in intent["text"]
 
 
 def test_enrage_stacks_with_gather_and_phase_two_might():

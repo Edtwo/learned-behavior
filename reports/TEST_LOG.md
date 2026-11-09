@@ -4,6 +4,20 @@ Dated summaries of every test cycle: version, what changed, results, open issues
 
 ---
 
+## 2026-11-08 — Re-theme: The Wolf That Remembers (branch `retheme-wolf`, not yet committed)
+- **Changed (names and text only; design/RETHEME.md, approved):**
+  - Mnemos is now **Greymaw, the Wolf That Remembers**; Red has three upbringings (the Ways of the Axe, Basket and Stray).
+  - All 36 cards, 5 keepsakes, 11 intents and 4 Pounce counters are renamed.
+  - Statuses display as Torn, Weary, Fury, Poison and Startled.
+  - The 19 intel lines and 4 relearning lines are rewritten in the Wolf's voice with **the same measured triggers**.
+  - Path names were added for the 8 rounds.
+  - The terminal player is fully re-themed (portrait/web UI comes in CP5).
+- **Unchanged:** ids, numbers, rules, AI, code identifiers. The GDD keeps the old placeholder names for rules.
+- **pytest:** 1,019 passed, 19 skipped. The rules-auditor added `tests/test_audit_retheme.py` (30 tests) and updated 11 of its wording-only tests to read names from the data.
+- **sim-tester:** the default 25,200-run batch is **identical, number for number,** to the pre-rename CP3 run, so the rename changed no behavior.
+  - The only difference was the order of two `dominant_strategies` lists. It comes from set ordering in `sim/metrics.py` and is now sorted.
+- **Process note:** an inline PowerShell edit swallowed a backtick escape in two docs, which are now repaired. Doc edits go through script files from now on.
+
 ## 2026-11-08 — CP3: the Ghost player model (local, not yet committed)
 - **Changed:**
   - `ai/ghost.py`: Ghost features (231), MLP, `GhostPredictor` with record, predict and adapt, NumPy inference.
