@@ -167,13 +167,14 @@ data/human/      real human playtester data ONLY.
 - **CP5, Mar 26**: playable Pygame version with pixel art; human playtesting.
 - **CP6, Apr 16**: analysis and graphs. Final presentation Apr 30.
 
-## 9. Current phase: Checkpoint 1 (no neural networks yet)
+## 9. Current phase: Checkpoint 3 done (Ghost) — next CP4
 
 Mnemos uses a **scripted** policy. Work in order, stopping for approval at each STOP:
 - **Phase A** Setup — repo structure, CLAUDE.md, environment. ✅ done 2026-11-07
 - **Phase B** `design/GDD.md` ✅ approved 2026-11-07 (all open questions answered with defaults). **The GDD is the source of truth for card/boss numbers and rules.**
 - **Phase E** ✅ done 2026-11-08: `ai/gym_env.py` (MnemosEnv: 223-number observation, 11 masked intent actions, ±1 reward, one fight per episode; MaskablePPO-compatible, no training yet), `ai/features.py`, `design/AI_DECISIONS.md` (10 decisions to confirm before CP2), Challenge 01 (`learning/challenges/challenge_01_reward.py`, student's, do not overwrite). **Next: CP2, train the base Mnemos.**
-- **CP2** ✅ trained 2026-11-08, **awaiting student review (PR open; v0.2 NOT tagged, baseline.json unchanged)**: `ai/train_boss.py` (MaskablePPO, 4 seeded vectorized envs, per-checkpoint eval CSVs in `reports/training/`), `ai/evaluate_boss.py`, `ai/plot_training.py`, `ai/compare_bosses.py`, `ai/mnemos_policy.py` (`NeuralPolicy`; `--boss neural|scripted` in sim.run/play_cli, scripted default). Model `models/mnemos_cp2.zip` (3M steps, the only committed model): **91.3% vs Random** on 2,400 unseen fights; Noisy 68%, Combo 46%. AI_DECISIONS defaults confirmed; proposals P1–P7 (Kairos almost unused, deterministic fights, Hexweaver t0 weak spot, "It has come prepared" with the neural boss) await decisions. Challenge 02 (`learning/challenges/challenge_02_masked_policy.py`). **Next: CP3, the Ghost.**
+- **CP3** ✅ built 2026-11-08 (local, not yet committed): the Ghost (i/ghost.py, i/train_ghost.py, i/evaluate_ghost.py, models/ghost_cp3.pt) predicts the player's turn category, 90.7% vs counter 76.9% on fresh synthetic runs; studies the player between rounds (10 fine-tune steps). Opt-in via --player-model ghost (default stays the counter). Decisions/open issues in design/AI_DECISIONS.md (CP3 section). Challenge 03 (learning/challenges/challenge_03_split.py, student's). Also fixed PYTHONHASHSEED nondeterminism in engine/habits.py. **Rivals design approved** (design/RIVALS.md), build after CP3. Student is considering a Little Red Riding Hood retheme and a mobile/web (iOS) target — undecided.
+- **CP2** ✅ merged 2026-11-08 (PR #1; v0.2 NOT tagged, baseline.json unchanged): `ai/train_boss.py` (MaskablePPO, 4 seeded vectorized envs, per-checkpoint eval CSVs in `reports/training/`), `ai/evaluate_boss.py`, `ai/plot_training.py`, `ai/compare_bosses.py`, `ai/mnemos_policy.py` (`NeuralPolicy`; `--boss neural|scripted` in sim.run/play_cli, scripted default). Model `models/mnemos_cp2.zip` (3M steps, the only committed model): **91.3% vs Random** on 2,400 unseen fights; Noisy 68%, Combo 46%. AI_DECISIONS defaults confirmed; proposals P1–P7 (Kairos almost unused, deterministic fights, Hexweaver t0 weak spot, "It has come prepared" with the neural boss) await decisions. Challenge 02 (`learning/challenges/challenge_02_masked_policy.py`). **Next: CP3, the Ghost.**
 - **Phases C + D** ✅ done 2026-11-08: engine, 3 classes, run loop, harness, 7 bots, 6 subagents, 3 fun rounds (design/FUN_REPORT.md). **Tagged v0.1**; `reports/baseline.json` saved. GDD is v1.2.
 - *(original plan, kept for reference)* **Phase C** headless engine (Bastion + shared pool first, then Hexweaver, then Trickster; statuses one at a time), scripted Mnemos, full run loop, full pytest coverage, play_cli.py, run.py, six bots.
 - **Phase D** create subagents; ≥1,000 games per bot per class per tier; class win rates within 10 points; ≥4 personas; `design/FUN_REPORT.md` with top 5 fun problems. **STOP for approval**; up to 3 rounds; tag v0.1 + baseline.json.
@@ -192,4 +193,7 @@ python -m ai.train_boss --timesteps 3000000 --seed 0 --name mnemos_cp2   # train
 python -m ai.evaluate_boss --model models/mnemos_cp2.zip --episodes 200 --seed 10000
 python -m ai.compare_bosses --games 100 --boss-tier 0,1 --seed 5000     # frozen neural vs scripted
 python -m ai.plot_training --name mnemos_cp2                            # learning-curve PNGs
+python -m ai.train_ghost --runs-per-combo 60 --seed 100000               # pretrain the Ghost (~1 min data + ~20 s training)
+python -m ai.evaluate_ghost --runs-per-combo 15 --seed 900000           # Ghost vs frequency counter
+python -m sim.play_cli --player-model ghost                             # play against a Mnemos that studies you
 ```

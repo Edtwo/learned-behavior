@@ -30,7 +30,9 @@ MAX_SLOTS = 6
 
 
 class Run:
-    def __init__(self, class_id: str, tier: int = 0, seed: int = 0, policy_factory=None):
+    def __init__(self, class_id: str, tier: int = 0, seed: int = 0, policy_factory=None, predictor=None):
+        """predictor: optional player model (e.g. ai.ghost.GhostPredictor). None = frequency counter.
+        If it has adapt(records), it is called between rounds: 'Mnemos is studying you...'"""
         cdef = classes()[class_id]
         self.class_id = class_id
         self.tier = tier
@@ -45,6 +47,7 @@ class Run:
         self.rng_draft = random.Random(f"{seed}-draft")
         self.policy = (policy_factory or (lambda rng: ScriptedPolicy(rng)))(self.rng_mnemos)
         self.memory = Memory()          # Mnemos remembers the player across the whole run
+        self.predictor = predictor
         self.intel = IntelTracker()
 
         self.round = 0
@@ -76,6 +79,11 @@ class Run:
     # ------------------------------------------------------------------
     def _start_next_fight(self) -> None:
         self.round += 1
+        if self.round > 1 and self.predictor is not None and hasattr(self.predictor, "adapt"):
+            # The STUDY step of the core loop: the player model learns from this player's turns so far.
+            # It reads memory.records, so turns erased by Forget are never studied (Trickster hook).
+            study = self.predictor.adapt(self.memory.records)
+            self._event("study", **(study or {}))
         if self.round > 1:
             self.last_intel = self.intel.update(self.memory.records, self.path_log, self.fight_accuracies)
             # F5: show the player how Mnemos labelled their most recent turns
@@ -85,7 +93,7 @@ class Run:
         boss = Mnemos(mnemos_max_hp(self.round, self.tier))
         self.fight = Fight(player, boss, self.policy, memory=self.memory, tier=self.tier,
                            round_no=self.round, fight_index=self.round - 1,
-                           habits=self.intel.active_habits())
+                           habits=self.intel.active_habits(), predictor=self.predictor)
         self.phase = "fight"
         self.fight.start()
         self._drain_fight_events()

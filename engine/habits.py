@@ -51,7 +51,9 @@ def measure_all(records: list[dict], paths: list[dict]) -> dict[str, dict]:
     put("strike_first", _rate(firsts, lambda r: r["cards"][0]["type"] == "strike"))
 
     # favorite card: played in the most turns
-    per_turn = Counter(cid for r in R for cid in {c["id"] for c in r["cards"]})
+    # dict.fromkeys = de-duplicate but keep play order. (A set's order changes with PYTHONHASHSEED, which made
+    # ties between equally common cards break differently on each run: a reproducibility bug.)
+    per_turn = Counter(cid for r in R for cid in dict.fromkeys(c["id"] for c in r["cards"]))
     if per_turn:
         cid, cnt = per_turn.most_common(1)[0]
         out["favorite_card"] = {"rate": cnt / len(R), "n": len(R),
@@ -91,7 +93,7 @@ def measure_all(records: list[dict], paths: list[dict]) -> dict[str, dict]:
     # card pair: A then B in the same turn, out of turns where both were available
     both, ordered = Counter(), Counter()
     for r in R:
-        avail = set(r["available"])
+        avail = list(dict.fromkeys(r["available"]))     # ordered, not a set (see note above)
         seq = [c["id"] for c in r["cards"]]
         for a in avail:
             for b in avail:

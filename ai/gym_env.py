@@ -140,7 +140,7 @@ class MnemosEnv(gym.Env):
         k = mnemos_cfg()["kairos"]
         cd = k["cooldown_phase2"] if f.mnemos.phase == 2 else k["cooldown"]
         kairos_ready = f.turn >= k["min_turn"] and f.turn - f.mnemos.last_kairos_turn >= cd
-        has_prediction = f.memory.predict("kairos", hp_band(f.player.hp_pct)).samples > 0
+        has_prediction = f.predict_next("kairos").samples > 0
         mask[A_KAIROS] = kairos_ready and has_prediction
         mask[A_RECALL] = f.mnemos.phase == 2
         return mask
@@ -153,7 +153,7 @@ class MnemosEnv(gym.Env):
             return make_intent(kind, f)
         # The network decides WHETHER to gamble; WHAT it guesses comes from its memory (later: the Ghost),
         # sampled from the belief so a mostly-predictable player can still slip through.
-        pred = f.memory.predict("kairos", hp_band(f.player.hp_pct))
+        pred = f.predict_next("kairos")
         cats = [t for t in TAGS if pred.probs[t] > 0]
         guess = self.rng.choices(cats, weights=[pred.probs[t] for t in cats])[0]
         return make_intent("kairos", f, prediction=guess, confidence=pred.confidence * scale)
@@ -195,7 +195,7 @@ class MnemosEnv(gym.Env):
         o += [_clip(f.turn / f.turn_limit), _clip(f.round_no / 8), _clip(f.tier / 3),
               _clip(f.kairos_misses / 5), _clip(f.kairos_hits / 5), float(f.mnemos.last_kairos_turn == f.turn - 1)]
         # --- what Mnemos's memory predicts (4 probabilities + confidence + amount of data) (6) ---
-        pred = f.memory.predict("kairos", hp_band(p.hp_pct))
+        pred = f.predict_next("kairos")      # the Ghost when plugged in, else the counter
         o += [pred.probs[t] for t in TAGS] + [pred.confidence, _clip(pred.samples / 30)]
         # --- Mnemos's PREVIOUS intent (one-hot) ---
         prev = m.intent_history[-1] if m.intent_history else None

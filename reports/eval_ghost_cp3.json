@@ -1,0 +1,524 @@
+{
+ "by_bot": {
+  "adaptive": {
+   "always_attack": 0.783,
+   "counter": 0.7646,
+   "ghost": 0.9668,
+   "ghost+study": 0.9379,
+   "turns": 4848,
+   "by_round": {
+    "1": {
+     "always_attack": 1.0,
+     "counter": 0.5122,
+     "ghost": 1.0,
+     "ghost+study": 1.0
+    },
+    "2": {
+     "always_attack": 1.0,
+     "counter": 1.0,
+     "ghost": 0.9969,
+     "ghost+study": 1.0
+    },
+    "3": {
+     "always_attack": 1.0,
+     "counter": 1.0,
+     "ghost": 1.0,
+     "ghost+study": 1.0
+    },
+    "4": {
+     "always_attack": 0.2946,
+     "counter": 0.5912,
+     "ghost": 0.9018,
+     "ghost+study": 0.7492
+    },
+    "5": {
+     "always_attack": 0.4805,
+     "counter": 0.7506,
+     "ghost": 0.9268,
+     "ghost+study": 0.9519
+    },
+    "6": {
+     "always_attack": 0.5354,
+     "counter": 0.8017,
+     "ghost": 0.9377,
+     "ghost+study": 0.9575
+    },
+    "7": {
+     "always_attack": 1.0,
+     "counter": 0.8571,
+     "ghost": 0.9429,
+     "ghost+study": 0.8343
+    },
+    "8": {
+     "always_attack": 1.0,
+     "counter": 0.9014,
+     "ghost": 0.9859,
+     "ghost+study": 0.993
+    }
+   }
+  },
+  "combo": {
+   "always_attack": 0.9871,
+   "counter": 0.8864,
+   "ghost": 0.9878,
+   "ghost+study": 0.9921,
+   "turns": 5570,
+   "by_round": {
+    "1": {
+     "always_attack": 0.9961,
+     "counter": 0.4661,
+     "ghost": 0.9961,
+     "ghost+study": 0.9961
+    },
+    "2": {
+     "always_attack": 0.9909,
+     "counter": 0.9858,
+     "ghost": 0.9929,
+     "ghost+study": 0.9919
+    },
+    "3": {
+     "always_attack": 0.9775,
+     "counter": 0.9722,
+     "ghost": 0.985,
+     "ghost+study": 0.9829
+    },
+    "4": {
+     "always_attack": 0.9864,
+     "counter": 0.9827,
+     "ghost": 0.9778,
+     "ghost+study": 0.9926
+    },
+    "5": {
+     "always_attack": 0.9896,
+     "counter": 0.9844,
+     "ghost": 0.9913,
+     "ghost+study": 0.9948
+    },
+    "6": {
+     "always_attack": 0.9881,
+     "counter": 0.9861,
+     "ghost": 0.9901,
+     "ghost+study": 0.998
+    },
+    "7": {
+     "always_attack": 0.9785,
+     "counter": 0.9761,
+     "ghost": 0.9785,
+     "ghost+study": 0.9928
+    },
+    "8": {
+     "always_attack": 0.9814,
+     "counter": 0.972,
+     "ghost": 0.9814,
+     "ghost+study": 0.9907
+    }
+   }
+  },
+  "greedy": {
+   "always_attack": 1.0,
+   "counter": 0.8709,
+   "ghost": 0.9995,
+   "ghost+study": 1.0,
+   "turns": 4184,
+   "by_round": {
+    "1": {
+     "always_attack": 1.0,
+     "counter": 0.5135,
+     "ghost": 1.0,
+     "ghost+study": 1.0
+    },
+    "2": {
+     "always_attack": 1.0,
+     "counter": 1.0,
+     "ghost": 0.999,
+     "ghost+study": 1.0
+    },
+    "3": {
+     "always_attack": 1.0,
+     "counter": 1.0,
+     "ghost": 1.0,
+     "ghost+study": 1.0
+    },
+    "4": {
+     "always_attack": 1.0,
+     "counter": 1.0,
+     "ghost": 1.0,
+     "ghost+study": 1.0
+    },
+    "5": {
+     "always_attack": 1.0,
+     "counter": 1.0,
+     "ghost": 0.997,
+     "ghost+study": 1.0
+    },
+    "6": {
+     "always_attack": 1.0,
+     "counter": 1.0,
+     "ghost": 1.0,
+     "ghost+study": 1.0
+    },
+    "7": {
+     "always_attack": 1.0,
+     "counter": 1.0,
+     "ghost": 1.0,
+     "ghost+study": 1.0
+    },
+    "8": {
+     "always_attack": 1.0,
+     "counter": 1.0,
+     "ghost": 1.0,
+     "ghost+study": 1.0
+    }
+   }
+  },
+  "healer": {
+   "always_attack": 0.9748,
+   "counter": 0.8931,
+   "ghost": 0.9778,
+   "ghost+study": 0.9774,
+   "turns": 7033,
+   "by_round": {
+    "1": {
+     "always_attack": 0.9928,
+     "counter": 0.5081,
+     "ghost": 0.9928,
+     "ghost+study": 0.9928
+    },
+    "2": {
+     "always_attack": 0.9825,
+     "counter": 0.9808,
+     "ghost": 0.9851,
+     "ghost+study": 0.9808
+    },
+    "3": {
+     "always_attack": 0.9776,
+     "counter": 0.9748,
+     "ghost": 0.9794,
+     "ghost+study": 0.9794
+    },
+    "4": {
+     "always_attack": 0.98,
+     "counter": 0.9758,
+     "ghost": 0.9821,
+     "ghost+study": 0.9821
+    },
+    "5": {
+     "always_attack": 0.9726,
+     "counter": 0.9627,
+     "ghost": 0.9813,
+     "ghost+study": 0.9776
+    },
+    "6": {
+     "always_attack": 0.9657,
+     "counter": 0.9605,
+     "ghost": 0.9697,
+     "ghost+study": 0.971
+    },
+    "7": {
+     "always_attack": 0.9571,
+     "counter": 0.9418,
+     "ghost": 0.9632,
+     "ghost+study": 0.9648
+    },
+    "8": {
+     "always_attack": 0.9445,
+     "counter": 0.9353,
+     "ghost": 0.9445,
+     "ghost+study": 0.9501
+    }
+   }
+  },
+  "noisy": {
+   "always_attack": 0.8531,
+   "counter": 0.7516,
+   "ghost": 0.8372,
+   "ghost+study": 0.8412,
+   "turns": 6857,
+   "by_round": {
+    "1": {
+     "always_attack": 0.8718,
+     "counter": 0.4543,
+     "ghost": 0.8526,
+     "ghost+study": 0.8526
+    },
+    "2": {
+     "always_attack": 0.8794,
+     "counter": 0.8419,
+     "ghost": 0.8627,
+     "ghost+study": 0.8569
+    },
+    "3": {
+     "always_attack": 0.8693,
+     "counter": 0.8472,
+     "ghost": 0.8551,
+     "ghost+study": 0.8587
+    },
+    "4": {
+     "always_attack": 0.8431,
+     "counter": 0.8175,
+     "ghost": 0.8303,
+     "ghost+study": 0.8356
+    },
+    "5": {
+     "always_attack": 0.8378,
+     "counter": 0.8041,
+     "ghost": 0.823,
+     "ghost+study": 0.8284
+    },
+    "6": {
+     "always_attack": 0.8333,
+     "counter": 0.8119,
+     "ghost": 0.8165,
+     "ghost+study": 0.8226
+    },
+    "7": {
+     "always_attack": 0.8117,
+     "counter": 0.7759,
+     "ghost": 0.7966,
+     "ghost+study": 0.8173
+    },
+    "8": {
+     "always_attack": 0.8111,
+     "counter": 0.7554,
+     "ghost": 0.7942,
+     "ghost+study": 0.8087
+    }
+   }
+  },
+  "random": {
+   "always_attack": 0.5466,
+   "counter": 0.4429,
+   "ghost": 0.5484,
+   "ghost+study": 0.5374,
+   "turns": 3908,
+   "by_round": {
+    "1": {
+     "always_attack": 0.535,
+     "counter": 0.3577,
+     "ghost": 0.5375,
+     "ghost+study": 0.5375
+    },
+    "2": {
+     "always_attack": 0.5522,
+     "counter": 0.5303,
+     "ghost": 0.5513,
+     "ghost+study": 0.5278
+    },
+    "3": {
+     "always_attack": 0.5669,
+     "counter": 0.5488,
+     "ghost": 0.5669,
+     "ghost+study": 0.5488
+    },
+    "4": {
+     "always_attack": 0.6304,
+     "counter": 0.5652,
+     "ghost": 0.6304,
+     "ghost+study": 0.5797
+    },
+    "5": {
+     "always_attack": 0.5789,
+     "counter": 0.5614,
+     "ghost": 0.5789,
+     "ghost+study": 0.6316
+    },
+    "6": {
+     "always_attack": 0.2,
+     "counter": 0.6,
+     "ghost": 0.4,
+     "ghost+study": 0.2
+    }
+   }
+  },
+  "turtle": {
+   "always_attack": 0.5305,
+   "counter": 0.7033,
+   "ghost": 0.9377,
+   "ghost+study": 0.9186,
+   "turns": 8382,
+   "by_round": {
+    "1": {
+     "always_attack": 0.3434,
+     "counter": 0.6742,
+     "ghost": 0.9271,
+     "ghost+study": 0.9271
+    },
+    "2": {
+     "always_attack": 0.5429,
+     "counter": 0.6664,
+     "ghost": 0.9444,
+     "ghost+study": 0.8916
+    },
+    "3": {
+     "always_attack": 0.5265,
+     "counter": 0.7732,
+     "ghost": 0.9739,
+     "ghost+study": 0.927
+    },
+    "4": {
+     "always_attack": 0.6029,
+     "counter": 0.7844,
+     "ghost": 0.9532,
+     "ghost+study": 0.9346
+    },
+    "5": {
+     "always_attack": 0.5535,
+     "counter": 0.6831,
+     "ghost": 0.9465,
+     "ghost+study": 0.9218
+    },
+    "6": {
+     "always_attack": 0.6087,
+     "counter": 0.6874,
+     "ghost": 0.9307,
+     "ghost+study": 0.9189
+    },
+    "7": {
+     "always_attack": 0.725,
+     "counter": 0.7207,
+     "ghost": 0.9204,
+     "ghost+study": 0.9146
+    },
+    "8": {
+     "always_attack": 0.634,
+     "counter": 0.6324,
+     "ghost": 0.8847,
+     "ghost+study": 0.8956
+    }
+   }
+  }
+ },
+ "by_round": {
+  "1": {
+   "always_attack": 0.7473,
+   "counter": 0.4998,
+   "ghost": 0.8655,
+   "ghost+study": 0.8655,
+   "turns": 9654
+  },
+  "2": {
+   "always_attack": 0.8418,
+   "counter": 0.8489,
+   "ghost": 0.8957,
+   "ghost+study": 0.8834,
+   "turns": 7529
+  },
+  "3": {
+   "always_attack": 0.8492,
+   "counter": 0.8887,
+   "ghost": 0.9317,
+   "ghost+study": 0.9219,
+   "turns": 6162
+  },
+  "4": {
+   "always_attack": 0.7565,
+   "counter": 0.8362,
+   "ghost": 0.9277,
+   "ghost+study": 0.8991,
+   "turns": 5323
+  },
+  "5": {
+   "always_attack": 0.7878,
+   "counter": 0.8405,
+   "ghost": 0.9338,
+   "ghost+study": 0.9322,
+   "turns": 3925
+  },
+  "6": {
+   "always_attack": 0.8079,
+   "counter": 0.8516,
+   "ghost": 0.9296,
+   "ghost+study": 0.9305,
+   "turns": 3383
+  },
+  "7": {
+   "always_attack": 0.8755,
+   "counter": 0.8534,
+   "ghost": 0.9216,
+   "ghost+study": 0.9197,
+   "turns": 2627
+  },
+  "8": {
+   "always_attack": 0.8398,
+   "counter": 0.8187,
+   "ghost": 0.9096,
+   "ghost+study": 0.9188,
+   "turns": 2179
+  }
+ },
+ "by_class": {
+  "bastion": {
+   "always_attack": 0.7855,
+   "counter": 0.8042,
+   "ghost": 0.8999,
+   "ghost+study": 0.8939
+  },
+  "hexweaver": {
+   "always_attack": 0.8627,
+   "counter": 0.746,
+   "ghost": 0.9138,
+   "ghost+study": 0.9021
+  },
+  "trickster": {
+   "always_attack": 0.767,
+   "counter": 0.7444,
+   "ghost": 0.9098,
+   "ghost+study": 0.9056
+  }
+ },
+ "overall": {
+  "always_attack": 0.8035,
+  "counter": 0.7687,
+  "ghost": 0.9071,
+  "ghost+study": 0.8999,
+  "turns": 40782
+ },
+ "share_of_turns": {
+  "attack": 0.8035,
+  "defend": 0.184,
+  "heal": 0.0061,
+  "setup": 0.0064
+ },
+ "recall_by_category": {
+  "attack": {
+   "always_attack": 1.0,
+   "counter": 0.8556,
+   "ghost": 0.9826,
+   "ghost+study": 0.976,
+   "turns": 32767
+  },
+  "defend": {
+   "always_attack": 0.0,
+   "counter": 0.438,
+   "ghost": 0.6276,
+   "ghost+study": 0.618,
+   "turns": 7505
+  },
+  "heal": {
+   "always_attack": 0.0,
+   "counter": 0.068,
+   "ghost": 0.172,
+   "ghost+study": 0.156,
+   "turns": 250
+  },
+  "setup": {
+   "always_attack": 0.0,
+   "counter": 0.0385,
+   "ghost": 0.1577,
+   "ghost+study": 0.1538,
+   "turns": 260
+  }
+ },
+ "study_time_seconds": {
+  "mean": 0.0102,
+  "max": 1.3214,
+  "count": 4488
+ },
+ "config": {
+  "runs_per_combo": 15,
+  "seed": 900000,
+  "model": "models/ghost_cp3.pt",
+  "seconds": 11.0,
+  "synthetic": true
+ }
+}

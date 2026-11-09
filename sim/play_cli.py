@@ -52,6 +52,11 @@ def render_event(e: dict) -> str | None:
         return "\n  !!! THE THIRD EYE OPENS. Mnemos grows stronger. !!!\n"
     if t == "prepared":
         return "\n".join(f"  ~ Mnemos has come prepared: \"{h}\"" for h in e["habits"])
+    if t == "study":
+        if not e.get("turns_studied"):
+            return None
+        return (f"\n  ~ Mnemos is studying you... ({e['turns_studied']} of your turns, "
+                f"{e.get('seconds', 0):.2f}s)")
     if t == "enrage":
         return f"    Mnemos grows impatient: Might {e['might']}."
     if t == "venom":
@@ -223,6 +228,8 @@ def main(argv=None):
     ap.add_argument("--boss", choices=("scripted", "neural"), default="scripted",
                     help="Mnemos policy: scripted CP1 rules (default) or the trained network")
     ap.add_argument("--model", default=None, help="model file for --boss neural (default models/mnemos_cp2.zip)")
+    ap.add_argument("--player-model", choices=("counter", "ghost"), default="counter",
+                    help="how Mnemos predicts you: CP1 frequency counter (default) or the CP3 Ghost network")
     args = ap.parse_args(argv)
 
     seed = args.seed if args.seed is not None else int(time.time()) % 100_000
@@ -239,8 +246,9 @@ def main(argv=None):
                 cls = names[int(pick)]
     cls = cls or "bastion"
 
-    from sim.run import policy_factory
-    run = Run(cls, tier=args.tier, seed=seed, policy_factory=policy_factory(args.boss, args.model))
+    from sim.run import make_predictor, policy_factory
+    run = Run(cls, tier=args.tier, seed=seed, policy_factory=policy_factory(args.boss, args.model),
+              predictor=make_predictor(args.player_model, seed))
     if not args.json:
         cd = classes()[cls]
         print(f"\nYou are {cd.name}, {cd.title}. Seed {seed}. Mnemos, the One Who Remembers, awaits.")
