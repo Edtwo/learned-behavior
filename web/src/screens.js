@@ -6,6 +6,7 @@ import {
   S, W, H, hit, button, panel, bar, icon, iconHalf, cardInfo, drawCard, drawFx, statusName, statusIconId, isPressed,
 } from "./ui.js";
 import { wolfCenter } from "./events.js";
+import { PT, drawConsent, drawSurvey, drawDelete, titleExtras } from "./playtest.js";
 
 const legal = () => (S.view && S.view.legal_actions) || [];
 const findAct = (pred) => legal().find(pred);
@@ -505,7 +506,8 @@ function drawTitle(g) {
   text(g, "THE WOLF", 90, 140, "light_0", { align: "center", scale: 2, shadow: "night_1" });
   text(g, "THAT REMEMBERS", 90, 156, "wolf_eye_0", { align: "center", scale: 2, shadow: "night_1" });
   paragraph(g, "Red walks the long path to Grandmother's cottage. Greymaw watches. Greymaw learns.", 14, 182, 152, "light_1", { maxLines: 4 });
-  button(g, "BEGIN", 40, 226, 100, 22, () => { S.screen = "class"; S.ui.pick = null; }, { ap: 3, id: "begin", edge: "wolf_eye_0", hi: "red_1" });
+  button(g, "BEGIN", 40, 226, 100, 22, () => { S.ui.pick = null; PT.back = "class"; S.screen = (PT.on && PT.choice === null) ? "consent" : "class"; }, { ap: 3, id: "begin", edge: "wolf_eye_0", hi: "red_1" });
+  titleExtras(g);
   text(g, "V0.2", 90, 308, "wolf_0", { align: "center" });
 }
 
@@ -594,6 +596,9 @@ export function drawScreen(g) {
   } else if (S.screen === "loading") drawLoading(g);
   else if (S.screen === "title") { drawTitle(g); gear(g); }
   else if (S.screen === "class") { drawClass(g); gear(g); }
+  else if (S.screen === "consent") drawConsent(g);
+  else if (S.screen === "survey") drawSurvey(g);
+  else if (S.screen === "delete") drawDelete(g);
   else if (S.screen === "end") { drawEnd(g); name = S.end.won ? "victory" : "defeat"; }
   S.seen.add(name);
   if (S.settingsOpen) { S.hits = []; drawSettings(g); S.seen.add("settings"); }

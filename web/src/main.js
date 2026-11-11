@@ -7,6 +7,7 @@ import { S, W, H, drawFx } from "./ui.js";
 import { handleEvents } from "./events.js";
 import { drawScreen } from "./screens.js";
 import { initAutoplay, autoStep } from "./autoplay.js";
+import { initPlaytest, runEnded } from "./playtest.js";
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById("game");
@@ -46,6 +47,7 @@ function applyView(v) {
   if (v.done) {
     S.end = { ...v.summary };
     S.screen = "end"; S.inter = [];
+    try { runEnded(S.game.log()); } catch (e) { pushError(e); }      // playtest only: opens the survey
   }
 }
 S.act = (action) => {
@@ -209,6 +211,7 @@ async function boot() {
     S.game = await loadGame((m) => { S.loadMsg = m; });
     S.classes = S.game.classes();
     S.content = S.game.content();
+    initPlaytest(params);
     S.screen = "title";
     if (params.has("autoplay")) initAutoplay(params);
   } catch (e) {

@@ -50,6 +50,7 @@ export async function loadGame(onProgress = () => {}) {
         " 'status_names': STATUS_NAMES, 'path_names': mnemos_cfg().get('path_names', [])," +
         " 'rounds': mnemos_cfg()['rounds_per_run']})"));
     },
+    survey() { return parse(py.runPython("from webgame.session import survey_json; survey_json()")); },
     classes() {
       return parse(py.runPython(
         "import json\nfrom engine.content import classes\n" +
