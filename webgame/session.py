@@ -33,7 +33,7 @@ VERSION = "v0.2"
 
 class GameSession:
     def __init__(self, class_id: str, seed: int, tier: int = 0, condition: str = "adaptive",
-                 npcs: bool = False, models_dir: str = "models", sample: bool = True):
+                 npcs: bool = True, models_dir: str = "models", sample: bool = True):
         if class_id not in classes():
             raise ValueError(f"unknown class {class_id!r}")
         if condition not in CONDITIONS:
@@ -94,7 +94,7 @@ class GameSession:
 
 
 def new_session_json(class_id: str, seed: int, tier: int = 0, condition: str | None = None,
-                     npcs: bool = False) -> GameSession:
+                     npcs: bool = True) -> GameSession:
     """Called from JavaScript. condition=None picks adaptive/frozen at random from the seed (experiment mode),
     so the assignment is recorded and reproducible."""
     if condition is None:

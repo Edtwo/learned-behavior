@@ -266,3 +266,15 @@ dropout), while the Python lab uses PyTorch. Both are the same algorithm, but th
 dropout on. The analysis must use the logs from the browser itself, never mix them with lab sims.
 
 **Undo.** `git revert` the web-engine commits. The Python lab is unaffected.
+
+## A-009 (2026-11-11) Friendly folk: fix the bots, small number changes, ON in the web game
+
+**Question.** The balance-analyst found folk ON lowered bot run wins (11.4% -> 9.75%). Turn them off, buff them, or fix the bots?
+**Evidence.** `reports/balance_npcs/` (21,000 runs per condition + in-memory probes): about 2/3 of the drop was the
+bots visiting instead of their early Drafts; helps were net positive (+1.3 points); the Lamplighter and Beekeeper
+were net negative, and the Apprentice was met in only 2% of runs.
+**Choice.** Bot policy fix (deck full and HP >= 60% before visiting; better preference order) plus the analyst's
+measured number set (cheaper gifts, more Beekeeper healing, Apprentice 15 and always available). Re-measured:
+folk off 11.62% vs on 11.76% run wins, class spread narrower (6.7 -> 5.7). **Folk are ON in the web game.**
+Sims and the baseline keep them off (`--npcs`). Details: `design/NPCS.md` §9.
+**Undo.** `git revert` this commit; or set `npcs=False` in `webgame/session.py`.

@@ -25,7 +25,7 @@ through hooks the Wolf's AI already has. Nobody secretly breaks the model.
 - **Who is there** is decided by a seeded draw from its own random stream (`rng_npc`), so it never changes the
   Wolf's dice or the draft. Folk you have already met (and are not yet at rapport 3) come back first, so you can
   keep building a friendship. Free places are filled with someone new.
-- **The Woodcutter's Apprentice** only turns up after you have chosen the **Forge** at least once.
+- Anyone can turn up from the first Clearing (A-009: the Apprentice used to need a Forge visit first, so bots met him in only 2% of runs).
 - If nobody can appear, there is no Clearing that round.
 
 ## 3. Rapport: it costs something real
@@ -50,9 +50,9 @@ toward what kind of turn the Wolf thinks you played.
 |---|---|---|---|---|
 | Who | Keeps the waystone lanterns lit on the forest road | Lives at the forest's edge and trades honey for stories | A talking crow that tallies everything it sees | Young, eager, carries a hand-axe |
 | Tied to | being modeled (the Ghost's confidence) | the Wolf's Poison (Foul Bite) | the Pounce | plain fighting |
-| **Gift (cost)** | Carry the lamp oil up the hill: **lose 8 HP** | Tell her a story until dusk: **your next Draft shows 1 fewer card** | A button from your cloak: **lose 4 max HP** | Spar with him: **lose 10 HP** |
-| **Rapport 1** | **"How bright you burn."** Before each fight he tells you how often the Wolf read you right last fight, and which kind of turn it expects most. Measured, never invented | **A jar for the road.** Heal 6 HP now, and every Sanctum heals 8 more | **"I counted."** Shows the habit the Wolf is closest to learning next, with the real numbers | **A keen edge.** He sharpens one of your cards (a seeded pick among the cards not yet upgraded) |
-| **Signature help** | **Lantern Flash.** The Wolf is dazzled: next turn it is too unsure of you to Pounce. *Hook: the same `scale_next(0.5)` as Fog in the Hollow* | **Honey Salve.** Remove all your Poison. *Hook: the same cleanse as Shake It Off, Poison only* | **The Caw.** While the Wolf is crouched to Pounce, the crow reveals which move it predicted. *Hook: the same reveal as Read the Tracks* | **"Timber!"** The apprentice strikes the Wolf for 10 damage. *Hook: a normal attack; Block absorbs it* |
+| **Gift (cost)** | Carry the lamp oil up the hill: **lose 4 HP** | Tell her a story until dusk: **your next Draft shows 1 fewer card** | A button from your cloak: **lose 2 max HP** | Spar with him: **lose 5 HP** |
+| **Rapport 1** | **"How bright you burn."** Before each fight he tells you how often the Wolf read you right last fight, and which kind of turn it expects most. Measured, never invented | **A jar for the road.** Heal 12 HP now, and every Sanctum heals 12 more | **"I counted."** Shows the habit the Wolf is closest to learning next, with the real numbers | **A keen edge.** He sharpens one of your cards (a seeded pick among the cards not yet upgraded) |
+| **Signature help** | **Lantern Flash.** The Wolf is dazzled: next turn it is too unsure of you to Pounce. *Hook: the same `scale_next(0.5)` as Fog in the Hollow* | **Honey Salve.** Remove all your Poison. *Hook: the same cleanse as Shake It Off, Poison only* | **The Caw.** While the Wolf is crouched to Pounce, the crow reveals which move it predicted. *Hook: the same reveal as Read the Tracks* | **"Timber!"** The apprentice strikes the Wolf for 15 damage. *Hook: a normal attack; Block absorbs it* |
 | Rapport 2 | Lantern Flash once per **run** | Honey Salve once per **run** | The Caw once per **run** | His strike once per **run** |
 | Rapport 3 | once per **fight** | once per **fight** | once per **fight** | once per **fight** |
 
@@ -109,3 +109,16 @@ change the Wolf's choices.
 5. The measured "Wolf notices" lines.
 6. Terminal player first (`sim/play_cli.py`), then the web build's Clearing screen with portraits.
 7. A persona-playtester pass.
+
+## 9. Balance pass (2026-11-11, decision A-009)
+
+Measured by the balance-analyst over 21,000 runs per condition (neural wolf, tiers 0-1): folk ON had **lowered**
+bot run wins from 11.4% to 9.75%. Two thirds of that was the **bots' visit policy** (they gave up their
+round-1/2 Drafts to visit). The helps themselves paid off (+1.3 points over never using them). Changes:
+- **Bots:** visit only with a full deck and HP >= 60%; prefer the Crow, then Apprentice, Lamplighter, Beekeeper.
+- **Numbers:** gifts Lamplighter 8 -> 4 HP, Crow 4 -> 2 max HP, Apprentice 10 -> 5 HP; Beekeeper visit heal 6 -> 12
+  and jar 8 -> 12; Apprentice strike 10 -> 15; the Apprentice no longer needs a Forge visit to appear.
+- **Result** (6,300 runs each, seed 41000): folk off 11.62% run wins, on 11.76%; class spread 6.7 -> 5.7 points.
+- **On by default in the web game** (`webgame/session.py`), off by default in `sim.run` and `play_cli` so the baseline
+  stays comparable (`--npcs` turns them on).
+

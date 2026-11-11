@@ -11,6 +11,7 @@ from engine.run import Run
 from sim.bots import BOTS
 
 NPCS = sorted(npc_defs())
+N = npc_defs()        # numbers come from engine/data/npcs.json (decision A-009 tuned them)
 
 
 # ---------------------------------------------------------------- helpers
@@ -97,19 +98,14 @@ def test_clearing_is_seeded_and_small():
     assert [n["id"] for n in shown] == a.clearing and all(n["rapport"] == 0 for n in shown)
 
 
-def test_apprentice_only_after_a_forge():
-    seen_before = set()
+def test_everyone_can_appear_from_the_first_clearing():
+    """A-009: the apprentice no longer waits for a Forge visit (bots met him in only 2% of runs)."""
+    seen = set()
     for seed in range(40):
-        folk = Folk(seed)
-
         class R:               # the smallest "run" the draw needs
             path_log = []
-        seen_before |= set(folk.draw_clearing(R))
-    assert "apprentice" not in seen_before and seen_before == set(NPCS) - {"apprentice"}
-
-    class Forged:
-        path_log = [{"choice": "forge"}]
-    assert any("apprentice" in Folk(seed).draw_clearing(Forged) for seed in range(40))
+        seen |= set(Folk(seed).draw_clearing(R))
+    assert seen == set(NPCS)
 
 
 def test_friends_come_back_first():
@@ -160,7 +156,7 @@ def test_crow_gift_costs_max_hp():
     run.folk.present = run.clearing = ["crow"]
     before = run.max_hp
     visit(run, "crow", gift=True)
-    assert run.max_hp == before - 4 and run.hp <= run.max_hp and run.folk.level("crow") == 2
+    assert run.max_hp == before - N['crow']['gift']['amount'] and run.hp <= run.max_hp and run.folk.level("crow") == 2
 
 
 def test_beekeeper_feeds_you_and_her_gift_shrinks_the_next_draft():
@@ -168,8 +164,8 @@ def test_beekeeper_feeds_you_and_her_gift_shrinks_the_next_draft():
     run.folk.present = run.clearing = ["beekeeper"]
     run.hp = 30
     visit(run, "beekeeper", gift=True)
-    assert run.fight.player.hp == 36 and run.next_draft_size == 2
-    assert run.folk.sanctum_bonus() == 8
+    assert run.fight.player.hp == 30 + N['beekeeper']['visit_heal'] and run.next_draft_size == 2
+    assert run.folk.sanctum_bonus() == N['beekeeper']['perk']['amount']
 
 
 def test_beekeeper_jar_adds_to_the_sanctum():
@@ -177,7 +173,7 @@ def test_beekeeper_jar_adds_to_the_sanctum():
     run.folk.rapport["beekeeper"] = 1
     run.hp = 10
     run.step({"type": "path", "choice": "sanctum"})
-    assert run.path_log[-1]["healed"] == int(run.max_hp * 0.30) + 8
+    assert run.path_log[-1]["healed"] == int(run.max_hp * 0.30) + N["beekeeper"]["perk"]["amount"]
 
 
 def test_rapport_caps_at_three_and_no_wasted_gift():
@@ -227,7 +223,7 @@ def test_help_used_in_a_run_is_logged_and_spent():
     assert run.fight.helps == {"apprentice": 1}
     hp = run.fight.mnemos.hp
     run.step(help_action("apprentice"))
-    assert run.fight.mnemos.hp == hp - 10 and help_action("apprentice") not in run.legal_actions()
+    assert run.fight.mnemos.hp == hp - N['apprentice']['help']['amount'] and help_action("apprentice") not in run.legal_actions()
     fight_to_next_choice(run)
     assert run.fight_log[-1]["helps_used"] == ["apprentice"]
     assert run.folk.log[-1]["event"] == "help" and run.folk.fight_helps() == {}
@@ -251,7 +247,8 @@ def test_ally_strike_is_absorbed_by_block_and_can_win():
     hp = f.mnemos.hp
     f.helps["apprentice"] = 1
     f.step(help_action("apprentice"))
-    assert f.mnemos.hp == hp and f.mnemos.block == 4
+    strike = N['apprentice']['help']['amount']
+    assert f.mnemos.block == max(0, 14 - strike) and f.mnemos.hp == hp - max(0, strike - 14)
     g = quick_fight({"apprentice": 1}, mnemos_hp=5)
     g.step(help_action("apprentice"))
     assert g.over and g.result == "win"
