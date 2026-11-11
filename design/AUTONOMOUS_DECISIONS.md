@@ -279,3 +279,16 @@ measured number set (cheaper gifts, more Beekeeper healing, Apprentice 15 and al
 folk off 11.62% vs on 11.76% run wins, class spread narrower (6.7 -> 5.7). **Folk are ON in the web game.**
 Sims and the baseline keep them off (`--npcs`). Details: `design/NPCS.md` §9.
 **Undo.** `git revert` this commit; or set `npcs=False` in `webgame/session.py`.
+
+## A-010 (2026-11-12) Hosting on Vercel with automatic anonymous upload (student's choice of host)
+
+**Decided by the student:** host on Vercel; the school doesn't require a consent process.
+**Choices.**
+- The opt-in screen stays, with final wording (testers are likely minors; one tap; good experiment practice).
+- Playtest mode is ON when hosted and OFF on localhost.
+- Each finished run is sent to `api/submit.js` (a Node function with no dependencies), which does light checks and stores it in Upstash Redis (`pt:<id>` list + `pt:players` set). "Delete my data" calls `api/delete.js`.
+- `analysis/fetch_playtests.py` downloads everything and stores only runs that pass the full `analysis/schema.py` check.
+- `ghost_x` is rounded to 4 decimals, so runs are 20-100 KB.
+
+**Verified:** a browser autoplay through `web/dev_server.py` sent 2 runs; both passed `validate_export`. The Node functions were not run locally (no Node on this PC); check them with one real run after deploying (HOSTING.md step 5).
+**Undo.** Set `PLAYTEST_ENABLED = false` in `web/src/config.js`; delete `api/`.

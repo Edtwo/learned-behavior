@@ -43,3 +43,7 @@ web/dist/
 reports/**/logs_on/
 reports/**/logs_off/
 .claude/worktrees/
+
+# Raw playtest downloads and local secrets (never commit)
+data/inbox/
+.env*

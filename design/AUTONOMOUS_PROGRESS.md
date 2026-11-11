@@ -46,7 +46,7 @@ From now on **Opus 5.5** does code/backend (CP4 finish, NPC balance, rivals, the
 3. **Rivals:** check out `rivals-wip`, run pytest, review against `design/RIVALS.md` + A-007, and finish the balance check (rival fight wins 55-85% for bots; run wins with rivals ON close to OFF). Then wire a Hunt screen into `web/src/screens.js` (the session API needs `rival_profile`), and merge into `web-engine`.
 4. **Release:** independent testers (rules-auditor, sim-tester, ai-evaluator), a TEST_LOG entry, a PR `web-engine` → `main`, merge, tag v0.3.
 5. **Art:** a Fable session with `prompts/fable_art_handoff.md`.
-6. **Student (hard stops):** consent process for playtesters (school), where to host the game.
+6. **Hosting:** decided by the student (2026-11-12): **Vercel**, with automatic anonymous data upload. The school doesn't need a formal consent process; the opt-in screen stays, with final wording. Everything is built (`vercel.json`, `api/`, `analysis/fetch_playtests.py`, `web/dev_server.py`) and verified locally. The student does the Vercel steps in `HOSTING.md` (needs their login).
 
 ## Plan
 

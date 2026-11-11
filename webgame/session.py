@@ -31,6 +31,11 @@ GHOST_NPZ = "models/ghost_cp3.npz"
 VERSION = "v0.2"
 
 
+def _compact(turns: list[dict]) -> list[dict]:
+    """The Ghost's 231 input numbers per turn, rounded to 4 decimals: about 3x smaller uploads, same analysis."""
+    return [{**t, "ghost_x": [round(x, 4) for x in t["ghost_x"]]} if "ghost_x" in t else t for t in turns]
+
+
 class GameSession:
     def __init__(self, class_id: str, seed: int, tier: int = 0, condition: str = "adaptive",
                  npcs: bool = True, models_dir: str = "models", sample: bool = True):
@@ -78,7 +83,7 @@ class GameSession:
         r = self.run
         return {"version": VERSION, "class": self.class_id, "seed": self.seed, "tier": self.tier,
                 "condition": self.condition, "npcs": self.npcs, "over": r.over,
-                "summary": r.summary() if r.over else None, "turn_log": r.turn_log, "path_log": r.path_log,
+                "summary": r.summary() if r.over else None, "turn_log": _compact(r.turn_log), "path_log": r.path_log,
                 "fight_log": r.fight_log, "npc_log": getattr(getattr(r, "folk", None), "log", None)}
 
     # --- JSON helpers for JavaScript (Pyodide passes strings most simply) ---
