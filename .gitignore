@@ -38,3 +38,8 @@ data/human/*
 
 # Web build output (regenerate with: python web/build.py)
 web/dist/
+
+# Bulky per-run sim logs and agent worktrees (never commit)
+reports/**/logs_on/
+reports/**/logs_off/
+.claude/worktrees/
