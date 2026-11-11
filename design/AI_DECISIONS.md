@@ -86,3 +86,37 @@ Numbers: `reports/eval_mnemos_cp2.json` (2,400 unseen fights per bot, seed 10000
   - **(a)** With the Ghost plugged in, Kairos can gamble from turn 3 even with no data on *this* player, because the pretrained Ghost always "has a prediction". The counter needed 3 turns of data first. Confirm or change this for CP4.
   - **(b)** `MnemosEnv` has no constructor option for a predictor yet. Add it for CP4 training.
   - **(c)** A counter-only run still emits an empty "study" event. The CLI hides it.
+
+
+## CP4: Greymaw learns to gamble (2026-11-08)
+
+**Decided by the student:** the Ghost studies the player between rounds and Greymaw reads it ("Ghost studies, boss reads it"); human play is "a little random" (seeded sampling), evaluation stays deterministic; CP4 before the rivals system and the web build.
+
+| # | Choice | Why | Evidence |
+|---|---|---|---|
+| D1 | **Multi-fight episodes** (`fights_per_episode=3`): memory carries over, the Ghost studies between fights, the player heals 30%, +1/-1 per fight, the episode ends when the player dies | Fresh memory every episode was why CP2 never used Kairos (P1) and why single fights differ from runs (P5) | `ai/gym_env.py`, `tests/test_cp4.py` |
+| D2 | **Retrain from CP2 weights** (`--init-from`), 1.5M steps (~16 min, 7 envs), Ghost plugged in | Transfer learning; fixes the distribution shift from counter to Ghost inputs (C2) | `reports/training/mnemos_cp4_eval.csv` |
+| D3 | **NumPy boss inference** + `export_numpy` (.npz) | The browser build (Pyodide) cannot run PyTorch; NumPy matches PyTorch on 358/358 decisions | `ai/mnemos_policy.py`, `tests/test_cp4.py` |
+| D4 | **Seeded sampling for people** (`sample=True` in play_cli), argmax for evaluation | Resolves P2: a fully deterministic wolf can be memorized | `NeuralPolicy(deterministic=False)` |
+| D5 | **Pounce balance (approved by the student in 3 steps):** counters 8→12, 6→9, reflect 50%→75%, min 6→9, and a landed Pounce is a **critical hit ×2** (`kairos.hit_mult`) | Measured: a landed Pounce dealt ~14 vs ~23 for Snapping Frenzy, so the network never gambled. Doubled counters alone: still ~0 Pounces. Doubled counters + ×2: Greymaw won 73% of fights, bots 0% of runs. The middle values were chosen to make it a real gamble | NOTES concept 34; `reports/training/mnemos_cp4_{nobuff,buff1,x4}_eval.csv`; `reports/experiment_cp4_x4.json` |
+| D6 | **Adaptive vs frozen experiment** on identical seeds (`ai/experiment_cp4.py`) | A controlled experiment: only the studying differs | `reports/experiment_cp4.json`, `reports/plots/experiment_cp4_adaptive_vs_frozen.png` |
+
+**Results (final `models/mnemos_cp4.zip`, synthetic bots, tiers 0–1):**
+- **P1 resolved:** Greymaw Pounces 0.76 times per fight (CP2: ~0.02) and **91% land**. It gambles by confidence: it Pounces on 5% of allowed turns when the Ghost is under 60% sure, 18% at 60–80%, 38% at 80–95% and 40% above 95%.
+- **Difficulty:** players (bots) win 40% of fights vs 54% against CP2 and 62% against the scripted boss. Fights last ~7 turns (target 5–10). **Correction (sim-tester):** run wins ARE a useful measure. With the OLD Pounce numbers, bots won 19.3% of runs vs the scripted boss (v0.1 baseline, reproduced exactly on HEAD). The Pounce buff also applies to the scripted boss (it Pounces ~1.5x per fight at ~80% success), which dropped bots to 1.3% of runs (fight wins 82% -> 59%), and vs the CP4 network bots clear only 0.67 rounds on average. "A little random" barely changes strength (41% vs 40%).
+- **Adaptive vs frozen Ghost:** 60.1% vs 59.3% Greymaw fight wins (+0.8 points, standard error 1.3, z = 0.6): **no measurable difference** against scripted bots. That is a ceiling effect: a scripted bot never changes, so studying it teaches nothing new. The real test is human players (CP5–CP6).
+
+**Open for the student (CP4):**
+- **Q1:** At ≥95% Ghost confidence Greymaw Pounces slightly *less often* than at 80–95%. Not yet explained (maybe a big Frenzy is even better on those turns).
+- **Q2:** Promote `models/mnemos_cp4.zip` to `DEFAULT_MODEL` (play_cli `--boss neural` default), tag v0.2, and update `reports/baseline.json`? Only with approval.
+- **Q3 (important):** The Pounce buff makes the whole game far harder: vs the scripted boss bot run wins fell 19.3% -> 1.3% (all 84 combos down, tiers 2-3 ~0%); vs the CP4 network bots clear 0.67 of 8 rounds. Needs a difficulty decision before v0.2/baseline (reports/sim_cp4/).
+- **Q4:** Should the experiment add a bot that *changes style mid-run*, so the adaptive Ghost has something to learn before human data exists? (ai-evaluator: yes; the current `adaptive` bot switches every 3 rounds, but runs end in rounds 1–2, so it never switches.)
+- **Q5 (critical, from balance-analyst, verified):** the network walls **Bastion** with Bristle (Ward) + Foul Bite (Venom) spam: players win ~2% of fights vs CP4 and 0% vs CP2 (13+ turn fights). It existed since CP2, hidden by averages over classes. Reward hacking: stalling still earns +1.
+- **Q6:** the ×2 Pounce has a dangerous damage tail (avg 24–35, max 100 seen on Hexweaver). Options: hit_mult 1.5, or cap one Pounce at ~30–35.
+- **Q7:** CP4 is below the CP2 target vs Random (80.5% t0 / 86.3% t1) and regressed vs Turtle (80.8% → 60.7%).
+
+**CP4 fix cycles 2–3 (decided by the student, 2026-11-09):**
+- **Q5 fixed:** Bristle (Ward) Block halves for each Bristle in a row (14 → 7 → 3) and Foul Bite (Blight) Poison halves the same way (4 → 2 → 1) (`repeat_mult` in engine/data/mnemos.json, `make_intent` in engine/mnemos.py). Measured with the network: Bastion fight wins 2% → 47% after the Bristle rule, but the retrained network switched to Foul Bite spam (Poison ignores Block, 55% of its intents vs Bastion, Bastion 20%); with the Foul Bite rule Bastion is back to 44% vs 54% / 54%.
+- **Q6 fixed:** one Pounce deals at most 30 (`kairos.max_damage`).
+- **Scripted wolf = legacy (student decision):** its Pounce bar was raised 0.55 → 0.80 (kept, because it matters against unpredictable players such as humans), but against scripted bots it is ~100% sure, so bots still win only ~2% of runs vs it (v0.1: 19.3%). It stays for fast crash/invariant sims; the next difficulty baseline will be built on the CP4 network, not the scripted wolf.
+- **After cycle 3 (2026-11-11):** the final retrain with the Foul Bite rule almost stopped Pouncing (0.09/fight, flat vs confidence; forced confident Pounces lower its win rate vs 6/7 bots) and the classes drifted to 45 / 61 / 63% player fight wins. Hypothesis (untested): Poison chip damage was what made a capped Pounce lethal. Open for the next run.

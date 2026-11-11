@@ -20,6 +20,7 @@ import time
 from pathlib import Path
 
 from engine.content import cards, classes, mnemos_cfg, relics
+from engine.npcs import npc_defs
 from engine.statuses import STATUS_NAMES
 from engine.run import Run
 
@@ -75,6 +76,16 @@ def render_event(e: dict) -> str | None:
         return f"    {who} {STATUS_ICONS.get(e['status'], e['status'])} {e['amount']}."
     if t == "reveal":
         return f"    {cards()['feint'].name}: the Wolf expects you to **{e['prediction'].upper()}**."
+    if t == "help":
+        return f"  + {e['name']}: {e['line']}"
+    if t == "visit":
+        rows = [f"  You spend the evening with {e['name']}."] + [f"    {line}" for line in e["lines"]]
+        if e.get("healed"):
+            rows.append(f"    You heal {e['healed']}.")
+        if e.get("sharpened"):
+            rows.append(f"    Sharpened: {cards()[e['sharpened']].name}+.")
+        rows.append(f"    Rapport with {e['name']}: {e['rapport']}/3.")
+        return "\n".join(rows)
     if t == "forget":
         return f"    The Wolf loses your scent: it forgets your last {e['turns']} turns."
     if t == "relic":
@@ -98,7 +109,13 @@ def render_event(e: dict) -> str | None:
         if e.get("recent_turns"):
             lines.append(f"    Your last turns, as the Wolf remembers them: {', '.join(e['recent_turns'])}")
         lines.append(f"    Eyes in the dark (habits learned): {e['eyes']}")
+        for n in e.get("notices", []):
+            lines.append(f"    \"{n['text']}\"  [in {n['n']} fights]")
+        for tell in e.get("tells", []):
+            lines.append(f"    {npc_defs()[tell['npc']]['name'].capitalize()}: {tell['text']}")
         return "\n".join(lines)
+    if t == "rest":
+        return f"  You catch your breath and recover {e['healed']} HP." if e["healed"] else None
     if t == "sanctum":
         return f"  You rest in the Sanctum and heal {e['healed']}."
     if t == "forge":
@@ -152,12 +169,16 @@ def render_fight(state: dict) -> str:
         else:
             status = "READY"
         rows.append(f"  [{c['slot']}] {c['name']:<20s} ({c['cost']}) {c['tag']:<7s} {status:<11s} {c['text']}")
+    for i, h in enumerate(f.get("helps", [])):
+        status = "READY" if h["usable"] else ("used" if h["uses_left"] == 0 else "not now")
+        rows.append(f"  [h{i}] {h['name']:<19s} (free) {h['from']:<7s} {status:<11s} {h['text']}")
     if f.get("turn_counts_as"):
         if f.get("cards_played_this_turn", 0) == 0:
             rows.append("This turn counts as: nothing played yet (an empty turn counts as DEFEND)")
         else:
             rows.append(f"This turn counts as: {f['turn_counts_as'].upper()}  (the type you spent the most energy on)")
-    rows.append("Type a slot number to play, 'e' to end turn, 'q' to quit.")
+    hint = ", 'h0' for a friend's help" if f.get("helps") else ""
+    rows.append(f"Type a slot number to play{hint}, 'e' to end turn, 'q' to quit.")
     return "\n".join(rows)
 
 
@@ -167,6 +188,14 @@ def render_choice(state: dict, legal: list[dict]) -> str:
             "Deck: " + ", ".join(c["name"] for c in state["deck"])]
     if ph == "path":
         rows.append("Choose your path:")
+    elif ph == "clearing":
+        c = state["clearing"]
+        rows.append(f"{c['name']}. {c['text']}")
+        for n in c["folk"]:
+            rows.append(f"    {n['name'].capitalize()}, {n['title']}  (rapport {n['rapport']}/{n['max_rapport']})")
+            rows.append(f"      {n['greeting']}")
+            rows.append(f"      Rapport 1: {n['perk']['name']} - {n['perk']['text']}")
+            rows.append(f"      Rapport 2: {n['help']['name']} once per run, rapport 3: once per fight - {n['help']['text']}")
     elif ph == "draft":
         rows.append("Draft a card:")
         for o in state["offers"]:
@@ -185,8 +214,16 @@ def render_choice(state: dict, legal: list[dict]) -> str:
 def describe(a: dict, state: dict) -> str:
     t = a["type"]
     if t == "path":
+        if a["choice"] == "clearing":
+            who = " and ".join(n["name"] for n in state["clearing"]["folk"])
+            return f"A Clearing - spend the evening with a friend instead ({who})"
         return {"draft": "Draft - add a new card", "forge": "Forge - upgrade a card",
                 "sanctum": "Sanctum - heal 30% of max HP"}[a["choice"]]
+    if t == "visit":
+        n = next(x for x in state["clearing"]["folk"] if x["id"] == a["npc"])
+        if a["gift"]:
+            return f"Visit {n['name']} AND give: {n['gift']['text']} (+2 rapport)"
+        return f"Visit {n['name']} (+1 rapport)"
     if t == "draft":
         if a.get("skip"):
             return "Skip (+5 max HP, 4 cards next draft)"
@@ -223,6 +260,11 @@ def parse_action(text: str, run: Run, legal: list[dict], json_mode: bool = False
         if text.isdigit():
             a = {"type": "play", "slot": int(text)}
             return a if a in legal else None
+        if text.lower().startswith("h") and text[1:].isdigit():      # a friend's help: h0, h1, ...
+            helps = list(run.fight.helps)
+            if int(text[1:]) < len(helps):
+                a = {"type": "help", "npc": helps[int(text[1:])]}
+                return a if a in legal else None
         return None
     if text.isdigit() and int(text) < len(legal):
         return legal[int(text)]
@@ -240,9 +282,13 @@ def main(argv=None):
     ap.add_argument("--boss", choices=("scripted", "neural"), default="scripted",
                     help="the Wolf's policy: scripted CP1 rules (default) or the trained network")
     ap.add_argument("--model", default=None, help="model file for --boss neural (default models/mnemos_cp2.zip)")
-    ap.add_argument("--player-model", choices=("counter", "ghost"), default="counter",
+    ap.add_argument("--player-model", choices=("counter", "ghost", "ghost-frozen"), default=None,
                     help="how the Wolf predicts you: CP1 frequency counter (default) or the CP3 Ghost network")
+    ap.add_argument("--npcs", action="store_true", help="friendly folk can be met in a Clearing (design/NPCS.md)")
     args = ap.parse_args(argv)
+    if args.player_model is None:
+        # The CP4 network was trained reading the Ghost; the scripted wolf was tuned with the counter.
+        args.player_model = "ghost" if args.boss == "neural" else "counter"
 
     seed = args.seed if args.seed is not None else int(time.time()) % 100_000
     cls = args.cls
@@ -259,8 +305,8 @@ def main(argv=None):
     cls = cls or "bastion"
 
     from sim.run import make_predictor, policy_factory
-    run = Run(cls, tier=args.tier, seed=seed, policy_factory=policy_factory(args.boss, args.model),
-              predictor=make_predictor(args.player_model, seed))
+    run = Run(cls, tier=args.tier, seed=seed, policy_factory=policy_factory(args.boss, args.model, sample=True),
+              predictor=make_predictor(args.player_model, seed), npcs=args.npcs)
     if not args.json:
         cd = classes()[cls]
         print(f"\nYou are Red, {cd.title}: the {cd.name}. Seed {seed}.\nThe path to Grandmother's cottage is long, and Greymaw, the Wolf That Remembers, is watching.")

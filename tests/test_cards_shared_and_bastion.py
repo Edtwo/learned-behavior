@@ -1,6 +1,9 @@
 """Every shared-pool and Bastion card does what design/GDD.md section 4 says."""
 from engine import statuses as st
 from tests.conftest import make_fight, play
+from engine.content import classes as _classes
+
+CLASS_HP = _classes()["bastion"].hp        # class HP is data (decision A-003)
 
 
 # ---------------- shared pool ----------------
@@ -17,7 +20,7 @@ def test_hold_fast():
 
 
 def test_mend_heals_but_not_above_max():
-    f = make_fight(["mend"], hp=74)
+    f = make_fight(["mend"], hp=CLASS_HP - 2)       # 2 below max: the heal must stop at max HP
     play(f, "mend")
     assert f.player.hp == f.player.max_hp
     f2 = make_fight(["mend"], hp=50)

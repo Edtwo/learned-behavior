@@ -9,11 +9,16 @@ import pytest
 
 from engine import statuses as st
 from engine.combat import Fight
+from engine.combat import tier_cfg
 from engine.content import cards, classes, mnemos_cfg
 from engine.memory import Memory
 from engine.mnemos import FixedPolicy, ScriptedPolicy, make_intent, mnemos_max_hp
 from engine.run import Run
 from tests.conftest import make_fight, play, slot_of
+
+# These audits check the BASE Pounce counter formulas; the CP4 critical-hit x2 is tested in test_kairos.py.
+pytestmark = pytest.mark.usefixtures("no_pounce_crit")
+
 
 
 
@@ -252,7 +257,7 @@ def test_venom_ignores_block_and_bulwark_keep():
     st.add(f.player, "venom", 3)
     f.player.block = 8              # kept 2 by Bulwark at next turn start; venom ignores it
     end(f)
-    assert f.player.hp == 80 - 3 - 0 or f.player.hp < 80
+    assert f.player.hp == 80 - 3 - 0 or f.player.hp < classes()['bastion'].hp  # class HP is data (A-003)
 
 
 # ======================================================================
@@ -446,6 +451,7 @@ def test_scripted_kairos_phase_two_cooldown_is_two_turns():
     assert gaps and min(gaps) == 2, turns
 
 
+@pytest.mark.usefixtures("old_scripted_threshold")
 def test_scripted_kairos_confidence_threshold_boundary():
     """Exactly >= 0.55 should fire. 11 of 20 records (55%) at backoff level 1 = 0.55 (factor 1.0)."""
     mem = Memory()
@@ -1330,13 +1336,14 @@ def test_four_card_draft_persists_through_forge_choice_until_a_draft():
 def test_skip_also_heals_five_hp_AMBIGUITY_PIN():
     """GDD: 'Skip gives +5 max HP'. Engine also adds +5 current HP."""
     r = Run("bastion", seed=2)
-    r.fight.player.hp = 40
+    r.fight.player.hp = 5   # low start so the rest heal (A-005) never hits the max-HP cap
     win_fight(r)
+    rested = int(classes()['bastion'].hp * tier_cfg(0)["rest_heal"])   # post-fight rest heal comes first
     r.step({"type": "path", "choice": "draft"})
     r.step({"type": "draft", "skip": True})
     mh = classes()['bastion'].hp + 5
-    assert r.hp == 45 and r.max_hp == mh
-    assert r.fight.player.hp == 45 and r.fight.player.max_hp == mh
+    assert r.hp == 5 + rested + 5 and r.max_hp == mh
+    assert r.fight.player.hp == 5 + rested + 5 and r.fight.player.max_hp == mh
 
 
 @pytest.mark.parametrize("cls", ["bastion", "hexweaver", "trickster"])
@@ -1344,11 +1351,12 @@ def test_skip_also_heals_five_hp_AMBIGUITY_PIN():
 def test_sanctum_heal_by_tier_floor_and_cap(cls, tier, pct):
     maxhp = classes()[cls].hp
     r = Run(cls, tier=tier, seed=1)
-    r.fight.player.hp = 5
+    r.fight.player.hp = 5   # low start so the rest heal (A-005) does not hit the max-HP cap and hide the Sanctum
     win_fight(r)
-    assert r.hp == 5
+    rested = int(maxhp * tier_cfg(tier)["rest_heal"])
+    assert r.hp == 5 + rested
     r.step({"type": "path", "choice": "sanctum"})
-    assert r.hp == 5 + int(maxhp * pct)
+    assert r.hp == 5 + rested + int(maxhp * pct)
     assert r.fight.player.hp == r.hp
 
 
@@ -1362,12 +1370,13 @@ def test_sanctum_cannot_overheal():
 
 def test_hp_carries_over_through_forge_and_draft_not_reset():
     r = Run("hexweaver", seed=4)
+    rest = int(r.max_hp * tier_cfg(0)["rest_heal"])   # A-005: a won fight restores this much before the path choice
     r.fight.player.hp = 30
     win_fight(r); r.step({"type": "path", "choice": "forge"}); r.step({"type": "forge", "slot": 0})
-    assert r.fight.player.hp == 30
+    assert r.fight.player.hp == 30 + rest
     r.fight.player.hp = 12
     win_fight(r); r.step({"type": "path", "choice": "draft"}); r.step({"type": "draft", "pick": 0, "replace": None})
-    assert r.fight.player.hp == 12
+    assert r.fight.player.hp == 12 + rest
 
 
 def test_forge_each_card_once_and_forge_unavailable_when_all_upgraded():

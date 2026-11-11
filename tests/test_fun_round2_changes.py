@@ -11,6 +11,7 @@ from engine.run import Run
 from tests.conftest import make_fight, play
 from tests.test_memory_and_intel import HEAL_CARD, rec
 from tests.test_run_loop import win_fight
+from engine.content import mnemos_cfg
 
 
 # B3: Exposed and Sapped capped at 4
@@ -98,11 +99,13 @@ def test_relic_round_heals_fifteen_percent():
                {"type": "path", "choice": "sanctum"})
         if r.phase == "forge":
             r.step(r.legal_actions()[0])
-    r.fight.player.hp = 20
+    r.fight.player.hp = 5          # low, so the post-fight rest (A-005) plus the 15% stay under the cap
     win_fight(r)
     assert r.phase == "relic"
+    rested = int(r.max_hp * mnemos_cfg()["tiers"]["0"]["rest_heal"])
+    assert r.hp == 5 + rested
     r.step({"type": "relic", "skip": True})
-    assert r.hp == 20 + int(76 * 0.15)           # 15% of Bastion max HP
+    assert r.hp == 5 + rested + int(r.max_hp * 0.15)           # 15% of max HP on top of the rest
 
 
 # E1: lines shown only while currently true

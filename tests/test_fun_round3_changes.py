@@ -1,3 +1,4 @@
+import pytest
 """Changes approved in design/FUN_REPORT.md round 2, section R2.4 (F1-F8, 2026-11-08)."""
 import random
 from collections import Counter
@@ -13,8 +14,8 @@ from tests.test_memory_and_intel import HEAL_CARD, rec
 
 
 # F1: class HP
-def test_class_hp_76_80_80():
-    assert {c: classes()[c].hp for c in classes()} == {"bastion": 76, "hexweaver": 80, "trickster": 80}
+def test_class_hp_90_80_76():
+    assert {c: classes()[c].hp for c in classes()} == {"bastion": 90, "hexweaver": 80, "trickster": 76}   # decision A-003
 
 
 # F2: enrage from turn 15
@@ -42,6 +43,7 @@ def test_enrage_ends_turtle_stalls():
 
 
 # F3: Kairos guess is sampled from beliefs
+@pytest.mark.usefixtures("old_scripted_threshold")
 def test_kairos_guess_is_sampled_not_always_top():
     guesses = Counter()
     for seed in range(200):

@@ -44,6 +44,9 @@ class Bot:
     weights = {"damage": 1.0, "block": 0.3, "heal": 0.3, "setup": 0.3}
     intent_aware = True        # only values Block up to the incoming damage
     sanctum_below = 0.35       # path: go to Sanctum when HP% below this
+    clearing_rate = 0.30       # path: chance to visit the Clearing when someone is there (design/NPCS.md)
+    npc_pref = ("beekeeper", "apprentice", "lamplighter", "crow")   # who this style visits first
+    gift_above = 0.60          # only pays an HP gift when HP% is above this
 
     def __init__(self, rng: random.Random):
         self.rng = rng
@@ -68,11 +71,38 @@ class Bot:
             if fight.mnemos.intent and fight.mnemos.intent["kind"] == "kairos":
                 incoming = 10
             block = min(block, incoming) + 0.1 * max(0, block - incoming)
-        s = (w["damage"] * pv["damage"] + w["block"] * block + w["heal"] * pv["heal"] + w["setup"] * pv["setup"])
+        parts = {"attack": w["damage"] * pv["damage"], "defend": w["block"] * block,
+                 "heal": w["heal"] * pv["heal"], "setup": w["setup"] * pv["setup"]}
+        if fight.kairos_revealed and "crow" in fight.helps:
+            # The crow showed what the Wolf expects: do something else this turn. (Bots still ignore the
+            # same reveal from Read the Tracks, as they always have, so older results and the trained
+            # network's opponents are unchanged. Teaching bots that is a separate balance question.)
+            parts[fight.mnemos.intent["prediction"]] *= 0.1
+        s = sum(parts.values())
         cost = p.slots[slot].stats.cost
         return s / (cost if cost > 0 else 0.5)
 
+    def wants_help(self, fight, npc_id: str) -> bool:
+        """When a bot uses a friend's signature help (only called when the help is legal)."""
+        from engine import statuses as st
+        from engine.combat import eye_level
+        from engine.npcs import npc_defs
+        h = npc_defs()[npc_id]["help"]
+        m = fight.mnemos
+        if h["op"] == "salve":
+            return st.get(fight.player, "venom") >= 2
+        if h["op"] == "caw":
+            return True
+        if h["op"] == "lantern":           # the Pounce is allowed next turn and the Wolf's stare is bright
+            return fight.kairos_ready_in() == 0 and eye_level(fight.eye_confidence) >= 2
+        if h["op"] == "ally_strike":       # don't waste it on Block
+            return m.block == 0
+        return False
+
     def fight_action(self, run, fight) -> dict:
+        for a in fight.legal_actions():
+            if a["type"] == "help" and self.wants_help(fight, a["npc"]):
+                return a
         w = self.style_weights(run, fight)
         best, best_s = None, 0.0
         for a in fight.legal_actions():
@@ -88,11 +118,25 @@ class Bot:
         legal = {a["choice"] for a in run.legal_actions()}
         if run.hp / run.max_hp < self.sanctum_below:
             return {"type": "path", "choice": "sanctum"}
+        # (the dice are only rolled when someone is in the Clearing, so runs without folk are unchanged)
+        if self.clearing_rate > 0 and "clearing" in legal and self.rng.random() < self.clearing_rate:
+            return {"type": "path", "choice": "clearing"}
         if len(run.deck) < run.max_slots:
             return {"type": "path", "choice": "draft"}
         if "forge" in legal and self.rng.random() < 0.5:
             return {"type": "path", "choice": "forge"}
         return {"type": "path", "choice": "draft"}
+
+    def clearing_action(self, run) -> dict:
+        """Keep building the closest friendship; otherwise follow this style's preference. Gifts that cost
+        HP are only paid when healthy; the other gifts are always paid when allowed."""
+        from engine.npcs import npc_defs
+        present = run.clearing
+        npc = max(present, key=lambda n: (run.folk.level(n), -self.npc_pref.index(n)))
+        gift = False
+        if run.folk.can_gift(npc, run):
+            gift = npc_defs()[npc]["gift"]["op"] != "hp" or run.hp / run.max_hp > self.gift_above
+        return {"type": "visit", "npc": npc, "gift": gift}
 
     def draft_action(self, run) -> dict:
         vals = [card_static_value(cid, self.weights) for cid in run.offers]
