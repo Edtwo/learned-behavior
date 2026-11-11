@@ -1,0 +1,102 @@
+"""GameSession: everything the browser needs to play one run, using ONLY the engine, NumPy and .npz models.
+
+The JavaScript front end (web/) never contains game rules. It asks this class for the state, shows it, and
+sends back the player's choice:
+
+    s = GameSession("bastion", seed=1234, condition="adaptive")
+    view = s.view()          # {"state": ..., "legal_actions": [...], "events": [...], "done": False}
+    view = s.act(0)          # play legal_actions[0] (or pass the action dict itself)
+    ...
+    log = s.log()            # the complete run log, for the playtest pipeline (data/human/ only with consent)
+
+The same JSON shapes as `python -m sim.play_cli --json`, so the terminal player, the bots and the browser all
+speak one language.
+
+condition: "adaptive" = the Ghost studies the player between rounds; "frozen" = it never does (the
+experiment's control condition, see ai/experiment_cp4.py). The wolf itself is identical in both.
+"""
+from __future__ import annotations
+
+import json
+import random
+
+from ai.ghost import GhostPredictor
+from ai.mnemos_policy import NeuralPolicy
+from engine.content import classes
+from engine.run import Run
+
+CONDITIONS = ("adaptive", "frozen")
+BOSS_NPZ = "models/mnemos_cp4.npz"
+GHOST_NPZ = "models/ghost_cp3.npz"
+VERSION = "v0.2"
+
+
+class GameSession:
+    def __init__(self, class_id: str, seed: int, tier: int = 0, condition: str = "adaptive",
+                 npcs: bool = False, models_dir: str = "models", sample: bool = True):
+        if class_id not in classes():
+            raise ValueError(f"unknown class {class_id!r}")
+        if condition not in CONDITIONS:
+            raise ValueError(f"condition must be one of {CONDITIONS}")
+        self.class_id, self.seed, self.tier, self.condition, self.npcs = class_id, seed, tier, condition, npcs
+        boss = f"{models_dir}/{BOSS_NPZ.split('/')[-1]}"
+        ghost = f"{models_dir}/{GHOST_NPZ.split('/')[-1]}"
+        # sample=True: "a little random" (seeded), so people can't memorize the wolf (decision D4)
+        self.run = Run(class_id, tier=tier, seed=seed,
+                       policy_factory=lambda rng: NeuralPolicy(rng, numpy_path=boss, deterministic=not sample),
+                       predictor=GhostPredictor(path=ghost, seed=seed, adapt=(condition == "adaptive")),
+                       npcs=npcs)
+        self.actions_taken = 0
+
+    # ------------------------------------------------------------------
+    def view(self) -> dict:
+        r = self.run
+        events = r.pop_events()
+        if r.over:
+            return {"done": True, "events": events, "summary": r.summary(), "state": r.public_state()}
+        return {"done": False, "state": r.public_state(), "legal_actions": r.legal_actions(), "events": events,
+                "phase": r.phase}
+
+    def act(self, action) -> dict:
+        """action: an index into the current legal_actions, or one of those action dicts."""
+        r = self.run
+        if r.over:
+            return {"error": "the run is over", **self.view()}
+        legal = r.legal_actions()
+        if isinstance(action, int):
+            if not 0 <= action < len(legal):
+                return {"error": "illegal action index", **self.view()}
+            action = legal[action]
+        if action not in legal:
+            return {"error": "illegal action", **self.view()}
+        r.step(action)
+        self.actions_taken += 1
+        return self.view()
+
+    def log(self) -> dict:
+        """Everything the analysis (CP6) needs. Contains no names or contact details."""
+        r = self.run
+        return {"version": VERSION, "class": self.class_id, "seed": self.seed, "tier": self.tier,
+                "condition": self.condition, "npcs": self.npcs, "over": r.over,
+                "summary": r.summary() if r.over else None, "turn_log": r.turn_log, "path_log": r.path_log,
+                "fight_log": r.fight_log, "npc_log": getattr(getattr(r, "folk", None), "log", None)}
+
+    # --- JSON helpers for JavaScript (Pyodide passes strings most simply) ---
+    def view_json(self) -> str:
+        return json.dumps(self.view())
+
+    def act_json(self, action_json: str) -> str:
+        a = json.loads(action_json)
+        return json.dumps(self.act(a))
+
+    def log_json(self) -> str:
+        return json.dumps(self.log())
+
+
+def new_session_json(class_id: str, seed: int, tier: int = 0, condition: str | None = None,
+                     npcs: bool = False) -> GameSession:
+    """Called from JavaScript. condition=None picks adaptive/frozen at random from the seed (experiment mode),
+    so the assignment is recorded and reproducible."""
+    if condition is None:
+        condition = CONDITIONS[random.Random(f"{seed}-condition").randrange(2)]
+    return GameSession(class_id, seed, tier=tier, condition=condition, npcs=npcs)
