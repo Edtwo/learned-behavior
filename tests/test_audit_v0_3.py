@@ -12,7 +12,7 @@ import random
 import pytest
 
 from engine import statuses as st
-from engine.combat import Fight, eye_level, intent_text
+from engine.combat import Fight, eye_level, intent_text, tier_cfg
 from engine.content import cards, classes, intel_cfg, mnemos_cfg
 from engine.habits import IntelTracker, measure_all
 from engine.memory import Memory
@@ -432,6 +432,11 @@ def _advance_to_relic(run, hp=None):
 HEAL = mnemos_cfg()["relic_round_heal"]
 
 
+def _rest(run, tier=0):
+    """The post-fight rest heal (A-005) that a won fight adds before the relic/path choice."""
+    return int(run.max_hp * tier_cfg(tier)["rest_heal"])
+
+
 def test_relic_round_heal_is_fifteen_percent():
     assert HEAL == 0.15
 
@@ -442,15 +447,16 @@ def test_relic_round_heals_whether_you_skip_or_pick(class_id, action):
     r = Run(class_id, seed=6)
     _advance_to_relic(r, hp=10)
     max_hp = r.max_hp
-    assert r.hp == 10
+    assert r.hp == 10 + _rest(r)               # the won fight already gave its rest heal
     r.step(action)
-    assert r.hp == 10 + int(max_hp * HEAL)
+    assert r.hp == 10 + _rest(r) + int(max_hp * HEAL)
     assert r.fight.player.hp == r.hp          # the next fight starts with the healed HP
 
 
 def test_relic_round_heal_is_capped_at_max_hp_and_reports_actual_amount():
     r = Run("bastion", seed=6)
-    _advance_to_relic(r, hp=r.max_hp - 5)
+    _advance_to_relic(r, hp=r.max_hp - 5 - _rest(r))   # start lower so the rest heal leaves Red exactly 5 short
+    assert r.hp == r.max_hp - 5
     r.step({"type": "relic", "skip": True})
     assert r.hp == r.max_hp == classes()["bastion"].hp
     assert r.path_log[-1]["healed"] == 5
@@ -468,7 +474,7 @@ def test_relic_round_heal_rounds_down_hexweaver():
     r = Run("hexweaver", seed=6)               # 15% of max HP, rounded down
     _advance_to_relic(r, hp=20)
     r.step({"type": "relic", "skip": True})
-    assert r.hp == 20 + int(classes()["hexweaver"].hp * HEAL)
+    assert r.hp == 20 + _rest(r) + int(classes()["hexweaver"].hp * HEAL)
 
 
 def test_relic_round_heal_uses_current_max_hp_after_a_skipped_draft():
@@ -479,18 +485,18 @@ def test_relic_round_heal_uses_current_max_hp_after_a_skipped_draft():
     assert r.max_hp == classes()["bastion"].hp + 5
     _advance_to_relic(r, hp=10)
     r.step({"type": "relic", "skip": True})
-    assert r.hp == 10 + int(r.max_hp * HEAL)
+    assert r.hp == 10 + _rest(r) + int(r.max_hp * HEAL)
 
 
 def test_relic_heal_happens_on_both_relic_rounds_and_is_tier_independent():
     r = Run("bastion", tier=3, seed=6)         # tier 3 Sanctum heals only 25%, relic rest is flat 15%
     _advance_to_relic(r, hp=10)
     r.step({"type": "relic", "skip": True})
-    assert r.hp == 10 + int(r.max_hp * HEAL)
+    assert r.hp == 10 + _rest(r, 3) + int(r.max_hp * HEAL)
     _advance_to_relic(r, hp=10)
     assert r.round == 6
     r.step({"type": "relic", "skip": True})
-    assert r.hp == 10 + int(r.max_hp * HEAL)
+    assert r.hp == 10 + _rest(r, 3) + int(r.max_hp * HEAL)
 
 
 def test_non_relic_choices_do_not_get_the_rest():
@@ -499,7 +505,7 @@ def test_non_relic_choices_do_not_get_the_rest():
     _win(r)
     r.step({"type": "path", "choice": "forge"})
     r.step({"type": "forge", "slot": 0})
-    assert r.hp == 30
+    assert r.hp == 30 + _rest(r)               # only the post-fight rest, no relic-round heal
 
 
 # ======================================================================
@@ -942,9 +948,9 @@ def test_noisy_games_are_deterministic_per_seed_and_complete_cleanly():
 # ======================================================================
 
 GDD_LOADOUTS = {
-    "bastion": (76, ("flicker", "hold_fast", "rampart", "answer_in_kind", "shield_bash")),
+    "bastion": (90, ("flicker", "hold_fast", "rampart", "answer_in_kind", "shield_bash")),
     "hexweaver": (80, ("flicker", "hold_fast", "seep", "hex_bolt", "echoing_blow")),
-    "trickster": (80, ("flicker", "hold_fast", "quick_cut", "feint", "echoing_blow")),
+    "trickster": (76, ("flicker", "hold_fast", "quick_cut", "feint", "echoing_blow")),
 }
 
 

@@ -19,7 +19,9 @@ import numpy as np
 
 from ai.gym_env import ACTIONS, MnemosEnv
 
-DEFAULT_MODEL = "models/mnemos_cp2.zip"
+# The CP4 wolf (promoted 2026-11-11, decision A-006). It was trained WITH the Ghost, so play it with
+# --player-model ghost. models/mnemos_cp2.zip is kept for comparison.
+DEFAULT_MODEL = "models/mnemos_cp4.zip"
 
 _MODEL_CACHE: dict[str, object] = {}
 

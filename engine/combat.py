@@ -37,8 +37,11 @@ def tier_cfg(tier: int) -> dict:
 class Fight:
     def __init__(self, player: PlayerFighter, mnemos: Mnemos, policy, *, memory: Memory | None = None,
                  tier: int = 0, round_no: int = 1, fight_index: int = 0, habits: tuple = (),
-                 turn_limit: int | None = None, predictor=None):
+                 turn_limit: int | None = None, predictor=None, helps: dict | None = None):
         self.player = player
+        # Signature helps from friendly folk (design/NPCS.md): {npc_id: uses left this fight}. Empty = none.
+        self.helps: dict[str, int] = dict(helps or {})
+        self.helps_used: list[tuple[str, int]] = []    # (npc_id, turn) in the order they were used
         self.mnemos = mnemos
         self.policy = policy
         self.memory = memory if memory is not None else Memory()
@@ -101,8 +104,51 @@ class Fight:
         if self.over or self.awaiting_intent:
             return []
         acts = [{"type": "play", "slot": i} for i in range(len(self.player.slots)) if self.can_play(i)]
+        acts += [{"type": "help", "npc": n} for n in self.helps if self.can_help(n)]
         acts.append({"type": "end_turn"})
         return acts
+
+    # ------------------------------------------------------------------
+    # Friendly folk: signature helps (free actions, not cards, so they never change the turn's category)
+    # ------------------------------------------------------------------
+    def can_help(self, npc_id: str) -> bool:
+        """A help is legal only when it has a use left AND would actually do something right now."""
+        if self.over or self.awaiting_intent or self.helps.get(npc_id, 0) <= 0:
+            return False
+        from engine.npcs import npc_defs      # local import: content only, keeps module load order simple
+        op = npc_defs()[npc_id]["help"]["op"]
+        m = self.mnemos
+        if op == "lantern":
+            return self.memory.peek_scale() >= 1.0            # not already dazzled
+        if op == "salve":
+            return st.has(self.player, "venom")
+        if op == "caw":
+            return bool(m.intent) and m.intent["kind"] == "kairos" and not self.kairos_revealed
+        return op == "ally_strike"
+
+    def use_help(self, npc_id: str) -> None:
+        if not self.can_help(npc_id):
+            raise ValueError(f"illegal help: {npc_id}")
+        from engine.npcs import npc_defs
+        h = npc_defs()[npc_id]["help"]
+        op = h["op"]
+        self.helps[npc_id] -= 1
+        self.helps_used.append((npc_id, self.turn))
+        self.turn_rec.setdefault("helps", []).append(npc_id)
+        self._event("help", npc=npc_id, name=h["name"], line=h["line"])
+        if op == "lantern":       # the SAME hook as Fog in the Hollow: the next prediction is dimmed
+            self.memory.scale_next(h["factor"])
+        elif op == "salve":       # the same cleanse as Shake It Off, Poison only
+            st.remove(self.player, "venom")
+        elif op == "caw":         # the same reveal as Read the Tracks
+            self.kairos_revealed = True
+            self._event("reveal", prediction=self.mnemos.intent["prediction"])
+        elif op == "ally_strike":  # a plain hit by someone else: Block absorbs it, Red's Fury does not apply
+            blocked, lost = self._take_damage(self.mnemos, h["amount"])
+            key = f"npc:{npc_id}"
+            self.damage_by_card[key] = self.damage_by_card.get(key, 0) + lost
+            self._event("damage", target="mnemos", amount=h["amount"], blocked=blocked, hp_lost=lost)
+            self._after_mnemos_hp_loss()
 
     def can_play(self, slot_idx: int) -> bool:
         if self.over or not (0 <= slot_idx < len(self.player.slots)):
@@ -118,6 +164,8 @@ class Fight:
             self.play(action["slot"])
         elif kind == "end_turn":
             self.end_turn()
+        elif kind == "help":
+            self.use_help(action["npc"])
         else:
             raise ValueError(f"unknown action {action!r}")
 
@@ -675,6 +723,14 @@ class Fight:
             n += 1
         return n
 
+    def _public_helps(self) -> list[dict]:
+        if not self.helps:
+            return []
+        from engine.npcs import npc_defs
+        return [{"npc": n, "from": npc_defs()[n]["name"], "name": npc_defs()[n]["help"]["name"],
+                 "text": npc_defs()[n]["help"]["text"], "uses_left": left, "usable": self.can_help(n)}
+                for n, left in self.helps.items()]
+
     def public_state(self) -> dict:
         p, m = self.player, self.mnemos
         return {
@@ -698,6 +754,7 @@ class Fight:
             },
             "turn_counts_as": (self.turn_category(self.turn_rec) if self._rec_open else None),   # F5
             "cards_played_this_turn": len(self.turn_rec.get("cards", [])) if self._rec_open else 0,   # G2
+            "helps": self._public_helps(),
             "over": self.over, "result": self.result,
         }
 

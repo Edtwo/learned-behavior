@@ -56,11 +56,12 @@ def make_predictor(player_model: str = "counter", seed: int = 0):
 
 
 def play_game(class_id: str, tier: int, bot_name: str, seed: int, check: bool = True,
-              boss: str = "scripted", model_path: str | None = None, player_model: str = "counter") -> dict:
+              boss: str = "scripted", model_path: str | None = None, player_model: str = "counter",
+              npcs: bool = False) -> dict:
     """Play one full run. Returns {"summary": ...} or {"error": kind, "trace": ...}."""
     try:
         run = Run(class_id, tier=tier, seed=seed, policy_factory=policy_factory(boss, model_path),
-                  predictor=make_predictor(player_model, seed))
+                  predictor=make_predictor(player_model, seed), npcs=npcs)
         bot = BOTS[bot_name](random.Random(f"{seed}-bot-{bot_name}"))
         steps = 0
         while not run.over:
@@ -81,18 +82,44 @@ def play_game(class_id: str, tier: int, bot_name: str, seed: int, check: bool = 
         return {"error": "crash", "trace": traceback.format_exc()}
 
 
+def apply_overrides(overrides: dict | None) -> None:
+    """'What if' rule changes for balance probes, in memory only (the JSON files are never written).
+    {"tiers.0.hp_mult": 0.85} changes engine/data/mnemos.json; {"class.bastion.hp": 84} changes a class's HP."""
+    if not overrides:
+        return
+    from engine.content import mnemos_cfg
+    for key, val in overrides.items():
+        if key.startswith("class."):
+            _, cid, field = key.split(".")
+            object.__setattr__(classes()[cid], field, val)
+            continue
+        if key.startswith("card."):                  # e.g. "card.seep.cooldown": 2 (base and upgraded)
+            from engine.content import cards
+            _, cid, field = key.split(".")
+            for stats in (cards()[cid].base, cards()[cid].plus):
+                object.__setattr__(stats, field, val)
+            continue
+        node = mnemos_cfg()
+        *path, last = key.split(".")
+        for part in path:
+            node = node[part]
+        node[last] = val
+
+
 def _batch(args):
-    class_id, tier, bot, seeds, check, boss, model_path, player_model = args
-    return [play_game(class_id, tier, bot, s, check, boss, model_path, player_model) for s in seeds]
+    class_id, tier, bot, seeds, check, boss, model_path, player_model, npcs, overrides = args
+    apply_overrides(overrides)
+    return [play_game(class_id, tier, bot, s, check, boss, model_path, player_model, npcs) for s in seeds]
 
 
 def run_combo(class_id, tier, bot, games, seed, workers, check=True, save_logs=None,
-              boss="scripted", model_path=None, player_model="counter", executor=None):
+              boss="scripted", model_path=None, player_model="counter", executor=None, npcs=False,
+              overrides=None):
     """executor: an already-running process pool to reuse (main() shares one across all combos, so worker
     processes, and heavy imports like torch, start only once instead of once per combo)."""
     seeds = list(range(seed, seed + games))
     chunk = max(1, games // (workers * 4)) if workers > 1 else games
-    jobs = [(class_id, tier, bot, seeds[i:i + chunk], check, boss, model_path, player_model)
+    jobs = [(class_id, tier, bot, seeds[i:i + chunk], check, boss, model_path, player_model, npcs, overrides)
             for i in range(0, games, chunk)]
     results = []
     if executor is not None:
@@ -141,9 +168,17 @@ def main(argv=None):
     ap.add_argument("--boss", choices=("scripted", "neural"), default="scripted",
                     help="Mnemos policy: scripted CP1 rules (default) or the trained network")
     ap.add_argument("--model", default=None, help="model file for --boss neural (default models/mnemos_cp2.zip)")
-    ap.add_argument("--player-model", choices=("counter", "ghost", "ghost-frozen"), default="counter",
+    ap.add_argument("--player-model", choices=("counter", "ghost", "ghost-frozen"), default=None,
                     help="how Mnemos predicts the player: CP1 frequency counter (default) or the CP3 Ghost")
+    ap.add_argument("--npcs", action="store_true",
+                    help="friendly folk can be met in the Clearing (design/NPCS.md); off = the game without them")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
+                    help="what-if rule change in memory only, e.g. tiers.0.hp_mult=0.85 or class.bastion.hp=84")
     args = ap.parse_args(argv)
+    if args.player_model is None:
+        # The CP4 network was trained reading the Ghost; the scripted wolf was tuned with the counter.
+        args.player_model = "ghost" if args.boss == "neural" else "counter"
+    overrides = {k: json.loads(v) for k, v in (x.split("=", 1) for x in args.set)}
 
     class_ids = _expand(args.cls, sorted(classes()))
     tiers = _expand(args.boss_tier, [0, 1, 2, 3])
@@ -153,7 +188,8 @@ def main(argv=None):
     report = {"config": {"classes": class_ids, "tiers": tiers, "bots": bots, "games": args.games,
                          "seed": args.seed, "checks": not args.no_checks, "synthetic": True,
                          "boss": args.boss, "model": args.model if args.boss == "neural" else None,
-                         "player_model": args.player_model},
+                         "player_model": args.player_model, "npcs": args.npcs,
+                         "overrides": overrides},
               "results": {}}
     all_summaries = []
     by_class = {c: [] for c in class_ids}
@@ -163,7 +199,7 @@ def main(argv=None):
         m, sums = run_combo(c, t, b, args.games, args.seed, args.workers,
                             check=not args.no_checks, save_logs=args.save_logs,
                             boss=args.boss, model_path=args.model, player_model=args.player_model,
-                            executor=pool)
+                            executor=pool, npcs=args.npcs, overrides=overrides)
         key = f"{c}/t{t}/{b}"
         report["results"][key] = m
         all_summaries.extend(sums)
@@ -185,6 +221,8 @@ def main(argv=None):
     rates = [r for r in report["class_balance"].values() if r is not None]
     report["class_balance_spread"] = round(max(rates) - min(rates), 4) if rates else None
     report["seconds"] = round(time.time() - t0, 1)
+    if args.npcs:
+        report["folk"] = overall.get("folk")
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
