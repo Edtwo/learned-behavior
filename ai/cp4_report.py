@@ -4,6 +4,7 @@ Examples:
     python -m ai.cp4_report --model models/mnemos_cp4.zip
     python -m ai.cp4_report --model models/mnemos_cp4.zip --force-conf 0.9      # the forced-Pounce probe
     python -m ai.cp4_report --model models/mnemos_cp4.zip --set kairos.max_damage=40   # a "what if" rule change
+    python -m ai.cp4_report --model models/mnemos_cp4.zip --set class.bastion.hp=82    # a "what if" class change
 
 It plays the CP4 training setup (3 fights in a row, the Ghost studying in between) with the network playing
 deterministically, and breaks every number down PER CLASS and PER BOT (averages hid a Bastion stall for two
@@ -14,6 +15,7 @@ Two cheap experiments that avoid a 16-minute retrain:
                    fight with --force-once). Comparing the damage of those turns with the network's own choices
                    on the same kind of turn tells us what a Pounce is really worth.
   --set a.b=v      Change a number of engine/data/mnemos.json in memory only (nothing is saved).
+                   "class.<id>.hp=v" changes a class's HP the same way.
 
 All data here is SYNTHETIC (bots, not humans).
 """
@@ -31,13 +33,8 @@ CONF_BUCKETS = ((0.0, 0.6), (0.6, 0.8), (0.8, 0.95), (0.95, 1.01))
 
 def _apply_overrides(overrides: dict) -> None:
     """In-memory rule changes like {"kairos.max_damage": 40} (the JSON file is never written)."""
-    from engine.content import mnemos_cfg
-    for key, val in overrides.items():
-        node = mnemos_cfg()
-        *path, last = key.split(".")
-        for part in path:
-            node = node[part]
-        node[last] = val
+    from sim.run import apply_overrides
+    apply_overrides(overrides)
 
 
 def run_cell(args: tuple) -> dict:
@@ -109,6 +106,12 @@ def summarize(cells: list[dict]) -> dict:
     out = {"overall": _fight_stats([x for c in cells for x in c["fights"]]),
            "by_class": {k: _fight_stats(v) for k, v in sorted(by_class.items())},
            "by_bot": {k: _fight_stats(v) for k, v in by_bot.items()}}
+    grid = defaultdict(list)
+    for c in cells:
+        grid[(c["cls"], c["bot"])] += c["fights"]
+    out["player_win_by_class_and_bot"] = {
+        cls: {bot: _fight_stats(grid[(cls, bot)])["player_fight_win"] for bot in by_bot}
+        for cls in sorted(by_class)}
     wins = [v["player_fight_win"] for v in out["by_class"].values()]
     out["class_gap_points"] = round(100 * (max(wins) - min(wins)), 1)
     # Does it gamble MORE when the Ghost is surer? (share of Pounce-allowed turns where it Pounced)
@@ -159,6 +162,8 @@ def print_report(res: dict) -> None:
         print(f"  {k:10s} player wins {v['player_fight_win']:.3f}  turns {v['turns']}  "
               f"Pounce/fight {v['pounce_per_fight']}  landed {v['pounce_success']}")
     print(f"  class gap: {res['class_gap_points']} points (target <= 10)")
+    for cls, row in res["player_win_by_class_and_bot"].items():
+        print(f"    {cls:10s} " + "  ".join(f"{b}={w:.2f}" for b, w in row.items()))
     for k, v in res["by_bot"].items():
         print(f"  vs {k:9s} Greymaw wins {1 - v['player_fight_win']:.3f}  Pounce/fight {v['pounce_per_fight']}")
     print("  Pounce share of allowed turns by Ghost confidence:",

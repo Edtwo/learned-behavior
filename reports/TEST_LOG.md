@@ -4,6 +4,14 @@ Dated summaries of every test cycle: version, what changed, results, open issues
 
 ---
 
+## 2026-11-11 — v0.2 candidate: CP4 final (autonomous run + finish, branch `cp4-wolf-learns`)
+- **Changed (decisions A-001 to A-006 in design/AUTONOMOUS_DECISIONS.md):** warm-start retrain fixed the missing Pounce (exploration); Fog in the Hollow now masks the neural wolf's Pounce; Axe HP 76→90, Stray 80→76; "catch your breath" rest heal after every won fight (50/50/40/30% by tier); `DEFAULT_MODEL` = `models/mnemos_cp4.zip` (= r3), `--boss neural` defaults to the Ghost; friendly folk built but OFF by default.
+- **pytest:** 1,196 passed, 24 skipped.
+- **rules-auditor:** 0 mismatches, 34 new tests (`tests/test_audit_cp4_final.py`). Pinned ambiguities: Timber! is a flat 10 (no Fury/Torn); tier 3 Sanctum is 25% in data but the GDD row reads tier-2-only; relic rounds stack rest + 15% (~65% at tier 0); Beekeeper's gift waits for the next actual Draft.
+- **sim-tester (seed 5000):** 0 crashes/invariant failures/stalls/timeouts in ~25,000 runs; CP4 neural reproduces `reports/sim_v0.2_full.json` within 7.7 points per combo (run wins 6.0% all tiers, 57.6% fight wins, 7.2 turns, class spread 3.2). Scripted wolf: 28.9% run wins. Folk ON lowers bot run wins 11.7% → 9.7% (tiers 0–1): investigate in the NPC balance check. **Found: `reports/baseline.json` was never replaced** (still v0.1).
+- **ai-evaluator (seed 730000):** Pounce share by Ghost confidence 6/20/41/51%, 1.2 per fight, ~90% land (Ghost + multi-fight setup; only 48% in single fights vs Random). Classes 58/61/63 (gap 5). vs Random single fights 88.4% ± 0.9 (target 90%): a real but small miss, entirely Hexweaver at tiers 0–1 (61%/75%). Exploration explanation supported by the training CSVs but rests on single runs. Confident Pounce only ~1 HP better per turn than Snapping Frenzy. Adaptive vs frozen Ghost not significant (z ≈ 0.3–1.0).
+- **Open issues:** O-1 Hexweaver vs Random at low tiers (90% target), O-2 close games 40% (target 30–35%), O-3 Turtle bot as Axe never attacks (bot issue), tiers 2–3 near 0% run wins vs the neural wolf, folk balance, GDD tier-3 Sanctum row wording.
+
 ## 2026-11-08 — CP4: Greymaw learns to gamble (branch `cp4-wolf-learns`, not yet committed)
 - **Changed:**
   - Multi-fight training episodes with shared memory; the Ghost studies between fights (`ai/gym_env.py`).

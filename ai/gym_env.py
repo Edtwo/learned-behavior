@@ -128,7 +128,11 @@ class MnemosEnv(gym.Env):
         if self.predictor is not None:
             self.predictor.adapt(self.memory.records)
         prev = self.fight
-        heal = int(prev.player.max_hp * 0.30)              # like choosing the Sanctum between rounds
+        # Between rounds of a real run Red catches her breath (tiers.N.rest_heal) and then picks a path,
+        # sometimes the Sanctum. Training uses the rest plus a small extra, and never less than the old 30%,
+        # so the HP the Wolf meets in fights 2 and 3 looks like the real game (decision A-005).
+        rest = mnemos_cfg()["tiers"][str(self._tier)].get("rest_heal", 0.0)
+        heal = int(prev.player.max_hp * max(0.30, rest + 0.10))
         self.fight_index += 1
         self.fight = self._new_fight(min(prev.player.max_hp, prev.player.hp + heal), prev.round_no + 1)
         self.fight.start()

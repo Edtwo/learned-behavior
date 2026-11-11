@@ -66,6 +66,32 @@ def aggregate(summaries: list[dict], crashes: int = 0, invariant_failures: int =
         if total_paths >= 20 and n / total_paths > 0.6:
             dominant.append({"kind": "path", "id": ch, "share": _r(n / total_paths)})
 
+    # --- friendly folk (only in runs played with them; design/NPCS.md balance targets) -------
+    folk = None
+    folk_runs = [s for s in runs if "folk" in s]
+    if folk_runs:
+        folk_wins = [s for s in folk_runs if s["won"]]
+        met = Counter(n for s in folk_runs for n in s["folk"]["rapport"])
+        met_wins = Counter(n for s in folk_wins for n in s["folk"]["rapport"])
+        folk = {
+            "runs": len(folk_runs),
+            "runs_with_a_friend": _r(_mean(bool(s["folk"]["rapport"]) for s in folk_runs)),
+            "win_rate_with_a_friend": _r(_mean(s["won"] for s in folk_runs if s["folk"]["rapport"])),
+            "win_rate_without": _r(_mean(s["won"] for s in folk_runs if not s["folk"]["rapport"])),
+            "met_share": {n: _r(c / len(folk_runs)) for n, c in sorted(met.items())},
+            "share_of_winning_runs": {n: _r(c / len(folk_wins)) for n, c in sorted(met_wins.items())}
+                                     if folk_wins else {},
+            "avg_rapport_when_met": {n: _r(_mean(s["folk"]["rapport"][n] for s in folk_runs
+                                                 if n in s["folk"]["rapport"]), 2) for n in sorted(met)},
+            "helps_used_per_run": {n: _r(sum(s["folk"]["helps_used"].get(n, 0) for s in folk_runs)
+                                         / len(folk_runs), 3) for n in sorted(met)},
+            "gift_rate": _r(sum(s["folk"]["gifts"] for s in folk_runs)
+                            / max(1, sum(s["folk"]["visits"] for s in folk_runs))),
+        }
+        for n, c in met_wins.items():
+            if len(folk_wins) >= 20 and c / len(folk_wins) > 0.6:
+                dominant.append({"kind": "npc", "id": n, "share": _r(c / len(folk_wins))})
+
     # --- card stats --------------------------------------------------------
     offered, picked = Counter(), Counter()
     for s in runs:
@@ -143,4 +169,5 @@ def aggregate(summaries: list[dict], crashes: int = 0, invariant_failures: int =
                                                   for s in runs for p in s["paths"]).items()},
         "relic_pick_counts": dict(Counter(r for s in runs for r in s["relics"])),
         "cards": card_stats,
+        **({"folk": folk} if folk is not None else {}),
     }

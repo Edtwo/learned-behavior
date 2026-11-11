@@ -21,6 +21,7 @@ from engine.content import cards, classes, draft_pool, mnemos_cfg, relics
 from engine.habits import IntelTracker
 from engine.memory import Memory
 from engine.mnemos import ScriptedPolicy, mnemos_max_hp
+from engine.npcs import Folk, npc_defs, npcs_cfg
 from engine.state import Mnemos, OwnedCard, PlayerFighter
 
 RARITY_WEIGHTS = {"common": 60, "uncommon": 30, "rare": 10}
@@ -30,9 +31,12 @@ MAX_SLOTS = 6
 
 
 class Run:
-    def __init__(self, class_id: str, tier: int = 0, seed: int = 0, policy_factory=None, predictor=None):
+    def __init__(self, class_id: str, tier: int = 0, seed: int = 0, policy_factory=None, predictor=None,
+                 npcs: bool = False):
         """predictor: optional player model (e.g. ai.ghost.GhostPredictor). None = frequency counter.
-        If it has adapt(records), it is called between rounds: 'Mnemos is studying you...'"""
+        If it has adapt(records), it is called between rounds: 'Mnemos is studying you...'
+        npcs: True = friendly folk can be met in a Clearing (design/NPCS.md). Off by default, so every
+        older seed, test and baseline plays out exactly as before."""
         cdef = classes()[class_id]
         self.class_id = class_id
         self.tier = tier
@@ -49,6 +53,8 @@ class Run:
         self.memory = Memory()          # Mnemos remembers the player across the whole run
         self.predictor = predictor
         self.intel = IntelTracker()
+        self.folk = Folk(seed) if npcs else None     # friendly folk and rapport (own random stream)
+        self.clearing: list[str] = []                # who is in the Clearing at the current path choice
 
         self.round = 0
         self.phase = "fight"
@@ -88,12 +94,17 @@ class Run:
             self.last_intel = self.intel.update(self.memory.records, self.path_log, self.fight_accuracies)
             # F5: show the player how Mnemos labelled their most recent turns
             self.last_intel["recent_turns"] = [r["category"] for r in self.memory.records[-3:]]
+            if self.folk is not None:
+                # "The Wolf notices" lines and what your friends tell you: all measured from this run's logs
+                self.last_intel["notices"] = self.folk.notices()
+                self.last_intel["tells"] = self.folk.tells(self)
             self._event("intel", **self.last_intel)
         player = PlayerFighter(self.class_id, self.max_hp, self.hp, self.deck, tuple(self.relics))
         boss = Mnemos(mnemos_max_hp(self.round, self.tier))
         self.fight = Fight(player, boss, self.policy, memory=self.memory, tier=self.tier,
                            round_no=self.round, fight_index=self.round - 1,
-                           habits=self.intel.active_habits(), predictor=self.predictor)
+                           habits=self.intel.active_habits(), predictor=self.predictor,
+                           helps=self.folk.fight_helps() if self.folk is not None else None)
         self.phase = "fight"
         self.fight.start()
         self._drain_fight_events()
@@ -101,6 +112,15 @@ class Run:
     def _end_fight(self) -> None:
         f = self.fight
         self.hp = f.player.hp
+        # Catching your breath: after a WON fight Red recovers a share of her max HP (tiers.N.rest_heal in
+        # engine/data/mnemos.json; 0 or missing = no rest). It softens the round-to-round attrition that made
+        # round 2 a cliff against the CP4 wolf (design/AUTONOMOUS_DECISIONS.md A-005).
+        rest = tier_cfg(self.tier).get("rest_heal", 0)
+        rested = 0
+        if rest and f.result == "win" and self.round < self.rounds:
+            rested = min(self.max_hp, self.hp + int(self.max_hp * rest)) - self.hp
+            self.hp += rested
+            self._event("rest", healed=rested)
         recs = f.turn_log
         predicted = [r for r in recs if r["prediction"] is not None]
         acc = sum(r["prediction"] == r["category"] for r in predicted) / len(predicted) if predicted else None
@@ -116,6 +136,11 @@ class Run:
             "plays_by_card": {s.card.id: s.plays for s in f.player.slots if s.plays},
             "eyes": self.last_intel["eyes"] if self.last_intel else 0,
         })
+        if self.folk is not None:
+            for npc_id, turn in f.helps_used:
+                self.folk.record_help(npc_id, self.round, turn)
+            self.fight_log[-1]["helps_used"] = [n for n, _ in f.helps_used]
+        self.clearing = []
         if f.result != "win":
             self.phase = "lost"
         elif self.round >= self.rounds:
@@ -124,6 +149,8 @@ class Run:
             self.phase = "relic"
         else:
             self.phase = "path"
+            if self.folk is not None:
+                self.clearing = self.folk.draw_clearing(self)
         self._event("phase", phase=self.phase)
 
     def _relic_offers(self) -> bool:
@@ -154,6 +181,15 @@ class Run:
             if any(not c.upgraded for c in self.deck):
                 acts.append({"type": "path", "choice": "forge"})
             acts.append({"type": "path", "choice": "sanctum"})
+            if self.clearing:
+                acts.append({"type": "path", "choice": "clearing"})
+            return acts
+        if self.phase == "clearing":
+            acts = []
+            for n in self.clearing:
+                acts.append({"type": "visit", "npc": n, "gift": False})
+                if self.folk.can_gift(n, self):
+                    acts.append({"type": "visit", "npc": n, "gift": True})
             return acts
         if self.phase == "draft":
             acts = [{"type": "draft", "skip": True}]
@@ -188,14 +224,30 @@ class Run:
                 self.phase = "draft"
             elif choice == "forge":
                 self.phase = "forge"
+            elif choice == "clearing":
+                self.phase = "clearing"
             else:
                 heal = int(self.max_hp * tier_cfg(self.tier)["sanctum_heal"])
+                if self.folk is not None:
+                    heal += self.folk.sanctum_bonus()      # the Beekeeper's jar
                 before = self.hp
                 self.hp = min(self.max_hp, self.hp + heal)
                 self.path_log.append({"round": self.round, "choice": "sanctum", "hp_pct": hp_pct,
                                       "healed": self.hp - before})
                 self._event("sanctum", healed=self.hp - before)
                 self._start_next_fight()
+            return
+
+        if t == "visit":
+            # The Clearing: this round's path choice is spent with one of the folk (design/NPCS.md).
+            present = list(self.clearing)
+            res = self.folk.visit(action["npc"], action["gift"], self)
+            self.clearing = []
+            self.path_log.append({"round": self.round, "choice": "clearing", "hp_pct": hp_pct,
+                                  "present": present, "npc": res["npc"], "gift": res["gift"],
+                                  "rapport": res["rapport"]})
+            self._event("visit", **res)
+            self._start_next_fight()
             return
 
         if t == "draft":
@@ -276,7 +328,25 @@ class Run:
         if self.phase == "relic":
             out["offers"] = [{"index": i, "id": r, "name": relics()[r].name, "text": relics()[r].text}
                              for i, r in enumerate(self.offers)]
+        if self.folk is not None:
+            out["folk"] = {"rapport": dict(self.folk.rapport)}
+            if self.phase in ("path", "clearing") and self.clearing:
+                top = npcs_cfg()["max_rapport"]
+                out["clearing"] = {"name": npcs_cfg()["clearing_name"], "text": npcs_cfg()["clearing_text"],
+                                   "folk": [self._public_npc(n, top) for n in self.clearing]}
         return out
+
+    def _public_npc(self, npc_id: str, top: int) -> dict:
+        """Everything the screen needs to show one of the folk in the Clearing (text comes from the data file)."""
+        d = npc_defs()[npc_id]
+        lvl = self.folk.level(npc_id)
+        return {"id": npc_id, "name": d["name"], "title": d["title"], "rapport": lvl, "max_rapport": top,
+                "met": npc_id in self.folk.rapport,
+                "greeting": d["lines"]["meet"] if npc_id not in self.folk.rapport else d["lines"]["rapport"][lvl - 1],
+                "perk": {"name": d["perk"]["name"], "text": d["perk"]["text"]},
+                "help": {"name": d["help"]["name"], "text": d["help"]["text"]},
+                "gift": {"ask": d["gift"]["ask"], "text": d["gift"]["text"],
+                         "can_give": self.folk.can_gift(npc_id, self)}}
 
     def summary(self) -> dict:
         """Everything metrics need about this finished (or abandoned) run."""
@@ -290,4 +360,5 @@ class Run:
                       for r in self.turn_log],
             "eyes": self.last_intel["eyes"] if self.last_intel else 0,
             "intel_lines": [l["id"] for l in self.last_intel["lines"]] if self.last_intel else [],
+            **({"folk": self.folk.summary()} if self.folk is not None else {}),
         }

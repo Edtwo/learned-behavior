@@ -1,0 +1,207 @@
+{
+ "overall": {
+  "fights": 7855,
+  "player_fight_win": 0.6062,
+  "turns": 6.586,
+  "pounce_per_fight": 1.21,
+  "pounce_success": 0.898
+ },
+ "by_class": {
+  "bastion": {
+   "fights": 2511,
+   "player_fight_win": 0.581,
+   "turns": 8.822,
+   "pounce_per_fight": 1.282,
+   "pounce_success": 0.896
+  },
+  "hexweaver": {
+   "fights": 2655,
+   "player_fight_win": 0.6053,
+   "turns": 5.474,
+   "pounce_per_fight": 1.251,
+   "pounce_success": 0.906
+  },
+  "trickster": {
+   "fights": 2689,
+   "player_fight_win": 0.6307,
+   "turns": 5.596,
+   "pounce_per_fight": 1.1,
+   "pounce_success": 0.891
+  }
+ },
+ "by_bot": {
+  "random": {
+   "fights": 806,
+   "player_fight_win": 0.2965,
+   "turns": 7.737,
+   "pounce_per_fight": 0.699,
+   "pounce_success": 0.545
+  },
+  "greedy": {
+   "fights": 1197,
+   "player_fight_win": 0.6441,
+   "turns": 5.937,
+   "pounce_per_fight": 1.343,
+   "pounce_success": 0.956
+  },
+  "turtle": {
+   "fights": 967,
+   "player_fight_win": 0.4695,
+   "turns": 8.042,
+   "pounce_per_fight": 1.357,
+   "pounce_success": 0.925
+  },
+  "healer": {
+   "fights": 1246,
+   "player_fight_win": 0.6894,
+   "turns": 6.138,
+   "pounce_per_fight": 1.377,
+   "pounce_success": 0.961
+  },
+  "combo": {
+   "fights": 1367,
+   "player_fight_win": 0.7769,
+   "turns": 5.595,
+   "pounce_per_fight": 1.11,
+   "pounce_success": 0.948
+  },
+  "adaptive": {
+   "fights": 1089,
+   "player_fight_win": 0.5638,
+   "turns": 6.97,
+   "pounce_per_fight": 1.231,
+   "pounce_success": 0.925
+  },
+  "noisy": {
+   "fights": 1183,
+   "player_fight_win": 0.645,
+   "turns": 6.533,
+   "pounce_per_fight": 1.221,
+   "pounce_success": 0.794
+  }
+ },
+ "player_win_by_class_and_bot": {
+  "bastion": {
+   "random": 0.1266,
+   "greedy": 0.7532,
+   "turtle": 0.0,
+   "healer": 0.7405,
+   "combo": 0.736,
+   "adaptive": 0.4848,
+   "noisy": 0.6608
+  },
+  "hexweaver": {
+   "random": 0.4724,
+   "greedy": 0.4942,
+   "turtle": 0.5543,
+   "healer": 0.591,
+   "combo": 0.8643,
+   "adaptive": 0.5198,
+   "noisy": 0.6208
+  },
+  "trickster": {
+   "random": 0.2231,
+   "greedy": 0.6463,
+   "turtle": 0.6266,
+   "healer": 0.7238,
+   "combo": 0.716,
+   "adaptive": 0.6658,
+   "noisy": 0.6525
+  }
+ },
+ "class_gap_points": 5.0,
+ "pounce_share_by_confidence": {
+  "0.00-0.60": {
+   "allowed_turns": 2295,
+   "pounce_share": 0.059
+  },
+  "0.60-0.80": {
+   "allowed_turns": 5048,
+   "pounce_share": 0.2
+  },
+  "0.80-0.95": {
+   "allowed_turns": 6311,
+   "pounce_share": 0.409
+  },
+  "0.95-1.00": {
+   "allowed_turns": 13187,
+   "pounce_share": 0.505
+  }
+ },
+ "turn_worth_when_confident": {
+  "kairos": {
+   "n": 9237,
+   "red_hp_lost": 17.501,
+   "wolf_hp_lost_next_turn": 13.824,
+   "landed": 0.91
+  },
+  "ward": {
+   "n": 3352,
+   "red_hp_lost": 3.029,
+   "wolf_hp_lost_next_turn": 2.443,
+   "landed": null
+  },
+  "barrage": {
+   "n": 2987,
+   "red_hp_lost": 16.614,
+   "wolf_hp_lost_next_turn": 12.79,
+   "landed": null
+  },
+  "blight": {
+   "n": 2113,
+   "red_hp_lost": 7.368,
+   "wolf_hp_lost_next_turn": 9.629,
+   "landed": null
+  },
+  "gather": {
+   "n": 587,
+   "red_hp_lost": -0.061,
+   "wolf_hp_lost_next_turn": 9.717,
+   "landed": null
+  },
+  "guarded": {
+   "n": 549,
+   "red_hp_lost": 1.61,
+   "wolf_hp_lost_next_turn": 6.25,
+   "landed": null
+  },
+  "crush": {
+   "n": 376,
+   "red_hp_lost": 12.133,
+   "wolf_hp_lost_next_turn": 14.294,
+   "landed": null
+  },
+  "drain": {
+   "n": 217,
+   "red_hp_lost": 5.429,
+   "wolf_hp_lost_next_turn": 2.158,
+   "landed": null
+  },
+  "recall": {
+   "n": 46,
+   "red_hp_lost": 1.043,
+   "wolf_hp_lost_next_turn": 9.586,
+   "landed": null
+  },
+  "unravel": {
+   "n": 34,
+   "red_hp_lost": 0.324,
+   "wolf_hp_lost_next_turn": 2.971,
+   "landed": null
+  }
+ },
+ "config": {
+  "model": "models/mnemos_cp4.zip",
+  "episodes_per_cell": 100,
+  "tiers": [
+   0,
+   1
+  ],
+  "seed": 730000,
+  "force_conf": null,
+  "force_once": false,
+  "overrides": {},
+  "synthetic": true,
+  "seconds": 34.2
+ }
+}

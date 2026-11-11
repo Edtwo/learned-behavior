@@ -24,7 +24,7 @@ All names, cards and art are original. Numbers are starting values; the fun-test
 | Consume | after use, gone for the rest of this fight |
 | Ritual | played once per fight; its effect lasts the whole fight |
 | Block | absorbs damage; resets at the start of its owner's next turn |
-| Player HP | **carries over between fights** (heal via Sanctum, Mend, Last Light) |
+| Player HP | **carries over between fights** (heal via the rest after each won fight (§9), Sanctum, Mend, Last Light) |
 | Losing a fight | ends the run |
 
 ### Turn order
@@ -76,7 +76,7 @@ All three classes use the same Mnemos. Each is designed to stress a different pa
 
 ### 3.1 The Bastion — "the wall that remembers every blow"
 
-- **HP:** 76
+- **HP:** 90 (CP4, 2026-11-11: was 76. Against the trained wolf the Bastion won 33% of fights against 47% and 52% for the others, because Poison and the Pounce on a defend turn both ignore Block. Decision A-003 in `design/AUTONOMOUS_DECISIONS.md`)
 - **Passive — Bulwark:** keep 25% of your unused Block (rounded down) at the start of your turn.
 - **Starting loadout:** Flicker, Hold Fast, Rampart, Answer in Kind, Shield Bash
 - **Identity:** stable, high block, punishes Mnemos for attacking.
@@ -96,7 +96,7 @@ All three classes use the same Mnemos. Each is designed to stress a different pa
 
 ### 3.3 The Trickster — "be someone else every turn"
 
-- **HP:** 80
+- **HP:** 76 (CP4, 2026-11-11: was 80; decision A-003)
 - **Passive — Unreadable:** when Kairos misses you, Staggered lasts 2 turns instead of 1 and you gain 1 Energy next turn.
 - **Starting loadout:** Flicker, Hold Fast, Quick Cut, Feint, Echoing Blow
 - **Identity:** cheap, flexible cards plus tools that attack Mnemos's model directly.
@@ -330,6 +330,7 @@ Trigger: Mnemos's prediction accuracy over the last 2 fights drops **≥20 point
 - **Draft:** 3 cards from your class + shared pool, weighted Common 60% / Uncommon 30% / Rare 10%. If you already have 6 cards you must replace one. **Skip** gives +5 max HP and your next draft shows 4 cards. Skipping also keeps your deck familiar to Mnemos, which is the trade-off.
 - **Forge:** upgrade one equipped card to Card+ (each card once).
 - **Sanctum:** heal 30% of max HP.
+- **Catch your breath (CP4, 2026-11-11, decision A-005):** after every **won** fight except the last, before the choice above, you recover a share of your max HP: **50% at tiers 0 and 1, 40% at tier 2, 30% at tier 3** (`tiers.N.rest_heal` in `engine/data/mnemos.json`). Reason: HP carries over, and a fight against the trained wolf costs most of an HP bar, so round 2 was a cliff (bots won 0.2% of runs). The rest changes no fight, only how hurt you are when the next one starts. Measured with it: bots win about 16% of tier-0 runs and about 5% at tier 1.
 4. Before each fight from round 2: **Study** ("Mnemos is studying you...") then **Intel** screen.
 5. Win round 8 → victory. Lose any fight → run over ("Mnemos remembers you.").
 

@@ -1,0 +1,207 @@
+{
+ "overall": {
+  "fights": 2284,
+  "player_fight_win": 0.5998,
+  "turns": 6.381,
+  "pounce_per_fight": 1.048,
+  "pounce_success": 0.876
+ },
+ "by_class": {
+  "bastion": {
+   "fights": 731,
+   "player_fight_win": 0.5636,
+   "turns": 8.363,
+   "pounce_per_fight": 1.196,
+   "pounce_success": 0.89
+  },
+  "hexweaver": {
+   "fights": 766,
+   "player_fight_win": 0.6084,
+   "turns": 5.292,
+   "pounce_per_fight": 1.039,
+   "pounce_success": 0.867
+  },
+  "trickster": {
+   "fights": 787,
+   "player_fight_win": 0.6252,
+   "turns": 5.6,
+   "pounce_per_fight": 0.919,
+   "pounce_success": 0.869
+  }
+ },
+ "by_bot": {
+  "random": {
+   "fights": 243,
+   "player_fight_win": 0.3086,
+   "turns": 7.741,
+   "pounce_per_fight": 0.716,
+   "pounce_success": 0.523
+  },
+  "greedy": {
+   "fights": 345,
+   "player_fight_win": 0.6261,
+   "turns": 5.667,
+   "pounce_per_fight": 1.165,
+   "pounce_success": 0.948
+  },
+  "turtle": {
+   "fights": 279,
+   "player_fight_win": 0.4731,
+   "turns": 7.487,
+   "pounce_per_fight": 0.968,
+   "pounce_success": 0.893
+  },
+  "healer": {
+   "fights": 360,
+   "player_fight_win": 0.6889,
+   "turns": 6.15,
+   "pounce_per_fight": 1.336,
+   "pounce_success": 0.946
+  },
+  "combo": {
+   "fights": 413,
+   "player_fight_win": 0.7942,
+   "turns": 5.392,
+   "pounce_per_fight": 0.998,
+   "pounce_success": 0.925
+  },
+  "adaptive": {
+   "fights": 323,
+   "player_fight_win": 0.5697,
+   "turns": 6.514,
+   "pounce_per_fight": 0.963,
+   "pounce_success": 0.92
+  },
+  "noisy": {
+   "fights": 321,
+   "player_fight_win": 0.5826,
+   "turns": 6.555,
+   "pounce_per_fight": 1.069,
+   "pounce_success": 0.761
+  }
+ },
+ "player_win_by_class_and_bot": {
+  "bastion": {
+   "random": 0.1944,
+   "greedy": 0.7388,
+   "turtle": 0.0,
+   "healer": 0.7266,
+   "combo": 0.7244,
+   "adaptive": 0.495,
+   "noisy": 0.5872
+  },
+  "hexweaver": {
+   "random": 0.3933,
+   "greedy": 0.4845,
+   "turtle": 0.5631,
+   "healer": 0.5981,
+   "combo": 0.9085,
+   "adaptive": 0.5051,
+   "noisy": 0.5888
+  },
+  "trickster": {
+   "random": 0.3171,
+   "greedy": 0.614,
+   "turtle": 0.6379,
+   "healer": 0.728,
+   "combo": 0.7131,
+   "adaptive": 0.6829,
+   "noisy": 0.5714
+  }
+ },
+ "class_gap_points": 6.2,
+ "pounce_share_by_confidence": {
+  "0.00-0.60": {
+   "allowed_turns": 575,
+   "pounce_share": 0.07
+  },
+  "0.60-0.80": {
+   "allowed_turns": 1482,
+   "pounce_share": 0.142
+  },
+  "0.80-0.95": {
+   "allowed_turns": 1707,
+   "pounce_share": 0.355
+  },
+  "0.95-1.00": {
+   "allowed_turns": 3873,
+   "pounce_share": 0.458
+  }
+ },
+ "turn_worth_when_confident": {
+  "kairos": {
+   "n": 2379,
+   "red_hp_lost": 16.368,
+   "wolf_hp_lost_next_turn": 14.186,
+   "landed": 0.89
+  },
+  "barrage": {
+   "n": 1146,
+   "red_hp_lost": 16.388,
+   "wolf_hp_lost_next_turn": 11.782,
+   "landed": null
+  },
+  "ward": {
+   "n": 822,
+   "red_hp_lost": 3.498,
+   "wolf_hp_lost_next_turn": 1.816,
+   "landed": null
+  },
+  "blight": {
+   "n": 609,
+   "red_hp_lost": 7.598,
+   "wolf_hp_lost_next_turn": 8.881,
+   "landed": null
+  },
+  "gather": {
+   "n": 280,
+   "red_hp_lost": -0.029,
+   "wolf_hp_lost_next_turn": 9.425,
+   "landed": null
+  },
+  "guarded": {
+   "n": 139,
+   "red_hp_lost": 1.791,
+   "wolf_hp_lost_next_turn": 8.345,
+   "landed": null
+  },
+  "drain": {
+   "n": 80,
+   "red_hp_lost": 6.237,
+   "wolf_hp_lost_next_turn": 1.606,
+   "landed": null
+  },
+  "crush": {
+   "n": 53,
+   "red_hp_lost": 9.415,
+   "wolf_hp_lost_next_turn": 11.714,
+   "landed": null
+  },
+  "recall": {
+   "n": 53,
+   "red_hp_lost": 2.491,
+   "wolf_hp_lost_next_turn": 13.049,
+   "landed": null
+  },
+  "unravel": {
+   "n": 19,
+   "red_hp_lost": 0.211,
+   "wolf_hp_lost_next_turn": 1.211,
+   "landed": null
+  }
+ },
+ "config": {
+  "model": "models/mnemos_cp4_r3.zip",
+  "episodes_per_cell": 30,
+  "tiers": [
+   0,
+   1
+  ],
+  "seed": 500000,
+  "force_conf": null,
+  "force_once": false,
+  "overrides": {},
+  "synthetic": true,
+  "seconds": 7.5
+ }
+}

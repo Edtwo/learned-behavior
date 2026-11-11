@@ -5,7 +5,7 @@
       "id": "bastion",
       "name": "Way of the Axe",
       "title": "raised by the Woodcutter",
-      "hp": 76,
+      "hp": 90,
       "passive": {
         "id": "bulwark",
         "name": "Steady Hands",
@@ -41,7 +41,7 @@
       "id": "trickster",
       "name": "Way of the Stray",
       "title": "raised on the Road by travelling players",
-      "hp": 80,
+      "hp": 76,
       "passive": {
         "id": "unreadable",
         "name": "Hard to Read",

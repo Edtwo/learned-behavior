@@ -3,6 +3,8 @@ import pytest
 
 from engine.mnemos import FixedPolicy
 from engine.run import Run
+from engine.combat import tier_cfg
+from engine.content import classes
 
 
 def win_fight(run):
@@ -34,6 +36,11 @@ def test_winning_fight_leads_to_path_choice():
     assert choices == {"draft", "forge", "sanctum"}
 
 
+def _rest(run, tier=0):
+    """HP restored after a won fight ("catch your breath", decision A-005), read from the tier's data."""
+    return int(run.max_hp * tier_cfg(tier)["rest_heal"])
+
+
 def test_losing_ends_the_run():
     r = Run("bastion", seed=1)
     lose_fight(r)
@@ -43,11 +50,11 @@ def test_losing_ends_the_run():
 
 def test_hp_carries_over_between_fights():
     r = Run("bastion", seed=1)
-    r.fight.player.hp = 50
+    r.fight.player.hp = 5          # low, so the rest after a won fight (A-005) cannot reach the max-HP cap
     win_fight(r)
     r.step({"type": "path", "choice": "forge"})
     r.step({"type": "forge", "slot": 0})
-    assert r.fight.player.hp == 50
+    assert r.fight.player.hp == 5 + _rest(r)     # carried over, plus the rest; never reset to full
 
 
 def test_draft_shows_three_cards_and_adds_pick():
@@ -94,7 +101,8 @@ def test_skip_gives_max_hp_and_bigger_next_draft():
     win_fight(r)
     r.step({"type": "path", "choice": "draft"})
     r.step({"type": "draft", "skip": True})
-    assert r.max_hp == 76 + 5 and r.hp == 76 + 5
+    base = classes()["bastion"].hp
+    assert r.max_hp == base + 5 and r.hp == base + 5
     win_fight(r)
     r.step({"type": "path", "choice": "draft"})
     assert len(r.offers) == 4
@@ -111,18 +119,18 @@ def test_forge_upgrades_card():
 
 def test_sanctum_heals_thirty_percent():
     r = Run("bastion", seed=7)
-    r.fight.player.hp = 20
+    r.fight.player.hp = 5          # low, so rest + Sanctum stay under the max-HP cap and both are measured
     win_fight(r)
     r.step({"type": "path", "choice": "sanctum"})
-    assert r.hp == 20 + int(76 * 0.30)
+    assert r.hp == 5 + _rest(r) + int(r.max_hp * 0.30)
 
 
 def test_tier2_sanctum_heals_less():
     r = Run("bastion", tier=2, seed=7)
-    r.fight.player.hp = 20
+    r.fight.player.hp = 5
     win_fight(r)
     r.step({"type": "path", "choice": "sanctum"})
-    assert r.hp == 20 + int(76 * 0.25)
+    assert r.hp == 5 + _rest(r, 2) + int(r.max_hp * 0.25)
 
 
 def test_relic_offered_after_round_three_and_six():

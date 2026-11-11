@@ -240,7 +240,13 @@ APPROVED_LATER_CHANGES = {
                     (("intents", "ward", "repeat_mult"), 0.5),
                     # CP4 cycle 3 (approved): Foul Bite fades on repeat; the scripted wolf gambles only at 80%+
                     (("intents", "blight", "repeat_mult"), 0.5),
-                    (("kairos", "confidence_threshold"), 0.8)],
+                    (("kairos", "confidence_threshold"), 0.8),
+                    # Autonomous run 2026-11-11, decision A-005: Red rests after every won fight
+                    (("tiers", "0", "rest_heal"), 0.5), (("tiers", "1", "rest_heal"), 0.5),
+                    (("tiers", "2", "rest_heal"), 0.4), (("tiers", "3", "rest_heal"), 0.3)],
+    # Autonomous run 2026-11-11, decision A-003: class balance against the CP4 wolf
+    # (classes.json holds a LIST, so the path uses the list index: 0 = bastion, 2 = trickster)
+    "classes.json": [(("classes", 0, "hp"), 90), (("classes", 2, "hp"), 76)],
 }
 
 

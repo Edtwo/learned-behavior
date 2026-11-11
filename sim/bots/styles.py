@@ -19,6 +19,8 @@ class GreedyBot(Bot):
     weights = {"damage": 1.0, "block": 0.15, "heal": 0.1, "setup": 0.3}
     intent_aware = False
     sanctum_below = 0.30
+    clearing_rate = 0.25
+    npc_pref = ("apprentice", "crow", "lamplighter", "beekeeper")
 
 
 class TurtleBot(Bot):
@@ -27,6 +29,8 @@ class TurtleBot(Bot):
     weights = {"damage": 0.5, "block": 1.2, "heal": 0.4, "setup": 0.3}
     intent_aware = False
     sanctum_below = 0.50
+    clearing_rate = 0.35
+    npc_pref = ("beekeeper", "lamplighter", "crow", "apprentice")
 
     def relic_action(self, run):
         for i, r in enumerate(run.offers):
