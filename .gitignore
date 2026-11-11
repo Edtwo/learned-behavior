@@ -35,3 +35,6 @@ data/synthetic/*
 # Human playtest data may contain personal info - keep out of Git by default
 data/human/*
 !data/human/.gitkeep
+
+# Web build output (regenerate with: python web/build.py)
+web/dist/
