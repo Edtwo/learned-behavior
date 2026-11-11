@@ -288,6 +288,12 @@ An RL agent can only learn that a move is good by **trying** it (**exploration**
 
 **In the code:** `python -m ai.cp4_report --model ...` (Pounce share by Ghost confidence, and what each kind of turn is worth); `python reports/balance_cp4/traj.py mnemos_cp4_cap mnemos_cp4_nopounce mnemos_cp4_mid` (when each run discovered the Pounce); `--init-from` in `ai/train_boss.py`. Decision A-001 in `design/AUTONOMOUS_DECISIONS.md`.
 
+## 39. Backpropagation by hand (the Ghost studies you in the browser)
+
+Until now PyTorch did the "learning" part for us: we wrote `loss.backward()` and it filled in every gradient. A browser can't run PyTorch, so for the web game we wrote that step ourselves in NumPy. Training is three steps. **Forward:** push the player's turns through the layers (multiply by weights, add bias, ReLU) and get 4 scores. **Loss:** compare the softmax of those scores with what the player really did (cross-entropy). **Backward:** use the chain rule to find how much each weight was to blame. Three facts make the backward pass short. For softmax plus cross-entropy, the gradient of the scores is just *(predicted probabilities − the one-hot answer)*. Through a Linear layer, the weight gradient is *input-transposed × gradient-out*. Through ReLU, the gradient passes only where the neuron was active (z > 0). Then **Adam** moves each weight a small step against its gradient, using running averages so the steps are smooth. To check it, we compared against PyTorch with dropout off: same loss, same gradients, and the same weights after 10 study steps. In the browser, 40 whole runs, with the Ghost studying the player 146 times, took 3 seconds.
+
+**In the code:** `loss_and_grads` and `fine_tune_numpy` in `ai/ghost_numpy.py`; the check against PyTorch is in `tests/test_ghost_numpy.py`; challenge 05 has you write the backward pass yourself.
+
 ---
 
 ## Session log
@@ -317,3 +323,9 @@ An RL agent can only learn that a move is good by **trying** it (**exploration**
 - Experiment: studying the player helps most on styles the Ghost never saw (+2.5 points on average, turtle +11); too much studying overfits.
 - Concepts: **supervised learning / behavior cloning, cross-entropy, validation split and data leakage, early stopping, regularization, fine-tuning, generalization, calibration, inference vs training**.
 - Challenge 03 offered: `learning/challenges/challenge_03_split.py`.
+
+### 2026-11-11 — CP4 shipped (v0.2) and the game reaches the browser
+- CP4 finished: an autonomous session found that the missing Pounce was an **exploration** failure (concept 38). Independent testers verified it, and it was merged as v0.2 (PR #5).
+- The wolf and the Ghost now run without PyTorch: the boss in NumPy, and the Ghost's *study* step via **backpropagation and Adam written by hand** (concept 39). The whole game runs in a browser through Pyodide.
+- Challenge 05 offered: `learning/challenges/challenge_05_backprop.py`.
+
