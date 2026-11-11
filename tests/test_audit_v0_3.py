@@ -274,10 +274,11 @@ def _kairos_turns(f, last_turn, plan=None):
 
 
 def test_kairos_threshold_numbers_match_gdd():
-    assert KCFG["confidence_threshold"] == 0.55
+    assert KCFG["confidence_threshold"] == 0.80      # raised from 0.55 in CP4 (student-approved)
     assert KCFG["threshold_per_miss"] == 0.10
 
 
+@pytest.mark.usefixtures("old_scripted_threshold")
 def test_threshold_rises_after_a_real_miss_and_blocks_a_borderline_gamble():
     # Control: confidence ~0.6 clears the base threshold 0.55, so Kairos fires on turn 3.
     ctrl = _scripted(["hold_fast"], memory=_mem(12, 20))
@@ -300,6 +301,7 @@ def test_threshold_rises_after_a_real_miss_and_blocks_a_borderline_gamble():
     assert seen == [], seen                 # never gambles again at this confidence
 
 
+@pytest.mark.usefixtures("old_scripted_threshold")
 def test_a_kairos_hit_does_not_raise_the_threshold():
     mem = _mem(12, 20)
     f = Fight.quick("bastion", ["hold_fast"], mnemos_hp=5000, memory=mem,
@@ -534,6 +536,7 @@ def test_eye_on_ordinary_turn_uses_the_frequency_predictor():
     assert f.public_state()["mnemos"]["certainty"] == eye_level(expect)
 
 
+@pytest.mark.usefixtures("old_scripted_threshold")
 def test_eye_on_kairos_turn_uses_the_kairos_confidence():
     f = _scripted(["hold_fast"], memory=_mem(14, 20))
     for _ in range(2):

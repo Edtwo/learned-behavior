@@ -52,15 +52,28 @@ class MnemosEnv(gym.Env):
     metadata = {"render_modes": ["ansi"]}
 
     def __init__(self, tier: int | None = None, opponents=None, reward_shaping: float = 0.0,
-                 render_mode: str | None = None, classes=None):
+                 render_mode: str | None = None, classes=None, fights_per_episode: int = 1,
+                 player_model: str = "counter", study: bool = True, ghost_path: str | None = None):
         """tier: fixed difficulty tier, or None to randomize. opponents: bot names to train against.
         reward_shaping: weight of the optional per-step HP-swing bonus (0 = only win/loss reward).
-        classes: class ids to draw from (None = all three; used by evaluation to test one class at a time)."""
+        classes: class ids to draw from (None = all three; used by evaluation to test one class at a time).
+
+        CP4 options (defaults reproduce CP2 exactly):
+          fights_per_episode: play several fights in a row against the SAME bot and deck, with Mnemos's memory
+              carried over, like consecutive rounds of a run. Mnemos gets +1/-1 at the end of EACH fight;
+              the episode ends when the player dies or all fights are played.
+          player_model: "counter" (CP1 frequency counter) or "ghost" (the CP3 Ghost network).
+          study: with the Ghost, fine-tune it on the player's turns between fights ("adaptive");
+              study=False keeps the pretrained Ghost ("frozen") - the two conditions of the experiment."""
         super().__init__()
         self.tier = tier
         self.class_ids = tuple(classes) if classes else CLASS_IDS
         self.opponents = list(opponents or BOTS)
         self.reward_shaping = reward_shaping
+        self.fights_per_episode = max(1, int(fights_per_episode))
+        self.player_model = player_model
+        self.study = study
+        self.ghost_path = ghost_path
         self.render_mode = render_mode
         self.action_space = spaces.Discrete(len(ACTIONS))
         self.obs_size = len(self._zero_obs())
@@ -75,7 +88,8 @@ class MnemosEnv(gym.Env):
         class_id = r.choice(self.class_ids)
         cdef = classes()[class_id]
         tier = self.tier if self.tier is not None else r.randint(0, 3)
-        round_no = r.randint(1, mnemos_cfg()["rounds_per_run"])
+        # (with 1 fight per episode this is exactly the CP2 draw; with k fights it leaves room for rounds r..r+k-1)
+        round_no = r.randint(1, mnemos_cfg()["rounds_per_run"] - self.fights_per_episode + 1)
 
         # Randomized deck: the starting deck plus 0-1 drafted cards, some upgraded
         deck_ids = list(cdef.starting_deck)
@@ -85,15 +99,39 @@ class MnemosEnv(gym.Env):
         relic_ids = tuple(r.sample(sorted(relics()), k=r.randint(0, 2)))
         hp = max(1, int(cdef.hp * r.uniform(0.5, 1.0)))
 
-        player = PlayerFighter(class_id, cdef.hp, hp, deck, relic_ids)
-        boss = Mnemos(mnemos_max_hp(round_no, tier))
-        self.fight = Fight(player, boss, policy=None, memory=Memory(), tier=tier, round_no=round_no)
+        self.predictor = None
+        if self.player_model == "ghost":
+            from ai.ghost import DEFAULT_GHOST, GhostPredictor
+            self.predictor = GhostPredictor(path=self.ghost_path or DEFAULT_GHOST, adapt=self.study)
+        elif self.player_model != "counter":
+            raise ValueError(f"unknown player_model {self.player_model!r}")
+        self.memory = Memory()                   # shared by every fight of the episode
+        self._class_id, self._deck, self._relics, self._tier = class_id, deck, relic_ids, tier
+        self.fight_index = 0
+        self.fight = self._new_fight(hp, round_no)
         self.bot_name = r.choice(self.opponents)
         self.bot = BOTS[self.bot_name](random.Random(r.random()))
         self.fight.start()                       # pauses at Mnemos's first decision
-        self._last_hp = (player.hp, boss.hp)
         self.last_action = None
         return self._obs(), self._info()
+
+    def _new_fight(self, hp: int, round_no: int) -> Fight:
+        cdef = classes()[self._class_id]
+        player = PlayerFighter(self._class_id, cdef.hp, hp, self._deck, self._relics)
+        boss = Mnemos(mnemos_max_hp(round_no, self._tier))
+        self._last_hp = (player.hp, boss.hp)
+        return Fight(player, boss, policy=None, memory=self.memory, tier=self._tier, round_no=round_no,
+                     fight_index=self.fight_index, predictor=self.predictor)
+
+    def _next_fight(self) -> None:
+        """Between fights: the Ghost studies the player (if allowed), the player rests a little, rematch."""
+        if self.predictor is not None:
+            self.predictor.adapt(self.memory.records)
+        prev = self.fight
+        heal = int(prev.player.max_hp * 0.30)              # like choosing the Sanctum between rounds
+        self.fight_index += 1
+        self.fight = self._new_fight(min(prev.player.max_hp, prev.player.hp + heal), prev.round_no + 1)
+        self.fight.start()
 
     def step(self, action: int):
         f = self.fight
@@ -113,10 +151,6 @@ class MnemosEnv(gym.Env):
         f.pop_events()
 
         reward, terminated, truncated = 0.0, False, False
-        if f.over:
-            terminated = f.result in ("win", "loss")
-            truncated = f.result == "timeout"
-            reward = {"loss": 1.0, "win": -1.0, "timeout": 0.0}[f.result]   # "loss" = the PLAYER lost
         if self.reward_shaping:
             p_hp, m_hp = f.player.hp, f.mnemos.hp
             dmg_dealt = (self._last_hp[0] - p_hp) / f.player.max_hp
@@ -127,6 +161,17 @@ class MnemosEnv(gym.Env):
             reward -= 0.01
         info = self._info()
         info["illegal_action"] = illegal
+        if f.over:
+            reward += {"loss": 1.0, "win": -1.0, "timeout": 0.0}[f.result]   # "loss" = the PLAYER lost
+            info["fight_done"] = {"result": f.result, "fight_index": self.fight_index, "turns": f.turn,
+                                  "round": f.round_no, "kairos_attempts": f.kairos_attempts,
+                                  "kairos_hits": f.kairos_hits}
+            more = self.fight_index + 1 < self.fights_per_episode
+            if f.result == "win" and more:
+                self._next_fight()               # Mnemos lost this fight but the episode (the "run") goes on
+            else:
+                terminated = f.result in ("win", "loss")
+                truncated = f.result == "timeout"
         return self._obs(), float(reward), terminated, truncated, info
 
     # ------------------------------------------------------------------
@@ -141,7 +186,11 @@ class MnemosEnv(gym.Env):
         cd = k["cooldown_phase2"] if f.mnemos.phase == 2 else k["cooldown"]
         kairos_ready = f.turn >= k["min_turn"] and f.turn - f.mnemos.last_kairos_turn >= cd
         has_prediction = f.predict_next("kairos").samples > 0
-        mask[A_KAIROS] = kairos_ready and has_prediction
+        # Fog in the Hollow (Obscure) and the Lamplighter's lantern: while a confidence scale is pending,
+        # the Wolf is "too unsure of you to Pounce". The scripted wolf obeys this through its confidence bar;
+        # the network needs it as a rule, or the card's text would be a lie against it (decision A-002).
+        fogged = f.memory.peek_scale() < 1.0
+        mask[A_KAIROS] = kairos_ready and has_prediction and not fogged
         mask[A_RECALL] = f.mnemos.phase == 2
         return mask
 
@@ -196,7 +245,8 @@ class MnemosEnv(gym.Env):
               _clip(f.kairos_misses / 5), _clip(f.kairos_hits / 5), float(f.mnemos.last_kairos_turn == f.turn - 1)]
         # --- what Mnemos's memory predicts (4 probabilities + confidence + amount of data) (6) ---
         pred = f.predict_next("kairos")      # the Ghost when plugged in, else the counter
-        o += [pred.probs[t] for t in TAGS] + [pred.confidence, _clip(pred.samples / 30)]
+        # (the confidence it sees is already dimmed by a pending Obscure scale: a defined hook, never hidden)
+        o += [pred.probs[t] for t in TAGS] + [pred.confidence * f.memory.peek_scale(), _clip(pred.samples / 30)]
         # --- Mnemos's PREVIOUS intent (one-hot) ---
         prev = m.intent_history[-1] if m.intent_history else None
         o += [1.0 if prev == a else 0.0 for a in ACTIONS]
@@ -205,7 +255,8 @@ class MnemosEnv(gym.Env):
     def _info(self) -> dict:
         f = self.fight
         return {"class": f.player.class_id, "opponent": self.bot_name, "turn": f.turn,
-                "round": f.round_no, "tier": f.tier, "result": f.result}
+                "round": f.round_no, "tier": f.tier, "result": f.result,
+                "fight_index": getattr(self, "fight_index", 0)}
 
     def render(self):
         if self.render_mode == "ansi" and self.fight is not None:

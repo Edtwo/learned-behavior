@@ -223,9 +223,39 @@ def _strip(node):
     return node
 
 
+# Balance changes the student APPROVED after the re-theme. They are applied to the old data before comparing,
+# so this test still proves the RENAME itself changed no numbers, and any other unapproved change still fails.
+APPROVED_LATER_CHANGES = {
+    # CP4 (2026-11-08): counters raised to the middle (8->12, 6->9, reflect 50%->75%, min 6->9) plus a x2 critical hit,
+    # so a landed Pounce beats a safe attack (the network never gambled before).
+    "mnemos.json": [(("kairos", "counters", "attack", "reflect"), 0.75),
+                    (("kairos", "counters", "attack", "min_damage"), 9),
+                    (("kairos", "counters", "defend", "damage"), 12),
+                    (("kairos", "counters", "heal", "damage"), 9),
+                    (("kairos", "counters", "setup", "damage"), 12),
+                    # CP4: a landed Pounce is a critical hit (final damage x2)
+                    (("kairos", "hit_mult"), 2),
+                    # CP4 cycle 2 (approved): one Pounce deals at most 30; Bristle halves on each repeat
+                    (("kairos", "max_damage"), 30),
+                    (("intents", "ward", "repeat_mult"), 0.5),
+                    # CP4 cycle 3 (approved): Foul Bite fades on repeat; the scripted wolf gambles only at 80%+
+                    (("intents", "blight", "repeat_mult"), 0.5),
+                    (("kairos", "confidence_threshold"), 0.8)],
+}
+
+
+def _with_approved_changes(fname, data):
+    for path, value in APPROVED_LATER_CHANGES.get(fname, []):
+        node = data
+        for key in path[:-1]:
+            node = node[key]
+        node[path[-1]] = value
+    return data
+
+
 @pytest.mark.parametrize("fname", ["cards.json", "classes.json", "relics.json", "mnemos.json"])
 def test_non_text_data_identical_to_main(fname):
-    assert _strip(_now(fname)) == _strip(_main(fname))
+    assert _strip(_now(fname)) == _strip(_with_approved_changes(fname, _main(fname)))
 
 
 def test_intel_non_text_fields_identical_to_main():

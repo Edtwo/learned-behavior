@@ -78,6 +78,11 @@ class Memory:
     def scale_next(self, factor: float) -> None:
         self._scale_next *= factor
 
+    def peek_scale(self) -> float:
+        """The pending confidence scale WITHOUT using it up (1.0 = nothing pending). The neural wolf reads
+        this to build its observation and its action mask before the intent is chosen."""
+        return self._scale_next
+
     def take_scale(self) -> float:
         """Read and reset the pending confidence scale (called once per intent choice)."""
         s, self._scale_next = self._scale_next, 1.0

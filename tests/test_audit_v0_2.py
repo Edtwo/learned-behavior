@@ -11,6 +11,10 @@ from engine.content import mnemos_cfg
 from sim.invariants import InvariantError, check_fight, check_unit
 from tests.conftest import make_fight, play
 
+# These audits check the BASE Pounce counter formulas; the CP4 critical-hit x2 is tested in test_kairos.py.
+pytestmark = pytest.mark.usefixtures("no_pounce_crit")
+
+
 
 def icfg(kind):
     """Round-1, tier-0 numbers of a Mnemos intent (engine/data/mnemos.json, v1.1)."""

@@ -1,0 +1,46 @@
+{
+ "name": "mnemos_cp4",
+ "timesteps": 1501696,
+ "seed": 4,
+ "n_envs": 7,
+ "opponents": [
+  "random",
+  "greedy",
+  "turtle",
+  "healer",
+  "combo",
+  "adaptive",
+  "noisy"
+ ],
+ "reward_shaping": 0.0,
+ "env_kwargs": {
+  "fights_per_episode": 3,
+  "player_model": "ghost",
+  "study": true
+ },
+ "init_from": "models/mnemos_cp2.zip",
+ "hyperparameters": {
+  "n_steps": 512,
+  "batch_size": 256,
+  "learning_rate": 0.0003,
+  "ent_coef": 0.01,
+  "n_epochs": 10,
+  "net_arch": "sb3 default MLP (64, 64)"
+ },
+ "eval": {
+  "episodes_per_bot": 60,
+  "seed": 1000000,
+  "deterministic": true
+ },
+ "seconds": 815.3,
+ "final_eval": {
+  "timesteps": 1501696,
+  "random": 0.8571,
+  "greedy": 0.8194,
+  "turtle": 0.8429,
+  "healer": 0.8194,
+  "combo": 0.7215,
+  "adaptive": 0.831,
+  "noisy": 0.831
+ }
+}

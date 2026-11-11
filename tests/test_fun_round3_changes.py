@@ -1,3 +1,4 @@
+import pytest
 """Changes approved in design/FUN_REPORT.md round 2, section R2.4 (F1-F8, 2026-11-08)."""
 import random
 from collections import Counter
@@ -42,6 +43,7 @@ def test_enrage_ends_turtle_stalls():
 
 
 # F3: Kairos guess is sampled from beliefs
+@pytest.mark.usefixtures("old_scripted_threshold")
 def test_kairos_guess_is_sampled_not_always_top():
     guesses = Counter()
     for seed in range(200):

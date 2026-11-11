@@ -207,12 +207,12 @@ The pool is identical for all classes so one network can learn them all and the 
 | 1 | Strike | sword | Attack 7 |
 | 2 | Crush | sword (big) | Attack 11 (never twice in a row) |
 | 3 | Barrage | sword ×3 | Attack 3 ×3 (each hit checks Block; Might applies per hit) |
-| 4 | Ward | shield | Gain 14 Block (protects during your next turn) |
+| 4 | Ward | shield | Gain 14 Block (protects during your next turn). **Halved for each Ward in a row right before it (CP4): 14 → 7 → 3.** The intent shows the reduced number. |
 | 5 | Guarded Strike | sword + shield | Attack 5, gain 7 Block |
 | 6 | Gather | arrow up | Gain 2 Might |
 | 7 | Unravel | skull | Apply Exposed 2 to you |
 | 8 | Drain | skull + sword | Attack 4, apply Sapped 2 to you (counts as an Attack intent) |
-| 9 | Blight | skull (green) | Apply Venom 4 to you |
+| 9 | Blight | skull (green) | Apply Venom 4 to you **Halved for each Blight in a row right before it (CP4): Venom 4 → 2 → 1.** |
 | 10 | **Kairos** | glowing eye "?" | Predict-and-counter (§6.3). Cooldown 3 turns, never on turn 1 |
 | 11 | Recall *(phase 2 only)* | eye + card | Uses your **most-played card this fight** against you: a Strike hits you for its damage, a Block card gives Mnemos its Block, a heal heals Mnemos for half, a status card applies its status to you |
 
@@ -222,10 +222,12 @@ When Mnemos chooses Kairos it secretly commits to a prediction of your turn's **
 
 | Prediction | Counter (if correct) |
 |---|---|
-| attack | **Turnabout:** reflects 50% of the damage you dealt this turn (minimum 6) |
-| defend | **Shatter:** removes all your Block, then deals 8 |
-| heal | **Unmend:** deals 6 + twice the HP you healed this turn |
-| setup | **Unweave:** removes Mnemos's Exposed, Sapped and Staggered, **halves** its Venom, then deals 8 |
+| attack | **Turnabout:** reflects 75% of the damage you dealt this turn (minimum 9) |
+| defend | **Shatter:** removes all your Block, then deals 12 |
+| heal | **Unmend:** deals 9 + twice the HP you healed this turn |
+| setup | **Unweave:** removes Mnemos's Exposed, Sapped and Staggered, **halves** its Venom, then deals 12 |
+
+- **A landed counter is a critical hit (CP4, approved 2026-11-08):** its final damage is **doubled** (`kairos.hit_mult` = 2). Order: the counter's base (× tier damage multiplier, rounded down), + Might, × Sapped/Exposed/Staggered, **then ×2**. The whole counter is doubled, including Turnabout's reflect and minimum and Unmend's per-heal bonus. Block then absorbs the doubled hit (except Shatter, which removes Block first). A miss deals no damage. **A single Pounce deals at most 30** (`kairos.max_damage`, CP4: without it a crit stacked with Might and Exposed reached 100, a one-shot). Reason: measured in CP4, a landed Pounce averaged ~15 damage vs ~23 for Barrage, so the trained network never gambled. The Kairos numbers above were raised in the same review (8→12, 6→9, reflect 50%→75%, minimum 6→9). A first try with them doubled AND the ×2 made Greymaw win 73% of fights and bots 0% of runs, so they were toned back to the middle.
 
 - **The guess is sampled (v1.2):** confidence decides *whether* Mnemos gambles. The predicted category is then drawn from its beliefs: if it thinks "attack 70%, defend 20%, ...", it guesses attack about 70% of the time. A mostly-predictable player can still slip through.
 - **Shown to the player (v1.2):**
@@ -234,7 +236,7 @@ When Mnemos chooses Kairos it secretly commits to a prediction of your turn's **
   - **"Eyes"** now only means the habit eyes Mnemos has opened (§7).
 - **Correct:** counter resolves, "PREDICTED" stamp, The Eye flares.
 - **Wrong:** Kairos misses completely; Mnemos is **Staggered** (takes +50% damage during your next turn).
-- **Confidence:** Mnemos tracks how sure it is. In CP1 (scripted) confidence = how often you played the predicted category in similar situations (§8). It only uses Kairos when confidence ≥ 0.55 **+ 0.10 per Kairos miss this fight** (it grows cautious after being fooled; the CP4 network must learn this on its own). From CP4, the network receives the Ghost's confidence as an input and must **learn** when to gamble.
+- **Confidence:** Mnemos tracks how sure it is. In CP1 (scripted) confidence = how often you played the predicted category in similar situations (§8). It only uses Kairos when confidence ≥ 0.80 (0.55 until CP4: with the stronger CP4 Pounce it made bots win only ~1–3% of runs) **+ 0.10 per Kairos miss this fight** (it grows cautious after being fooled; the CP4 network must learn this on its own). From CP4, the network receives the Ghost's confidence as an input and must **learn** when to gamble.
 
 ### 6.4 Phase change: "The Third Eye Opens" (below 50% HP, once per fight)
 
@@ -250,7 +252,7 @@ From **turn 15** of a fight, Mnemos gains **+2 Might** at the start of each of i
 
 Until the neural network replaces it in CP2, Mnemos picks intents by seeded weighted random with simple rules:
 
-1. If Kairos is ready, it is turn 3+, and confidence ≥ 0.55 → Kairos (predicting the most likely category).
+1. If Kairos is ready, it is turn 3+, and confidence ≥ 0.80 → Kairos (predicting the most likely category).
 2. Otherwise weighted pick: attacks 55%, Ward/Guarded 20%, Gather 8%, debuffs 17% (Recall 15% in phase 2, taken evenly from the others).
 3. Never the same attack intent 3 times in a row; Gather at most once every 3 turns.
 4. **Habit counters:** each unlocked intel line (§7) shifts the weights in a defined way (e.g., "heals below 40%" raises Kairos-heal and Blight when you are low). This makes "It has come prepared" *true* even before the network exists.

@@ -30,7 +30,7 @@ from sim.metrics import aggregate
 MAX_STEPS_PER_RUN = 20_000
 
 
-def policy_factory(boss: str = "scripted", model_path: str | None = None):
+def policy_factory(boss: str = "scripted", model_path: str | None = None, sample: bool = False):
     """How Mnemos picks intents: "scripted" (CP1 rules, default) or "neural" (the trained network).
     None means Run's own default (ScriptedPolicy). The ai/ package (and torch) is only imported for neural."""
     if boss == "scripted":
@@ -38,7 +38,8 @@ def policy_factory(boss: str = "scripted", model_path: str | None = None):
     if boss == "neural":
         from ai.mnemos_policy import DEFAULT_MODEL, NeuralPolicy, load_model
         model = load_model(model_path or DEFAULT_MODEL)
-        return lambda rng: NeuralPolicy(rng, model=model)
+        # sample=True: "a little random" (seeded) for people; False: always the best move (evaluation)
+        return lambda rng: NeuralPolicy(rng, model=model, deterministic=not sample)
     raise ValueError(f"unknown boss {boss!r} (use 'scripted' or 'neural')")
 
 
@@ -47,9 +48,10 @@ def make_predictor(player_model: str = "counter", seed: int = 0):
     which also studies the player between rounds). torch is only imported for the Ghost."""
     if player_model == "counter":
         return None
-    if player_model == "ghost":
+    if player_model in ("ghost", "ghost-frozen"):
         from ai.ghost import GhostPredictor
-        return GhostPredictor(seed=seed)
+        # ghost-frozen = the pretrained Ghost that never studies you (the experiment's control condition)
+        return GhostPredictor(seed=seed, adapt=(player_model == "ghost"))
     raise ValueError(f"unknown player model {player_model!r} (use 'counter' or 'ghost')")
 
 
@@ -139,7 +141,7 @@ def main(argv=None):
     ap.add_argument("--boss", choices=("scripted", "neural"), default="scripted",
                     help="Mnemos policy: scripted CP1 rules (default) or the trained network")
     ap.add_argument("--model", default=None, help="model file for --boss neural (default models/mnemos_cp2.zip)")
-    ap.add_argument("--player-model", choices=("counter", "ghost"), default="counter",
+    ap.add_argument("--player-model", choices=("counter", "ghost", "ghost-frozen"), default="counter",
                     help="how Mnemos predicts the player: CP1 frequency counter (default) or the CP3 Ghost")
     args = ap.parse_args(argv)
 
