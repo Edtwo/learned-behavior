@@ -25,7 +25,7 @@ export async function loadGame(onProgress = () => {}) {
 
   const parse = (s) => JSON.parse(s);
   return {
-    newRun(classId, seed, tier = 0, condition = null, npcs = false) {
+    newRun(classId, seed, tier = 0, condition = null, npcs = true) {
       if (session) session.destroy();
       session = newSession(classId, seed, tier, condition, npcs);
       return parse(session.view_json());
