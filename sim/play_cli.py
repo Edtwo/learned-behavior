@@ -240,7 +240,7 @@ def main(argv=None):
     ap.add_argument("--boss", choices=("scripted", "neural"), default="scripted",
                     help="the Wolf's policy: scripted CP1 rules (default) or the trained network")
     ap.add_argument("--model", default=None, help="model file for --boss neural (default models/mnemos_cp2.zip)")
-    ap.add_argument("--player-model", choices=("counter", "ghost"), default="counter",
+    ap.add_argument("--player-model", choices=("counter", "ghost", "ghost-frozen"), default="counter",
                     help="how the Wolf predicts you: CP1 frequency counter (default) or the CP3 Ghost network")
     args = ap.parse_args(argv)
 
@@ -259,7 +259,7 @@ def main(argv=None):
     cls = cls or "bastion"
 
     from sim.run import make_predictor, policy_factory
-    run = Run(cls, tier=args.tier, seed=seed, policy_factory=policy_factory(args.boss, args.model),
+    run = Run(cls, tier=args.tier, seed=seed, policy_factory=policy_factory(args.boss, args.model, sample=True),
               predictor=make_predictor(args.player_model, seed))
     if not args.json:
         cd = classes()[cls]

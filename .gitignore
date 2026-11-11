@@ -23,6 +23,7 @@ models/*
 *.pt
 !models/mnemos_cp2.zip
 !models/ghost_cp3.pt
+!models/mnemos_cp4.zip
 
 # Bulk simulation output (keep summaries, baseline and the test log)
 reports/runs/

@@ -4,6 +4,28 @@ Dated summaries of every test cycle: version, what changed, results, open issues
 
 ---
 
+## 2026-11-08 — CP4: Greymaw learns to gamble (branch `cp4-wolf-learns`, not yet committed)
+- **Changed:**
+  - Multi-fight training episodes with shared memory; the Ghost studies between fights (`ai/gym_env.py`).
+  - Retraining from CP2 weights (`--init-from`); new model `models/mnemos_cp4.zip` (1.5M steps, ~17 min).
+  - NumPy boss inference, `.npz` export, seeded sampling for human play (`ai/mnemos_policy.py`, `sim/play_cli.py`).
+  - `--player-model ghost-frozen`; `ai/experiment_cp4.py` (adaptive vs frozen Ghost).
+  - **Balance (student-approved):** Pounce counters 8→12 / 6→9 / reflect 50%→75%, min 6→9; a landed Pounce deals ×2 (`kairos.hit_mult`). GDD §6.3 updated.
+  - Tests: `tests/test_cp4.py` (10), 3 new critical-hit tests in `tests/test_kairos.py`; Pounce tests read numbers from config; older formula audits run with `no_pounce_crit`; the re-theme audit lists the approved changes.
+  - Challenge 04 (`learning/challenges/challenge_04_noise.py`); NOTES concepts 31–37.
+- **pytest:** 1,032 passed, 24 skipped (challenges not attempted).
+- **Results (synthetic bots):** Pounce 0.76 per fight, 91% land, chosen more often when the Ghost is confident (5% → 40%). Player fight win rate 40% (CP2 boss 54%, scripted 62%), ~7 turns per fight. **sim-tester (25,200 scripted + 8,400 neural runs, reports/sim_cp4/):** 0 crashes, 0 invariant failures, 0 stalls; neural boss 8 timeouts per 4,200 runs (0.1%). The buff ALSO hits the scripted boss: bot run wins 19.3% -> 1.3% vs baseline (HEAD control reproduces baseline exactly, so the drop is entirely the buff). Needs a difficulty decision. Adaptive vs frozen Ghost: +0.8 points, z = 0.6 (no measurable difference: ceiling effect with scripted bots).
+- **Tuning history:** no buff → 0 Pounces; doubled counters → ~0 Pounces; doubled + ×2 → Greymaw 73% fight wins (too strong); middle + ×2 → final.
+- **Independent testers (cycle 1):**
+  - **rules-auditor:** 0 mismatches; 33 new tests (`tests/test_audit_cp4.py`); suite 1,065 passed. Pinned: ×2 applies to the whole counter after tier/Might/statuses; Turnabout counts damage into Block as dealt; env between-fight heal is a fixed 30% (tiers 2–3 Sanctum is 25%).
+  - **sim-tester:** 0 crashes/invariant failures/stalls; bot run wins vs scripted boss 19.3% → 1.3% (caused entirely by the Pounce buff; HEAD reproduces baseline).
+  - **balance-analyst:** (1) CRITICAL: the neural boss walls Bastion with Bristle + Foul Bite (players win ~2% of fights, 13+ turns; CP2 does the same: 0%), so this predates CP4 and is reward hacking (stalling wins under ±1 reward). (2) Pounce overpowered via ×2: avg 24–35 per landed Pounce, max seen 100 (one-shot). (3) Glass of Lethe in 70% of winning scripted runs (small n).
+  - **ai-evaluator:** CP4 vs Random 80.5% (t0) / 86.3% (t1), below the 90% CP2 target (CP2 on the current rules: 84.3 / 91.7). Turtle regressed (CP2 80.8% → 60.7%). Pounce choice rises with confidence (4 / 18 / 27 / 37%), so Q1 was not reproduced. NumPy = PyTorch on 4,827/4,827 decisions. Ghost study 0.005 s. Adaptive vs frozen z ≈ 0.35; experiment can't test relearning yet (runs end in rounds 1–2, the adaptive bot never switches style within a run).
+- **Fix cycle 2 (student-approved):** Bristle halves on repeat (14 → 7 → 3); one Pounce capped at 30. Retrained: vs Random 90.9%, Pounce 1.46/fight, 91% land; but the network switched to Foul Bite spam vs Bastion (20% fight wins).
+- **Fix cycle 3 (student-approved):** Foul Bite Poison halves on repeat (4 → 2 → 1); scripted wolf Pounce bar 0.55 → 0.80. Classes vs the cycle-2 network: Bastion 44%, Hexweaver 54%, Trickster 54%. Scripted wolf still ~2% bot run wins (bots ~100% predictable): **declared legacy** by the student; next baseline on the CP4 network. Suite: 1,073 passed.
+- **Final cycle-3 retrain (2026-11-11, `models/mnemos_cp4.zip`):** Pounce 0.09/fight (was 1.46), flat vs Ghost confidence (2–3%), 91% land; forcing confident Pounces lowers Greymaw's win rate vs 6/7 bots. Player fight wins: Bastion 45%, Hexweaver 61%, Trickster 63% (gap 18). Greymaw 42% fight wins; adaptive vs frozen z = 0.04. CP4 not yet solved; handed to the autonomous Fable run (`prompts/fable_complete_game.md`).
+- **Open issues:** design/AI_DECISIONS.md CP4 Q1–Q7.
+
 ## 2026-11-08 — Re-theme: The Wolf That Remembers (branch `retheme-wolf`, not yet committed)
 - **Changed (names and text only; design/RETHEME.md, approved):**
   - Mnemos is now **Greymaw, the Wolf That Remembers**; Red has three upbringings (the Ways of the Axe, Basket and Stray).

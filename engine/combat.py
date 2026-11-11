@@ -364,7 +364,7 @@ class Fight:
         self.kairos_hits += 1
         c = counters[pred]
         dmg_mult = tier_cfg(self.tier)["dmg_mult"]
-        if pred == "attack":       # Turnabout: reflect 75% of what the player dealt (min 10)
+        if pred == "attack":       # Turnabout: reflect a share of what the player dealt (with a minimum)
             base = max(int(c["min_damage"] * dmg_mult), int(rec["damage_dealt"] * c["reflect"]))
         elif pred == "defend":     # Shatter: break all Block, then hit
             p.block = 0
@@ -380,7 +380,11 @@ class Fight:
             else:
                 st.remove(m, "venom")
             base = int(c["damage"] * dmg_mult)
-        self._mnemos_attack(base)
+        # CP4: a correct read is a critical hit. The final damage (after Fury, Torn, Weary) is multiplied by
+        # kairos.hit_mult, so a landed Pounce beats a safe attack and gambling on a confident read pays.
+        k = mnemos_cfg()["kairos"]
+        # ...capped (kairos.max_damage) so a stacked Fury + Torn crit can never one-shot the player.
+        self._mnemos_attack(base, mult=k.get("hit_mult", 1), cap=k.get("max_damage"))
 
     # ------------------------------------------------------------------
     # Damage and healing
@@ -394,9 +398,11 @@ class Fight:
         unit.hp -= lost
         return blocked, lost
 
-    def _mnemos_attack(self, base: int) -> None:
+    def _mnemos_attack(self, base: int, mult: int = 1, cap: int | None = None) -> None:
         p, m = self.player, self.mnemos
-        dmg = st.attack_damage(base, m, p)
+        dmg = st.attack_damage(base, m, p) * mult
+        if cap is not None:
+            dmg = min(dmg, cap)
         p.was_hit = m.attacked = True
         blocked, lost = self._take_damage(p, dmg)
         self._hp_lost_this_enemy_turn += lost

@@ -15,6 +15,10 @@ from engine.mnemos import FixedPolicy, ScriptedPolicy, make_intent, mnemos_max_h
 from engine.run import Run
 from tests.conftest import make_fight, play, slot_of
 
+# These audits check the BASE Pounce counter formulas; the CP4 critical-hit x2 is tested in test_kairos.py.
+pytestmark = pytest.mark.usefixtures("no_pounce_crit")
+
+
 
 
 @pytest.fixture(autouse=True)
@@ -446,6 +450,7 @@ def test_scripted_kairos_phase_two_cooldown_is_two_turns():
     assert gaps and min(gaps) == 2, turns
 
 
+@pytest.mark.usefixtures("old_scripted_threshold")
 def test_scripted_kairos_confidence_threshold_boundary():
     """Exactly >= 0.55 should fire. 11 of 20 records (55%) at backoff level 1 = 0.55 (factor 1.0)."""
     mem = Memory()

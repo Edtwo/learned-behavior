@@ -28,6 +28,7 @@ def run_episode(model, env: MnemosEnv, seed: int, deterministic: bool = True) ->
     """Play one fight with the model choosing every intent. Returns what happened."""
     obs, info = env.reset(seed=seed)
     total, steps, kairos_uses = 0.0, 0, 0
+    fights = []                              # one entry per fight (CP4 episodes can hold several)
     while True:
         mask = env.action_masks()
         action, _ = model.predict(obs, action_masks=mask, deterministic=deterministic)
@@ -36,31 +37,41 @@ def run_episode(model, env: MnemosEnv, seed: int, deterministic: bool = True) ->
         obs, r, term, trunc, info = env.step(action)
         total += r
         steps += 1
+        if "fight_done" in info:
+            fights.append(info["fight_done"])
         if term or trunc:
             break
     f = env.fight
     return {"mnemos_won": f.result == "loss", "result": f.result, "reward": total, "steps": steps,
-            "turns": f.turn, "kairos_uses": kairos_uses, "kairos_hits": f.kairos_hits,
-            "kairos_attempts": f.kairos_attempts, "class": f.player.class_id, "tier": f.tier}
+            "turns": f.turn, "kairos_uses": kairos_uses,
+            "kairos_hits": sum(x["kairos_hits"] for x in fights),
+            "kairos_attempts": sum(x["kairos_attempts"] for x in fights),
+            "class": f.player.class_id, "tier": f.tier, "fights": fights}
 
 
 def summarize(eps: list[dict]) -> dict:
     """Turn a list of episode results into rates."""
     n = len(eps)
-    att = sum(e["kairos_attempts"] for e in eps)
+    fights = [x for e in eps for x in e.get("fights", [])] or [
+        {"result": e["result"], "kairos_attempts": e["kairos_attempts"], "kairos_hits": e["kairos_hits"]} for e in eps]
+    nf = len(fights)
+    att = sum(x["kairos_attempts"] for x in fights)
     return {
         "episodes": n,
-        "mnemos_win_rate": round(sum(e["mnemos_won"] for e in eps) / n, 4),
-        "timeout_rate": round(sum(e["result"] == "timeout" for e in eps) / n, 4),
+        "fights": nf,
+        # per FIGHT (with one fight per episode this equals the CP2 per-episode number)
+        "mnemos_win_rate": round(sum(x["result"] == "loss" for x in fights) / nf, 4),
+        "timeout_rate": round(sum(x["result"] == "timeout" for x in fights) / nf, 4),
         "mean_reward": round(float(np.mean([e["reward"] for e in eps])), 4),
         "mean_episode_length": round(float(np.mean([e["steps"] for e in eps])), 3),
-        "kairos_per_fight": round(att / n, 4),
-        "kairos_success_rate": round(sum(e["kairos_hits"] for e in eps) / att, 4) if att else None,
+        "kairos_per_fight": round(att / nf, 4),
+        "kairos_success_rate": round(sum(x["kairos_hits"] for x in fights) / att, 4) if att else None,
     }
 
 
-def evaluate_bot(model, bot: str, episodes: int, seed: int, tier=None, classes=None) -> dict:
-    env = MnemosEnv(tier=tier, opponents=[bot], classes=classes)
+def evaluate_bot(model, bot: str, episodes: int, seed: int, tier=None, classes=None, **env_kwargs) -> dict:
+    """env_kwargs go to MnemosEnv (e.g. fights_per_episode=3, player_model="ghost", study=True)."""
+    env = MnemosEnv(tier=tier, opponents=[bot], classes=classes, **env_kwargs)
     return summarize([run_episode(model, env, seed + i) for i in range(episodes)])
 
 

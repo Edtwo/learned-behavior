@@ -1,0 +1,269 @@
+{
+ "config": {
+  "model": "models/mnemos_cp4.zip",
+  "games": 40,
+  "tiers": "0,1",
+  "bots": "noisy,adaptive,healer,combo,turtle,greedy,random",
+  "seed": 710000,
+  "workers": 7,
+  "out": "reports/experiment_cp4_eval.json",
+  "conditions": {
+   "adaptive": "ghost",
+   "frozen": "ghost-frozen"
+  },
+  "synthetic": true
+ },
+ "overall": {
+  "adaptive": {
+   "runs": 1680,
+   "player_run_win_rate": 0.0,
+   "avg_rounds_cleared": 0.669,
+   "prediction_accuracy": 0.9042,
+   "mnemos_fight_win_rate": 0.5991,
+   "pounce_per_fight": 0.7596,
+   "pounce_success": 0.9089,
+   "by_round": {
+    "1": {
+     "fights": 1680,
+     "prediction_accuracy": 0.8811,
+     "mnemos_fight_win_rate": 0.4173,
+     "pounce_per_fight": 0.7137,
+     "pounce_success": 0.8657
+    },
+    "2": {
+     "fights": 979,
+     "prediction_accuracy": 0.9456,
+     "mnemos_fight_win_rate": 0.8846,
+     "pounce_per_fight": 0.8468,
+     "pounce_success": 0.9686
+    },
+    "3": {
+     "fights": 113,
+     "prediction_accuracy": 0.8864,
+     "mnemos_fight_win_rate": 0.8319,
+     "pounce_per_fight": 0.7611,
+     "pounce_success": 0.9186
+    },
+    "4": {
+     "fights": 19,
+     "prediction_accuracy": 0.8868,
+     "mnemos_fight_win_rate": 0.5263,
+     "pounce_per_fight": 0.4211,
+     "pounce_success": 1.0
+    },
+    "5": {
+     "fights": 9,
+     "prediction_accuracy": 0.9167,
+     "mnemos_fight_win_rate": 0.5556,
+     "pounce_per_fight": 0.4444,
+     "pounce_success": 1.0
+    },
+    "6": {
+     "fights": 4,
+     "prediction_accuracy": 1.0,
+     "mnemos_fight_win_rate": 1.0,
+     "pounce_per_fight": 1.0,
+     "pounce_success": 1.0
+    }
+   }
+  },
+  "frozen": {
+   "runs": 1680,
+   "player_run_win_rate": 0.0,
+   "avg_rounds_cleared": 0.6821,
+   "prediction_accuracy": 0.9015,
+   "mnemos_fight_win_rate": 0.5945,
+   "pounce_per_fight": 0.7657,
+   "pounce_success": 0.8951,
+   "by_round": {
+    "1": {
+     "fights": 1680,
+     "prediction_accuracy": 0.8811,
+     "mnemos_fight_win_rate": 0.4173,
+     "pounce_per_fight": 0.7137,
+     "pounce_success": 0.8657
+    },
+    "2": {
+     "fights": 979,
+     "prediction_accuracy": 0.9391,
+     "mnemos_fight_win_rate": 0.8611,
+     "pounce_per_fight": 0.8509,
+     "pounce_success": 0.9292
+    },
+    "3": {
+     "fights": 136,
+     "prediction_accuracy": 0.8754,
+     "mnemos_fight_win_rate": 0.8603,
+     "pounce_per_fight": 0.8529,
+     "pounce_success": 0.9397
+    },
+    "4": {
+     "fights": 19,
+     "prediction_accuracy": 0.8868,
+     "mnemos_fight_win_rate": 0.5789,
+     "pounce_per_fight": 0.4211,
+     "pounce_success": 1.0
+    },
+    "5": {
+     "fights": 8,
+     "prediction_accuracy": 1.0,
+     "mnemos_fight_win_rate": 0.5,
+     "pounce_per_fight": 0.5,
+     "pounce_success": 1.0
+    },
+    "6": {
+     "fights": 4,
+     "prediction_accuracy": 1.0,
+     "mnemos_fight_win_rate": 1.0,
+     "pounce_per_fight": 1.0,
+     "pounce_success": 1.0
+    }
+   }
+  }
+ },
+ "by_bot": {
+  "noisy": {
+   "adaptive": {
+    "runs": 240,
+    "player_run_win_rate": 0.0,
+    "avg_rounds_cleared": 0.7292,
+    "prediction_accuracy": 0.8597,
+    "mnemos_fight_win_rate": 0.5783,
+    "pounce_per_fight": 0.7904,
+    "pounce_success": 0.8567
+   },
+   "frozen": {
+    "runs": 240,
+    "player_run_win_rate": 0.0,
+    "avg_rounds_cleared": 0.7667,
+    "prediction_accuracy": 0.857,
+    "mnemos_fight_win_rate": 0.566,
+    "pounce_per_fight": 0.809,
+    "pounce_success": 0.8309
+   }
+  },
+  "adaptive": {
+   "adaptive": {
+    "runs": 240,
+    "player_run_win_rate": 0.0,
+    "avg_rounds_cleared": 0.8,
+    "prediction_accuracy": 0.9895,
+    "mnemos_fight_win_rate": 0.5556,
+    "pounce_per_fight": 0.8426,
+    "pounce_success": 0.956
+   },
+   "frozen": {
+    "runs": 240,
+    "player_run_win_rate": 0.0,
+    "avg_rounds_cleared": 0.8083,
+    "prediction_accuracy": 0.9875,
+    "mnemos_fight_win_rate": 0.553,
+    "pounce_per_fight": 0.8433,
+    "pounce_success": 0.9508
+   }
+  },
+  "healer": {
+   "adaptive": {
+    "runs": 240,
+    "player_run_win_rate": 0.0,
+    "avg_rounds_cleared": 0.6792,
+    "prediction_accuracy": 0.9916,
+    "mnemos_fight_win_rate": 0.5955,
+    "pounce_per_fight": 0.8065,
+    "pounce_success": 0.9846
+   },
+   "frozen": {
+    "runs": 240,
+    "player_run_win_rate": 0.0,
+    "avg_rounds_cleared": 0.7042,
+    "prediction_accuracy": 0.9883,
+    "mnemos_fight_win_rate": 0.5868,
+    "pounce_per_fight": 0.8093,
+    "pounce_success": 0.9668
+   }
+  },
+  "combo": {
+   "adaptive": {
+    "runs": 240,
+    "player_run_win_rate": 0.0,
+    "avg_rounds_cleared": 0.8792,
+    "prediction_accuracy": 0.9865,
+    "mnemos_fight_win_rate": 0.5322,
+    "pounce_per_fight": 0.7295,
+    "pounce_success": 0.9818
+   },
+   "frozen": {
+    "runs": 240,
+    "player_run_win_rate": 0.0,
+    "avg_rounds_cleared": 0.8792,
+    "prediction_accuracy": 0.9839,
+    "mnemos_fight_win_rate": 0.5322,
+    "pounce_per_fight": 0.7273,
+    "pounce_success": 0.9817
+   }
+  },
+  "turtle": {
+   "adaptive": {
+    "runs": 240,
+    "player_run_win_rate": 0.0,
+    "avg_rounds_cleared": 0.425,
+    "prediction_accuracy": 0.8871,
+    "mnemos_fight_win_rate": 0.7018,
+    "pounce_per_fight": 0.8509,
+    "pounce_success": 0.8729
+   },
+   "frozen": {
+    "runs": 240,
+    "player_run_win_rate": 0.0,
+    "avg_rounds_cleared": 0.4417,
+    "prediction_accuracy": 0.8559,
+    "mnemos_fight_win_rate": 0.6936,
+    "pounce_per_fight": 0.8121,
+    "pounce_success": 0.8683
+   }
+  },
+  "greedy": {
+   "adaptive": {
+    "runs": 240,
+    "player_run_win_rate": 0.0,
+    "avg_rounds_cleared": 0.8,
+    "prediction_accuracy": 0.9901,
+    "mnemos_fight_win_rate": 0.5556,
+    "pounce_per_fight": 0.8426,
+    "pounce_success": 0.956
+   },
+   "frozen": {
+    "runs": 240,
+    "player_run_win_rate": 0.0,
+    "avg_rounds_cleared": 0.8083,
+    "prediction_accuracy": 0.988,
+    "mnemos_fight_win_rate": 0.553,
+    "pounce_per_fight": 0.8433,
+    "pounce_success": 0.9508
+   }
+  },
+  "random": {
+   "adaptive": {
+    "runs": 240,
+    "player_run_win_rate": 0.0,
+    "avg_rounds_cleared": 0.3708,
+    "prediction_accuracy": 0.5332,
+    "mnemos_fight_win_rate": 0.7295,
+    "pounce_per_fight": 0.3921,
+    "pounce_success": 0.4806
+   },
+   "frozen": {
+    "runs": 240,
+    "player_run_win_rate": 0.0,
+    "avg_rounds_cleared": 0.3667,
+    "prediction_accuracy": 0.5571,
+    "mnemos_fight_win_rate": 0.7317,
+    "pounce_per_fight": 0.4543,
+    "pounce_success": 0.4698
+   }
+  }
+ },
+ "errors": 0,
+ "error_samples": [],
+ "seconds": 9.6
+}

@@ -56,7 +56,8 @@
     "ward": {
       "name": "Bristle",
       "cat": "defend",
-      "block": 14
+      "block": 14,
+      "repeat_mult": 0.5
     },
     "guarded": {
       "name": "Circle and Swipe",
@@ -91,7 +92,8 @@
       "cat": "debuff",
       "apply": {
         "venom": 4
-      }
+      },
+      "repeat_mult": 0.5
     },
     "kairos": {
       "name": "the Pounce",
@@ -118,27 +120,29 @@
     "cooldown": 3,
     "cooldown_phase2": 2,
     "min_turn": 3,
-    "confidence_threshold": 0.55,
+    "confidence_threshold": 0.8,
     "threshold_per_miss": 0.1,
     "sample_guess": true,
+    "hit_mult": 2,
+    "max_damage": 30,
     "counters": {
       "attack": {
         "name": "Turn the Bite",
-        "reflect": 0.5,
-        "min_damage": 6
+        "reflect": 0.75,
+        "min_damage": 9
       },
       "defend": {
         "name": "Tear the Cloak",
-        "damage": 8
+        "damage": 12
       },
       "heal": {
         "name": "Smell the Blood",
-        "damage": 6,
+        "damage": 9,
         "per_heal": 2
       },
       "setup": {
         "name": "Snuff the Charm",
-        "damage": 8
+        "damage": 12
       }
     }
   },
