@@ -100,3 +100,9 @@ def new_session_json(class_id: str, seed: int, tier: int = 0, condition: str | N
     if condition is None:
         condition = CONDITIONS[random.Random(f"{seed}-condition").randrange(2)]
     return GameSession(class_id, seed, tier=tier, condition=condition, npcs=npcs)
+
+
+def survey_json() -> str:
+    """Read-only: the end-of-run survey (webgame.survey.SURVEY) as JSON, so the browser never copies the questions."""
+    from webgame.survey import SURVEY
+    return json.dumps(SURVEY)

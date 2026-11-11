@@ -2,6 +2,7 @@
 // every screen is reachable by tapping. Sets window.AUTOPLAY_DONE = {won, rounds_cleared, errors, ...} when finished.
 //   ?autoplay=1&runs=3&seed=100&class=bastion&until=all
 import { S } from "./ui.js";
+import { PT, exportObject } from "./playtest.js";
 
 const REQUIRED = ["title", "class", "fight", "study", "intel", "path", "draft", "forge", "relic", "victory", "defeat", "settings"];
 
@@ -33,6 +34,7 @@ const tap = (h, wait = 1) => { if (h) { S.autoplay.wait = wait; h.fn(); return t
 function finish() {
   const ap = S.autoplay;
   ap.finished = true;
+  if (PT.on && PT.choice === "joined") window.PLAYTEST_EXPORT = JSON.parse(JSON.stringify(exportObject()));
   const last = ap.results[ap.results.length - 1] || {};
   window.AUTOPLAY_DONE = {
     won: !!last.won, rounds_cleared: last.rounds_cleared || 0, errors: S.errors.length, error_list: S.errors.slice(0, 5),
@@ -52,6 +54,8 @@ export function autoStep() {
     if (ap.tour === 2) { tap(byId("REDUCED MOTION")); ap.tour = 3; return; }
     tap(byId("resume"), 2); ap.tour = 4; return;
   }
+  if (S.screen === "consent") { tap(byId("join"), 3); return; }          // ?playtest=1: autoplay joins
+  if (S.screen === "survey") { tap(pick(S.hits.filter((h) => h.meta.id && String(h.meta.id).startsWith("ans"))), 2); return; }   // random valid answers
   if (S.screen === "title") { tap(byId("begin"), 3); return; }
   if (S.screen === "class") {
     if (!S.ui.pick) {
