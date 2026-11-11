@@ -33,6 +33,10 @@ def build() -> Path:
                 if f.is_file() and "__pycache__" not in f.parts and f.suffix in (".py", ".json"):
                     z.write(f, f.relative_to(ROOT).as_posix())
     shutil.copy(ROOT / "art" / "palette.json", DIST / "palette.json")
+    # art/ is the single source of truth for sprites (art/manifest.json + any hand-drawn PNGs, see
+    # art/HOW_TO_REPLACE_ART.md): copy it whole, so new art ships with no code change.
+    shutil.copytree(ROOT / "art", DIST / "art", dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns("__pycache__", "*.py"))
     return DIST
 
 
