@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Wolf That Remembers</title>
+  <style>body { background: #0B0A14; color: #DDE3EA; font-family: monospace; padding: 16px; }</style>
+</head>
+<body>
+  <pre id="out">Loading...</pre>
+  <script type="module">
+    import { loadGame } from "./bridge.js";
+    const out = document.getElementById("out");
+    const log = (s) => { out.textContent += "\n" + s; };
+    const t0 = performance.now();
+    const game = await loadGame(log);
+    log(`loaded in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+    log("classes: " + Object.keys(game.classes()).join(", "));
+    let v = game.newRun("bastion", 1234, 0, null);
+    log("condition: " + game.condition());
+    let steps = 0;
+    const t1 = performance.now();
+    while (!v.done && steps < 3000) { v = game.act(Math.floor(Math.random() * v.legal_actions.length)); steps++; }
+    log(`SMOKE OK: ${steps} actions in ${((performance.now() - t1) / 1000).toFixed(1)} s, won=${v.summary.won}, rounds cleared=${v.summary.rounds_cleared}`);
+    window.SMOKE = { ok: true, steps };
+  </script>
+</body>
+</html>
