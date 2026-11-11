@@ -35,6 +35,14 @@ Each entry: the concept, a plain-words explanation using *Learned Behavior* as t
 | 28 | Calibration (confidence vs real accuracy) | 2026-11-08 (CP3) | `ai/ghost.py` (`Prediction.confidence`); open issue |
 | 29 | Inference vs training | 2026-11-08 (CP3) | `ai/ghost.py` (`numpy_forward` vs `fine_tune`) |
 | 30 | Class imbalance and the majority baseline (recall) | 2026-11-08 (CP3) | `ai/evaluate_ghost.py` (`always_attack`, `recall_by_category`) |
+| 31 | Transfer learning (a warm start) | 2026-11-08 (CP4) | `ai/train_boss.py` (`--init-from`) |
+| 32 | Distribution shift | 2026-11-08 (CP4) | `ai/gym_env.py` (`player_model`, `fights_per_episode`) |
+| 33 | Making training look like the real game (multi-fight episodes) | 2026-11-08 (CP4) | `ai/gym_env.py` (`_next_fight`, `step`) |
+| 34 | The agent optimizes the reward you built (expected value) | 2026-11-08 (CP4) | `engine/data/mnemos.json` (`kairos`), `engine/combat.py` (`_resolve_kairos`) |
+| 35 | Deterministic vs stochastic policy, temperature | 2026-11-08 (CP4) | `ai/mnemos_policy.py` (`masked_probs`, `NeuralPolicy`) |
+| 36 | Controlled experiments and the ceiling effect | 2026-11-08 (CP4) | `ai/experiment_cp4.py` |
+| 37 | Noise and standard error | 2026-11-08 (CP4) | `learning/challenges/challenge_04_noise.py` |
+| 38 | Exploration vs exploitation (the move it never tried) | 2026-11-11 (CP4) | `ai/cp4_report.py`, `reports/balance_cp4/traj.py`, `--init-from` in `ai/train_boss.py` |
 
 ---
 
@@ -233,6 +241,53 @@ A model is **calibrated** if, when it says "70% sure", it's right about 70% of t
 About **80% of all recorded turns are attacks**. So a "model" that *always* says "attack" is already right 80% of the time without learning anything. That's the **majority-class baseline**, and every real model must beat it, or its accuracy is just the imbalance talking. The Ghost does beat it overall (90.7% vs 80.4%). The old frequency counter (76.9%) did **not**. But on the noisy bot, our human stand-in, "always attack" scores 85.3% and the Ghost 83.7%: there it is slightly *worse* than the dumb guess. That's why accuracy alone is misleading, and why we also measure **recall** per category: of all the turns that really were *heal*, what fraction did it predict? The Ghost catches 17% of heal turns and 16% of setup turns (the counter caught 7% and 4%). Those rare turns are the ones the heal-habit intel line and the Unmend/Unweave counters depend on, so they matter more than their 1% share. The lesson: always ask **"compared to what?"**
 
 **In the code:** `always_attack`, `share_of_turns` and `recall_by_category` in `ai/evaluate_ghost.py`; results in `reports/eval_ghost_cp3.json`.
+## 31. Transfer learning (a "warm start")
+
+Instead of training the CP4 Greymaw from random weights, we started from the CP2 network's weights and kept training it in the new setup. That's **transfer learning**: what it already knows (block before big hits, Poison is strong, don't waste turns) carries over, and training only has to learn what's *new*. It's the same idea as fine-tuning the Ghost (concept 26), but for the boss and with far more training. The payoff shows in the learning curve: at step 0 it already beat Random 97% of the time, and in 1.5M steps (about 16 minutes) it improved against the bots it used to lose to (Greedy 38% → 51%, Healer 38% → 51%). Starting from scratch would have needed the full 3M steps just to get back to CP2's level.
+
+**In the code:** `--init-from models/mnemos_cp2.zip` in `ai/train_boss.py` (`MaskablePPO.load(..., env=...)`).
+
+## 32. Distribution shift
+
+A network only knows the situations it was trained on (its *training distribution*). CP2 Greymaw was trained with the simple frequency counter feeding it predictions, and always with fresh memory in fight 1. When we plugged in the Ghost, its inputs suddenly looked different: more confident predictions, memory that carries over between fights. That's a **distribution shift**, and a network can act strangely when it happens, because nothing ever taught it what those new inputs mean. The fix is simple: retrain in the *same* conditions it will be used in (the Ghost plugged in, several fights in a row). Real players are another distribution shift (humans aren't scripted bots), which is why human playtesting matters so much.
+
+**In the code:** `player_model="ghost"` and `fights_per_episode=3` in `MnemosEnv` (`ai/gym_env.py`).
+
+## 33. Make training look like the real game (multi-fight episodes)
+
+In a real run, Greymaw fights you round after round, and its memory and the Ghost's studying build up between fights. In CP2, every training episode was a single fight with empty memory, so the Pounce never had anything to read. In CP4 one **episode** is up to 3 fights in a row with shared memory. The Ghost studies the player between fights, the player heals 30%, and the round number goes up. Greymaw gets +1 or −1 at the end of *each* fight, and the episode ends when the player dies or after the third fight. Now the network finally sees situations where it knows the player well, the only situations where gambling on a Pounce could make sense.
+
+**In the code:** `_next_fight` and `step` in `ai/gym_env.py`; tests in `tests/test_cp4.py`.
+
+## 34. The agent optimizes the reward you BUILT, not the one you meant
+
+After CP4's first training run, Greymaw used the Pounce **0% of the time**, even though the Ghost reads players right about 87% of the time on Pounce turns. RL agents are ruthless calculators of **expected value** (what a move gets you on average), so we measured the payoff. **Round 1:** a plain Maul deals 11, but a *landed* Pounce dealt only 6–8, and a miss leaves Greymaw Startled (+50% damage taken). We doubled the counters (8 → 16 and so on) and retrained, and it *still* almost never Pounced. **Round 2:** we split the damage of a single turn. When the Ghost was ≥90% sure, a Pounce dealt about 14 damage against ~23 for Snapping Frenzy (3 hits, and Fury adds to every hit). The network was right again. (A mistake along the way: I first claimed the Pounce got no Fury. Reading `_mnemos_attack` showed it already did, so "Fury ×2" would have added only about +1. Always check the code before trusting an explanation.) The fix: **a landed Pounce is a critical hit, ×2 damage**. Before retraining we tested it cheaply by *forcing* confident Pounces, and Greymaw's win rate rose against 5 of 7 bots. **Round 3, overshooting:** with both buffs stacked (doubled counters *and* ×2) a landed Pounce was about 4× the original. Greymaw finally gambled (once per fight, 89% landed, and far more often when the Ghost was confident), but it won 73% of fights and the bots won 0 of 3,360 runs. So we toned the counters back to the middle (12 / 9 + 2 per heal / reflect 75%, min 9) and kept the ×2. Tuning is a loop: change one thing, measure, adjust. Lesson: when an AI "won't do" something, measure the payoff before blaming the AI, and test a change cheaply before spending a long training run on it.
+
+**In the code:** `kairos.counters` and `kairos.hit_mult` in `engine/data/mnemos.json`; `_resolve_kairos` in `engine/combat.py`; GDD §6.3. Evidence: `reports/training/mnemos_cp4_nobuff_eval.csv` and `mnemos_cp4_buff1_eval.csv` (`kairos_per_fight` stuck near 0), `mnemos_cp4_x4_eval.csv` and `reports/experiment_cp4_x4.json` (too strong).
+
+## 35. Deterministic vs stochastic policy, and temperature
+
+The network's output is a probability for each intent ("Maul 60%, Bristle 25%, Pounce 15%"). A **deterministic** policy always takes the most likely one (argmax). That's best for measuring it, because the same fight always plays out the same way. A **stochastic** policy *samples*: it picks Maul 60% of the time, Bristle 25%, and so on. For human players we chose "a little random", so the wolf isn't perfectly predictable and you can't memorize it. **Temperature** controls how random: probabilities are made from `softmax(logits / T)`, so a low T (like 0.1) is almost greedy and a high T (like 2) is close to uniform. The randomness is still *seeded*, so a recorded game can be replayed exactly.
+
+**In the code:** `masked_probs(logits, mask, temperature)` and `NeuralPolicy(deterministic=..., temperature=...)` in `ai/mnemos_policy.py`; `sample=True` in `sim/play_cli.py`.
+
+## 36. Controlled experiments (and the ceiling effect)
+
+To know if the Ghost studying you *helps*, we compare two conditions that differ in **one thing only**: adaptive (it fine-tunes between rounds) vs frozen (it never studies). Everything else is identical: the same Greymaw weights and the same seeds, so the same classes, decks, bots and dice. Any difference must come from the studying. Against the scripted bots there was **no difference** (93% read accuracy either way). That's a **ceiling effect**: a scripted bot does the same thing every round, so the pretrained Ghost already knows it perfectly and studying can't add anything. It isn't a failure. It tells us the real test needs players who are new and who change: humans (and maybe a "shifting" bot).
+
+**In the code:** `ai/experiment_cp4.py`; results in `reports/experiment_cp4.json` and `reports/plots/experiment_cp4_adaptive_vs_frozen.png`.
+
+## 37. Noise and standard error ("is that difference real?")
+
+If adaptive Greymaw wins 62% of fights and frozen wins 58%, is adaptive better, or did it get lucky? Any win rate measured on a limited number of fights has **noise**, like flipping a coin 100 times and getting 54 heads. The **standard error** estimates how big that noise is: for a rate p measured on n fights it's √(p(1−p)/n). It shrinks like 1/√n, so to halve the noise you need **4×** as many fights. A rule of thumb: a difference bigger than about 2 standard errors is probably real; a smaller one could be luck. This matters a lot for the human experiment, where you'll have tens of players, not thousands of bot games.
+
+**In the code:** Challenge 04 (`learning/challenges/challenge_04_noise.py`): you write `compare_rates`.
+## 38. Exploration vs exploitation (the move it never tried)
+
+An RL agent can only learn that a move is good by **trying** it (**exploration**). But it also wants to keep doing what already works (**exploitation**). If a move starts out looking bad, the agent tries it less, so it learns less about it, so it keeps looking bad: a trap called a **local optimum**. That is what happened to the Pounce. The CP4 retrain started from the CP2 network, which almost never Pounced. Two earlier training runs only "discovered" the Pounce after 600,000 to 900,000 decisions (you can see the jump in the learning curves: Pounce use goes 0.02, 0.05, 0.45, 0.77 per fight, and the win rate jumps 7 to 12 points with it). The third run just never got lucky within its 1.5M decisions, so it ended up never Pouncing. It looked like "the Pounce stopped paying", but the measurements said otherwise: under exactly the same rules, the older network that *did* know how to Pounce won more fights (48.7% against 45.8%), and a confident Pounce turn cost Red about 16 to 20 HP against 13 to 14 for the best safe attack. The earlier "forced Pounce" test had fooled us for a related reason: a network that never Pounces has no idea how to play the turns *after* a Pounce, so forcing one made it play badly afterwards. The fix was not a rule change. We **warm-started** training from the network that already Pounced (concept 31), so the skill never had to be rediscovered by luck. Other standard fixes are a bigger entropy bonus (concept 17) or more training time. Lesson: before deciding "the AI found that X is bad", check whether it ever really **tried** X.
+
+**In the code:** `python -m ai.cp4_report --model ...` (Pounce share by Ghost confidence, and what each kind of turn is worth); `python reports/balance_cp4/traj.py mnemos_cp4_cap mnemos_cp4_nopounce mnemos_cp4_mid` (when each run discovered the Pounce); `--init-from` in `ai/train_boss.py`. Decision A-001 in `design/AUTONOMOUS_DECISIONS.md`.
+
 ---
 
 ## Session log

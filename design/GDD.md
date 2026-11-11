@@ -24,7 +24,7 @@ All names, cards and art are original. Numbers are starting values; the fun-test
 | Consume | after use, gone for the rest of this fight |
 | Ritual | played once per fight; its effect lasts the whole fight |
 | Block | absorbs damage; resets at the start of its owner's next turn |
-| Player HP | **carries over between fights** (heal via Sanctum, Mend, Last Light) |
+| Player HP | **carries over between fights** (heal via the rest after each won fight (§9), Sanctum, Mend, Last Light) |
 | Losing a fight | ends the run |
 
 ### Turn order
@@ -76,7 +76,7 @@ All three classes use the same Mnemos. Each is designed to stress a different pa
 
 ### 3.1 The Bastion — "the wall that remembers every blow"
 
-- **HP:** 76
+- **HP:** 90 (CP4, 2026-11-11: was 76. Against the trained wolf the Bastion won 33% of fights against 47% and 52% for the others, because Poison and the Pounce on a defend turn both ignore Block. Decision A-003 in `design/AUTONOMOUS_DECISIONS.md`)
 - **Passive — Bulwark:** keep 25% of your unused Block (rounded down) at the start of your turn.
 - **Starting loadout:** Flicker, Hold Fast, Rampart, Answer in Kind, Shield Bash
 - **Identity:** stable, high block, punishes Mnemos for attacking.
@@ -96,7 +96,7 @@ All three classes use the same Mnemos. Each is designed to stress a different pa
 
 ### 3.3 The Trickster — "be someone else every turn"
 
-- **HP:** 80
+- **HP:** 76 (CP4, 2026-11-11: was 80; decision A-003)
 - **Passive — Unreadable:** when Kairos misses you, Staggered lasts 2 turns instead of 1 and you gain 1 Energy next turn.
 - **Starting loadout:** Flicker, Hold Fast, Quick Cut, Feint, Echoing Blow
 - **Identity:** cheap, flexible cards plus tools that attack Mnemos's model directly.
@@ -207,12 +207,12 @@ The pool is identical for all classes so one network can learn them all and the 
 | 1 | Strike | sword | Attack 7 |
 | 2 | Crush | sword (big) | Attack 11 (never twice in a row) |
 | 3 | Barrage | sword ×3 | Attack 3 ×3 (each hit checks Block; Might applies per hit) |
-| 4 | Ward | shield | Gain 14 Block (protects during your next turn) |
+| 4 | Ward | shield | Gain 14 Block (protects during your next turn). **Halved for each Ward in a row right before it (CP4): 14 → 7 → 3.** The intent shows the reduced number. |
 | 5 | Guarded Strike | sword + shield | Attack 5, gain 7 Block |
 | 6 | Gather | arrow up | Gain 2 Might |
 | 7 | Unravel | skull | Apply Exposed 2 to you |
 | 8 | Drain | skull + sword | Attack 4, apply Sapped 2 to you (counts as an Attack intent) |
-| 9 | Blight | skull (green) | Apply Venom 4 to you |
+| 9 | Blight | skull (green) | Apply Venom 4 to you **Halved for each Blight in a row right before it (CP4): Venom 4 → 2 → 1.** |
 | 10 | **Kairos** | glowing eye "?" | Predict-and-counter (§6.3). Cooldown 3 turns, never on turn 1 |
 | 11 | Recall *(phase 2 only)* | eye + card | Uses your **most-played card this fight** against you: a Strike hits you for its damage, a Block card gives Mnemos its Block, a heal heals Mnemos for half, a status card applies its status to you |
 
@@ -222,10 +222,12 @@ When Mnemos chooses Kairos it secretly commits to a prediction of your turn's **
 
 | Prediction | Counter (if correct) |
 |---|---|
-| attack | **Turnabout:** reflects 50% of the damage you dealt this turn (minimum 6) |
-| defend | **Shatter:** removes all your Block, then deals 8 |
-| heal | **Unmend:** deals 6 + twice the HP you healed this turn |
-| setup | **Unweave:** removes Mnemos's Exposed, Sapped and Staggered, **halves** its Venom, then deals 8 |
+| attack | **Turnabout:** reflects 75% of the damage you dealt this turn (minimum 9) |
+| defend | **Shatter:** removes all your Block, then deals 12 |
+| heal | **Unmend:** deals 9 + twice the HP you healed this turn |
+| setup | **Unweave:** removes Mnemos's Exposed, Sapped and Staggered, **halves** its Venom, then deals 12 |
+
+- **A landed counter is a critical hit (CP4, approved 2026-11-08):** its final damage is **doubled** (`kairos.hit_mult` = 2). Order: the counter's base (× tier damage multiplier, rounded down), + Might, × Sapped/Exposed/Staggered, **then ×2**. The whole counter is doubled, including Turnabout's reflect and minimum and Unmend's per-heal bonus. Block then absorbs the doubled hit (except Shatter, which removes Block first). A miss deals no damage. **A single Pounce deals at most 30** (`kairos.max_damage`, CP4: without it a crit stacked with Might and Exposed reached 100, a one-shot). Reason: measured in CP4, a landed Pounce averaged ~15 damage vs ~23 for Barrage, so the trained network never gambled. The Kairos numbers above were raised in the same review (8→12, 6→9, reflect 50%→75%, minimum 6→9). A first try with them doubled AND the ×2 made Greymaw win 73% of fights and bots 0% of runs, so they were toned back to the middle.
 
 - **The guess is sampled (v1.2):** confidence decides *whether* Mnemos gambles. The predicted category is then drawn from its beliefs: if it thinks "attack 70%, defend 20%, ...", it guesses attack about 70% of the time. A mostly-predictable player can still slip through.
 - **Shown to the player (v1.2):**
@@ -234,7 +236,7 @@ When Mnemos chooses Kairos it secretly commits to a prediction of your turn's **
   - **"Eyes"** now only means the habit eyes Mnemos has opened (§7).
 - **Correct:** counter resolves, "PREDICTED" stamp, The Eye flares.
 - **Wrong:** Kairos misses completely; Mnemos is **Staggered** (takes +50% damage during your next turn).
-- **Confidence:** Mnemos tracks how sure it is. In CP1 (scripted) confidence = how often you played the predicted category in similar situations (§8). It only uses Kairos when confidence ≥ 0.55 **+ 0.10 per Kairos miss this fight** (it grows cautious after being fooled; the CP4 network must learn this on its own). From CP4, the network receives the Ghost's confidence as an input and must **learn** when to gamble.
+- **Confidence:** Mnemos tracks how sure it is. In CP1 (scripted) confidence = how often you played the predicted category in similar situations (§8). It only uses Kairos when confidence ≥ 0.80 (0.55 until CP4: with the stronger CP4 Pounce it made bots win only ~1–3% of runs) **+ 0.10 per Kairos miss this fight** (it grows cautious after being fooled; the CP4 network must learn this on its own). From CP4, the network receives the Ghost's confidence as an input and must **learn** when to gamble.
 
 ### 6.4 Phase change: "The Third Eye Opens" (below 50% HP, once per fight)
 
@@ -250,7 +252,7 @@ From **turn 15** of a fight, Mnemos gains **+2 Might** at the start of each of i
 
 Until the neural network replaces it in CP2, Mnemos picks intents by seeded weighted random with simple rules:
 
-1. If Kairos is ready, it is turn 3+, and confidence ≥ 0.55 → Kairos (predicting the most likely category).
+1. If Kairos is ready, it is turn 3+, and confidence ≥ 0.80 → Kairos (predicting the most likely category).
 2. Otherwise weighted pick: attacks 55%, Ward/Guarded 20%, Gather 8%, debuffs 17% (Recall 15% in phase 2, taken evenly from the others).
 3. Never the same attack intent 3 times in a row; Gather at most once every 3 turns.
 4. **Habit counters:** each unlocked intel line (§7) shifts the weights in a defined way (e.g., "heals below 40%" raises Kairos-heal and Blight when you are low). This makes "It has come prepared" *true* even before the network exists.
@@ -328,6 +330,7 @@ Trigger: Mnemos's prediction accuracy over the last 2 fights drops **≥20 point
 - **Draft:** 3 cards from your class + shared pool, weighted Common 60% / Uncommon 30% / Rare 10%. If you already have 6 cards you must replace one. **Skip** gives +5 max HP and your next draft shows 4 cards. Skipping also keeps your deck familiar to Mnemos, which is the trade-off.
 - **Forge:** upgrade one equipped card to Card+ (each card once).
 - **Sanctum:** heal 30% of max HP.
+- **Catch your breath (CP4, 2026-11-11, decision A-005):** after every **won** fight except the last, before the choice above, you recover a share of your max HP: **50% at tiers 0 and 1, 40% at tier 2, 30% at tier 3** (`tiers.N.rest_heal` in `engine/data/mnemos.json`). Reason: HP carries over, and a fight against the trained wolf costs most of an HP bar, so round 2 was a cliff (bots won 0.2% of runs). The rest changes no fight, only how hurt you are when the next one starts. Measured with it: bots win about 16% of tier-0 runs and about 5% at tier 1.
 4. Before each fight from round 2: **Study** ("Mnemos is studying you...") then **Intel** screen.
 5. Win round 8 → victory. Lose any fight → run over ("Mnemos remembers you.").
 

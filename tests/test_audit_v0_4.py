@@ -18,6 +18,10 @@ from engine.memory import Memory
 from engine.mnemos import FixedPolicy, ScriptedPolicy, habit_counters
 from tests.conftest import make_fight, play
 
+# These audits check the BASE Pounce counter formulas; the CP4 critical-hit x2 is tested in test_kairos.py.
+pytestmark = pytest.mark.usefixtures("no_pounce_crit")
+
+
 ENRAGE = mnemos_cfg()["enrage"]
 FROM = ENRAGE["from_turn"]
 STEP = ENRAGE["might_per_turn"]
@@ -195,12 +199,14 @@ def test_sample_guess_is_on_in_the_shipped_config():
     assert KC["sample_guess"] is True
 
 
+@pytest.mark.usefixtures("old_scripted_threshold")
 def test_sampling_is_deterministic_per_seed():
     a = [kairos_guess(mem_mix(defend=14, attack=6), s)["prediction"] for s in range(60)]
     b = [kairos_guess(mem_mix(defend=14, attack=6), s)["prediction"] for s in range(60)]
     assert a == b and set(a) == {"defend", "attack"}
 
 
+@pytest.mark.usefixtures("old_scripted_threshold")
 def test_sampling_follows_the_belief_distribution():
     guesses = [kairos_guess(mem_mix(defend=14, attack=6), s) for s in range(600)]
     assert all(g["kind"] == "kairos" for g in guesses)
@@ -208,6 +214,7 @@ def test_sampling_follows_the_belief_distribution():
     assert 0.62 < frac < 0.78               # belief is 0.70
 
 
+@pytest.mark.usefixtures("old_scripted_threshold")
 def test_sampling_never_guesses_a_zero_probability_category():
     for s in range(300):
         it = kairos_guess(mem_mix(defend=14, attack=6), s)
@@ -218,6 +225,7 @@ def test_certain_memory_always_guesses_the_one_category():
     assert {kairos_guess(mem_mix(defend=20), s)["prediction"] for s in range(200)} == {"defend"}
 
 
+@pytest.mark.usefixtures("old_scripted_threshold")
 def test_confidence_is_still_the_top_belief_even_when_the_sample_picks_a_minority_guess():
     seen = {}
     for s in range(200):
@@ -227,6 +235,7 @@ def test_confidence_is_still_the_top_belief_even_when_the_sample_picks_a_minorit
     assert seen["defend"] == seen["attack"] and abs(next(iter(seen["attack"])) - 0.7) < 1e-9
 
 
+@pytest.mark.usefixtures("old_scripted_threshold")
 def test_sample_guess_false_always_guesses_the_top_category(monkeypatch):
     monkeypatch.setitem(KC, "sample_guess", False)
     assert {kairos_guess(mem_mix(defend=14, attack=6), s)["prediction"] for s in range(200)} == {"defend"}
@@ -238,6 +247,7 @@ def test_uncertain_memory_does_not_gamble_so_no_sampling_happens():
         assert it["kind"] != "kairos"
 
 
+@pytest.mark.usefixtures("old_scripted_threshold")
 def test_habit_bias_shifts_the_sampling_weights():
     base = [kairos_guess(mem_mix(defend=14, attack=6), s)["prediction"] for s in range(800)]
     hab = [kairos_guess(mem_mix(defend=14, attack=6), s, habits=({"id": "hide_from_kairos"},))["prediction"]

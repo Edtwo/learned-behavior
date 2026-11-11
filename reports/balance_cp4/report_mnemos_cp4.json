@@ -1,0 +1,160 @@
+{
+ "overall": {
+  "fights": 2296,
+  "player_fight_win": 0.5422,
+  "turns": 4.901,
+  "pounce_per_fight": 0.091,
+  "pounce_success": 0.657
+ },
+ "by_class": {
+  "bastion": {
+   "fights": 663,
+   "player_fight_win": 0.4299,
+   "turns": 6.009,
+   "pounce_per_fight": 0.271,
+   "pounce_success": 0.633
+  },
+  "hexweaver": {
+   "fights": 771,
+   "player_fight_win": 0.5383,
+   "turns": 4.436,
+   "pounce_per_fight": 0.0,
+   "pounce_success": null
+  },
+  "trickster": {
+   "fights": 862,
+   "player_fight_win": 0.6323,
+   "turns": 4.465,
+   "pounce_per_fight": 0.035,
+   "pounce_success": 0.8
+  }
+ },
+ "by_bot": {
+  "random": {
+   "fights": 214,
+   "player_fight_win": 0.1729,
+   "turns": 5.794,
+   "pounce_per_fight": 0.14,
+   "pounce_success": 0.3
+  },
+  "greedy": {
+   "fights": 356,
+   "player_fight_win": 0.5843,
+   "turns": 4.331,
+   "pounce_per_fight": 0.0,
+   "pounce_success": null
+  },
+  "turtle": {
+   "fights": 286,
+   "player_fight_win": 0.4441,
+   "turns": 5.836,
+   "pounce_per_fight": 0.392,
+   "pounce_success": 0.786
+  },
+  "healer": {
+   "fights": 381,
+   "player_fight_win": 0.6509,
+   "turns": 4.656,
+   "pounce_per_fight": 0.005,
+   "pounce_success": 0.5
+  },
+  "combo": {
+   "fights": 417,
+   "player_fight_win": 0.7122,
+   "turns": 4.281,
+   "pounce_per_fight": 0.007,
+   "pounce_success": 0.333
+  },
+  "adaptive": {
+   "fights": 325,
+   "player_fight_win": 0.5262,
+   "turns": 5.132,
+   "pounce_per_fight": 0.185,
+   "pounce_success": 0.65
+  },
+  "noisy": {
+   "fights": 317,
+   "player_fight_win": 0.4953,
+   "turns": 4.968,
+   "pounce_per_fight": 0.009,
+   "pounce_success": 0.0
+  }
+ },
+ "class_gap_points": 20.2,
+ "pounce_share_by_confidence": {
+  "0.00-0.60": {
+   "allowed_turns": 481,
+   "pounce_share": 0.04
+  },
+  "0.60-0.80": {
+   "allowed_turns": 1169,
+   "pounce_share": 0.034
+  },
+  "0.80-0.95": {
+   "allowed_turns": 1440,
+   "pounce_share": 0.043
+  },
+  "0.95-1.00": {
+   "allowed_turns": 3248,
+   "pounce_share": 0.027
+  }
+ },
+ "turn_worth_when_confident": {
+  "barrage": {
+   "n": 3066,
+   "red_hp_lost": 13.272,
+   "wolf_hp_lost_next_turn": 11.741,
+   "landed": null
+  },
+  "crush": {
+   "n": 733,
+   "red_hp_lost": 12.509,
+   "wolf_hp_lost_next_turn": 12.036,
+   "landed": null
+  },
+  "gather": {
+   "n": 359,
+   "red_hp_lost": -0.081,
+   "wolf_hp_lost_next_turn": 10.621,
+   "landed": null
+  },
+  "ward": {
+   "n": 223,
+   "red_hp_lost": 3.655,
+   "wolf_hp_lost_next_turn": 3.244,
+   "landed": null
+  },
+  "kairos": {
+   "n": 151,
+   "red_hp_lost": 19.861,
+   "wolf_hp_lost_next_turn": 4.874,
+   "landed": 0.781
+  },
+  "blight": {
+   "n": 144,
+   "red_hp_lost": 6.854,
+   "wolf_hp_lost_next_turn": 13.775,
+   "landed": null
+  },
+  "unravel": {
+   "n": 12,
+   "red_hp_lost": -0.167,
+   "wolf_hp_lost_next_turn": 12.25,
+   "landed": null
+  }
+ },
+ "config": {
+  "model": "models/mnemos_cp4.zip",
+  "episodes_per_cell": 30,
+  "tiers": [
+   0,
+   1
+  ],
+  "seed": 500000,
+  "force_conf": null,
+  "force_once": false,
+  "overrides": {},
+  "synthetic": true,
+  "seconds": 6.3
+ }
+}

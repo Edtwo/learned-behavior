@@ -1,0 +1,158 @@
+{
+  "_comment": "Friendly folk Red meets in the Clearing (design/NPCS.md). All names and lines are original. Rules live in engine/npcs.py; the UI only shows this text. Ladder for every helper: rapport 1 = perk, rapport 2 = signature help once per RUN, rapport 3 = once per FIGHT.",
+  "max_rapport": 3,
+  "clearing_size": 2,
+  "clearing_name": "A Clearing",
+  "clearing_text": "A break in the trees. Someone is here.",
+  "notice_min_fights": 2,
+  "category_words": {
+    "attack": "strike",
+    "defend": "hide",
+    "heal": "mend",
+    "setup": "prepare"
+  },
+  "npcs": [
+    {
+      "id": "lamplighter",
+      "name": "the Lamplighter",
+      "title": "keeper of the waystone lanterns",
+      "appears": {},
+      "gift": {
+        "op": "hp",
+        "amount": 8,
+        "ask": "\"The oil is heavy and the hill is long. Carry it with me?\"",
+        "text": "Carry the lamp oil up the hill: lose 8 HP.",
+        "thanks": "\"Lit before dark. I will not forget it.\""
+      },
+      "perk": {
+        "op": "tell_predictability",
+        "name": "How Bright You Burn",
+        "text": "Before each fight he tells you how often the Wolf read you right last fight, and what it expects of you."
+      },
+      "help": {
+        "op": "lantern",
+        "name": "Lantern Flash",
+        "factor": 0.5,
+        "text": "The Wolf is dazzled: next turn it is too unsure of you to Pounce.",
+        "line": "The lantern flares. The Wolf turns its eyes away."
+      },
+      "notice": "It has learned to look away from lantern light.",
+      "lines": {
+        "meet": "\"A red hood, this deep in? Stand in the light where I can see you.\"",
+        "rapport": [
+          "\"The Wolf watches from the dark. I watch from the light. Now you have both.\"",
+          "\"Take my small lantern. One flash, when its stare grows too sure.\"",
+          "\"Every waystone from here to the cottage will burn for you.\""
+        ],
+        "tell": "\"Last fight it guessed you right {pct}% of the time. Mostly it expects you to {category}.\"",
+        "tell_none": "\"It has not watched you long enough to know you. Keep it that way.\""
+      }
+    },
+    {
+      "id": "beekeeper",
+      "name": "the Beekeeper",
+      "title": "who trades honey for stories",
+      "appears": {},
+      "visit_heal": 6,
+      "gift": {
+        "op": "next_draft",
+        "amount": -1,
+        "ask": "\"Sit. Tell me a story, a long one. The road will keep.\"",
+        "text": "Tell her a story until dusk: your next Draft shows 1 fewer card.",
+        "thanks": "\"That one I will keep with the good honey.\""
+      },
+      "perk": {
+        "op": "sanctum_bonus",
+        "name": "A Jar for the Road",
+        "amount": 8,
+        "text": "Every Sanctum heals 8 more HP."
+      },
+      "help": {
+        "op": "salve",
+        "name": "Honey Salve",
+        "text": "Remove all your Poison.",
+        "line": "Honey on the bite. The burning stops."
+      },
+      "notice": "The Wolf has smelled honey on your cloak.",
+      "lines": {
+        "meet": "\"Mind the hives, child. They sting anything that smells of wolf.\"",
+        "rapport": [
+          "\"Eat. You cannot outrun teeth on an empty stomach.\"",
+          "\"A pot of salve. For the bite that festers.\"",
+          "\"My bees know your hood now. So do I.\""
+        ]
+      }
+    },
+    {
+      "id": "crow",
+      "name": "the Crow Who Counts",
+      "title": "it tallies everything it sees",
+      "appears": {},
+      "gift": {
+        "op": "max_hp",
+        "amount": 4,
+        "ask": "\"Shiny. The button. Give. One button, one secret.\"",
+        "text": "A button from your cloak: lose 4 max HP.",
+        "thanks": "\"Mine now. Counted. Kept.\""
+      },
+      "perk": {
+        "op": "tell_next_habit",
+        "name": "I Counted",
+        "text": "Before each fight it shows the habit the Wolf is closest to learning, with the real numbers."
+      },
+      "help": {
+        "op": "caw",
+        "name": "The Caw",
+        "text": "While the Wolf is crouched to Pounce, reveal which move it predicted.",
+        "line": "The crow shrieks. You see where the Wolf is looking."
+      },
+      "notice": "It has heard the crow that warns you.",
+      "lines": {
+        "meet": "\"One girl. One hood. One wolf behind her. I counted.\"",
+        "rapport": [
+          "\"I count what the Wolf counts. Ask me what it nearly knows.\"",
+          "\"When it crouches, I will call. Once.\"",
+          "\"Every crouch, every time. I am never wrong about a number.\""
+        ],
+        "tell": "\"{done} times out of {n}. I counted. It is close to knowing: {habit}\"",
+        "tell_none": "\"Nothing counted yet. It is still guessing.\""
+      }
+    },
+    {
+      "id": "apprentice",
+      "name": "the Woodcutter's Apprentice",
+      "title": "young, eager, carries a hand-axe",
+      "appears": {
+        "forge_visits": 1
+      },
+      "gift": {
+        "op": "hp",
+        "amount": 10,
+        "ask": "\"Spar with me? Proper, no holding back. I need to be ready.\"",
+        "text": "Spar with him: lose 10 HP.",
+        "thanks": "\"Ow. Again tomorrow. I am getting faster.\""
+      },
+      "perk": {
+        "op": "sharpen",
+        "name": "A Keen Edge",
+        "text": "He sharpens one of your cards (upgrades one card that is not yet upgraded)."
+      },
+      "help": {
+        "op": "ally_strike",
+        "name": "Timber!",
+        "amount": 10,
+        "text": "The apprentice strikes the Wolf for 10 damage.",
+        "line": "\"Timber!\" The hand-axe bites grey fur."
+      },
+      "notice": "It has marked the boy with the hand-axe.",
+      "lines": {
+        "meet": "\"You are the one from the forge! The smith said you would come this way.\"",
+        "rapport": [
+          "\"Give me that. A dull edge is an insult.\"",
+          "\"If it comes for you, shout. I will be one swing away.\"",
+          "\"I go where you go. The master can dock my pay.\""
+        ]
+      }
+    }
+  ]
+}

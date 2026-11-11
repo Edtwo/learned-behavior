@@ -45,8 +45,9 @@ class EvalLogger(BaseCallback):
     """Every `eval_freq` timesteps: evaluate vs each bot, append CSV rows, save a checkpoint model."""
 
     def __init__(self, name: str, eval_freq: int, eval_episodes: int, eval_seed: int,
-                 bots, csv_dir: Path, model_dir: Path):
+                 bots, csv_dir: Path, model_dir: Path, env_kwargs: dict | None = None):
         super().__init__()
+        self.env_kwargs = dict(env_kwargs or {})
         self.name, self.eval_freq, self.eval_episodes, self.eval_seed = name, eval_freq, eval_episodes, eval_seed
         self.bots = list(bots)
         self.eval_csv = csv_dir / f"{name}_eval.csv"
@@ -91,7 +92,7 @@ class EvalLogger(BaseCallback):
     def _evaluate(self) -> None:
         rows = []
         for b in self.bots:
-            m = evaluate_bot(self.model, b, self.eval_episodes, self.eval_seed)
+            m = evaluate_bot(self.model, b, self.eval_episodes, self.eval_seed, **self.env_kwargs)
             rows.append({"timesteps": self.num_timesteps, "bot": b, **{k: m[k] for k in EVAL_FIELDS[2:-1]},
                          "seconds": round(time.time() - self.t0, 1)})
         with open(self.eval_csv, "a", newline="", encoding="utf-8") as fh:
@@ -104,9 +105,9 @@ class EvalLogger(BaseCallback):
         self.next_eval = self.num_timesteps + self.eval_freq
 
 
-def make_env(opponents, reward_shaping: float):
+def make_env(opponents, reward_shaping: float, env_kwargs: dict | None = None):
     def _f():
-        return MnemosEnv(tier=None, opponents=opponents, reward_shaping=reward_shaping)
+        return MnemosEnv(tier=None, opponents=opponents, reward_shaping=reward_shaping, **(env_kwargs or {}))
     return _f
 
 
@@ -114,8 +115,12 @@ def train(timesteps: int, seed: int = 0, name: str = "mnemos", n_envs: int = 4, 
           eval_episodes: int = 200, eval_seed: int = 1_000_000, opponents=None, subproc: bool = True,
           out_csv: str = "reports/training", out_models: str = "models", n_steps: int = 512,
           batch_size: int = 256, learning_rate: float = 3e-4, ent_coef: float = 0.01,
-          n_epochs: int = 10, verbose: int = 0):
-    """Train and return (model, callback). Everything is seeded so the same command gives the same model."""
+          n_epochs: int = 10, verbose: int = 0, env_kwargs: dict | None = None, init_from: str | None = None):
+    """Train and return (model, callback). Everything is seeded so the same command gives the same model.
+
+    env_kwargs: MnemosEnv options, e.g. CP4's {"fights_per_episode": 3, "player_model": "ghost", "study": True}.
+    init_from: start from an already-trained model's weights (TRANSFER LEARNING / warm start) instead of
+    random weights, e.g. CP4 continues from models/mnemos_cp2.zip."""
     torch.set_num_threads(1)                     # small net: 1 thread is fastest and keeps runs reproducible
     opponents = list(opponents or BOTS)
     csv_dir, model_dir = Path(out_csv), Path(out_models)
@@ -123,16 +128,21 @@ def train(timesteps: int, seed: int = 0, name: str = "mnemos", n_envs: int = 4, 
     model_dir.mkdir(parents=True, exist_ok=True)
 
     vec_cls = SubprocVecEnv if (subproc and n_envs > 1) else DummyVecEnv
-    venv = make_vec_env(make_env(opponents, 0.0), n_envs=n_envs, seed=seed, vec_env_cls=vec_cls)
-    model = MaskablePPO("MlpPolicy", venv, seed=seed, device="cpu", verbose=verbose,
-                        n_steps=n_steps, batch_size=batch_size, learning_rate=learning_rate,
-                        ent_coef=ent_coef, n_epochs=n_epochs)
-    cb = EvalLogger(name, eval_freq, eval_episodes, eval_seed, opponents, csv_dir, model_dir)
+    venv = make_vec_env(make_env(opponents, 0.0, env_kwargs), n_envs=n_envs, seed=seed, vec_env_cls=vec_cls)
+    hp = dict(n_steps=n_steps, batch_size=batch_size, learning_rate=learning_rate, ent_coef=ent_coef,
+              n_epochs=n_epochs)
+    if init_from:
+        # Same network shape (the observation is still 223 numbers), so the old weights load directly.
+        model = MaskablePPO.load(init_from, env=venv, device="cpu", seed=seed, verbose=verbose, **hp)
+    else:
+        model = MaskablePPO("MlpPolicy", venv, seed=seed, device="cpu", verbose=verbose, **hp)
+    cb = EvalLogger(name, eval_freq, eval_episodes, eval_seed, opponents, csv_dir, model_dir, env_kwargs)
     model.learn(total_timesteps=timesteps, callback=cb)
     model.save(model_dir / f"{name}.zip")
     venv.close()
     meta = {"name": name, "timesteps": int(model.num_timesteps), "seed": seed, "n_envs": n_envs,
-            "opponents": opponents, "reward_shaping": 0.0, "hyperparameters": {
+            "opponents": opponents, "reward_shaping": 0.0, "env_kwargs": env_kwargs or {},
+            "init_from": init_from, "hyperparameters": {
                 "n_steps": n_steps, "batch_size": batch_size, "learning_rate": learning_rate,
                 "ent_coef": ent_coef, "n_epochs": n_epochs, "net_arch": "sb3 default MLP (64, 64)"},
             "eval": {"episodes_per_bot": eval_episodes, "seed": eval_seed, "deterministic": True},
@@ -153,10 +163,18 @@ def main(argv=None):
     ap.add_argument("--opponent", default="all", help="bot names to train against (comma list or 'all')")
     ap.add_argument("--no-subproc", action="store_true", help="run envs in one process (slower, simpler)")
     ap.add_argument("--no-plots", action="store_true")
+    ap.add_argument("--fights-per-episode", type=int, default=1, help="CP4: consecutive fights with shared memory")
+    ap.add_argument("--player-model", choices=("counter", "ghost"), default="counter")
+    ap.add_argument("--no-study", action="store_true", help="Ghost never studies between fights (frozen)")
+    ap.add_argument("--init-from", default=None, help="start from this model's weights, e.g. models/mnemos_cp2.zip")
     args = ap.parse_args(argv)
     opps = list(BOTS) if args.opponent == "all" else args.opponent.split(",")
+    env_kwargs = {}
+    if args.fights_per_episode > 1 or args.player_model != "counter" or args.no_study:
+        env_kwargs = {"fights_per_episode": args.fights_per_episode, "player_model": args.player_model,
+                      "study": not args.no_study}
     _, cb = train(args.timesteps, args.seed, args.name, args.n_envs, args.eval_freq, args.eval_episodes,
-                  opponents=opps, subproc=not args.no_subproc)
+                  opponents=opps, subproc=not args.no_subproc, env_kwargs=env_kwargs, init_from=args.init_from)
     if not args.no_plots:
         from ai.plot_training import plot_all
         for p in plot_all(args.name):

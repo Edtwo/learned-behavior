@@ -1,0 +1,230 @@
+# Autonomous decisions log
+
+Every design, balance, reward or process decision made during the autonomous run. Newest at the bottom. Each entry says how to undo it.
+
+**How to read an entry:** the question, the options, the choice, why, the evidence (numbers and files), and the undo.
+
+---
+
+## A-001 (2026-11-11) Why did the Pounce stop paying, and what is the smallest fix?
+
+**Question.** The final cycle-3 retrain (`models/mnemos_cp4.zip`) Pounces 0.09 times per fight. The hand-off
+hypothesis was "Foul Bite spam used to wear players down so a capped Pounce could finish them; without the spam
+the Pounce does not pay".
+
+**What I measured first (no retrain, about 15 seconds of simulation).** New tool: `python -m ai.cp4_report`.
+
+| | `mnemos_cp4` (does not Pounce) | `mnemos_cp4_cap` (the cycle-2 network, trained BEFORE the Foul Bite rule) |
+|---|---|---|
+| Greymaw fight wins, **today's rules** | 45.8% | **48.7%** |
+| Pounces per fight | 0.09 | 1.00 |
+| Pounce share of allowed turns at Ghost confidence <60 / 60-80 / 80-95 / 95+ | 4 / 3 / 4 / 3% | 16 / 28 / 38 / 42% |
+| Red's HP lost on a confident Pounce turn | 19.9 (n=151) | 15.8 (n=1,937) |
+| Red's HP lost on a confident Snapping Frenzy turn | 13.3 | 14.5 |
+| Red's HP lost on a confident Maul turn | 12.5 | 9.4 |
+
+Files: `reports/balance_cp4/report_mnemos_cp4.json`, `reports/balance_cp4/report_mnemos_cp4_cap.json`.
+
+And the training histories (`python reports/balance_cp4/traj.py ...`): in BOTH earlier runs that learned to Pounce,
+Pounce use sat near 0 for the first 600,000 to 900,000 steps and then jumped (and the win rate jumped with it,
++7 to +12 points). In the final run it simply never jumped within 1.5M steps.
+
+**Conclusion.** The hypothesis is **not supported**. With the Foul Bite rule in place the old Pouncing network
+still Pounces once per fight, still gambles more when the Ghost is surer, and wins MORE fights than the network
+that never Pounces. A confident Pounce turn is worth more than any other single turn. The final retrain did not
+"discover that the Pounce is bad". It **never discovered the Pounce at all**: an *exploration* failure. It starts
+from CP2 weights, where the Pounce score is very low, so it almost never tries one, so it never learns they pay.
+The earlier "forced Pounces lower the win rate" probe was misleading for the same reason: a network that has
+never Pounced has no idea how to play the turns *after* a Pounce (those situations are outside what it trained on).
+
+**Options.**
+1. Warm-start the retrain from `mnemos_cp4_cap.zip` (a network that already knows how to Pounce) under today's
+   rules. No rule or reward change.
+2. Raise the entropy bonus (`ent_coef`) so the network explores more. Changes training for every intent.
+3. Buff the Pounce again. A rule change, and round 3 of that already overshot once.
+4. Add a reward bonus for Pouncing. Rejected: reward hacking risk (AI_DECISIONS P1).
+
+**Choice: option 1.** It is the smallest change, changes no game rule and no reward, and it tests the conclusion
+directly: if the Pounce really were a bad bet under today's rules, 1.5M more steps of training would unlearn it.
+
+**Undo.** Nothing in the game changed. Delete `models/mnemos_cp4_r2*.zip` and `reports/training/mnemos_cp4_r2_*`.
+The previous network is kept as `models/mnemos_cp4_nopounce.zip`.
+
+---
+
+## A-002 (2026-11-11) Fog in the Hollow (Obscure) did nothing against the neural wolf
+
+**Question.** The card says "Next turn, the Wolf is too unsure of you to Pounce (its confidence is halved)".
+Reading `ai/gym_env.py` showed that for the network the halving only changed the *label* stored on the Pounce
+intent. The network read the un-halved confidence and could Pounce anyway. The scripted wolf was fine (halved
+confidence falls under its 0.80 bar). So the card's text was false against the wolf people will actually play,
+which breaks pillar 3 ("everything it knows, it shows") and the rule that Trickster hooks are real, defined hooks.
+
+**Options.** (1) Mask the Pounce while a confidence scale is pending, and show the network the dimmed
+confidence. (2) Only show the dimmed confidence and hope the network learns not to Pounce (needs Obscure-heavy
+training data; the text could still be false). (3) Reword the card.
+
+**Choice: option 1.** A mask is a *rule*, so it is true from the first game and needs no retraining. The
+observation still has 223 numbers; only the confidence value is multiplied by the pending scale.
+
+**Evidence.** `tests/test_obscure_neural.py` (4 new tests). One independent audit test pinned the old behaviour
+and was rewritten with a note (`tests/test_audit_cp2.py::test_obscure_blocks_the_neural_kairos_once_then_resets`).
+
+**Undo.** Revert the two edits in `ai/gym_env.py` (`action_masks`, `_obs`) and `Memory.peek_scale` in
+`engine/memory.py`, and restore the old audit test from git.
+
+---
+
+## A-003 (2026-11-11) The retrain worked; class balance: Axe HP 76 -> 90, Stray HP 80 -> 76
+
+**Result of A-001.** `models/mnemos_cp4_r2.zip` (1.5M steps from the Pouncing network, today's rules):
+
+| Measure (tiers 0-1, 1,260 three-fight episodes, `reports/balance_cp4/report_mnemos_cp4_r2.json`) | Value |
+|---|---|
+| Pounce share of allowed turns at Ghost confidence <60 / 60-80 / 80-95 / 95+ | **3% / 10% / 31% / 43%** |
+| Pounces per fight, share that land | 0.75, 87% |
+| Greymaw fight wins | 55.2% (the network that never Pounced: 45.8%) |
+| Player fight wins: Axe / Basket / Stray | **32.7% / 47.3% / 52.2% (gap 19.5)** |
+
+So the Wolf now gambles more the surer the Ghost is, which was the point of CP4. But the stronger Wolf makes the
+class gap worse, and the Axe is the victim.
+
+**Why the Axe is weak (measured, per bot).** Axe player fight wins by bot: random 10%, greedy 45%, turtle **0%**,
+healer 42%, combo 42%, adaptive 34%, noisy 37%. Two things are going on:
+1. The Turtle bot playing the Axe spends all 3 energy on Block every turn and deals **zero damage**, so it can
+   never win (0 of 180 fights). That is the game working as designed (stalling never wins), but it drags the
+   Axe's average down by about 7 points.
+2. Even without that cell the Axe is behind. Its whole plan is Block, and the Wolf has two tools that ignore
+   Block: Poison (Foul Bite) and the Pounce on a defend turn (Tear the Cloak strips all Block, then hits for 24).
+   Its fights are also the longest (7 turns against 5), so it faces more Pounces.
+
+**Options (all tested as in-memory "what ifs" on the r2 network, about 7 seconds each).**
+
+| What if | Axe / Basket / Stray player fight wins | Gap |
+|---|---|---|
+| today's numbers | 32.7 / 47.3 / 52.2 | 19.5 |
+| Axe HP 84 | 38.6 / 47.3 / 52.2 | 13.6 |
+| Axe HP 90 | 42.8 / 47.3 / 52.2 | 9.4 |
+| Axe HP 96 | 46.1 / 47.3 / 52.2 | 6.1 |
+| **Axe HP 90, Stray HP 76** | **42.8 / 47.3 / 48.1** | **5.3** |
+
+Other options considered and not taken: Steady Hands keeps 50% of Block instead of 25% (changes a passive and a
+rule the invariant checker pins); Tear the Cloak strips only half the Block (weakens the Wolf's signature
+answer to predictable blockers, which is the lesson the Axe exists to teach); changing the Turtle bot (changes
+the opponents the network trains against).
+
+**Choice: Axe HP 90, Stray HP 76** (`engine/data/classes.json`). HP was already the knob used for class balance
+(fun round 3 set 76 / 80 / 80 against the *scripted* wolf, when the Axe was the strongest class). It is one number
+per class, it changes no rule, and it fits the fiction: the Woodcutter's daughter is the sturdy one.
+
+**Honest caveat.** These numbers were measured on a network trained with the old HP. The final retrain
+(`mnemos_cp4_r3`) sees the new HP and may shift them. The gap is re-measured on r3 before v0.2.
+
+**Undo.** Set `"hp"` back to 76 (bastion) and 80 (trickster) in `engine/data/classes.json`, revert the tests
+listed in the TEST_LOG entry, and retrain.
+
+---
+
+## A-005 (2026-11-11) Difficulty (open question Q3): "catch your breath", a rest after every won fight
+
+**Question.** AI_DECISIONS Q3 was left open: against the CP4 wolf bots clear under one round of an 8-round run.
+Measured again on r2 at tier 0, 630 full runs: bots win **0.2% of runs**; they win round 1 in 86% of runs and
+round 2 in **14%**. The v0.1 baseline, the last difficulty the student approved, was 19.3% run wins. A game
+nobody can finish cannot show the Wolf learning over a run, and "a win ending" is part of the definition of done.
+
+**Why round 2 is a cliff.** HP carries over between fights. A fight against this Wolf costs most of Red's HP bar
+(over a third of fights end with the winner under 25% HP), and one path choice heals at most 30%. So Red starts
+round 2 half dead against a Wolf that now also knows her.
+
+**Options (full-run "what ifs", `python reports/balance_cp4/difficulty_sweep.py`, 630 runs each, tier 0).**
+
+| What if (with the A-003 class HP) | Run wins | Close games (target 30-35%) | Comebacks (>= 35%) | Turns (5-10) | Player fight wins by class |
+|---|---|---|---|---|---|
+| today's rules | 0.2% | 36% | 61% | 6.1 | 43 / 58 / 50 |
+| rest 40% | 11.7% | 41% | 56% | 6.3 | 71 / 75 / 77 |
+| **rest 50%** | **22.9%** | **33%** | **45%** | **6.3** | **77 / 78 / 86** |
+| (older network) Wolf HP x0.9, damage x0.75, rest 25% | 18.1% | 36% | 46% | 6.1 | 80 / 81 / 83 |
+
+Weakening the Wolf's HP and damage at tier 0 also works, but it changes every fight number at tier 0: the
+network's training fights, the "90% against Random" yardstick, and several hundred tests that assume tier 0 is
+"times 1.0". The rest changes **no fight at all**. Only how hurt Red is when the next one starts.
+
+**Choice.** New rule, in data: `tiers.N.rest_heal` in `engine/data/mnemos.json`. After every WON fight (not the
+last) Red heals that share of her max HP before the path choice. Tier 0: 50%, tier 1: 50%, tier 2: 40%,
+tier 3: 30%. Measured at tier 1 with rest 50%: 4.6% run wins, so tier 1 is properly hard, and tiers 2-3 are for
+people who want to suffer.
+The training environment's between-fight heal now follows the same number
+(`max(30%, rest + 10%)` in `ai/gym_env.py`) so the HP the network sees in fights 2 and 3 matches the real game.
+
+**Side effects to watch.** The Sanctum (+30%) matters less when you already rest, so bots should pick Draft and
+Forge more. That is good for build variety but the path shares are re-checked in the v0.2 baseline. The Stray
+wins more runs than the others in this probe (33% against 17-18%), although fight win rates are within 10
+points. Logged as an open item for the balance-analyst.
+
+**Undo.** Delete the four `"rest_heal"` lines in `engine/data/mnemos.json` (missing = no rest; the code path
+does nothing) and revert the two lines in `MnemosEnv._next_fight`.
+
+---
+
+## A-004 (2026-11-11) Friendly folk: the design in `design/NPCS.md`
+
+**Question.** The brief asks for friendly NPCs with rapport and gives a starting proposal. Several details were
+left open.
+
+**Choices (each is small and lives in `engine/data/npcs.json` or one function).**
+
+| Open point | Options | Choice | Why |
+|---|---|---|---|
+| Where the Clearing appears | every few rounds / at every path choice when someone can appear | **Every path choice** (after rounds 1, 2, 4, 5, 7) | There are only 5 path choices in a run. With fewer Clearings, rapport 3 could never be reached, and the cost of a visit (giving up Draft, Forge or Sanctum) already limits it |
+| How rapport rises | dialogue choices / paying costs | **Visit = +1 (costs the path choice); optional gift = +1 more (costs HP, max HP or a smaller next Draft)** | "Costs something real", cannot be ground out, and needs no dialogue-tree code |
+| What each level gives | free-form per NPC / one ladder | **One ladder for everyone:** rapport 1 = perk, 2 = signature help once per run, 3 = once per fight | One rule to learn, one rule to test, easy to tune |
+| The Apprentice's condition | Forge twice (the brief's example) / Forge once | **Forge once** | With 5 path choices, "twice" left too few choices to ever build rapport with him |
+| The Apprentice's free upgrade | player picks the card / seeded pick | **Seeded pick** | If the player picked, visiting him would be a Forge plus rapport, strictly better than the Forge |
+| Does the Wolf's network see which helps you hold? | add observation numbers and retrain / no new numbers | **No new numbers.** Every help acts through things the network already sees (dimmed confidence and a masked Pounce, Poison removed, its own HP) | Keeps the 223-number observation and the trained model valid. The brief's rule is "it appears in the boss observation if it changes the fight": the *effects* do. Holding a help is hidden the same way your next card is hidden |
+| Experiment mode | identical in both conditions / randomized | **Identical** (seeded from the run seed, own random stream) and logged as a variable | The brief's default |
+| On by default? | yes / no | **Off by default in the engine** (`Run(npcs=True)`, `--npcs`) until the balance check passes; the web build will switch it on | Every older seed, test and the v0.2 baseline stay exactly reproducible |
+| Do bots dodge a Pounce the crow reveals? | no / yes | **Yes, but only for the crow** (bots still ignore the same reveal from Read the Tracks, as before) | Otherwise the crow's help would be worth nothing in simulations. Changing how bots use Read the Tracks would change the trained network's opponents, which is a separate decision |
+
+**Evidence.** `tests/test_npcs.py` (27 tests), `tests/test_npcs_cli.py` (2). A first smoke run of 1,260 runs with
+the folk on: 0 crashes, 0 invariant failures. The balance check against the CP4 network comes after v0.2.
+
+**Undo.** Delete `engine/npcs.py`, `engine/data/npcs.json`, the two test files, and revert the `npcs`/`helps`
+additions in `engine/run.py`, `engine/combat.py`, `sim/` (they are all behind `npcs=False`).
+
+---
+
+## A-006 (2026-11-11) Promote the final CP4 wolf, new baseline, v0.2. One criterion is missed.
+
+**The final network** is `models/mnemos_cp4.zip` (= `mnemos_cp4_r3`: 1.5M more steps from r2, trained with the
+A-003 class HP and the A-005 rest). The earlier networks are kept locally (not in git): `mnemos_cp4_nopounce`,
+`mnemos_cp4_r2`, `mnemos_cp4_cap`, `mnemos_cp4_mid`, `mnemos_cp4_x4`, `mnemos_cp4_buff1`, `mnemos_cp4_nobuff`.
+
+| CP4 criterion | Measured on the final network | Met? |
+|---|---|---|
+| Learns when to gamble on the Pounce | Pounce on 7% / 14% / 36% / 46% of allowed turns at Ghost confidence <60 / 60-80 / 80-95 / 95+; 1.05 per fight; 88% land | **yes** |
+| Upbringings within 10 points (player fight wins, tiers 0-1) | Axe 56.4%, Basket 60.8%, Stray 62.5%: gap 6.2. In full tier-0 runs: 75.5 / 77.1 / 79.0, and run wins 16.1 / 14.6 / 17.1% | **yes** |
+| Fights last 5-10 turns | 6.4 in training-style fights, 7.2 in full runs | **yes** |
+| Beats Random 90%+ (single fights, all tiers, the CP2 yardstick) | **86.0%**. Axe 88-97% and Stray 84-98% by tier, but a randomly played Basket deck wins 43% at tier 0 and 34% at tier 1 | **no** |
+| Fun metrics near target (full tier-0 runs) | run wins 16% (v0.1: 19.3%), close games 40% (target 30-35), comebacks 52% (>= 35), no timeouts | close |
+
+**The missed criterion (open item O-1).** For scale: the CP2 network scores 58% on the same test under today's
+rules (the anti-stall rules for Bristle and Foul Bite cost it its favourite moves), so 86% is a large step up,
+but it is not 90%. The gap is one cell: a *random* Basket player. One cheap probe (Nightshade Drops usable every
+other turn instead of every turn) moved it only from 86.0% to 87.3% and I did not apply it. This is the same
+weak spot noted at CP2 (AI_DECISIONS P3). I chose to stop here rather than start a third balance cycle on the
+Basket: the Basket is the *middle* class in every other measurement, so nerfing it to beat a random player would
+reopen the class gap that was just closed. To revisit before the final report.
+
+**Open item O-2.** Close games are at 40%, above the 30-35% band (the band was 40%+ until fun round 2).
+**Open item O-3.** The Turtle bot playing the Axe never attacks and wins 0% of fights. Bot issue, not a rule issue.
+
+**Choices.**
+- `DEFAULT_MODEL` is now `models/mnemos_cp4.zip`, and `--boss neural` defaults to `--player-model ghost` in
+  `sim.run` and `sim.play_cli` (the network was trained reading the Ghost; with the frequency counter it sees
+  inputs it never trained on). The scripted wolf still defaults to the counter.
+- `reports/baseline.json` is replaced by a run on the CP4 network (`reports/sim_v0.2_full.json`, 25,200 runs).
+  The v0.1 baseline is kept as `reports/baseline_v0.1.json`.
+- Tag **v0.2** after the testers report and the PR is merged.
+
+**Undo.** `git checkout v0.1 -- reports/baseline.json`, set `DEFAULT_MODEL` back in `ai/mnemos_policy.py`,
+delete the tag with `git tag -d v0.2`.

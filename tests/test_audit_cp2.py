@@ -109,6 +109,7 @@ def test_non_kairos_intent_numbers_match_make_intent(tier, round_no):
         f = Fight.quick("bastion", policy=NeuralPolicy(random.Random(0), model=Prefer(ACTIONS.index(kind))),
                         tier=tier, round_no=round_no)
         f.start()
+        f.mnemos.intent_history.pop()     # as it was when the intent was chosen (Ward's repeat penalty reads it)
         assert f.mnemos.intent == make_intent(kind, f), (kind, tier, round_no)
 
 
@@ -195,6 +196,8 @@ def test_kairos_never_a_zero_probability_prediction():
         f = Fight.quick("bastion", policy=spy, memory=seeded_memory(10, cat="attack"), mnemos_hp=10_000)
         f.start()
         for _ in range(8):
+            if f.over:              # CP4: a landed Pounce is a critical hit, fights can end sooner
+                break
             e = spy.log[-1]
             if e["kind"] == "kairos":
                 hits += 1
@@ -224,19 +227,23 @@ def test_obscure_scale_consumed_exactly_once_per_decision():
 
 
 @pytest.mark.parametrize("scales", [(0.5,), (0.5, 0.5)])
-def test_obscure_scales_kairos_confidence_once_then_resets(scales):
+def test_obscure_blocks_the_neural_kairos_once_then_resets(scales):
+    """Updated 2026-11-11 (design/AUTONOMOUS_DECISIONS.md A-002). This test used to pin that a network which
+    prefers Kairos still Pounced through Obscure with a relabelled confidence. That made the card's text
+    ("too unsure of you to Pounce") false against the neural wolf, so the Pounce is now MASKED while a
+    confidence scale is pending. The scale is still consumed exactly once."""
     spy = Spy(NeuralPolicy(random.Random(0), model=Prefer(A_KAIROS)))
     f = Fight.quick("bastion", policy=spy, memory=seeded_memory(10), mnemos_hp=10_000)
     f.start()
     f.step({"type": "end_turn"})           # now turn 2, next decision is turn 3 (first Kairos-legal)
     for sc in scales:
         f.memory.scale_next(sc)
-    total = float(np.prod(scales))
     f.step({"type": "end_turn"})
     e = spy.log[-1]
-    assert e["turn"] == 3 and e["kind"] == "kairos"
-    assert e["it"]["confidence"] == pytest.approx(round(spy.pred.confidence * total, 4))
+    assert e["turn"] == 3 and e["kind"] != "kairos"          # fogged: no Pounce this turn
     assert f.memory._scale_next == 1.0
+    f.step({"type": "end_turn"})
+    assert spy.log[-1]["turn"] == 4 and spy.log[-1]["kind"] == "kairos"   # the fog lasted one decision
 
 
 def test_obscure_matches_scripted_policy_semantics_vs_fixedpolicy():
@@ -493,6 +500,7 @@ def test_real_model_intents_match_make_intent_numbers():
             f.start()
             kind = f.mnemos.intent["kind"]
             if kind not in ("kairos", "recall"):
+                f.mnemos.intent_history.pop()     # as it was when chosen (repeat rules read it)
                 assert f.mnemos.intent == make_intent(kind, f)
 
 

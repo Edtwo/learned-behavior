@@ -32,12 +32,22 @@ def make_intent(kind: str, fight, *, prediction: str | None = None, confidence: 
         bonus = round_bonus if hits == 1 else (fight.round_no - 1) // 4
         it["damage"] = int(cfg["damage"] * mult) + bonus
         it["hits"] = hits
+    # CP4 anti-stall: intents with "repeat_mult" (Bristle, Foul Bite) get weaker for each use RIGHT AFTER
+    # the same intent (14 -> 7 -> 3 Block; Poison 4 -> 2 -> 1), so spamming one move stops paying.
+    fade = 1.0
+    if "repeat_mult" in cfg:
+        repeats = 0
+        for prev in reversed(fight.mnemos.intent_history):
+            if prev != kind:
+                break
+            repeats += 1
+        fade = cfg["repeat_mult"] ** repeats
     if "block" in cfg:
-        it["block"] = cfg["block"]          # GDD 6.1: only attacks scale with round/tier
+        it["block"] = int(cfg["block"] * fade)   # GDD 6.1: only attacks scale with round/tier
     if "might" in cfg:
         it["might"] = cfg["might"]
     if "apply" in cfg:
-        it["apply"] = dict(cfg["apply"])
+        it["apply"] = {name: int(amt * fade) for name, amt in cfg["apply"].items()}
     if kind == "kairos":
         it["prediction"] = prediction
         it["confidence"] = round(confidence, 4)
