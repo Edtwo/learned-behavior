@@ -36,6 +36,20 @@ export async function loadGame(onProgress = () => {}) {
     },
     log() { return parse(session.log_json()); },
     condition() { return session ? session.condition : null; },
+    // Read-only display content (names, texts, card data) straight from the engine's data files, so the UI
+    // never duplicates a name or a number: it asks Python.
+    content() {
+      return parse(py.runPython(
+        "import json\n" +
+        "from engine.content import cards, relics, mnemos_cfg\n" +
+        "from engine.statuses import STATUS_NAMES\n" +
+        "json.dumps({'cards': {k: {'name': c.name, 'type': c.type, 'tag': c.tag, 'rarity': c.rarity," +
+        " 'keywords': list(c.keywords), 'cost': c.base.cost, 'text': c.base.text, 'plus_cost': c.plus.cost," +
+        " 'plus_text': c.plus.text} for k, c in cards().items()}," +
+        " 'relics': {k: {'name': r.name, 'text': r.text} for k, r in relics().items()}," +
+        " 'status_names': STATUS_NAMES, 'path_names': mnemos_cfg().get('path_names', [])," +
+        " 'rounds': mnemos_cfg()['rounds_per_run']})"));
+    },
     classes() {
       return parse(py.runPython(
         "import json\nfrom engine.content import classes\n" +
