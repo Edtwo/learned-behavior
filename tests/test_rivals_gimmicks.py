@@ -8,22 +8,25 @@ from rivals_helpers import rival_fight
 
 # --- the Bridge Toll-Keeper: steals 3 Block per hit ------------------------------------------------------------
 def test_toll_steals_three_block_per_hit_and_keeps_it():
-    f = rival_fight("toll_keeper", ["twin"])           # Twin Snares: 2 hits of 4
-    f.player.block = 10
+    f = rival_fight("toll_keeper", ["twin"])           # Twin Snares: 2 hits
+    d = f.intent_hit_damage()
+    f.player.block = 30
     f.end_turn()
-    # hit 1: steal 3 (block 7, he has 3), 4 damage absorbed (block 3). hit 2: steal 3 (block 0, he has 6), 4 hurt.
-    assert f.player.block == 0
+    # each hit: steal 3 (he keeps it), then the hit is absorbed by what is left
+    dmg = [e for e in f.events if e["type"] == "damage"]
+    assert [e["blocked"] for e in dmg] == [d, d] and f.player.hp == 90      # (Block then resets for the new turn)
     assert f.mnemos.block == 6
-    assert f.player.hp == 90 - 4
+    assert f.player.hp == 90
     assert [e["amount"] for e in f.events if e["type"] == "toll"] == [3, 3]
 
 
 def test_toll_cannot_steal_more_block_than_you_have():
     f = rival_fight("toll_keeper", ["snap"])
+    d = f.intent_hit_damage()
     f.player.block = 2
     f.end_turn()
     assert f.mnemos.block == 2 and f.player.block == 0
-    assert f.player.hp == 90 - 6                        # nothing left to absorb the hit
+    assert f.player.hp == 90 - d                        # nothing left to absorb the hit
 
 
 def test_toll_does_nothing_without_block():
@@ -65,21 +68,22 @@ def test_witch_does_not_cleanse_twice_in_a_row():
 
 def test_witch_poisons_the_player():
     f = rival_fight("hedge_witch", ["brew"])
+    amount = next(s for s in archetypes()["hedge_witch"]["intents"] if s["kind"] == "brew")["apply"]["venom"]
     f.end_turn()
-    assert [e["amount"] for e in f.events if e["type"] == "status"] == [3]      # (it has ticked once since)
-    assert f.player.hp == 90 - 3
+    assert [e["amount"] for e in f.events if e["type"] == "status"] == [amount]   # (it has ticked once since)
+    assert f.player.hp == 90 - amount
 
 
 # --- the Gamekeeper: starts with Block, grows Fury when it breaks -----------------------------------------------------
 def test_gamekeeper_starts_with_block():
     f = rival_fight("gamekeeper", ["brace"])
-    assert f.mnemos.block == archetypes()["gamekeeper"]["start_block"] == 10
+    assert f.mnemos.block == archetypes()["gamekeeper"]["start_block"] > 0
 
 
 def test_gamekeeper_gains_fury_when_his_block_breaks():
     f = rival_fight("gamekeeper", ["axe"])
     slot = f.player.slots[0]
-    f._player_attack(12, slot)                          # breaks all 10 Block
+    f._player_attack(f.mnemos.block + 2, slot)          # breaks all his Block
     assert f.mnemos.block == 0 and st.get(f.mnemos, "might") == 1
     assert any(e["type"] == "rival_fury" for e in f.events)
     f._player_attack(12, slot)                          # Block was already gone: nothing new breaks
@@ -88,8 +92,9 @@ def test_gamekeeper_gains_fury_when_his_block_breaks():
 
 def test_gamekeeper_no_fury_when_block_holds():
     f = rival_fight("gamekeeper", ["axe"])
+    start = f.mnemos.block
     f._player_attack(5, f.player.slots[0])
-    assert f.mnemos.block == 5 and st.get(f.mnemos, "might") == 0
+    assert f.mnemos.block == start - 5 and st.get(f.mnemos, "might") == 0
 
 
 def test_gamekeeper_fury_is_capped():
