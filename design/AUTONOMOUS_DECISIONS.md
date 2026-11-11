@@ -229,3 +229,41 @@ reopen the class gap that was just closed. To revisit before the final report.
 
 **Undo.** `git checkout v0.1 -- reports/baseline.json`, set `DEFAULT_MODEL` back in `ai/mnemos_policy.py`,
 delete the tag with `git tag -d v0.2`.
+
+## A-007 (2026-11-11, Opus session) Web engine first, then the experiment pipeline, then a scoped-down Rivals
+
+**Question.** In what order to build the remaining code milestones, and how big should Rivals be?
+
+**Options.** (1) The original order: NPCs → Rivals → web → pipeline → analysis. (2) Web engine + pipeline + CP6
+analysis first (the ISP's evidence), then Rivals at reduced scope. (3) Cut Rivals entirely.
+
+**Choice: option 2.** The mission's cut order says Rivals go before NPCs, and the learning wolf, the human-data
+pipeline and the experiment are never cut. Rivals also add risk to the experiment (rival fights end runs before
+the wolf has learned much). Rivals, when built, use these answers to `design/RIVALS.md` §10:
+- **Q1** keep 8 rounds.
+- **Q2** a lost rival fight costs HP and the trophy, **not the run** (protects the experiment).
+- **Q3** no fleeing for now.
+- **Q4** the Ghost studies **wolf fights only** (rival turns are logged but not used, so the experiment
+  measures one thing).
+- **Q5** start with **3 archetypes**, re-themed to the Little Red Riding Hood world (the RIVALS.md names
+  predate the re-theme).
+
+**Evidence.** The web engine is done and verified in a browser (A-008 below). Folk balance is being checked first.
+
+**Undo.** Build Rivals at full scope from RIVALS.md; nothing here removes anything.
+
+## A-008 (2026-11-11, Opus session) How the game runs in a browser
+
+**Choice.** Pyodide 0.27.2 (Python 3.12 + NumPy from the jsDelivr CDN) runs the **same engine**. The wolf and the
+Ghost load from `.npz` files. The Ghost's between-round study uses **backprop + Adam written in NumPy**
+(`ai/ghost_numpy.py`), which matches PyTorch exactly in tests (dropout off). `ai/boss_view.py` holds the
+observation/mask/intent code shared by training and play (no Gymnasium). `webgame/session.py` is the only API
+JavaScript uses.
+
+**Evidence.** In a browser: loads in ~1.5 s; 40 full runs with 146 study steps in 3.0 s.
+
+**Note for the experiment.** In the browser the adaptive Ghost studies with the NumPy trainer (its own seeded
+dropout), while the Python lab uses PyTorch. Both are the same algorithm, but they are not bit-identical with
+dropout on. The analysis must use the logs from the browser itself, never mix them with lab sims.
+
+**Undo.** `git revert` the web-engine commits. The Python lab is unaffected.

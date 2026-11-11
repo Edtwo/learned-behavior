@@ -1,0 +1,341 @@
+{
+ "runs": {
+  "adaptive": 72,
+  "frozen": 48
+ },
+ "players": {
+  "adaptive": 53,
+  "frozen": 41
+ },
+ "accuracy_by_round": {
+  "1": {
+   "adaptive": [
+    0.9401088929219601,
+    551
+   ],
+   "frozen": [
+    0.9295039164490861,
+    383
+   ]
+  },
+  "2": {
+   "adaptive": [
+    0.9785867237687366,
+    467
+   ],
+   "frozen": [
+    0.9490445859872612,
+    314
+   ]
+  },
+  "3": {
+   "adaptive": [
+    0.9702970297029703,
+    303
+   ],
+   "frozen": [
+    0.9473684210526315,
+    190
+   ]
+  },
+  "4": {
+   "adaptive": [
+    0.8380281690140845,
+    284
+   ],
+   "frozen": [
+    0.8969072164948454,
+    194
+   ]
+  },
+  "5": {
+   "adaptive": [
+    0.9405405405405406,
+    185
+   ],
+   "frozen": [
+    0.9069767441860465,
+    129
+   ]
+  },
+  "6": {
+   "adaptive": [
+    0.9215686274509803,
+    153
+   ],
+   "frozen": [
+    0.8666666666666667,
+    75
+   ]
+  },
+  "7": {
+   "adaptive": [
+    0.9487179487179487,
+    78
+   ],
+   "frozen": [
+    0.8518518518518519,
+    54
+   ]
+  },
+  "8": {
+   "adaptive": [
+    0.8493150684931506,
+    73
+   ],
+   "frozen": [
+    0.8163265306122449,
+    49
+   ]
+  }
+ },
+ "headline_run_level": {
+  "adaptive": 0.9490558545086548,
+  "frozen": 0.9348750686835061,
+  "n_adaptive": 68,
+  "n_frozen": 44,
+  "difference": 0.0141807858251487,
+  "se": 0.019231215468812814,
+  "z": 0.7373837523762148,
+  "likely_real": false
+ },
+ "naive_turn_level": {
+  "adaptive": 0.933246921581335,
+  "frozen": 0.9154228855721394,
+  "n_adaptive": 1543,
+  "n_frozen": 1005,
+  "difference": 0.017824036009195687,
+  "se": 0.010835711690764072,
+  "z": 1.6449345015693047
+ },
+ "round1_sanity_check": {
+  "adaptive": 0.9451684503767837,
+  "frozen": 0.9428135521885522,
+  "n_adaptive": 72,
+  "n_frozen": 48,
+  "difference": 0.0023548981882314246,
+  "se": 0.019953549766090373,
+  "z": 0.11801900994245171,
+  "likely_real": false
+ },
+ "wolf_by_round": {
+  "1": {
+   "adaptive": {
+    "fights": 72,
+    "wolf_win_rate": 0.05555555555555555,
+    "pounce_per_fight": 2.1527777777777777,
+    "pounce_landed": 0.9483870967741935
+   },
+   "frozen": {
+    "fights": 48,
+    "wolf_win_rate": 0.08333333333333333,
+    "pounce_per_fight": 2.0416666666666665,
+    "pounce_landed": 0.9387755102040817
+   }
+  },
+  "2": {
+   "adaptive": {
+    "fights": 68,
+    "wolf_win_rate": 0.3088235294117647,
+    "pounce_per_fight": 1.7352941176470589,
+    "pounce_landed": 0.9830508474576272
+   },
+   "frozen": {
+    "fights": 44,
+    "wolf_win_rate": 0.36363636363636365,
+    "pounce_per_fight": 1.7954545454545454,
+    "pounce_landed": 0.9493670886075949
+   }
+  },
+  "3": {
+   "adaptive": {
+    "fights": 47,
+    "wolf_win_rate": 0.23404255319148937,
+    "pounce_per_fight": 1.6808510638297873,
+    "pounce_landed": 0.9620253164556962
+   },
+   "frozen": {
+    "fights": 28,
+    "wolf_win_rate": 0.17857142857142858,
+    "pounce_per_fight": 1.3928571428571428,
+    "pounce_landed": 0.9487179487179487
+   }
+  },
+  "4": {
+   "adaptive": {
+    "fights": 36,
+    "wolf_win_rate": 0.25,
+    "pounce_per_fight": 1.2222222222222223,
+    "pounce_landed": 0.9090909090909091
+   },
+   "frozen": {
+    "fights": 23,
+    "wolf_win_rate": 0.17391304347826086,
+    "pounce_per_fight": 1.6956521739130435,
+    "pounce_landed": 0.9743589743589743
+   }
+  },
+  "5": {
+   "adaptive": {
+    "fights": 27,
+    "wolf_win_rate": 0.07407407407407407,
+    "pounce_per_fight": 1.1481481481481481,
+    "pounce_landed": 0.967741935483871
+   },
+   "frozen": {
+    "fights": 19,
+    "wolf_win_rate": 0.3684210526315789,
+    "pounce_per_fight": 1.631578947368421,
+    "pounce_landed": 1.0
+   }
+  },
+  "6": {
+   "adaptive": {
+    "fights": 25,
+    "wolf_win_rate": 0.4,
+    "pounce_per_fight": 1.08,
+    "pounce_landed": 0.9629629629629629
+   },
+   "frozen": {
+    "fights": 12,
+    "wolf_win_rate": 0.25,
+    "pounce_per_fight": 1.4166666666666667,
+    "pounce_landed": 0.8823529411764706
+   }
+  },
+  "7": {
+   "adaptive": {
+    "fights": 15,
+    "wolf_win_rate": 0.13333333333333333,
+    "pounce_per_fight": 0.6,
+    "pounce_landed": 1.0
+   },
+   "frozen": {
+    "fights": 9,
+    "wolf_win_rate": 0.1111111111111111,
+    "pounce_per_fight": 0.7777777777777778,
+    "pounce_landed": 1.0
+   }
+  },
+  "8": {
+   "adaptive": {
+    "fights": 13,
+    "wolf_win_rate": 0.07692307692307693,
+    "pounce_per_fight": 0.5384615384615384,
+    "pounce_landed": 0.8571428571428571
+   },
+   "frozen": {
+    "fights": 8,
+    "wolf_win_rate": 0.0,
+    "pounce_per_fight": 1.0,
+    "pounce_landed": 0.875
+   }
+  }
+ },
+ "run_win_rate": {
+  "adaptive": 0.16666666666666666,
+  "frozen": 0.16666666666666666
+ },
+ "rounds_cleared": {
+  "adaptive": 3.375,
+  "frozen": 3.1458333333333335
+ },
+ "move_entropy_bits": {
+  "adaptive": 0.3054401331881292,
+  "frozen": 0.26867129475066287
+ },
+ "distinct_final_decks": {
+  "distinct": 80,
+  "runs": 120
+ },
+ "by_class": {
+  "bastion": 41,
+  "hexweaver": 39,
+  "trickster": 40
+ },
+ "survey": {
+  "fun": {
+   "text": "How fun was this run?",
+   "adaptive": {
+    "mean": 2.7916666666666665,
+    "se": 0.15939230743116686,
+    "n": 72
+   },
+   "frozen": {
+    "mean": 2.9583333333333335,
+    "se": 0.19515027246101288,
+    "n": 48
+   }
+  },
+  "felt_read": {
+   "text": "Did the Wolf seem to learn how you play?",
+   "adaptive": {
+    "mean": 2.861111111111111,
+    "se": 0.17050229067382566,
+    "n": 72
+   },
+   "frozen": {
+    "mean": 2.625,
+    "se": 0.21803645020276144,
+    "n": 48
+   }
+  },
+  "fair": {
+   "text": "Did losing (or winning) feel fair?",
+   "adaptive": {
+    "mean": 3.0277777777777777,
+    "se": 0.16187020996982054,
+    "n": 72
+   },
+   "frozen": {
+    "mean": 2.8125,
+    "se": 0.20768960832033778,
+    "n": 48
+   }
+  },
+  "changed_style": {
+   "text": "Did you change how you played to trick the Wolf?",
+   "adaptive": {
+    "A lot": 24,
+    "No": 23,
+    "A little": 25
+   },
+   "frozen": {
+    "A little": 16,
+    "No": 15,
+    "A lot": 17
+   }
+  },
+  "clear": {
+   "text": "Did you understand what the Wolf was about to do?",
+   "adaptive": {
+    "mean": 3.125,
+    "se": 0.1822927146180475,
+    "n": 72
+   },
+   "frozen": {
+    "mean": 2.9375,
+    "se": 0.21554452321820125,
+    "n": 48
+   }
+  },
+  "again": {
+   "text": "Would you play again?",
+   "adaptive": {
+    "Maybe": 20,
+    "Yes": 27,
+    "No": 25
+   },
+   "frozen": {
+    "No": 17,
+    "Yes": 17,
+    "Maybe": 14
+   }
+  }
+ },
+ "info": {
+  "players": 60,
+  "synthetic": true,
+  "files": 60
+ }
+}
