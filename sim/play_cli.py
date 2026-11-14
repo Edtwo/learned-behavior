@@ -21,12 +21,15 @@ from pathlib import Path
 
 from engine.content import cards, classes, mnemos_cfg, relics
 from engine.npcs import npc_defs
+from engine.rivals import new_profile
 from engine.statuses import STATUS_NAMES
 from engine.run import Run
 
 # Player-facing status names come from the engine (design/RETHEME.md); Startled is shouted because it matters.
 STATUS_ICONS = {**STATUS_NAMES, "staggered": STATUS_NAMES["staggered"].upper()}
 WOLF = "Greymaw"
+# Who the current fight is against, for the event text: the Wolf, or a rival's name (set by rival_intro events).
+ENEMY = {"name": "The Wolf", "rival": False}
 
 
 # ---------------------------------------------------------------------------
@@ -38,15 +41,37 @@ def fmt_statuses(d: dict) -> str:
 
 def render_event(e: dict) -> str | None:
     t = e["type"]
+    who_e = ENEMY["name"]
+    if t == "rival_intro":
+        ENEMY.update(name=e["display"], rival=True)
+        rows = [f"\n  !!! A HUNTER BARS THE PATH: {e['display']} !!!",
+                f"    {e['title'].capitalize()}. {e['blurb']}  [{e['gimmick']}]"]
+        if e["traits"]:
+            rows.append("    Marks: " + ", ".join(e["traits"]))
+        if not e["new"]:
+            rows.append(f"    You have met {e['encounters']} time(s): you won {e['player_wins']}, they won {e['rival_wins']}.")
+        rows.append(f"    {e['taunt']}")
+        return "\n".join(rows)
+    if t == "rival_result":
+        ENEMY.update(name="The Wolf", rival=False)
+        extra = "  They have grown stronger (Ascendant)." if e.get("ascendant") else ""
+        return f"\n  {e['text']}{extra}"
+    if t == "toll":
+        return f"    The toll: {e['amount']} of your Block is taken."
+    if t == "rival_fury":
+        return f"    {who_e} is furious: {STATUS_NAMES['might']} {e['might']}."
+    if t == "cleanse":
+        return f"    {who_e} drinks the Antidote and shakes off " + (" and ".join(
+            STATUS_NAMES[n] for n in e["removed"]) or "nothing") + "."
     if t == "play":
         return f"  > You play {e['card']}."
     if t == "damage":
         blocked = f" ({e['blocked']} blocked)" if e["blocked"] else ""
         if e["target"] == "mnemos":
-            return f"    The Wolf takes {e['hp_lost']} damage{blocked}."
+            return f"    {who_e} takes {e['hp_lost']} damage{blocked}."
         return f"    You take {e['hp_lost']} damage{blocked}."
     if t == "mnemos_acts":
-        return f"  < The Wolf uses {e['intent']}."
+        return f"  < {who_e} uses {e['intent']}."
     if t == "kairos":
         if e["hit"]:
             return (f"  <<< THE POUNCE: {e['counter'].upper()} >>>  *** PREDICTED ***  "
@@ -66,13 +91,13 @@ def render_event(e: dict) -> str | None:
     if t == "enrage":
         return f"    The Wolf is starving: {STATUS_NAMES['might']} {e['might']}."
     if t == "venom":
-        return f"    {STATUS_NAMES['venom']}: {'you lose' if e['who'] == 'player' else 'the Wolf loses'} {e['amount']} HP."
+        return f"    {STATUS_NAMES['venom']}: {'you lose' if e['who'] == 'player' else who_e + ' loses'} {e['amount']} HP."
     if t == "thorns":
         return f"    {cards()['thornwall'].name} strikes back for {e['hp_lost']}."
     if t == "heal":
         return f"    You heal {e['amount']}."
     if t == "status":
-        who = "The Wolf gains" if e["target"] == "mnemos" else "You suffer"
+        who = f"{who_e} gains" if e["target"] == "mnemos" else "You suffer"
         return f"    {who} {STATUS_ICONS.get(e['status'], e['status'])} {e['amount']}."
     if t == "reveal":
         return f"    {cards()['feint'].name}: the Wolf expects you to **{e['prediction'].upper()}**."
@@ -95,6 +120,8 @@ def render_event(e: dict) -> str | None:
     if t == "kairos_reset":
         return "    The Wolf can't find your scent: no Pounce for a while."
     if t == "fight_over":
+        if ENEMY["rival"]:
+            return None                      # the rival_result event tells this story
         return {"win": "\n  The Wolf limps back into the trees... for now.", "loss": "\n  The Wolf remembers you.",
                 "timeout": "\n  The fight drags on forever. (Turn limit reached: counts as a loss.)"}[e["result"]]
     if t == "intel":
@@ -135,6 +162,8 @@ def render_fight(state: dict) -> str:
     f = state["fight"]
     p, m = f["player"], f["mnemos"]
     it = m["intent"]
+    if state.get("enemy") == "rival":
+        return _render_rival_fight(state, f, p, m, it)
     if it.get("kind") == "kairos":
         intent = "( ? )  THE POUNCE - it has guessed your move and is ready to lunge"
         if "prediction" in it:
@@ -182,12 +211,36 @@ def render_fight(state: dict) -> str:
     return "\n".join(rows)
 
 
+def _render_rival_fight(state, f, p, m, it) -> str:
+    """A rival fight: no Gaze, no Pounce (rivals never read you)."""
+    r = state["rival"]
+    rows = [
+        "",
+        f"=== HUNT: {r['display']} (round {state['round']}/{state['rounds']}) | Tier {state['tier']} | Turn {f['turn']} ===",
+        f"{r['name'].upper()}  {m['hp']}/{m['max_hp']} HP  Block {m['block']}  {fmt_statuses(m['statuses'])}",
+        f"  Intent: {it.get('name', '?')}: {it.get('text', '?')}   [{r['gimmick']}]",
+        f"RED ({classes()[p['class']].name})  {p['hp']}/{p['max_hp']} HP  Block {p['block']}  "
+        f"Energy {p['energy']}  {fmt_statuses(p['statuses'])}",
+        "Cards:",
+    ]
+    for c in p["cards"]:
+        status = ("used" if c["used_up"] else f"cooldown {c['cooldown_left']}" if c["cooldown_left"]
+                  else "READY" if c["playable"] else "no energy")
+        rows.append(f"  [{c['slot']}] {c['name']:<20s} ({c['cost']}) {c['tag']:<7s} {status:<11s} {c['text']}")
+    rows.append("Type a slot number to play, 'e' to end turn, 'q' to quit.")
+    return "\n".join(rows)
+
+
 def render_choice(state: dict, legal: list[dict]) -> str:
     ph = state["phase"]
     rows = ["", f"--- Between rounds (after round {state['round']}) | HP {state['hp']}/{state['max_hp']} ---",
             "Deck: " + ", ".join(c["name"] for c in state["deck"])]
     if ph == "path":
         rows.append("Choose your path:")
+        if state.get("hunt"):
+            h = state["hunt"]
+            met = "a stranger" if h["new"] else f"met {h['encounters']} time(s), grudge {h['grudge']}"
+            rows.append(f"    Someone waits by the path: {h['display']} ({met}). {h['gimmick']}")
     elif ph == "clearing":
         c = state["clearing"]
         rows.append(f"{c['name']}. {c['text']}")
@@ -217,6 +270,8 @@ def describe(a: dict, state: dict) -> str:
         if a["choice"] == "clearing":
             who = " and ".join(n["name"] for n in state["clearing"]["folk"])
             return f"A Clearing - spend the evening with a friend instead ({who})"
+        if a["choice"] == "hunt":
+            return f"Hunt - fight {state['hunt']['display']}, win a free Draft (lose: escape with 25% HP)"
         return {"draft": "Draft - add a new card", "forge": "Forge - upgrade a card",
                 "sanctum": "Sanctum - heal 30% of max HP"}[a["choice"]]
     if t == "visit":
@@ -285,6 +340,10 @@ def main(argv=None):
     ap.add_argument("--player-model", choices=("counter", "ghost", "ghost-frozen"), default=None,
                     help="how the Wolf predicts you: CP1 frequency counter (default) or the CP3 Ghost network")
     ap.add_argument("--npcs", action="store_true", help="friendly folk can be met in a Clearing (design/NPCS.md)")
+    ap.add_argument("--rivals", action="store_true",
+                    help="rivals can be hunted after rounds 2, 4, 5 and 7; their Grudge Ledger is saved to "
+                         "data/profiles/cli.json between runs (design/RIVALS.md)")
+    ap.add_argument("--profile-dir", default="data/profiles")
     args = ap.parse_args(argv)
     if args.player_model is None:
         # The CP4 network was trained reading the Ghost; the scripted wolf was tuned with the counter.
@@ -305,8 +364,18 @@ def main(argv=None):
     cls = cls or "bastion"
 
     from sim.run import make_predictor, policy_factory
+    profile_path = Path(args.profile_dir) / "cli.json"
+    profile = None
+    if args.rivals:
+        profile = json.loads(profile_path.read_text(encoding="utf-8")) if profile_path.exists() else new_profile("cli")
     run = Run(cls, tier=args.tier, seed=seed, policy_factory=policy_factory(args.boss, args.model, sample=True),
-              predictor=make_predictor(args.player_model, seed), npcs=args.npcs)
+              predictor=make_predictor(args.player_model, seed), npcs=args.npcs, rivals=profile)
+
+    def save_profile():
+        """Rivals remember between runs: save the updated Ledger (also when the player quits early)."""
+        if args.rivals:
+            profile_path.parent.mkdir(parents=True, exist_ok=True)
+            profile_path.write_text(json.dumps(run.rival_profile(), indent=1), encoding="utf-8")
     if not args.json:
         cd = classes()[cls]
         print(f"\nYou are Red, {cd.title}: the {cd.name}. Seed {seed}.\nThe path to Grandmother's cottage is long, and Greymaw, the Wolf That Remembers, is watching.")
@@ -327,10 +396,12 @@ def main(argv=None):
             line = sys.stdin.readline()
             if line == "":          # stdin closed
                 print(json.dumps({"done": False, "reason": "input closed"}) if args.json else "\nBye.")
+                save_profile()
                 return
             if line.strip().lower() in ("q", "quit"):
                 if not args.json:
                     print("You turn back toward the village. The Wolf watches you go.")
+                save_profile()
                 return
             action = parse_action(line, run, legal, json_mode=args.json)
             if action is not None:
@@ -341,6 +412,7 @@ def main(argv=None):
 
     events = run.pop_events()
     summary = run.summary()
+    save_profile()
     log_dir = Path(args.log_dir)
     log_dir.mkdir(parents=True, exist_ok=True)
     path = log_dir / f"cli_{cls}_t{args.tier}_s{seed}_{int(time.time())}.json"

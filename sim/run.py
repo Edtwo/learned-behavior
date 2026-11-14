@@ -22,6 +22,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from engine.content import classes
+from engine.rivals import new_profile
 from engine.run import Run
 from sim.bots import BOTS
 from sim.invariants import InvariantError, check_fight, check_run
@@ -57,11 +58,13 @@ def make_predictor(player_model: str = "counter", seed: int = 0):
 
 def play_game(class_id: str, tier: int, bot_name: str, seed: int, check: bool = True,
               boss: str = "scripted", model_path: str | None = None, player_model: str = "counter",
-              npcs: bool = False) -> dict:
-    """Play one full run. Returns {"summary": ...} or {"error": kind, "trace": ...}."""
+              npcs: bool = False, rivals: bool = False) -> dict:
+    """Play one full run. Returns {"summary": ...} or {"error": kind, "trace": ...}.
+    rivals=True: rivals on with a FRESH profile for this run (no memory across simulated runs)."""
     try:
         run = Run(class_id, tier=tier, seed=seed, policy_factory=policy_factory(boss, model_path),
-                  predictor=make_predictor(player_model, seed), npcs=npcs)
+                  predictor=make_predictor(player_model, seed), npcs=npcs,
+                  rivals=new_profile() if rivals else None)
         bot = BOTS[bot_name](random.Random(f"{seed}-bot-{bot_name}"))
         steps = 0
         while not run.over:
@@ -107,19 +110,19 @@ def apply_overrides(overrides: dict | None) -> None:
 
 
 def _batch(args):
-    class_id, tier, bot, seeds, check, boss, model_path, player_model, npcs, overrides = args
+    class_id, tier, bot, seeds, check, boss, model_path, player_model, npcs, overrides, rivals = args
     apply_overrides(overrides)
-    return [play_game(class_id, tier, bot, s, check, boss, model_path, player_model, npcs) for s in seeds]
+    return [play_game(class_id, tier, bot, s, check, boss, model_path, player_model, npcs, rivals) for s in seeds]
 
 
 def run_combo(class_id, tier, bot, games, seed, workers, check=True, save_logs=None,
               boss="scripted", model_path=None, player_model="counter", executor=None, npcs=False,
-              overrides=None):
+              overrides=None, rivals=False):
     """executor: an already-running process pool to reuse (main() shares one across all combos, so worker
     processes, and heavy imports like torch, start only once instead of once per combo)."""
     seeds = list(range(seed, seed + games))
     chunk = max(1, games // (workers * 4)) if workers > 1 else games
-    jobs = [(class_id, tier, bot, seeds[i:i + chunk], check, boss, model_path, player_model, npcs, overrides)
+    jobs = [(class_id, tier, bot, seeds[i:i + chunk], check, boss, model_path, player_model, npcs, overrides, rivals)
             for i in range(0, games, chunk)]
     results = []
     if executor is not None:
@@ -172,6 +175,8 @@ def main(argv=None):
                     help="how Mnemos predicts the player: CP1 frequency counter (default) or the CP3 Ghost")
     ap.add_argument("--npcs", action="store_true",
                     help="friendly folk can be met in the Clearing (design/NPCS.md); off = the game without them")
+    ap.add_argument("--rivals", action="store_true",
+                    help="rivals can be hunted after rounds 2, 4, 5 and 7 (design/RIVALS.md); fresh profile per run")
     ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
                     help="what-if rule change in memory only, e.g. tiers.0.hp_mult=0.85 or class.bastion.hp=84")
     args = ap.parse_args(argv)
@@ -188,7 +193,7 @@ def main(argv=None):
     report = {"config": {"classes": class_ids, "tiers": tiers, "bots": bots, "games": args.games,
                          "seed": args.seed, "checks": not args.no_checks, "synthetic": True,
                          "boss": args.boss, "model": args.model if args.boss == "neural" else None,
-                         "player_model": args.player_model, "npcs": args.npcs,
+                         "player_model": args.player_model, "npcs": args.npcs, "rivals": args.rivals,
                          "overrides": overrides},
               "results": {}}
     all_summaries = []
@@ -199,7 +204,7 @@ def main(argv=None):
         m, sums = run_combo(c, t, b, args.games, args.seed, args.workers,
                             check=not args.no_checks, save_logs=args.save_logs,
                             boss=args.boss, model_path=args.model, player_model=args.player_model,
-                            executor=pool, npcs=args.npcs, overrides=overrides)
+                            executor=pool, npcs=args.npcs, overrides=overrides, rivals=args.rivals)
         key = f"{c}/t{t}/{b}"
         report["results"][key] = m
         all_summaries.extend(sums)
@@ -223,6 +228,8 @@ def main(argv=None):
     report["seconds"] = round(time.time() - t0, 1)
     if args.npcs:
         report["folk"] = overall.get("folk")
+    if args.rivals:
+        report["rivals"] = overall.get("rivals")
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

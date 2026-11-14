@@ -92,6 +92,25 @@ def aggregate(summaries: list[dict], crashes: int = 0, invariant_failures: int =
             if len(folk_wins) >= 20 and c / len(folk_wins) > 0.6:
                 dominant.append({"kind": "npc", "id": n, "share": _r(c / len(folk_wins))})
 
+    # --- rivals (only in runs played with them; design/RIVALS.md build notes) ----------------------
+    rivals = None
+    rival_runs = [s for s in runs if "rivals" in s]
+    if rival_runs:
+        rf = [f for s in rival_runs for f in s["rivals"]["fights"]]
+        offered = sum(s["rivals"]["hunts_offered"] for s in rival_runs)
+        by_arch = defaultdict(list)
+        for f in rf:
+            by_arch[f["archetype"]].append(f["result"] == "win")
+        rivals = {
+            "runs": len(rival_runs), "hunts_offered": offered, "hunts_taken": len(rf),
+            "hunt_choice_rate": _r(len(rf) / offered) if offered else None,
+            "rival_fight_win_rate": _r(_mean(f["result"] == "win" for f in rf)),
+            "by_archetype": {a: {"fights": len(v), "win_rate": _r(_mean(v))} for a, v in sorted(by_arch.items())},
+            "avg_rival_fight_turns": _r(_mean(f["turns"] for f in rf), 2),
+            "run_win_rate_when_hunted": _r(_mean(s["won"] for s in rival_runs if s["rivals"]["fights"])),
+            "run_win_rate_never_hunted": _r(_mean(s["won"] for s in rival_runs if not s["rivals"]["fights"])),
+        }
+
     # --- card stats --------------------------------------------------------
     offered, picked = Counter(), Counter()
     for s in runs:
@@ -170,4 +189,5 @@ def aggregate(summaries: list[dict], crashes: int = 0, invariant_failures: int =
         "relic_pick_counts": dict(Counter(r for s in runs for r in s["relics"])),
         "cards": card_stats,
         **({"folk": folk} if folk is not None else {}),
+        **({"rivals": rivals} if rivals is not None else {}),
     }

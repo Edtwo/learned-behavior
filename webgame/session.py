@@ -38,7 +38,10 @@ def _compact(turns: list[dict]) -> list[dict]:
 
 class GameSession:
     def __init__(self, class_id: str, seed: int, tier: int = 0, condition: str = "adaptive",
-                 npcs: bool = True, models_dir: str = "models", sample: bool = True):
+                 npcs: bool = True, models_dir: str = "models", sample: bool = True,
+                 rival_profile: str | None = None):
+        """rival_profile: None = rivals OFF (the default); a JSON string (use "{}" for a fresh profile, or the
+        string rival_profile_json() returned after an earlier run) = rivals ON (design/RIVALS.md)."""
         if class_id not in classes():
             raise ValueError(f"unknown class {class_id!r}")
         if condition not in CONDITIONS:
@@ -50,7 +53,7 @@ class GameSession:
         self.run = Run(class_id, tier=tier, seed=seed,
                        policy_factory=lambda rng: NeuralPolicy(rng, numpy_path=boss, deterministic=not sample),
                        predictor=GhostPredictor(path=ghost, seed=seed, adapt=(condition == "adaptive")),
-                       npcs=npcs)
+                       npcs=npcs, rivals=json.loads(rival_profile) if rival_profile is not None else None)
         self.actions_taken = 0
 
     # ------------------------------------------------------------------
@@ -97,14 +100,19 @@ class GameSession:
     def log_json(self) -> str:
         return json.dumps(self.log())
 
+    def rival_profile_json(self) -> str | None:
+        """The updated rival profile to save in the browser after the run (None when rivals are off)."""
+        p = self.run.rival_profile()
+        return json.dumps(p) if p is not None else None
+
 
 def new_session_json(class_id: str, seed: int, tier: int = 0, condition: str | None = None,
-                     npcs: bool = True) -> GameSession:
+                     npcs: bool = True, rival_profile: str | None = None) -> GameSession:
     """Called from JavaScript. condition=None picks adaptive/frozen at random from the seed (experiment mode),
     so the assignment is recorded and reproducible."""
     if condition is None:
         condition = CONDITIONS[random.Random(f"{seed}-condition").randrange(2)]
-    return GameSession(class_id, seed, tier=tier, condition=condition, npcs=npcs)
+    return GameSession(class_id, seed, tier=tier, condition=condition, npcs=npcs, rival_profile=rival_profile)
 
 
 def survey_json() -> str:
