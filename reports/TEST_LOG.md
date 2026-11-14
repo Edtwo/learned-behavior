@@ -4,6 +4,21 @@ Dated summaries of every test cycle: version, what changed, results, open issues
 
 ---
 
+## 2026-11-14 — v0.3: the game in the browser (web build, NumPy AI, playtest pipeline, folk, rivals, Vercel)
+- **Changed:**
+  - NumPy-only wolf and Ghost: `ai/boss_view.py`; `ai/ghost_numpy.py` with backprop and Adam by hand.
+  - Pyodide web game (`web/`).
+  - Playtest screens and automatic anonymous upload (`api/`, `vercel.json`).
+  - CP6 analysis (`analysis/`).
+  - Friendly folk balance pass (A-009); rivals with a rest after a won hunt (A-011). Both are ON in the web game and OFF in sims.
+  - Decisions A-007 to A-011.
+- **pytest:** 1,459 passed, 29 skipped.
+- **rules-auditor:** 0 mismatches, 26 new tests (`tests/test_audit_v03.py`). A stale `run.hunt` after another path was cleared (fixed).
+- **sim-tester (seed 7100):** 0 crashes/invariant failures/stalls/timeouts in ~17k runs. Neural, all tiers, vs baseline: no combo moved >10 points (5.6% vs 6.0% run wins); the NumPy refactor shows no shift. Folk + rivals ON (tiers 0-1): 8.0% run wins, class spread 9.3 points.
+- **ai-evaluator:** NumPy boss = PyTorch on 2,755/2,755 decisions. The Ghost before study is identical. After study, accuracy over 210 runs is 88.8% (NumPy) vs 89.0% (PyTorch), paired z = -1.46 (not significant). A study step takes ~30 ms. No torch/gymnasium is loaded in the web path.
+- **Browser:** autoplay reaches every screen including the Clearing, the Hunt and rival fights, with 0 errors. The playtest send path was verified via `web/dev_server.py`.
+- **Open:** O-4: with folk + rivals ON, the Hexweaver+Combo bot wins 98% of tier-0 runs (outlier; needs a balance-analyst pass). The Vercel functions are untested until the first real deploy (HOSTING.md step 5). O-1 to O-3 are carried over from v0.2.
+
 ## 2026-11-11 — v0.2 candidate: CP4 final (autonomous run + finish, branch `cp4-wolf-learns`)
 - **Changed (decisions A-001 to A-006 in design/AUTONOMOUS_DECISIONS.md):** warm-start retrain fixed the missing Pounce (exploration); Fog in the Hollow now masks the neural wolf's Pounce; Axe HP 76→90, Stray 80→76; "catch your breath" rest heal after every won fight (50/50/40/30% by tier); `DEFAULT_MODEL` = `models/mnemos_cp4.zip` (= r3), `--boss neural` defaults to the Ghost; friendly folk built but OFF by default.
 - **pytest:** 1,196 passed, 24 skipped.
