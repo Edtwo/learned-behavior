@@ -1,0 +1,85 @@
+{
+  "_comment": "Folk of the Wood: rivals and the Grudge Ledger (design/RIVALS.md, build notes at its end). Names from design/RETHEME.md 2.6. All text and numbers for rivals live here; engine/rivals.py owns the rules.",
+  "hunt_rounds": [2, 4, 5, 7],
+  "max_active": 3,
+  "escape_hp_pct": 0.25,
+  "close_call_pct": 0.15,
+  "ascendant_hp_mult": 1.1,
+  "obsessed": {"encounters": 4, "might": 1},
+  "existing_base_chance": 0.25,
+  "existing_chance_per_grudge": 0.005,
+  "grudge": {"rival_win": 10, "player_win": 6, "close_call": 5, "encounter": 3, "absent_run": 4, "max": 100},
+  "recent_taunts_kept": 2,
+  "texts": {"hunt_option": "Hunt - a stranger of the wood is waiting by the path. Beat them for a free Draft.", "defeat": "{name} drives you from the path. You escape with your life, but nothing else.", "victory": "{name} falls back into the brambles. You take what they dropped."},
+  "names": ["Vesk", "Orrin", "Maud", "Hester", "Corwin", "Ilse", "Gunnar", "Wilda", "Tamsin", "Osric", "Brigid", "Alder"],
+  "archetypes": {
+    "toll_keeper": {
+      "title": "the Bridge Toll-Keeper",
+      "blurb": "Collects what you carry. Every hit takes Block from you and keeps it.",
+      "hp": 78,
+      "hp_per_round": 5,
+      "start_block": 0,
+      "gimmick": {"op": "toll", "amount": 3, "text": "Toll: every hit steals 3 of your Block."},
+      "intents": [
+        {"kind": "snap", "name": "Snap the Trap", "cat": "attack", "damage": 11, "hits": 1, "weight": 28},
+        {"kind": "twin", "name": "Twin Snares", "cat": "attack", "damage": 7, "hits": 2, "weight": 26},
+        {"kind": "heavy", "name": "Toll Hammer", "cat": "attack", "damage": 15, "hits": 1, "weight": 14},
+        {"kind": "bait", "name": "Bait and Wait", "cat": "defend", "block": 10, "weight": 14},
+        {"kind": "wire", "name": "Trip Wire", "cat": "debuff", "damage": 5, "hits": 1, "apply": {"sapped": 2}, "weight": 12}
+      ]
+    },
+    "hedge_witch": {
+      "title": "the Hedge-Witch",
+      "blurb": "A slow rot. She poisons you, and boils her own Poison away when she is Torn.",
+      "hp": 86,
+      "hp_per_round": 5,
+      "start_block": 0,
+      "gimmick": {"op": "antidote", "text": "Antidote: when she is Torn, she cleanses her own Poison and Torn."},
+      "intents": [
+        {"kind": "brew", "name": "Nightshade Brew", "cat": "debuff", "apply": {"venom": 6}, "weight": 28},
+        {"kind": "lash", "name": "Thorn Lash", "cat": "attack", "damage": 12, "hits": 1, "weight": 28},
+        {"kind": "dose", "name": "Bitter Dose", "cat": "attack", "damage": 6, "hits": 1, "apply": {"venom": 2}, "weight": 24},
+        {"kind": "hex", "name": "Withering Look", "cat": "debuff", "apply": {"sapped": 2}, "weight": 8},
+        {"kind": "antidote", "name": "Antidote", "cat": "buff", "cleanse_self": true, "weight": 0}
+      ]
+    },
+    "gamekeeper": {
+      "title": "the Gamekeeper",
+      "blurb": "Armored and patient. He starts with Block, and every time you break it he grows angrier.",
+      "hp": 68,
+      "hp_per_round": 6,
+      "start_block": 12,
+      "gimmick": {"op": "fury_on_break", "amount": 1, "max": 3, "text": "Stubborn: starts with Block. When his Block is broken he gains 1 Fury (up to 3)."},
+      "intents": [
+        {"kind": "bash", "name": "Shield Bash", "cat": "attack", "damage": 8, "hits": 1, "block": 8, "weight": 26},
+        {"kind": "brace", "name": "Brace", "cat": "defend", "block": 12, "weight": 26},
+        {"kind": "axe", "name": "Hunting Axe", "cat": "attack", "damage": 13, "hits": 1, "weight": 28},
+        {"kind": "drive", "name": "Run Down", "cat": "attack", "damage": 6, "hits": 2, "weight": 20}
+      ]
+    }
+  },
+  "epithets": [
+    {"id": "unbowed", "priority": 90, "text": "the Unbowed", "when": {"min_rival_wins": 3}},
+    {"id": "poison_struck", "priority": 70, "text": "the Poison-Struck", "when": {"any_player_win_finisher": ["venom"]}},
+    {"id": "turned_red_back", "priority": 60, "text": "Who Turned Red Back", "when": {"min_rival_wins": 1}},
+    {"id": "nearly_won", "priority": 55, "text": "Who Nearly Won", "when": {"any_close_call": true}},
+    {"id": "twice_bested", "priority": 50, "text": "the Twice-Bested", "when": {"min_player_wins": 2}},
+    {"id": "ever_returning", "priority": 45, "text": "the Ever-Returning", "when": {"min_encounters": 4}},
+    {"id": "bested", "priority": 40, "text": "the Bested", "when": {"min_player_wins": 1}}
+  ],
+  "taunts": [
+    {"id": "ascendant_brag", "priority": 85, "when": {"has_trait": "ascendant", "last_outcome": "PLAYER_LOST"}, "text": "{name}: \"I beat you last time, little Red. I have grown on it.\""},
+    {"id": "ran_away", "priority": 80, "when": {"last_outcome": "PLAYER_LOST", "last_close_call": false}, "text": "{name}: \"Back already? You left the path in a hurry, last time.\""},
+    {"id": "almost_had_me", "priority": 78, "when": {"last_outcome": "PLAYER_LOST", "last_close_call": true}, "text": "{name}: \"You nearly had me, last time. Nearly.\""},
+    {"id": "poison_kept", "priority": 72, "when": {"last_outcome": "PLAYER_WON", "last_finisher": ["venom"]}, "text": "{name}: \"Your poison is still in my veins. I kept it.\""},
+    {"id": "scraped_by", "priority": 70, "when": {"last_outcome": "PLAYER_WON", "last_close_call": true}, "text": "{name}: \"You crawled away from me with a scrap of life, last time.\""},
+    {"id": "quick_win", "priority": 55, "when": {"last_outcome": "PLAYER_WON", "last_turns_max": 4}, "text": "{name}: \"You finished me quickly, last time. I have been thinking about it.\""},
+    {"id": "class_switch", "priority": 50, "when": {"class_switch": true}, "text": "{name}: \"Last time you walked the {last_class}. Today, something new? I hunt the girl, not the cloak.\""},
+    {"id": "many_meetings", "priority": 40, "when": {"min_encounters": 4}, "text": "{name}: \"Meeting number {n}. Let us make it the last.\""},
+    {"id": "beaten_before", "priority": 30, "when": {"last_outcome": "PLAYER_WON", "min_player_wins": 1}, "text": "{name}: \"You beat me once. Once is luck.\""},
+    {"id": "first_toll", "priority": 10, "when": {"max_encounters": 0, "archetype": "toll_keeper"}, "text": "{name}: \"Nobody crosses for free, little Red. Every step has a price.\""},
+    {"id": "first_witch", "priority": 10, "when": {"max_encounters": 0, "archetype": "hedge_witch"}, "text": "{name}: \"Come closer, dear. I have such a lovely tea for you.\""},
+    {"id": "first_keeper", "priority": 10, "when": {"max_encounters": 0, "archetype": "gamekeeper"}, "text": "{name}: \"This is my wood, girl. You are trespassing in it.\""},
+    {"id": "first_meeting", "priority": 5, "when": {"max_encounters": 0}, "text": "{name}: \"They pay well for a girl in a red hood.\""}
+  ]
+}

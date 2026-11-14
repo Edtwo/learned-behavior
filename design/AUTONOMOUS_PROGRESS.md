@@ -7,30 +7,46 @@ Brief: `prompts/fable_complete_game.md`. Decisions: `design/AUTONOMOUS_DECISIONS
 
 From now on **Opus 5.5** does code/backend (CP4 finish, NPC balance, rivals, the Pyodide engine bridge, playtest pipeline, CP6 analysis); **Fable** is used for art, music and visual design (polish bar §4b). Session 2 (Opus) picked up from here.
 
-## Where things stand (session 1 stopped on the usage limit, 2026-11-11)
+## Where things stand (end of session 2, Opus, 2026-11-11/12 overnight)
 
-- **Branch:** `cp4-wolf-learns`. One commit made (`93f3483`). Everything after it is **uncommitted** in the working tree.
-- **Milestone 1 (finish CP4) is in progress, not done.** Nothing merged, no PR, no tag, `DEFAULT_MODEL` unchanged.
+**All pushed to GitHub (Edtwo/learned-behavior):**
+- `main`: v0.2 (CP4), tag `v0.2`.
+- **`web-engine`**: everything since v0.2, reviewed, tests passing (1,229 passed, 29 skipped), **not merged into main yet**:
+  - **NumPy-only wolf and Ghost:** `ai/boss_view.py`; `ai/ghost_numpy.py` with backprop and Adam by hand, matching PyTorch.
+  - **The web game:** `web/` (Pyodide + canvas). All screens; autoplay reaches every screen with 0 errors; checked by eye at phone size.
+  - **Playtest screens, OFF by default:** `?playtest=1` or `web/src/config.js`. Consent (placeholder wording), survey, save/delete data; the export passes `analysis/schema.py`.
+  - **Pipeline and CP6 analysis:** `analysis/`, `webgame/survey.py`; tested on synthetic data only.
+  - **Friendly folk:** balance pass A-009; ON in the web game.
+  - **Learning:** NOTES concept 39 and Challenge 05 (backprop).
+  - **Art handoff:** `prompts/fable_art_handoff.md`.
+- **`rivals-wip`**: the Rivals build by a Sonnet subagent at reduced scope (A-007), branched from `web-engine`.
+  - Commit `f8bc250` is its main work.
+  - Commit `264e4f4` is **unfinished balance tuning**; the agent hit the usage limit mid-way.
+  - **Not reviewed, not merged, its tests not re-run.**
 
-### RESUME HERE (in this order)
+### RESUME HERE (any machine)
 
-1. **Check the final retrain finished:** `models/mnemos_cp4_r3.zip` should exist (started from
-   `mnemos_cp4_r2.zip` under the new numbers, 1.5M steps, about 17 min). If it is missing, rerun:
-   `python -m ai.train_boss --timesteps 1500000 --seed 4 --n-envs 7 --fights-per-episode 3 --player-model ghost --init-from models/mnemos_cp4_r2.zip --name mnemos_cp4_r3 --eval-episodes 60 --no-plots`
-2. **Run `python -m pytest -q`.** The balance changes (A-003, A-005) broke 38 pinned tests. A Sonnet subagent was
-   updating them (tests only) when the session stopped. **Its work is unverified**: check `git diff tests/`,
-   make sure no assertion was weakened, and finish any that still fail.
-3. **Measure r3:** `python -m ai.cp4_report --model models/mnemos_cp4_r3.zip` (need: Pounce share rising with
-   confidence, class gap <= 10) and
-   `python reports/balance_cp4/difficulty_sweep.py models/mnemos_cp4_r3.zip 0 40 ""` (need: run wins near 20%,
-   close games 30-35%, turns 5-10). Also `python -m ai.evaluate_boss --model models/mnemos_cp4_r3.zip` for the
-   90%-against-Random number. If the class gap is over 10 again, that is fix cycle 2 (retune HP with `--set`).
-4. If the criteria hold: copy r3 to `models/mnemos_cp4.zip`, promote `DEFAULT_MODEL`, write a new
-   `reports/baseline.json` on the CP4 network, update GDD (class HP in section 3, the rest rule in section 9),
-   CLAUDE.md status, TEST_LOG, then run the tester subagents, open the PR, merge, tag v0.2.
-5. Add a small `tests/test_rest_heal.py` and show the `rest` event in `sim/play_cli.py` (not done yet).
-6. Then milestone 2 (helpers): the engine, bots, simulator flag and terminal player are already written and
-   tested but uncommitted and **off by default**. Move them to their own branch after v0.2 and run the balance check.
+1. **Set up on a new machine (e.g. the Mac):**
+   ```bash
+   git clone https://github.com/Edtwo/learned-behavior.git
+   cd learned-behavior
+   git checkout web-engine
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   python -m pytest -q
+   ```
+   Models are in git: `models/mnemos_cp4.zip/.npz`, `models/ghost_cp3.pt/.npz`.
+2. **Play the web game:**
+   ```bash
+   python web/build.py
+   python -m http.server 8000 --directory web/dist
+   ```
+   Then open http://localhost:8000. Autoplay test: `?autoplay=1&runs=3&until=all`.
+3. **Rivals:** check out `rivals-wip`, run pytest, review against `design/RIVALS.md` + A-007, and finish the balance check (rival fight wins 55-85% for bots; run wins with rivals ON close to OFF). Then wire a Hunt screen into `web/src/screens.js` (the session API needs `rival_profile`), and merge into `web-engine`.
+4. **Release:** independent testers (rules-auditor, sim-tester, ai-evaluator), a TEST_LOG entry, a PR `web-engine` → `main`, merge, tag v0.3.
+5. **Art:** a Fable session with `prompts/fable_art_handoff.md`.
+6. **Hosting:** decided by the student (2026-11-12): **Vercel**, with automatic anonymous data upload. The school doesn't need a formal consent process; the opt-in screen stays, with final wording. Everything is built (`vercel.json`, `api/`, `analysis/fetch_playtests.py`, `web/dev_server.py`) and verified locally. The student does the Vercel steps in `HOSTING.md` (needs their login).
 
 ## Plan
 
@@ -38,10 +54,10 @@ From now on **Opus 5.5** does code/backend (CP4 finish, NPC balance, rivals, the
 |---|---|---|---|
 | 1 | Finish CP4, PR, v0.2, baseline | Feb 26 | in progress (see above) |
 | 2 | Friendly NPCs (`design/NPCS.md`) | - | design + engine + tests written, balance check and web UI left |
-| 3 | Rivals (`design/RIVALS.md`) | - | not started |
-| 4 | CP5 web game (Pyodide + canvas), art, sound, polish loop | Mar 26 | not started |
-| 5 | Playtest pipeline (no real data) | Mar 26 | not started |
-| 6 | CP6 analysis scripts | Apr 16 | not started |
+| 3 | Rivals (`design/RIVALS.md`) | - | built on `rivals-wip`, unreviewed, tuning unfinished |
+| 4 | CP5 web game (Pyodide + canvas), art, sound, polish loop | Mar 26 | playable on phones (placeholder art); art/sound/polish = Fable |
+| 5 | Playtest pipeline (no real data) | Mar 26 | done, OFF by default; consent wording + hosting = student |
+| 6 | CP6 analysis scripts | Apr 16 | done (tested on synthetic data) |
 | 7 | Final report and presentation support | Apr 30 | not started |
 
 ## Questions batched for the student (hard stops only)

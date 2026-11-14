@@ -2,7 +2,7 @@
 
 The Run is a small state machine. `phase` says what decision is pending:
     "fight"   -> fight actions: {"type": "play", "slot": i} / {"type": "end_turn"}
-    "path"    -> {"type": "path", "choice": "draft" | "forge" | "sanctum"}
+    "path"    -> {"type": "path", "choice": "draft" | "forge" | "sanctum" | "clearing" | "hunt"}
     "draft"   -> {"type": "draft", "pick": i, "replace": slot_or_None} / {"type": "draft", "skip": True}
     "forge"   -> {"type": "forge", "slot": i}
     "relic"   -> {"type": "relic", "pick": i} / {"type": "relic", "skip": True}
@@ -14,6 +14,7 @@ random generator derived from that seed, so a different player choice never chan
 """
 from __future__ import annotations
 
+import math
 import random
 
 from engine.combat import Fight, tier_cfg
@@ -22,6 +23,7 @@ from engine.habits import IntelTracker
 from engine.memory import Memory
 from engine.mnemos import ScriptedPolicy, mnemos_max_hp
 from engine.npcs import Folk, npc_defs, npcs_cfg
+from engine.rivals import OUTCOME_LOST, OUTCOME_WON, RivalBook, hunt_rounds, rivals_cfg
 from engine.state import Mnemos, OwnedCard, PlayerFighter
 
 RARITY_WEIGHTS = {"common": 60, "uncommon": 30, "rare": 10}
@@ -32,11 +34,14 @@ MAX_SLOTS = 6
 
 class Run:
     def __init__(self, class_id: str, tier: int = 0, seed: int = 0, policy_factory=None, predictor=None,
-                 npcs: bool = False):
+                 npcs: bool = False, rivals: dict | None = None):
         """predictor: optional player model (e.g. ai.ghost.GhostPredictor). None = frequency counter.
         If it has adapt(records), it is called between rounds: 'Mnemos is studying you...'
         npcs: True = friendly folk can be met in a Clearing (design/NPCS.md). Off by default, so every
-        older seed, test and baseline plays out exactly as before."""
+        older seed, test and baseline plays out exactly as before.
+        rivals: None = no rivals (default). A profile dict (engine.rivals.new_profile(), or one saved from an
+        earlier run) = rivals on: a "Hunt" is offered after rounds 2, 4, 5 and 7 (design/RIVALS.md). After the
+        run, `rival_profile()` returns the updated profile to save."""
         cdef = classes()[class_id]
         self.class_id = class_id
         self.tier = tier
@@ -55,6 +60,12 @@ class Run:
         self.intel = IntelTracker()
         self.folk = Folk(seed) if npcs else None     # friendly folk and rapport (own random stream)
         self.clearing: list[str] = []                # who is in the Clearing at the current path choice
+        self.rivals = RivalBook(seed, rivals) if rivals is not None else None    # own random streams
+        self.hunt: dict | None = None                # the rival waiting at the current path choice
+        self.enemy_kind = "wolf"                     # who the current fight is against: "wolf" | "rival"
+        self.rival_now: dict | None = None           # the rival being fought right now
+        self._hunt_draft = False                     # the pending Draft is the prize for a won hunt
+        self._hunt_entry: dict | None = None         # this hunt's path_log entry (filled in when it ends)
 
         self.round = 0
         self.phase = "fight"
@@ -85,6 +96,9 @@ class Run:
     # ------------------------------------------------------------------
     def _start_next_fight(self) -> None:
         self.round += 1
+        self.enemy_kind = "wolf"
+        self.rival_now = None
+        self.hunt = None                  # a hunt not taken is gone (rules audit v0.3: no stale rival on the Run)
         if self.round > 1 and self.predictor is not None and hasattr(self.predictor, "adapt"):
             # The STUDY step of the core loop: the player model learns from this player's turns so far.
             # It reads memory.records, so turns erased by Forget are never studied (Trickster hook).
@@ -111,6 +125,9 @@ class Run:
 
     def _end_fight(self) -> None:
         f = self.fight
+        if self.enemy_kind == "rival":
+            self._end_rival_fight()
+            return
         self.hp = f.player.hp
         # Catching your breath: after a WON fight Red recovers a share of her max HP (tiers.N.rest_heal in
         # engine/data/mnemos.json; 0 or missing = no rest). It softens the round-to-round attrition that made
@@ -128,7 +145,7 @@ class Run:
             self.fight_accuracies.append(acc)
         self.turn_log.extend(recs)
         self.fight_log.append({
-            "round": self.round, "result": f.result, "turns": f.turn,
+            "enemy": "wolf", "round": self.round, "result": f.result, "turns": f.turn,
             "player_hp_pct": round(f.player.hp_pct, 4), "player_min_hp_pct": round(f.player_min_hp_pct, 4),
             "mnemos_hp_pct": round(f.mnemos.hp_pct, 4), "mnemos_min_hp_pct": round(f.mnemos_min_hp_pct, 4),
             "kairos_attempts": f.kairos_attempts, "kairos_hits": f.kairos_hits,
@@ -141,6 +158,7 @@ class Run:
                 self.folk.record_help(npc_id, self.round, turn)
             self.fight_log[-1]["helps_used"] = [n for n, _ in f.helps_used]
         self.clearing = []
+        self.hunt = None
         if f.result != "win":
             self.phase = "lost"
         elif self.round >= self.rounds:
@@ -151,6 +169,71 @@ class Run:
             self.phase = "path"
             if self.folk is not None:
                 self.clearing = self.folk.draw_clearing(self)
+            if self.rivals is not None and self.round in hunt_rounds():
+                self.hunt = self.rivals.draw_hunt(self.round)       # a rival waits by the path
+        self._event("phase", phase=self.phase)
+
+    # ------------------------------------------------------------------
+    # Rivals: a Hunt is one fight against a rival, then the run goes on to the next Wolf fight
+    # ------------------------------------------------------------------
+    def _start_hunt(self) -> None:
+        rv = self.hunt
+        fighter, policy, intro = self.rivals.begin_fight(rv, self.round, self.tier, self.class_id)
+        self.rival_now = rv
+        self.enemy_kind = "rival"
+        self.hunt = None
+        self._hunt_entry = {"round": self.round, "choice": "hunt", "hp_pct": round(self.hp / self.max_hp, 4),
+                            "rival": rv["rival_id"], "archetype": rv["archetype"]}
+        self.path_log.append(self._hunt_entry)
+        player = PlayerFighter(self.class_id, self.max_hp, self.hp, self.deck, tuple(self.relics))
+        # A throw-away Memory and NO Ghost: nothing a rival sees or does ever reaches the Wolf's memory, the
+        # Ghost's study or the intel habits (the experiment measures the Wolf only).
+        self.fight = Fight(player, fighter, policy, memory=Memory(), tier=self.tier,
+                           round_no=self.round, fight_index=self.round - 1)
+        self.phase = "fight"
+        self._event("rival_intro", **intro)
+        self.fight.start()
+        self._drain_fight_events()
+
+    def _end_rival_fight(self) -> None:
+        f = self.fight
+        rv = self.rival_now
+        won = f.result == "win"
+        finisher = f.last_blow_enemy if won else f.last_blow_player
+        rec = self.rivals.record(rv, outcome=OUTCOME_WON if won else OUTCOME_LOST, finisher=finisher,
+                                 round_no=self.round, current_class=self.class_id, turns=f.turn,
+                                 player_hp_pct=f.player.hp_pct, rival_hp_pct=f.mnemos.hp_pct)
+        self.turn_log.extend(f.turn_log)          # logged, but marked "enemy": "rival" (analysis leaves them out)
+        self.fight_log.append({
+            "enemy": "rival", "round": self.round, "rival": rv["rival_id"], "archetype": rv["archetype"],
+            "result": f.result, "turns": f.turn, "player_hp_pct": round(f.player.hp_pct, 4),
+            "player_min_hp_pct": round(f.player_min_hp_pct, 4), "rival_hp_pct": round(f.mnemos.hp_pct, 4),
+            "close_call": rec["close_call"], "finisher": finisher, "damage_by_card": dict(f.damage_by_card),
+            "plays_by_card": {s.card.id: s.plays for s in f.player.slots if s.plays},
+        })
+        self._hunt_entry["result"] = "win" if won else "loss"
+        texts = rivals_cfg()["texts"]
+        name = self.rivals.display_name(rv)
+        if won:
+            # Catch your breath after a won hunt too (decision A-011): without it every hunt was pure attrition and
+            # rivals ON cut bot run wins from 11.8% to 3.6%.
+            rest = int(self.max_hp * tier_cfg(self.tier).get("rest_heal", 0))
+            self.hp = min(self.max_hp, f.player.hp + rest)
+            if self.hp > f.player.hp:
+                self._event("rest", healed=self.hp - f.player.hp)
+            self._event("rival_result", won=True, rival=rv["rival_id"], name=name, finisher=finisher,
+                        text=texts["victory"].format(name=name))
+            self.offers = self._draft_offers()      # the prize: a normal Draft
+            self._hunt_draft = True
+            self.phase = "draft"
+        else:
+            # Losing a rival fight does NOT end the run: Red escapes with 25% of max HP (or what she has left).
+            floor = math.ceil(rivals_cfg()["escape_hp_pct"] * self.max_hp)
+            self.hp = max(floor, f.player.hp)
+            self._event("rival_result", won=False, rival=rv["rival_id"], name=name, finisher=finisher,
+                        ascendant="ascendant" in rv["traits"], text=texts["defeat"].format(name=name))
+            self._start_next_fight()
+            return
         self._event("phase", phase=self.phase)
 
     def _relic_offers(self) -> bool:
@@ -183,6 +266,8 @@ class Run:
             acts.append({"type": "path", "choice": "sanctum"})
             if self.clearing:
                 acts.append({"type": "path", "choice": "clearing"})
+            if self.hunt is not None:
+                acts.append({"type": "path", "choice": "hunt"})
             return acts
         if self.phase == "clearing":
             acts = []
@@ -226,6 +311,8 @@ class Run:
                 self.phase = "forge"
             elif choice == "clearing":
                 self.phase = "clearing"
+            elif choice == "hunt":
+                self._start_hunt()
             else:
                 heal = int(self.max_hp * tier_cfg(self.tier)["sanctum_heal"])
                 if self.folk is not None:
@@ -252,6 +339,10 @@ class Run:
 
         if t == "draft":
             entry = {"round": self.round, "choice": "draft", "hp_pct": hp_pct, "offers": list(self.offers)}
+            hunt_prize = self._hunt_draft
+            self._hunt_draft = False
+            if hunt_prize:
+                entry["source"] = "hunt"        # the prize for a won Hunt: not one of the player's path choices
             if action.get("skip"):
                 self.max_hp += SKIP_MAX_HP
                 self.hp += SKIP_MAX_HP
@@ -266,7 +357,8 @@ class Run:
                     old = self.deck[action["replace"]]
                     self.deck[action["replace"]] = OwnedCard(cid)
                     entry.update(skipped=False, picked=cid, replaced=old.card_id)
-            self.path_log.append(entry)
+            if not hunt_prize:
+                self.path_log.append(entry)
             self.draft_log.append(entry)
             self._event("draft", **{k: v for k, v in entry.items() if k != "round"})
             self._start_next_fight()
@@ -315,10 +407,16 @@ class Run:
                      for c in self.deck],
             "relics": list(self.relics), "max_slots": self.max_slots,
         }
+        if self.rivals is not None:
+            out["enemy"] = self.enemy_kind
         if self.phase == "fight":
             out["hp"] = self.fight.player.hp           # live HP during a fight (run HP is synced after it)
             out["fight"] = self.fight.public_state()
-            if self.last_intel:
+            if self.enemy_kind == "rival":
+                # no Gaze and no Pounce against a rival; the Wolf's intel does not apply
+                out["fight"]["mnemos"].update(certainty=0, kairos_ready_in=99)
+                out["rival"] = self.rivals.describe(self.rival_now) | {"hp": self.fight.mnemos.hp}
+            elif self.last_intel:
                 out["intel"] = {"lines": [l["text"] for l in self.last_intel["lines"]],
                                 "eyes": self.last_intel["eyes"], "relearn": self.last_intel["relearn"]}
         if self.phase == "draft":
@@ -328,6 +426,8 @@ class Run:
         if self.phase == "relic":
             out["offers"] = [{"index": i, "id": r, "name": relics()[r].name, "text": relics()[r].text}
                              for i, r in enumerate(self.offers)]
+        if self.phase == "path" and self.hunt is not None:
+            out["hunt"] = {**self.rivals.describe(self.hunt), "text": rivals_cfg()["texts"]["hunt_option"]}
         if self.folk is not None:
             out["folk"] = {"rapport": dict(self.folk.rapport)}
             if self.phase in ("path", "clearing") and self.clearing:
@@ -350,15 +450,27 @@ class Run:
 
     def summary(self) -> dict:
         """Everything metrics need about this finished (or abandoned) run."""
+        wolf_fights = [f for f in self.fight_log if f.get("enemy") != "rival"]
         return {
             "class": self.class_id, "tier": self.tier, "seed": self.seed,
-            "won": self.phase == "won", "rounds_cleared": sum(1 for f in self.fight_log if f["result"] == "win"),
-            "fights": self.fight_log, "paths": self.path_log, "drafts": self.draft_log,
+            "won": self.phase == "won", "rounds_cleared": sum(1 for f in wolf_fights if f["result"] == "win"),
+            "fights": wolf_fights, "paths": self.path_log, "drafts": self.draft_log,
             "final_deck": [c.card_id + ("+" if c.upgraded else "") for c in self.deck],
             "relics": list(self.relics),
             "turns": [{k: r[k] for k in ("round", "turn", "category", "meaningful", "intent_kind", "prediction")}
-                      for r in self.turn_log],
+                      for r in self.turn_log if r.get("enemy") != "rival"],
             "eyes": self.last_intel["eyes"] if self.last_intel else 0,
             "intel_lines": [l["id"] for l in self.last_intel["lines"]] if self.last_intel else [],
             **({"folk": self.folk.summary()} if self.folk is not None else {}),
+            **({"rivals": self._rivals_summary()} if self.rivals is not None else {}),
         }
+
+    def rival_profile(self) -> dict | None:
+        """The updated rival profile (a plain dict) to save after the run. None when rivals are off."""
+        return self.rivals.export() if self.rivals is not None else None
+
+    def _rivals_summary(self) -> dict:
+        fights = [f for f in self.fight_log if f.get("enemy") == "rival"]
+        return {"hunts_offered": sum(1 for e in self.rivals.log if e["event"] == "offered"),
+                "hunts_taken": len(fights), "fights": fights, "log": list(self.rivals.log),
+                "profile": self.rivals.export()}

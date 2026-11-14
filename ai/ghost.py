@@ -149,9 +149,16 @@ class GhostPredictor:
         self.min_study_turns = min_study_turns
         self.seed = seed
         self.base = None
+        self.dropout = 0.1
         if not record_only:
-            self.base = net if net is not None else load_ghost(path)[0]
-            self.base.eval()
+            if net is None and str(path).endswith(".npz"):
+                # NumPy-only Ghost (the web build): a list of (W, b) layers, studied with ai/ghost_numpy.py
+                from ai.ghost_numpy import load_ghost_npz
+                layers, meta = load_ghost_npz(path)
+                self.base, self.dropout = layers, meta.get("dropout", 0.1)
+            else:
+                self.base = net if net is not None else load_ghost(path)[0]
+                self.base.eval()
         self.net = self.base                 # current (possibly adapted) network
         self._np_for = None                  # which net the cached NumPy weights belong to
         self._np_layers: list = []
@@ -176,7 +183,7 @@ class GhostPredictor:
         'multiply by weights, add bias, ReLU' layer after layer, and for one row at a time NumPy is
         ~15x faster than PyTorch (which is built for big batches and training)."""
         if self._np_for is not self.net:
-            self._np_layers = numpy_layers(self.net)
+            self._np_layers = self.net if isinstance(self.net, list) else numpy_layers(self.net)
             self._np_for = self.net
         return numpy_forward(self._np_layers, np.asarray(X, dtype=np.float32))
 
@@ -192,8 +199,13 @@ class GhostPredictor:
         X = np.asarray([r["ghost_x"] for r in recs], dtype=np.float32)
         y = np.asarray([TAGS.index(r["category"]) for r in recs], dtype=np.int64)
         t0 = time.perf_counter()
-        self.net = fine_tune(self.base, X, y, steps=self.adapt_steps, lr=self.adapt_lr,
-                             seed=self.seed + len(recs))
+        if isinstance(self.base, list):          # NumPy Ghost: backprop + Adam by hand (ai/ghost_numpy.py)
+            from ai.ghost_numpy import fine_tune_numpy
+            self.net = fine_tune_numpy(self.base, X, y, steps=self.adapt_steps, lr=self.adapt_lr,
+                                       seed=self.seed + len(recs), dropout=self.dropout)
+        else:
+            self.net = fine_tune(self.base, X, y, steps=self.adapt_steps, lr=self.adapt_lr,
+                                 seed=self.seed + len(recs))
         acc = float((self.predict_proba(X).argmax(1) == y).mean())
         return {"turns_studied": len(recs), "seconds": round(time.perf_counter() - t0, 3),
                 "fit_accuracy": round(acc, 3)}

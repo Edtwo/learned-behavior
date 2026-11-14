@@ -292,7 +292,7 @@ def test_clearing_appears_only_on_path_rounds_and_rapport_stays_in_0_3(seed):
     r, seen = _drive_with_clearing(seed)
     assert set(seen) == {1, 2, 3, 4, 5, 6, 7}
     assert seen[3] == [] and seen[6] == []
-    assert seen[1] and "apprentice" not in seen[1]          # no Forge yet
+    assert seen[1]                                          # (A-009: the apprentice may appear from round 1)
     assert all(0 <= v <= 3 for v in r.folk.rapport.values())
     # a friend at rapport 3 never comes back into a later Clearing
     maxed_at = {}
@@ -303,12 +303,13 @@ def test_clearing_appears_only_on_path_rounds_and_rapport_stays_in_0_3(seed):
         assert all(npc not in who for k, who in seen.items() if k > rnd)
 
 
-def test_apprentice_help_is_a_plain_10_and_ignores_exposed_and_might():
+def test_apprentice_help_is_a_plain_hit_and_ignores_exposed_and_might():
     # Ambiguity pin: "a normal attack" in NPCS.md, but the engine skips Exposed/Might for the apprentice.
+    from engine.npcs import npc_defs
     f = helped_fight({"apprentice": 1}, "bastion", 100)
     st.add(f.mnemos, "exposed", 2)
     f.use_help("apprentice")
-    assert f.mnemos.hp == 90
+    assert f.mnemos.hp == 100 - npc_defs()["apprentice"]["help"]["amount"]
 
 
 def test_apprentice_strike_can_open_the_third_eye():
@@ -365,11 +366,13 @@ def test_gift_never_leaves_run_hp_below_one_or_max_hp_below_20():
     from engine.npcs import Folk
     r = Run("trickster", seed=2, npcs=True)
     fk = r.folk
-    r.hp = 8
-    assert not fk.can_gift("lamplighter", r)
-    r.hp = 9
+    from engine.npcs import npc_defs
+    lamp, crow = npc_defs()["lamplighter"]["gift"]["amount"], npc_defs()["crow"]["gift"]["amount"]
+    r.hp = lamp
+    assert not fk.can_gift("lamplighter", r)          # paying would leave 0 HP
+    r.hp = lamp + 1
     assert fk.can_gift("lamplighter", r)
-    r.max_hp = 23
-    assert not fk.can_gift("crow", r)
-    r.max_hp = 24
+    r.max_hp = 20 + crow - 1
+    assert not fk.can_gift("crow", r)                 # max HP would drop below 20
+    r.max_hp = 20 + crow
     assert fk.can_gift("crow", r)
