@@ -228,3 +228,77 @@ reopen the class gap that was just closed. To revisit before the final report.
 
 **Undo.** `git checkout v0.1 -- reports/baseline.json`, set `DEFAULT_MODEL` back in `ai/mnemos_policy.py`,
 delete the tag with `git tag -d v0.2`.
+
+## A-007 (2026-11-11) Web engine first, then the experiment pipeline, then a scoped-down Rivals
+
+**Question.** In what order to build the remaining code milestones, and how big should Rivals be?
+
+**Options.** (1) The original order: NPCs → Rivals → web → pipeline → analysis. (2) Web engine + pipeline + CP6
+analysis first (the ISP's evidence), then Rivals at reduced scope. (3) Cut Rivals entirely.
+
+**Choice: option 2.** The mission's cut order says Rivals go before NPCs, and the learning wolf, the human-data
+pipeline and the experiment are never cut. Rivals also add risk to the experiment (rival fights end runs before
+the wolf has learned much). Rivals, when built, use these answers to `design/RIVALS.md` §10:
+- **Q1** keep 8 rounds.
+- **Q2** a lost rival fight costs HP and the trophy, **not the run** (protects the experiment).
+- **Q3** no fleeing for now.
+- **Q4** the Ghost studies **wolf fights only** (rival turns are logged but not used, so the experiment
+  measures one thing).
+- **Q5** start with **3 archetypes**, re-themed to the Little Red Riding Hood world (the RIVALS.md names
+  predate the re-theme).
+
+**Evidence.** The web engine is done and verified in a browser (A-008 below). Folk balance is being checked first.
+
+**Undo.** Build Rivals at full scope from RIVALS.md; nothing here removes anything.
+
+## A-008 (2026-11-11) How the game runs in a browser
+
+**Choice.** Pyodide 0.27.2 (Python 3.12 + NumPy from the jsDelivr CDN) runs the **same engine**. The wolf and the
+Ghost load from `.npz` files. The Ghost's between-round study uses **backprop + Adam written in NumPy**
+(`ai/ghost_numpy.py`), which matches PyTorch exactly in tests (dropout off). `ai/boss_view.py` holds the
+observation/mask/intent code shared by training and play (no Gymnasium). `webgame/session.py` is the only API
+JavaScript uses.
+
+**Evidence.** In a browser: loads in ~1.5 s; 40 full runs with 146 study steps in 3.0 s.
+
+**Note for the experiment.** In the browser the adaptive Ghost studies with the NumPy trainer (its own seeded
+dropout), while the Python lab uses PyTorch. Both are the same algorithm, but they are not bit-identical with
+dropout on. The analysis must use the logs from the browser itself, never mix them with lab sims.
+
+**Undo.** `git revert` the web-engine commits. The Python lab is unaffected.
+
+## A-009 (2026-11-11) Friendly folk: fix the bots, small number changes, ON in the web game
+
+**Question.** The balance-analyst found folk ON lowered bot run wins (11.4% -> 9.75%). Turn them off, buff them, or fix the bots?
+**Evidence.** `reports/balance_npcs/` (21,000 runs per condition + in-memory probes): about 2/3 of the drop was the
+bots visiting instead of their early Drafts; helps were net positive (+1.3 points); the Lamplighter and Beekeeper
+were net negative, and the Apprentice was met in only 2% of runs.
+**Choice.** Bot policy fix (deck full and HP >= 60% before visiting; better preference order) plus the analyst's
+measured number set (cheaper gifts, more Beekeeper healing, Apprentice 15 and always available). Re-measured:
+folk off 11.62% vs on 11.76% run wins, class spread narrower (6.7 -> 5.7). **Folk are ON in the web game.**
+Sims and the baseline keep them off (`--npcs`). Details: `design/NPCS.md` §9.
+**Undo.** `git revert` this commit; or set `npcs=False` in `webgame/session.py`.
+
+## A-010 (2026-11-12) Hosting on Vercel with automatic anonymous upload (student's choice of host)
+
+**Decided by the student:** host on Vercel; the school doesn't require a consent process.
+**Choices.**
+- The opt-in screen stays, with final wording (testers are likely minors; one tap; good experiment practice).
+- Playtest mode is ON when hosted and OFF on localhost.
+- Each finished run is sent to `api/submit.js` (a Node function with no dependencies), which does light checks and stores it in Upstash Redis (`pt:<id>` list + `pt:players` set). "Delete my data" calls `api/delete.js`.
+- `analysis/fetch_playtests.py` downloads everything and stores only runs that pass the full `analysis/schema.py` check.
+- `ghost_x` is rounded to 4 decimals, so runs are 20-100 KB.
+
+**Verified:** a browser autoplay through `web/dev_server.py` sent 2 runs; both passed `validate_export`. The Node functions were not run locally (no Node on this PC); check them with one real run after deploying (HOSTING.md step 5).
+**Undo.** Set `PLAYTEST_ENABLED = false` in `web/src/config.js`; delete `api/`.
+
+## A-011 (2026-11-14) Rivals: rest after a won hunt, ON in the web game, excluded from the CP6 analysis
+
+**Evidence.** `reports/balance_rivals/` (4,200 runs each, neural wolf, tiers 0-1, seed 52000): bots win 72-76% of
+rival fights per archetype (target 55-85%), but rivals ON cut run wins 11.8% -> 3.6%, because a Hunt replaced
+the path choice and paid only a Draft, with no rest heal.
+**Choice.** "Catch your breath" also applies after a WON rival fight -> run wins 9.0% with rivals ON (rival
+fights still 76%). Hunting stays an optional risk-for-a-card. Rivals are ON in the web game (the ledger is kept
+in the browser's localStorage, so rivals remember you across runs) and OFF in sims and the baseline (`--rivals`).
+`analysis/cp6_report.py` drops `"enemy": "rival"` turns and fights, so the experiment measures the wolf only.
+**Undo.** Remove the rest block in `Run._end_rival_fight`; pass `rivalProfile = null` in `web/src/main.js`.

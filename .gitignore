@@ -24,6 +24,8 @@ models/*
 !models/mnemos_cp2.zip
 !models/ghost_cp3.pt
 !models/mnemos_cp4.zip
+!models/mnemos_cp4.npz
+!models/ghost_cp3.npz
 
 # Bulk simulation output (keep summaries, baseline and the test log)
 reports/runs/
@@ -33,3 +35,14 @@ data/synthetic/*
 # Human playtest data may contain personal info - keep out of Git by default
 data/human/*
 !data/human/.gitkeep
+
+# Web build output (regenerate with: python web/build.py)
+web/dist/
+
+# Bulky per-run sim logs (never commit)
+reports/**/logs_on/
+reports/**/logs_off/
+
+# Raw playtest downloads and local secrets (never commit)
+data/inbox/
+.env*

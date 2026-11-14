@@ -19,9 +19,9 @@
       "appears": {},
       "gift": {
         "op": "hp",
-        "amount": 8,
+        "amount": 4,
         "ask": "\"The oil is heavy and the hill is long. Carry it with me?\"",
-        "text": "Carry the lamp oil up the hill: lose 8 HP.",
+        "text": "Carry the lamp oil up the hill: lose 4 HP.",
         "thanks": "\"Lit before dark. I will not forget it.\""
       },
       "perk": {
@@ -53,7 +53,7 @@
       "name": "the Beekeeper",
       "title": "who trades honey for stories",
       "appears": {},
-      "visit_heal": 6,
+      "visit_heal": 12,
       "gift": {
         "op": "next_draft",
         "amount": -1,
@@ -64,8 +64,8 @@
       "perk": {
         "op": "sanctum_bonus",
         "name": "A Jar for the Road",
-        "amount": 8,
-        "text": "Every Sanctum heals 8 more HP."
+        "amount": 12,
+        "text": "Every Sanctum heals 12 more HP."
       },
       "help": {
         "op": "salve",
@@ -90,9 +90,9 @@
       "appears": {},
       "gift": {
         "op": "max_hp",
-        "amount": 4,
+        "amount": 2,
         "ask": "\"Shiny. The button. Give. One button, one secret.\"",
-        "text": "A button from your cloak: lose 4 max HP.",
+        "text": "A button from your cloak: lose 2 max HP.",
         "thanks": "\"Mine now. Counted. Kept.\""
       },
       "perk": {
@@ -122,14 +122,12 @@
       "id": "apprentice",
       "name": "the Woodcutter's Apprentice",
       "title": "young, eager, carries a hand-axe",
-      "appears": {
-        "forge_visits": 1
-      },
+      "appears": {},
       "gift": {
         "op": "hp",
-        "amount": 10,
+        "amount": 5,
         "ask": "\"Spar with me? Proper, no holding back. I need to be ready.\"",
-        "text": "Spar with him: lose 10 HP.",
+        "text": "Spar with him: lose 5 HP.",
         "thanks": "\"Ow. Again tomorrow. I am getting faster.\""
       },
       "perk": {
@@ -140,13 +138,13 @@
       "help": {
         "op": "ally_strike",
         "name": "Timber!",
-        "amount": 10,
-        "text": "The apprentice strikes the Wolf for 10 damage.",
+        "amount": 15,
+        "text": "The apprentice strikes the Wolf for 15 damage.",
         "line": "\"Timber!\" The hand-axe bites grey fur."
       },
       "notice": "It has marked the boy with the hand-axe.",
       "lines": {
-        "meet": "\"You are the one from the forge! The smith said you would come this way.\"",
+        "meet": "\"A red hood! The smith said someone brave would come this way.\"",
         "rapport": [
           "\"Give me that. A dull edge is an insult.\"",
           "\"If it comes for you, shout. I will be one swing away.\"",

@@ -45,8 +45,10 @@ class Bot:
     intent_aware = True        # only values Block up to the incoming damage
     sanctum_below = 0.35       # path: go to Sanctum when HP% below this
     clearing_rate = 0.30       # path: chance to visit the Clearing when someone is there (design/NPCS.md)
-    npc_pref = ("beekeeper", "apprentice", "lamplighter", "crow")   # who this style visits first
+    npc_pref = ("crow", "apprentice", "lamplighter", "beekeeper")   # who this style visits first (A-009: by measured value)
     gift_above = 0.60          # only pays an HP gift when HP% is above this
+    hunt_rate = 0.35           # path: chance to take a rival Hunt when one waits and HP% >= hunt_min_hp (design/RIVALS.md)
+    hunt_min_hp = 0.60
 
     def __init__(self, rng: random.Random):
         self.rng = rng
@@ -118,8 +120,14 @@ class Bot:
         legal = {a["choice"] for a in run.legal_actions()}
         if run.hp / run.max_hp < self.sanctum_below:
             return {"type": "path", "choice": "sanctum"}
+        # Rival Hunt (only legal when rivals are on, and the dice are rolled only then, so older runs are unchanged)
+        if "hunt" in legal and run.hp / run.max_hp >= self.hunt_min_hp and self.rng.random() < self.hunt_rate:
+            return {"type": "path", "choice": "hunt"}
         # (the dice are only rolled when someone is in the Clearing, so runs without folk are unchanged)
-        if self.clearing_rate > 0 and "clearing" in legal and self.rng.random() < self.clearing_rate:
+        # Like a sensible person: draft first, and only spend a path choice on a friend when healthy (A-009).
+        full = len(run.deck) >= run.max_slots
+        if (self.clearing_rate > 0 and "clearing" in legal and full and run.hp / run.max_hp >= 0.6
+                and self.rng.random() < self.clearing_rate):
             return {"type": "path", "choice": "clearing"}
         if len(run.deck) < run.max_slots:
             return {"type": "path", "choice": "draft"}

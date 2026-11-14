@@ -1,0 +1,11 @@
+{
+  "_comment": "The 24-color dark storybook palette (design/RETHEME.md section 5). Every sprite, UI element and effect uses only these.",
+  "night_0": "#0B0A14", "night_1": "#141A33",
+  "forest_0": "#1E2B22", "forest_1": "#2F4A36", "forest_2": "#4E6B4A",
+  "wolf_0": "#3A3D47", "wolf_1": "#5A5F6B", "wolf_2": "#8D93A0",
+  "wolf_eye_0": "#F2B33D", "wolf_eye_1": "#FFE29A",
+  "red_0": "#7A1E22", "red_1": "#C8322F", "red_2": "#E8655A",
+  "folk_0": "#E9DFC7", "folk_1": "#C9A27E", "folk_2": "#7B5A3C", "folk_3": "#4A3426",
+  "light_0": "#DDE3EA", "light_1": "#8A8798",
+  "damage": "#FF6B5E", "block": "#4A8FE7", "heal": "#5CC46B", "poison": "#8BC34A", "pounce": "#A77BFF"
+}

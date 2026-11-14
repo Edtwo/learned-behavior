@@ -67,6 +67,9 @@ class Fight:
         self.last_kairos_missed = False
         self.kairos_revealed = False               # Feint
         self.lethe_used = False                    # Glass of Lethe relic
+        # What dealt the last blow to each side ("venom", a card id, the intent kind...). Rivals' Ledger reads it.
+        self.last_blow_enemy: str | None = None
+        self.last_blow_player: str | None = None
 
         self.player_min_hp_pct = player.hp_pct
         self.mnemos_min_hp_pct = 1.0
@@ -145,6 +148,7 @@ class Fight:
             self._event("reveal", prediction=self.mnemos.intent["prediction"])
         elif op == "ally_strike":  # a plain hit by someone else: Block absorbs it, Red's Fury does not apply
             blocked, lost = self._take_damage(self.mnemos, h["amount"])
+            self.last_blow_enemy = f"npc:{npc_id}"
             key = f"npc:{npc_id}"
             self.damage_by_card[key] = self.damage_by_card.get(key, 0) + lost
             self._event("damage", target="mnemos", amount=h["amount"], blocked=blocked, hp_lost=lost)
@@ -192,6 +196,7 @@ class Fight:
         # 2. Venom
         lost = st.venom_tick(p)
         if lost:
+            self.last_blow_player = "venom"
             self._event("venom", who="player", amount=lost)
             self._after_player_hp_loss()
             if self.over:
@@ -236,7 +241,9 @@ class Fight:
 
         # 6. Start this turn's decision record (what the player saw, then what they did)
         band = hp_band(p.hp_pct)
-        if m.intent["kind"] == "kairos":
+        if m.enemy == "rival":
+            pred_cat, pred_conf = None, 0.0          # rivals do not read the player (no Gaze, no Pounce)
+        elif m.intent["kind"] == "kairos":
             pred_cat, pred_conf = m.intent["prediction"], m.intent["confidence"]
         else:
             pred = self.predict_next(m.intent["cat"])
@@ -244,7 +251,7 @@ class Fight:
         self.eye_confidence = pred_conf          # what "The Eye" UI glows with
         self.turn_rec = {
             "fight": self.fight_index, "round": self.round_no, "turn": self.turn,
-            "class": p.class_id,
+            "enemy": m.enemy, "class": p.class_id,
             "intent_kind": m.intent["kind"], "intent_cat": m.intent["cat"],
             "intent_damage": self.intent_total_damage(),
             "hp": p.hp, "max_hp": p.max_hp, "hp_pct": round(p.hp_pct, 4), "hp_band": band,
@@ -338,6 +345,7 @@ class Fight:
 
         lost = st.venom_tick(m)
         if lost:
+            self.last_blow_enemy = "venom"
             self._event("venom", who="mnemos", amount=lost)
             self._after_mnemos_hp_loss()
             if self.over:
@@ -376,6 +384,11 @@ class Fight:
             st.add(m, "might", it["might"])
         if it.get("heal"):
             m.hp = min(m.max_hp, m.hp + it["heal"])
+        if it.get("cleanse_self"):                  # the Hedge-Witch's Antidote: her own Poison and Torn
+            gone = [n for n in ("venom", "exposed") if st.has(m, n)]
+            for n in gone:
+                st.remove(m, n)
+            self._event("cleanse", who="mnemos", removed=gone)
         for name, amt in it.get("apply", {}).items():
             before = st.get(p, name)
             st.add(p, name, amt, fresh=True)
@@ -452,6 +465,13 @@ class Fight:
         if cap is not None:
             dmg = min(dmg, cap)
         p.was_hit = m.attacked = True
+        if m.gimmick and m.gimmick["op"] == "toll" and p.block > 0:
+            # The Toll-Keeper's Toll: each hit takes Block from you and keeps it
+            stolen = min(m.gimmick["amount"], p.block)
+            p.block -= stolen
+            m.block += stolen
+            self._event("toll", amount=stolen)
+        self.last_blow_player = (m.intent or {}).get("kind")
         blocked, lost = self._take_damage(p, dmg)
         self._hp_lost_this_enemy_turn += lost
         self._event("damage", target="player", amount=dmg, blocked=blocked, hp_lost=lost)
@@ -459,15 +479,21 @@ class Fight:
         if self.over:
             return
         if "thornwall" in p.rituals:   # Thornwall: every hit deals damage back (Block still absorbs it)
+            before = m.block
             b, l = self._take_damage(m, p.rituals["thornwall"])
+            self.last_blow_enemy = "thornwall"
             self._event("thorns", amount=p.rituals["thornwall"], blocked=b, hp_lost=l)
+            self._rival_block_check(before)
             self._after_mnemos_hp_loss()
 
     def _player_attack(self, base: int, slot, mult: int = 1) -> None:
         p, m = self.player, self.mnemos
         dmg = st.attack_damage(base, p, m) * mult
         m.was_hit = p.attacked = True
+        block_before = m.block
         blocked, lost = self._take_damage(m, dmg)
+        self.last_blow_enemy = slot.card.id
+        self._rival_block_check(block_before)
         self.turn_rec["damage_dealt"] += blocked + lost
         cid = slot.card.id
         self.damage_by_card[cid] = self.damage_by_card.get(cid, 0) + lost
@@ -491,6 +517,15 @@ class Fight:
         added = st.get(self.mnemos, name) - before          # after the Exposed/Sapped cap
         self._event("status", target="mnemos", status=name, amount=added)
 
+    def _rival_block_check(self, block_before: int) -> None:
+        """The Gamekeeper's Stubborn: each time his Block is broken he gains Fury (up to the gimmick's cap)."""
+        m = self.mnemos
+        g = m.gimmick
+        if g and g["op"] == "fury_on_break" and block_before > 0 and m.block == 0 and m.fury_gained < g["max"]:
+            m.fury_gained += g["amount"]
+            st.add(m, "might", g["amount"])
+            self._event("rival_fury", might=st.get(m, "might"))
+
     def _after_player_hp_loss(self) -> None:
         p = self.player
         self.player_min_hp_pct = min(self.player_min_hp_pct, p.hp_pct)
@@ -508,7 +543,7 @@ class Fight:
         if m.hp <= 0:
             self._finish("win")
             return
-        if m.phase == 1 and m.hp_pct < tier_cfg(self.tier)["phase_threshold"]:
+        if m.enemy == "wolf" and m.phase == 1 and m.hp_pct < tier_cfg(self.tier)["phase_threshold"]:
             # "The Third Eye Opens"
             m.phase = 2
             st.remove(m, "exposed")
@@ -785,6 +820,8 @@ def intent_text(it: dict, damage_now: int | None = None) -> str:
         parts.append(f"Buff +{it['might']} {st.STATUS_NAMES['might']}")
     if it.get("heal"):
         parts.append(f"Heal {it['heal']}")
+    if it.get("cleanse_self"):
+        parts.append("Cleanse her Poison and Torn")
     for name, amt in it.get("apply", {}).items():
         parts.append(f"{st.STATUS_NAMES.get(name, name.capitalize())} {amt} ({STATUS_EXPLAIN.get(name, 'debuff')})")
     text = " + ".join(parts) or it.get("name", "?")

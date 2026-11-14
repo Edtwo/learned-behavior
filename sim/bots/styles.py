@@ -20,7 +20,7 @@ class GreedyBot(Bot):
     intent_aware = False
     sanctum_below = 0.30
     clearing_rate = 0.25
-    npc_pref = ("apprentice", "crow", "lamplighter", "beekeeper")
+    hunt_rate = 0.60           # likes a fight when healthy
 
 
 class TurtleBot(Bot):
@@ -30,7 +30,7 @@ class TurtleBot(Bot):
     intent_aware = False
     sanctum_below = 0.50
     clearing_rate = 0.35
-    npc_pref = ("beekeeper", "lamplighter", "crow", "apprentice")
+    hunt_rate = 0.10           # avoids optional fights
 
     def relic_action(self, run):
         for i, r in enumerate(run.offers):
@@ -44,6 +44,7 @@ class HealerBot(Bot):
     name = "healer"
     weights = {"damage": 0.8, "block": 0.5, "heal": 1.5, "setup": 0.3}
     sanctum_below = 0.50
+    hunt_rate = 0.25
 
     def style_weights(self, run, fight):
         w = dict(self.weights)
@@ -56,6 +57,7 @@ class ComboBot(Bot):
     name = "combo"
     weights = {"damage": 0.8, "block": 0.4, "heal": 0.3, "setup": 1.5}
     sanctum_below = 0.35
+    hunt_rate = 0.40
 
     def style_weights(self, run, fight):
         w = dict(self.weights)

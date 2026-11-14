@@ -9,7 +9,8 @@ The engine doesn't know (or care) whether a script or a network picks Mnemos's i
      so Greymaw can't be memorized),
   4. builds the intent dict exactly like the training env does (Kairos guess sampled from the predictor).
 
-It reuses MnemosEnv's own observation/mask/intent code so training and play can never drift apart.
+It reuses the training env's own observation/mask/intent code (ai/boss_view.py, no Gymnasium) so training
+and play can never drift apart, and so it runs in a browser.
 """
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ import random
 
 import numpy as np
 
-from ai.gym_env import ACTIONS, MnemosEnv
+from ai.boss_view import ACTIONS, BossView
 
 # The CP4 wolf (promoted 2026-11-11, decision A-006). It was trained WITH the Ghost, so play it with
 # --player-model ghost. models/mnemos_cp2.zip is kept for comparison.
@@ -103,7 +104,7 @@ class NeuralPolicy:
         self.deterministic = deterministic
         self.temperature = temperature
         self.rng = rng
-        self._view = MnemosEnv()            # used only for its _obs/action_masks/_make_intent helpers
+        self._view = BossView()             # the same _obs/action_masks/_make_intent code as training
         self._view.rng = rng
         self.last_action: int | None = None
         self.last_probs: np.ndarray | None = None
