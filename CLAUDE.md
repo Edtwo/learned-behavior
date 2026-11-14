@@ -121,7 +121,7 @@ data/human/      real human playtester data ONLY.
 - **Inspiration boundary:** the student loves *Night of the Full Moon* (itself a Little Red Riding Hood card game). Borrow only its **mood** (dark, eerie fairy-tale storybook, muted colors with red as the accent). **Never** copy its character designs, roster or names, card frames, map or UI layouts, or story beats. All art and names must be original.
 ## 6. Art style (final art in CP5; web/phone build)
 
-**Update (student, 2026-11-14):** the loading screen is a **pop-up book** (paper layers unfold, made in code with CSS 3D or WebGL), and all art is rendered as **3D embroidery stitched by code**: each pixel of the 180x320 pixel art becomes a raised thread stitch on a fabric texture. Same palette, grid and manifest; no Blender. Details: `prompts/fable_art_handoff.md` §1b.
+**Update (student, 2026-11-14): pixel art is REPLACED by a handcrafted stitched storybook** (paper cut-outs + code-stitched embroidery + fabric textures, drawn at full device resolution in code; pop-up book loading screen; handwritten open-licensed font). The pixel-grid, nearest-neighbor and bitmap-font rules below no longer apply; palette, mood, layout and the manifest drop-in workflow stay. Details: `prompts/fable_art_handoff.md` §1b.
 
 - **Dark storybook pixel art**: a night forest in cold blues and mossy greens, Red's hood the only warm color, Greymaw's amber eyes glinting in the trees. The Wolf feels ancient and watchful.
 - Render at **180x320 (portrait, decided 2026-11-08)**, scale **4x to 720x1280 with nearest-neighbor**. Layout: the Wolf and path in the top half; Red, statuses and the hand (two rows of three 48x64 cards) in the bottom half. No smoothing/blur/anti-aliasing anywhere. All positions snap to whole pixels.

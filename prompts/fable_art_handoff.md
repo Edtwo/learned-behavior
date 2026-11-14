@@ -8,7 +8,7 @@ Copy everything below the line into a new Claude Code session (model: **Claude F
 
 ---
 
-You are the **art director and game-feel designer** for a finished-but-plain web game. Opus sessions built all the code. Your job is to make it **look and feel good**: pixel art, animation, sound, music and visual polish. Work autonomously until the polish bar below is met, then write a final report. The student is a high-school ISP student. Their main goal is learning neural networks, and they present on **Apr 30**.
+You are the **art director and game-feel designer** for a finished-but-plain web game. **The art direction is a handcrafted stitched storybook (§1b), not pixel art.** Opus sessions built all the code. Your job is to make it **look and feel good**: pixel art, animation, sound, music and visual polish. Work autonomously until the polish bar below is met, then write a final report. The student is a high-school ISP student. Their main goal is learning neural networks, and they present on **Apr 30**.
 
 ## 0. Read first
 
@@ -49,28 +49,35 @@ You are the **art director and game-feel designer** for a finished-but-plain web
   5. The Gaze words (LOST / GUESS / KNOWS / SURE) and "WAIT n" are placeholder labels. Restyle them freely, but keep their meaning (they come from `certainty` and `kairos_ready_in`).
   6. The built-in font is a functional 3×5. A better open-licensed pixel font (e.g. m5x7 or Press Start 2P, license file in `assets/fonts/`, credited in `CREDITS.md`) is welcome.
 
-## 1b. Art direction update from the student (2026-11-14): pop-up book + code-stitched embroidery
+## 1b. Art direction (student, 2026-11-14): HANDCRAFTED stitched storybook, NOT pixel art
 
-This overrides the plain "pixel art" look where they conflict. Everything is made **in code**: no Blender, no pre-rendered images.
+This **replaces the pixel-art rules** in CLAUDE.md §6 and in §2 below wherever they conflict: no 180×320 pixel grid, no nearest-neighbor scaling, no bitmap font. Everything is made **in code**: no Blender, no AI-generated images.
 
-- **Loading screen = a pop-up book.**
-  - A storybook opens and paper layers stand up as the page unfolds: the forest, the path, Red, the cottage, and Greymaw's eyes in the trees.
-  - Use CSS 3D transforms (perspective, rotateX, transform-origin at the fold) or a small WebGL scene. Any library must be pinned and loaded only from the allowed CDNs.
-  - It plays while Pyodide loads (a few seconds), so show the loading progress inside the book, for example as a caption.
-  - It must stay smooth on a phone, with a reduced-motion version: a static open page.
-  - Optionally reuse a lighter page-turn transition between rounds.
-- **All game art = 3D embroidery, stitched by code.**
-  - Keep the 180×320 pixel grid and the 24-color palette, but **render each pixel as a stitch**. Choose cross-stitch or satin per element, for example satin for Red's hood and cross-stitch for the forest.
-  - Each stitch gets a thread highlight and shadow so it reads as raised, with a subtle linen or felt fabric texture behind the scene.
-  - Write it as a renderer in `web/src/` (e.g. `stitch.js`) that turns any pixel sprite or placeholder from `art/manifest.json` into embroidery. Then hand-drawn pixel sprites still drop in unchanged and come out stitched.
-  - Cache stitched sprites on offscreen canvases so a fight still runs smoothly on a phone.
-- **Keep the mood:** dark storybook, night forest, Red's hood the only warm color, the violet Pounce the only magic color. Inspiration boundary unchanged: nothing from *Night of the Full Moon*.
-- **Feedback effects fit the craft:**
-  - Damage numbers look like stitched tags or embroidery floss.
-  - Hit flash is a quick thread shimmer.
-  - New habit eyes are stitched in, thread by thread.
-  - The PREDICTED stamp looks like a gold appliqué patch.
-- **Performance budget:** loading must not feel slower because of the art, and fights stay at a steady frame rate on a mid-range phone. Check with autoplay and the browser's performance panel.
+- **Resolution:** keep the portrait layout and the UI's 180×320 *logical* coordinates (so `screens.js` layout keeps working), but draw at full device resolution (canvas sized to CSS px × devicePixelRatio, smoothing on).
+- **Look: paper cut-outs + embroidery + fabric.**
+  - **Paper:** every shape is a vector path (Path2D or SVG) with slightly irregular, hand-cut edges (seeded jitter), paper-grain texture and soft shadows between layers.
+  - **Embroidery:** running-stitch outlines that follow each shape's edge; satin-stitch fills for highlights (Red's hood, the wolf's amber eyes, the violet Pounce); small cross-stitches for stars and fireflies. Each stitch gets a thread highlight and shadow so it looks raised.
+  - **Fabric:** linen, felt and paper backgrounds made from procedural noise, with gentle unevenness. Nothing perfectly straight.
+- **Loading screen = a pop-up book.** A storybook opens and paper layers stand up as the page unfolds: the forest, the path, Red, the cottage, and Greymaw's eyes in the trees.
+  - Use CSS 3D transforms (perspective, rotateX at the fold) or a small WebGL scene, with any library pinned and loaded only from the allowed CDNs.
+  - It plays while Pyodide loads, with the progress shown as a caption on the page. Reduced motion = a static open page. Optionally a page-turn transition between rounds.
+- **Font:** an open-licensed handwritten or storybook font (e.g. from Google Fonts), credited in `CREDITS.md`, readable at phone size.
+- **Same palette and mood:** the 24 colors stay (slight tonal variation for texture is fine). Dark storybook night forest, Red's hood the only warm color, violet the only magic color. Nothing from *Night of the Full Moon*.
+- **Feedback fits the craft:**
+  - damage numbers as stitched tags;
+  - a hit as a thread shimmer or paper flutter;
+  - new habit eyes stitched in, thread by thread;
+  - PREDICTED as a gold appliqué patch;
+  - shake becomes a paper wobble.
+- **Art pipeline:**
+  - Each sprite in `art/manifest.json` becomes a code-drawn vector "pattern" (e.g. `web/src/art/patterns/*.js`) rendered by one stitch/paper renderer (`web/src/craft.js`) and cached on offscreen canvases.
+  - A manifest image file (PNG with transparency) still overrides a pattern, so the student can drop in **their own art**: vector drawings, or photos of real paper cut-outs or embroidery.
+  - Update `art/HOW_TO_REPLACE_ART.md` for this.
+- **Performance budget:** loading must not feel slower, and fights stay smooth on a mid-range phone. Cache everything static, and check with autoplay and the browser performance panel.
+- **Skills to use if installed:**
+  - **design** (design-critique, accessibility-review) and **design-skills** (design-elevation, interaction-design) for the screenshot review loop;
+  - **audit-suite** (web-animation-design, make-interfaces-feel-better, perf and a11y audits) for game feel and speed;
+  - **SoundWeaver** for UI sounds, only if its license is clearly CC0/open (otherwise it's a hard stop: ask the student).
 
 ## 2. Your deliverables (the §4b bar, summarized)
 
