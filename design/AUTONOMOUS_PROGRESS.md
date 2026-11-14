@@ -7,53 +7,36 @@ Decisions: `design/AUTONOMOUS_DECISIONS.md`.
 
 From now on the work splits into code/backend (CP4 finish, NPC balance, rivals, the Pyodide engine bridge, playtest pipeline, CP6 analysis); then art, music and visual design (polish bar §4b). Session 2 picked up from here.
 
-## Where things stand (end of session 2, 2026-11-11/12 overnight)
+## Where things stand (2026-11-14): code side DONE -> next is art, sound and game feel
 
-**All pushed to GitHub (Edtwo/learned-behavior):**
-- `main`: v0.2 (CP4), tag `v0.2`.
-- **`web-engine`**: everything since v0.2, reviewed, tests passing (1,229 passed, 29 skipped), **not merged into main yet**:
-  - **NumPy-only wolf and Ghost:** `ai/boss_view.py`; `ai/ghost_numpy.py` with backprop and Adam by hand, matching PyTorch.
-  - **The web game:** `web/` (Pyodide + canvas). All screens; autoplay reaches every screen with 0 errors; checked by eye at phone size.
-  - **Playtest screens, OFF by default:** `?playtest=1` or `web/src/config.js`. Consent (placeholder wording), survey, save/delete data; the export passes `analysis/schema.py`.
-  - **Pipeline and CP6 analysis:** `analysis/`, `webgame/survey.py`; tested on synthetic data only.
-  - **Friendly folk:** balance pass A-009; ON in the web game.
-  - **Learning:** NOTES concept 39 and Challenge 05 (backprop).
-- **`rivals-wip`**: the Rivals build by a helper at reduced scope (A-007), branched from `web-engine`.
-  - Commit `f8bc250` is its main work.
-  - Commit `264e4f4` is **unfinished balance tuning**; the agent hit the usage limit mid-way.
-  - **Not reviewed, not merged, its tests not re-run.**
+- **`main` = v0.3** (tag `v0.3`, PR #6). Everything is merged: the web game, NumPy AI, playtest pipeline + Vercel upload, CP6 analysis, friendly folk, rivals. 1,459 tests pass; independent testers are clean (reports/TEST_LOG.md, 2026-11-14).
+- **Old branches** (`web-engine`, `rivals-wip`, `cp3-ghost`, `cp4-wolf-learns`, `retheme-wolf`, `fix-retheme-test-pin`) are fully merged and safe to delete. Deletion was left to the student.
 
-### RESUME HERE (any machine)
+### RESUME HERE
+1. **Art pass:** start a work session, on a branch `art-pass` off `main`.
+2. **Hosting (student):** HOSTING.md steps 1-5 (Vercel + Upstash). The production branch is `main`.
+3. **Open items:**
+   - O-4: the Hexweaver+Combo bot wins 98% of tier-0 runs with folk + rivals ON (balance-analyst pass).
+   - O-1: Basket vs Random at 88%.
+   - O-2: close games at 40%.
+   - The Vercel functions are untested until the first real deploy.
+4. **After playtests:** `python -m analysis.fetch_playtests`, then `python -m analysis.cp6_report` (CP6, Apr 16).
 
-1. **Set up on a new machine (e.g. the Mac):**
-   ```bash
-   git clone https://github.com/Edtwo/learned-behavior.git
-   cd learned-behavior
-   git checkout web-engine
-   python3 -m venv .venv
-   source .venv/bin/activate
-   pip install -r requirements.txt
-   python -m pytest -q
-   ```
-   Models are in git: `models/mnemos_cp4.zip/.npz`, `models/ghost_cp3.pt/.npz`.
-2. **Play the web game:**
-   ```bash
-   python web/build.py
-   python -m http.server 8000 --directory web/dist
-   ```
-   Then open http://localhost:8000. Autoplay test: `?autoplay=1&runs=3&until=all`.
-3. **Rivals:** check out `rivals-wip`, run pytest, review against `design/RIVALS.md` + A-007, and finish the balance check (rival fight wins 55-85% for bots; run wins with rivals ON close to OFF). Then wire a Hunt screen into `web/src/screens.js` (the session API needs `rival_profile`), and merge into `web-engine`.
-4. **Release:** independent testers (rules-auditor, sim-tester, ai-evaluator), a TEST_LOG entry, a PR `web-engine` → `main`, merge, tag v0.3.
-5. **Art:** a work session.
-6. **Hosting:** decided by the student (2026-11-12): **Vercel**, with automatic anonymous data upload. The school doesn't need a formal consent process; the opt-in screen stays, with final wording. Everything is built (`vercel.json`, `api/`, `analysis/fetch_playtests.py`, `web/dev_server.py`) and verified locally. The student does the Vercel steps in `HOSTING.md` (needs their login).
+## What I built and why (session 3, for the student)
+
+- **Rivals are in the game.** Three original hunters (the Gamekeeper, the Hedge-Witch, the Toll-Keeper) who remember you across runs. Their taunts come only from true facts in the Grudge Ledger.
+  - Measured problem: rivals made runs much harder (3.6% wins), because a hunt gave no rest. The fix: a won hunt gives the same "catch your breath" heal (decision A-011), which brought it to 9.0%.
+  - Rival fights never touch the wolf's memory or the Ghost, and the CP6 analysis skips them, so your experiment still measures only the wolf.
+- **The NumPy AI is proven equal to PyTorch.** An independent check: the browser wolf made the same choice on 2,755 of 2,755 decisions. The hand-written backprop study reads players 88.8% of the time vs 89.0% for PyTorch, a difference smaller than its noise (z = -1.5). See NOTES concept 39 and Challenge 05.
+- **A lesson from testing:** the game looked broken in the browser ("The Wolf uses Thorn Lash" in a rival fight) after I had already fixed it. The browser was running an old cached copy of the code. Always check you are testing the code you think you are.
 
 ## Plan
 
 | # | Milestone | Due | Status |
 |---|---|---|---|
-| 1 | Finish CP4, PR, v0.2, baseline | Feb 26 | in progress (see above) |
-| 2 | Friendly NPCs (`design/NPCS.md`) | - | design + engine + tests written, balance check and web UI left |
-| 3 | Rivals (`design/RIVALS.md`) | - | built on `rivals-wip`, unreviewed, tuning unfinished |
+| 1 | Finish CP4, PR, v0.2, baseline | Feb 26 | done (v0.2) |
+| 2 | Friendly NPCs (`design/NPCS.md`) | - | done (v0.3) |
+| 3 | Rivals (`design/RIVALS.md`) | - | done (v0.3) |
 | 4 | CP5 web game (Pyodide + canvas), art, sound, polish loop | Mar 26 | playable on phones (placeholder art); art/sound/polish = art pass |
 | 5 | Playtest pipeline (no real data) | Mar 26 | done, OFF by default; consent wording + hosting = student |
 | 6 | CP6 analysis scripts | Apr 16 | done (tested on synthetic data) |
