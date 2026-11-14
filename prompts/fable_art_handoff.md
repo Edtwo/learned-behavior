@@ -49,6 +49,29 @@ You are the **art director and game-feel designer** for a finished-but-plain web
   5. The Gaze words (LOST / GUESS / KNOWS / SURE) and "WAIT n" are placeholder labels. Restyle them freely, but keep their meaning (they come from `certainty` and `kairos_ready_in`).
   6. The built-in font is a functional 3×5. A better open-licensed pixel font (e.g. m5x7 or Press Start 2P, license file in `assets/fonts/`, credited in `CREDITS.md`) is welcome.
 
+## 1b. Art direction update from the student (2026-11-14): pop-up book + code-stitched embroidery
+
+This overrides the plain "pixel art" look where they conflict. Everything is made **in code**: no Blender, no pre-rendered images.
+
+- **Loading screen = a pop-up book.**
+  - A storybook opens and paper layers stand up as the page unfolds: the forest, the path, Red, the cottage, and Greymaw's eyes in the trees.
+  - Use CSS 3D transforms (perspective, rotateX, transform-origin at the fold) or a small WebGL scene. Any library must be pinned and loaded only from the allowed CDNs.
+  - It plays while Pyodide loads (a few seconds), so show the loading progress inside the book, for example as a caption.
+  - It must stay smooth on a phone, with a reduced-motion version: a static open page.
+  - Optionally reuse a lighter page-turn transition between rounds.
+- **All game art = 3D embroidery, stitched by code.**
+  - Keep the 180×320 pixel grid and the 24-color palette, but **render each pixel as a stitch**. Choose cross-stitch or satin per element, for example satin for Red's hood and cross-stitch for the forest.
+  - Each stitch gets a thread highlight and shadow so it reads as raised, with a subtle linen or felt fabric texture behind the scene.
+  - Write it as a renderer in `web/src/` (e.g. `stitch.js`) that turns any pixel sprite or placeholder from `art/manifest.json` into embroidery. Then hand-drawn pixel sprites still drop in unchanged and come out stitched.
+  - Cache stitched sprites on offscreen canvases so a fight still runs smoothly on a phone.
+- **Keep the mood:** dark storybook, night forest, Red's hood the only warm color, the violet Pounce the only magic color. Inspiration boundary unchanged: nothing from *Night of the Full Moon*.
+- **Feedback effects fit the craft:**
+  - Damage numbers look like stitched tags or embroidery floss.
+  - Hit flash is a quick thread shimmer.
+  - New habit eyes are stitched in, thread by thread.
+  - The PREDICTED stamp looks like a gold appliqué patch.
+- **Performance budget:** loading must not feel slower because of the art, and fights stay at a steady frame rate on a mid-range phone. Check with autoplay and the browser's performance panel.
+
 ## 2. Your deliverables (the §4b bar, summarized)
 
 - **Pixel art for every manifest slot**, palette only, no anti-aliasing:
