@@ -176,7 +176,9 @@ data/human/      real human playtester data ONLY.
 - **CP5, Mar 26**: playable **web** version (Pyodide + canvas, portrait, works on phones) with pixel art; human playtesting. (App Store build later, on the student's Mac.)
 - **CP6, Apr 16**: analysis and graphs. Final presentation Apr 30.
 
-## 9. Current phase: Checkpoint 4 done (v0.2); next: friendly folk, rivals, the web build
+## 9. Current phase: v0.3, the game runs in the browser; next: art pass (Fable), hosting, playtests
+
+- **v0.3** (2026-11-14, PR #6): web game (`web/`, Pyodide), NumPy AI (`ai/boss_view.py`, `ai/ghost_numpy.py`), playtest pipeline + Vercel upload (`api/`, `HOSTING.md`), CP6 analysis (`analysis/`), friendly folk + rivals (ON in the web game, OFF in sims). State and resume steps: `design/AUTONOMOUS_PROGRESS.md`.
 
 **Autonomous run (2026-11-11 onward):** the student authorized Claude to work without stopping for approval (`prompts/fable_complete_game.md`). Every decision is in `design/AUTONOMOUS_DECISIONS.md` with how to undo it; progress and the resume steps are in `design/AUTONOMOUS_PROGRESS.md`.
 - **Phase A** Setup — repo structure, CLAUDE.md, environment. ✅ done 2026-11-07
