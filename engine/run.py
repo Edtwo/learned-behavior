@@ -98,6 +98,7 @@ class Run:
         self.round += 1
         self.enemy_kind = "wolf"
         self.rival_now = None
+        self.hunt = None                  # a hunt not taken is gone (rules audit v0.3: no stale rival on the Run)
         if self.round > 1 and self.predictor is not None and hasattr(self.predictor, "adapt"):
             # The STUDY step of the core loop: the player model learns from this player's turns so far.
             # It reads memory.records, so turns erased by Forget are never studied (Trickster hook).
