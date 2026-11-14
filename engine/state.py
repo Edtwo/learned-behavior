@@ -76,6 +76,9 @@ class PlayerFighter(Combatant):
 
 
 class Mnemos(Combatant):
+    enemy = "wolf"        # a rival (engine/rivals.py) overrides this with "rival"
+    gimmick = None        # rivals only: {"op": "toll" | "antidote" | "fury_on_break", ...}
+
     def __init__(self, max_hp: int):
         super().__init__("Mnemos", max_hp)
         self.intent: dict | None = None
