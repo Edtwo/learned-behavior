@@ -22,6 +22,11 @@ OUT = ROOT / "data" / "synthetic" / "dev_submissions"
 
 
 class Handler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        # never let the browser keep an old copy of the game while developing (Vercel revalidates by default)
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
     def _reply(self, code: int, body: dict) -> None:
         data = json.dumps(body).encode()
         self.send_response(code)

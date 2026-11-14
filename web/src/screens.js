@@ -50,6 +50,12 @@ function drawWolf(g, st, withFlash = true) {
   const [ox, oy0] = anchor("wolf_origin");
   const oy = oy0 + (S.settings.reduced ? 0 : ((S.t >> 4) & 1));
   const m = st.fight.mnemos;
+  if (st.enemy === "rival" && st.rival) {        // a Hunt: one of the rivals, not the Wolf (design/RIVALS.md)
+    const id = "rival_" + st.rival.archetype;
+    g.drawImage(getSprite(id), ox, oy);
+    if (withFlash && S.flash.wolf > 1) g.drawImage(getFlash(id), ox, oy);
+    return;
+  }
   g.drawImage(getSprite("wolf_body"), ox, oy);
   if (st.round === st.rounds) g.drawImage(getSprite("wolf_gown"), ox, oy);
   if (m.phase === 2) g.drawImage(getSprite("wolf_jaws"), ox, oy);
@@ -130,14 +136,20 @@ function drawFight(g) {
     sy += 9;
   }
 
-  // gaze (right)
+  // gaze (right) - only the Wolf reads you; rivals show who they are instead
   const [gx, gy] = anchor("gaze_icon");
+  if (st.enemy === "rival" && st.rival) {
+    const tags = [st.rival.epithet || st.rival.title || "", ...(st.rival.traits || [])].filter(Boolean).slice(0, 3);
+    // right-aligned to the screen edge, cut to fit (titles like "the Hedge-Witch" are long)
+    tags.forEach((t, i) => text(g, String(t).toUpperCase().slice(0, 14), 178, gy + i * 8, "folk_0", { align: "right", outline: "night_0" }));
+  } else {
   rect(g, gx - 2, gy - 2, 20, 20, "night_0"); frame(g, gx - 2, gy - 2, 20, 20, m.certainty >= 2 ? "wolf_eye_0" : "wolf_0");
   icon(g, "gaze_" + m.certainty, gx, gy);
   text(g, "GAZE", gx + 8, gy + 20, "light_1", { align: "center", outline: "night_0" });
   text(g, GAZE_WORD[m.certainty] || "", gx + 8, gy + 27, m.certainty >= 2 ? "wolf_eye_1" : "light_1", { align: "center", outline: "night_0" });
   if (m.kairos_ready_in === 0) text(g, "POUNCE", gx + 8, gy + 36, "pounce", { align: "center", outline: "night_0" });
   else text(g, `WAIT ${m.kairos_ready_in}`, gx + 8, gy + 36, "light_1", { align: "center", outline: "night_0" });
+  }
 
   // ticker over the scene
   const recent = S.log.slice(-2);
@@ -148,7 +160,8 @@ function drawFight(g) {
   });
 
   // wolf HP + intent text
-  bar(g, 30, 106, 112, 9, m.hp, m.max_hp, "wolf_1", `GREYMAW ${m.hp}/${m.max_hp}`, { hi: "wolf_2" });
+  const foe = st.enemy === "rival" && st.rival ? st.rival.name.toUpperCase() : "GREYMAW";
+  bar(g, 30, 106, 112, 9, m.hp, m.max_hp, "wolf_1", `${foe} ${m.hp}/${m.max_hp}`, { hi: "wolf_2" });
   if (m.block > 0) { icon(g, "icon_block", 146, 106); text(g, String(m.block), 156, 107, "block"); }
   let itext;
   if (kind === "kairos") {
@@ -335,22 +348,26 @@ function drawPath(g) {
     forge: ["path_forge", "FORGE", "Upgrade one of your cards."],
     sanctum: ["path_sanctum", "SANCTUM", "Rest by the candle and heal."],
     clearing: ["path_clearing", "A CLEARING", "Spend the evening with a friend."],
+    hunt: ["path_hunt", "THE HUNT", st.hunt ? `${st.hunt.display}${st.hunt.new ? "" : ` (met ${st.hunt.encounters}x)`}. Win: a Draft.` : ""],
   };
-  for (const key of ["draft", "forge", "sanctum", "clearing"]) {
+  const keys = ["draft", "forge", "sanctum", "clearing", "hunt"];
+  const shown = keys.filter((k) => k === "forge" || findAct((q) => q.type === "path" && q.choice === k)).length;
+  const bh = shown > 4 ? 34 : 40, step = bh + (shown > 4 ? 4 : 6);      // five options must still fit above y=258
+  for (const key of keys) {
     const a = findAct((q) => q.type === "path" && q.choice === key);
     if (!a && key !== "forge") continue;
     const [ic, title, desc] = choices[key];
     const dis = !a;
-    rect(g, 8, y, 164, 40, dis ? "night_1" : "night_1");
-    frame(g, 8, y, 164, 40, dis ? "wolf_0" : "wolf_1");
-    icon(g, ic, 14, y + 12);
+    rect(g, 8, y, 164, bh, "night_1");
+    frame(g, 8, y, 164, bh, dis ? "wolf_0" : "wolf_1");
+    icon(g, ic, 14, y + (bh - 16) / 2 | 0);
     text(g, title, 36, y + 8, dis ? "wolf_1" : "wolf_eye_1");
     paragraph(g, dis ? "Everything is already sharpened." : desc, 36, y + 18, 132, dis ? "wolf_1" : "light_0", { maxLines: 2 });
     if (!dis) {
-      const hh = hit(8, y, 164, 40, () => S.act(a), { ap: key === "sanctum" ? 1.2 : 1, id: "path_" + key });
-      if (isPressed(hh)) frame(g, 8, y, 164, 40, "wolf_eye_0");
+      const hh = hit(8, y, 164, bh, () => S.act(a), { ap: key === "sanctum" ? 1.2 : 1, id: "path_" + key });
+      if (isPressed(hh)) frame(g, 8, y, 164, bh, "wolf_eye_0");
     }
-    y += 46;
+    y += step;
   }
   y = Math.max(y, 258);
   line(g, 10, y - 2, 170, y - 2, "wolf_0");

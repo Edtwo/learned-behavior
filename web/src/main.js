@@ -47,6 +47,8 @@ function applyView(v) {
   if (v.done) {
     S.end = { ...v.summary };
     S.screen = "end"; S.inter = [];
+    // Rivals remember you across runs (design/RIVALS.md): keep their ledger on this device.
+    try { const rp = S.game.rivalProfile(); if (rp) localStorage.setItem("wolf_rivals", rp); } catch (e) { /* storage blocked */ }
     try { runEnded(S.game.log()); } catch (e) { pushError(e); }      // playtest only: opens the survey
   }
 }
@@ -62,7 +64,9 @@ S.start = (classId) => {
     const seed = S.autoplay ? S.autoplay.seedFor(S.runCount) : Date.now();      // each run gets its own seed
     S.log = []; S.fx = []; S.inter = []; S.eyesShown = 0; S.eyeAnim = {}; S.end = null; S.stamp = null; S.banner = null;
     S.runCount++;
-    const v = S.game.newRun(classId, seed, 0, null);     // condition null: assigned from the seed, never shown
+    let rivals = "{}";                                     // rivals ON; "{}" = a fresh ledger
+    try { rivals = localStorage.getItem("wolf_rivals") || "{}"; } catch (e) { /* storage blocked */ }
+    const v = S.game.newRun(classId, seed, 0, null, true, rivals);     // condition null: assigned from the seed, never shown
     S.screen = "run";
     applyView(v);
   } catch (e) { pushError(e); }

@@ -214,7 +214,12 @@ class Run:
         texts = rivals_cfg()["texts"]
         name = self.rivals.display_name(rv)
         if won:
-            self.hp = f.player.hp
+            # Catch your breath after a won hunt too (decision A-011): without it every hunt was pure attrition and
+            # rivals ON cut bot run wins from 11.8% to 3.6%.
+            rest = int(self.max_hp * tier_cfg(self.tier).get("rest_heal", 0))
+            self.hp = min(self.max_hp, f.player.hp + rest)
+            if self.hp > f.player.hp:
+                self._event("rest", healed=self.hp - f.player.hp)
             self._event("rival_result", won=True, rival=rv["rival_id"], name=name, finisher=finisher,
                         text=texts["victory"].format(name=name))
             self.offers = self._draft_offers()      # the prize: a normal Draft

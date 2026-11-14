@@ -169,7 +169,8 @@ def test_winning_pays_a_draft_and_records_the_finisher():
     rid = run.rival_now["rival_id"]
     force_end(run, won=True, finisher="venom", player_hp=50)
     assert run.phase == "draft" and run.offers
-    assert run.hp == 50                                                    # no free healing for a rival fight
+    from engine.combat import tier_cfg                                     # A-011: catch your breath after a won hunt
+    assert run.hp == min(run.max_hp, 50 + int(run.max_hp * tier_cfg(run.tier)['rest_heal']))
     enc = run.rivals.get(rid)["ledger"]["encounters"][0]
     assert enc["outcome"] == "PLAYER_WON" and enc["finisher"] == "venom"
     run.step({"type": "draft", "skip": True})

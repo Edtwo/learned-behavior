@@ -291,3 +291,14 @@ Sims and the baseline keep them off (`--npcs`). Details: `design/NPCS.md` §9.
 
 **Verified:** a browser autoplay through `web/dev_server.py` sent 2 runs; both passed `validate_export`. The Node functions were not run locally (no Node on this PC); check them with one real run after deploying (HOSTING.md step 5).
 **Undo.** Set `PLAYTEST_ENABLED = false` in `web/src/config.js`; delete `api/`.
+
+## A-011 (2026-11-14) Rivals: rest after a won hunt, ON in the web game, excluded from the CP6 analysis
+
+**Evidence.** `reports/balance_rivals/` (4,200 runs each, neural wolf, tiers 0-1, seed 52000): bots win 72-76% of
+rival fights per archetype (target 55-85%), but rivals ON cut run wins 11.8% -> 3.6%, because a Hunt replaced
+the path choice and paid only a Draft, with no rest heal.
+**Choice.** "Catch your breath" also applies after a WON rival fight -> run wins 9.0% with rivals ON (rival
+fights still 76%). Hunting stays an optional risk-for-a-card. Rivals are ON in the web game (the ledger is kept
+in the browser's localStorage, so rivals remember you across runs) and OFF in sims and the baseline (`--rivals`).
+`analysis/cp6_report.py` drops `"enemy": "rival"` turns and fights, so the experiment measures the wolf only.
+**Undo.** Remove the rest block in `Run._end_rival_fight`; pass `rivalProfile = null` in `web/src/main.js`.
