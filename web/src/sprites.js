@@ -240,6 +240,32 @@ def("path_draft", 16, 16, (g) => { rect(g, 4, 1, 9, 13, "folk_0"); frame(g, 4, 1
 def("path_forge", 16, 16, (g) => { rect(g, 2, 5, 12, 3, "wolf_2"); tri(g, [2, 5], [2, 8], [0, 6], "wolf_2"); rect(g, 5, 8, 6, 3, "wolf_1"); rect(g, 4, 11, 8, 3, "wolf_0"); px(g, 12, 2, "wolf_eye_0"); px(g, 14, 3, "damage"); px(g, 10, 1, "wolf_eye_1"); });
 def("path_sanctum", 16, 16, (g) => { rect(g, 6, 7, 4, 7, "folk_0"); rect(g, 6, 7, 1, 7, "folk_1"); ellipse(g, 8, 4, 2, 3, "wolf_eye_0"); px(g, 8, 4, "wolf_eye_1"); rect(g, 4, 14, 8, 1, "folk_2"); });
 def("path_clearing", 16, 16, (g) => { line(g, 3, 14, 13, 9, "folk_2", 2); line(g, 13, 14, 3, 9, "folk_2", 2); tri(g, [8, 2], [4, 10], [12, 10], "damage"); tri(g, [8, 5], [6, 10], [10, 10], "wolf_eye_0"); });
+def("path_hunt", 16, 16, (g) => { line(g, 2, 14, 13, 3, "folk_1", 2); tri(g, [13, 1], [15, 5], [10, 3], "light_0"); line(g, 3, 9, 6, 14, "folk_2", 1); px(g, 4, 3, "damage"); px(g, 6, 2, "damage"); });
+
+// --- rivals (96x96, one per archetype; placeholders: a hooded hunter + one telling prop) ----------------------
+function hunter(g, cloak, trim) {
+  ellipse(g, 48, 90, 30, 10, "night_0");
+  tri(g, [48, 28], [20, 92], [76, 92], cloak);
+  tri(g, [48, 34], [30, 92], [66, 92], trim);
+  ellipse(g, 48, 34, 13, 14, cloak);
+  ellipse(g, 48, 37, 8, 9, "night_0");
+  px(g, 45, 37, "light_0"); px(g, 51, 37, "light_0");
+}
+def("rival_gamekeeper", 96, 96, (g) => {
+  hunter(g, "forest_1", "forest_0");
+  for (let i = 0; i < 4; i++) rect(g, 34 + i * 7, 52 + (i % 2) * 3, 6, 8, "wolf_2");    // iron plates
+  line(g, 74, 30, 74, 92, "folk_2", 2); tri(g, [74, 22], [70, 32], [78, 32], "wolf_2");    // spear
+});
+def("rival_hedge_witch", 96, 96, (g) => {
+  hunter(g, "folk_3", "forest_0");
+  ellipse(g, 72, 66, 7, 8, "poison"); ellipse(g, 72, 66, 4, 5, "forest_2"); rect(g, 71, 56, 3, 3, "folk_1");  // vial
+  for (let i = 0; i < 5; i++) px(g, 30 + i * 9, 60 + (i % 2) * 4, "poison");
+});
+def("rival_toll_keeper", 96, 96, (g) => {
+  hunter(g, "wolf_0", "night_1");
+  line(g, 20, 40, 20, 92, "folk_2", 2); ellipse(g, 20, 40, 5, 6, "wolf_eye_0"); ellipse(g, 20, 40, 2, 3, "wolf_eye_1");  // lantern
+  for (let i = 0; i < 3; i++) ellipse(g, 60 + i * 5, 74, 2, 2, "wolf_eye_0");        // coins
+});
 def("path_keepsake", 16, 16, (g) => { ellipse(g, 8, 8, 6, 6, "wolf_eye_0"); ellipse(g, 8, 8, 4, 4, "night_1"); ellipse(g, 8, 8, 2, 2, "wolf_eye_1"); });
 // card art 32x24, by tag (and "ritual" for ritual cards)
 const cardArt = (icon, bg) => (g) => {

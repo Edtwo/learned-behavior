@@ -9,32 +9,43 @@ const cardName = (id) => (S.content.cards[id] ? S.content.cards[id].name : id);
 export function wolfCenter() { const o = anchor("wolf_origin"); return [o[0] + 48, o[1] + 52]; }
 export function redCenter() { const o = anchor("red_origin"); return [o[0] + 16, o[1] + 10]; }
 
+// Who we are fighting: the Wolf, or (in a Hunt) one of the rivals.
+const rivalNow = () => S.view && S.view.state && S.view.state.enemy === "rival" && S.view.state.rival;
+// Tracked from the event stream (events arrive in order; a rival's last blows come in the same batch as the next
+// view, after state.enemy has already switched back): rival_intro sets it, rival_result clears it.
+let foeName = null;
+const Foe = () => foeName || (rivalNow() ? rivalNow().name : "The Wolf");
+const foe = () => foeName || (rivalNow() ? rivalNow().name : "the Wolf");
+
 export function eventText(e) {
   const t = e.type;
   switch (t) {
     case "play": return `You play ${e.card}.`;
     case "damage": {
       const b = e.blocked ? ` (${e.blocked} blocked)` : "";
-      return e.target === "mnemos" ? `The Wolf takes ${e.hp_lost} damage${b}.` : `You take ${e.hp_lost} damage${b}.`;
+      return e.target === "mnemos" ? `${Foe()} takes ${e.hp_lost} damage${b}.` : `You take ${e.hp_lost} damage${b}.`;
     }
-    case "mnemos_acts": return `The Wolf uses ${e.intent}.`;
+    case "mnemos_acts": return `${Foe()} uses ${e.intent}.`;
     case "kairos":
       if (e.hit) return `THE POUNCE: ${String(e.counter).toUpperCase()}. PREDICTED! It knew you would ${e.actual}.`;
       return `The Pounce misses${e.auto_miss ? " (" + (S.content.relics.glass_of_lethe?.name || "keepsake") + ")" : ""}. It expected you to ${e.prediction}, you chose ${e.actual}. The Wolf is Startled!`;
     case "phase_change": return `THE JAWS OPEN. "...all the better to eat you with."`;
     case "prepared": return (e.habits || []).map((h) => `The Wolf remembers: "${h}"`).join("\n");
     case "enrage": return `The Wolf is starving: ${sn("might")} ${e.might}.`;
-    case "venom": return `${sn("venom")}: ${e.who === "player" ? "you lose" : "the Wolf loses"} ${e.amount} HP.`;
+    case "venom": return `${sn("venom")}: ${e.who === "player" ? "you lose" : foe() + " loses"} ${e.amount} HP.`;
     case "thorns": return `${cardName("thornwall")} strikes back for ${e.hp_lost}.`;
     case "heal": return `You heal ${e.amount}.`;
-    case "status": return `${e.target === "mnemos" ? "The Wolf gains" : "You suffer"} ${sn(e.status)} ${e.amount}.`;
+    case "status": return `${e.target === "mnemos" ? Foe() + " gains" : "You suffer"} ${sn(e.status)} ${e.amount}.`;
     case "reveal": return `${cardName("feint")}: the Wolf expects you to ${String(e.prediction).toUpperCase()}.`;
     case "help": return `${e.name}: ${e.line}`;
     case "forget": return `The Wolf loses your scent: it forgets your last ${e.turns} turns.`;
     case "kairos_reset": return "The Wolf can't find your scent: no Pounce for a while.";
     case "fight_over":
+      if (foeName || rivalNow()) return null;        // the rival_result event tells this one
       return { win: "The Wolf limps back into the trees... for now.", loss: "The Wolf remembers you.",
                timeout: "The fight drags on forever. (Turn limit reached: counts as a loss.)" }[e.result];
+    case "rival_intro": foeName = e.name; return `${e.display} steps out of the trees. ${e.taunt}`;   // taunts: true facts (Ledger)
+    case "rival_result": foeName = null; return e.text;
     case "rest": return e.healed ? `You catch your breath and recover ${e.healed} HP.` : null;
     case "sanctum": return `You rest in the Sanctum and heal ${e.healed}.`;
     case "forge": return `Forged: ${e.card}.`;

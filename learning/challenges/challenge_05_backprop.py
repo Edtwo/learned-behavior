@@ -23,7 +23,7 @@ Then think about it (answer in NOTES.md):
   - The finite-difference check needs 2 forward passes PER WEIGHT. The Ghost has about 38,000 weights. Why is
     backprop (one backward pass for all of them) such a big deal?
 
-Run the test:   .\.venv\Scripts\python.exe -m pytest learning/challenges -q
+Run the test:   python -m pytest learning/challenges -q     (from the repo, with the .venv active)
 (It is skipped until you replace the NotImplementedError.)
 """
 import numpy as np

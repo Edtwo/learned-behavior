@@ -25,9 +25,9 @@ export async function loadGame(onProgress = () => {}) {
 
   const parse = (s) => JSON.parse(s);
   return {
-    newRun(classId, seed, tier = 0, condition = null, npcs = true) {
+    newRun(classId, seed, tier = 0, condition = null, npcs = true, rivalProfile = null) {
       if (session) session.destroy();
-      session = newSession(classId, seed, tier, condition, npcs);
+      session = newSession(classId, seed, tier, condition, npcs, rivalProfile);
       return parse(session.view_json());
     },
     act(action) {
@@ -35,6 +35,7 @@ export async function loadGame(onProgress = () => {}) {
       return parse(typeof action === "number" ? session.act_json(String(action)) : session.act_json(a));
     },
     log() { return parse(session.log_json()); },
+    rivalProfile() { return session ? session.rival_profile_json() : null; },   // JSON string to keep for the next run
     condition() { return session ? session.condition : null; },
     // Read-only display content (names, texts, card data) straight from the engine's data files, so the UI
     // never duplicates a name or a number: it asks Python.

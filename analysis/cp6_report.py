@@ -94,6 +94,10 @@ def _run_accuracy(turns: list[dict], min_round: int) -> float | None:
 
 
 def analyze(runs: list[dict]) -> dict:
+    # Rival fights (design/RIVALS.md) are logged with "enemy": "rival". The experiment is about the WOLF, so drop
+    # them here once: every number below is about wolf fights only.
+    runs = [{**r, "turn_log": [t for t in r["turn_log"] if t.get("enemy") != "rival"],
+             "fight_log": [f for f in r["fight_log"] if f.get("enemy") != "rival"]} for r in runs]
     by_cond = {c: [r for r in runs if r["condition"] == c] for c in CONDITIONS}
     out: dict = {"runs": {c: len(v) for c, v in by_cond.items()},
                  "players": {c: len({r["_player"] for r in v}) for c, v in by_cond.items()}}
