@@ -4,6 +4,14 @@ Dated summaries of every test cycle: version, what changed, results, open issues
 
 ---
 
+
+## 2026-11-15 — draw-pile web display + forest map (branch `draw-pile`)
+
+- **Changed (web only, no rules):** `web/src/trail.js` (new forest node map for the Path), fight pile counts and discard animation, scrolling deck grids, forced-Pounce and reshuffle feedback, and a fix for card taps (hand position was used as the deck slot, so taps played the wrong card).
+- **Browser autoplay:** before the tap fix, 12 runs, 0 errors, but relic and victory never reached (Red lost early). After: `?autoplay=1&runs=3&until=all`, seeds 200 and 201: 0 errors, no screen missing, one full win.
+- **Not run:** pytest (no Python changed), persona playtest, real phones.
+- **Open:** real roguelike map needs engine work; balance and baseline still wait on the student.
+
 ## 2026-11-15 — draw pile (branch `draw-pile`; decisions A-014/A-015)
 - **Changed:** real draw pile (10-card start = 5 core + 2 basics + 3-pick opening draft; hand of 5; discard + reshuffle; no card cooldowns; no deck cap; copies allowed). The hand is logged every turn (`hand`, `available`, `possible`, `forced`); intel habit rates only count turns where the choice was possible; forced turns are out of intel/accuracy and a Pounce on one is a plain hit. The Ghost takes the hand as input (trained shown + hidden); the Wolf never sees the hand. New models `ghost_draw.pt/.npz`, `mnemos_draw.zip/.npz` (observation 223 -> 87, weight-transplanted from CP4, 1.5M steps; the first run died at 1.1M when the PC slept, finished from the 1.0M checkpoint for 500k more).
 - **pytest:** 1,502 passed, 34 skipped (challenges not attempted), 0 failed. New: `tests/test_draw_pile.py` (21), `tests/test_audit_draw_pile.py` (26, independent rules-auditor). ~200 older tests updated to the new rules (cooldown tests replaced by discard/reshuffle tests); `tests/data/rivals_off_golden.json` re-captured because every seeded game changed on purpose.
