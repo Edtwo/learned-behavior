@@ -178,7 +178,9 @@ data/human/      real human playtester data ONLY.
 - **CP5, Mar 26**: playable **web** version (Pyodide + canvas, portrait, works on phones) with pixel art; human playtesting. (App Store build later, on the student's Mac.)
 - **CP6, Apr 16**: analysis and graphs. Final presentation Apr 30.
 
-## 9. Current phase: v0.3 + art pass (branch `art-pass`, PR for the student); next: the student's rule questions, hosting, playtests
+## 9. Current phase: v0.3 + art pass + draw pile (PRs for the student); next: draw-pile balance decisions, Fable UI for bigger decks, hosting, playtests
+
+- **Draw pile** (2026-11-15, Opus, branch `draw-pile`, decisions A-014/A-015): real hand of 5, opening draft, no cooldowns, hand logged, Ghost sees the hand, Wolf never does. Models `models/ghost_draw.pt`, `models/mnemos_draw.zip` (DEFAULT). Results and open balance items: `reports/TEST_LOG.md` 2026-11-15 (92.4% vs Random, Ghost 76.8% hand-hidden; Catch Your Breath in 91% of winning runs; Stray 7%). `reports/baseline.json` is still the CP4 run until the student approves a new one.
 
 - **Art pass** (2026-11-14, Fable): the handcrafted stitched-storybook look, game feel and synthesized sound are built (`web/src/craft.js`, `web/src/art/patterns/`, `web/src/audio.js`, `web/src/book.js`). What was made, what the student must decide (draw pile, starting draft, more path stops) and what Opus should pick up: `design/AUTONOMOUS_PROGRESS.md`.
 

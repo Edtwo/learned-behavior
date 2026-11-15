@@ -63,6 +63,18 @@ From now on **Opus 5.5** does code/backend (CP4 finish, NPC balance, rivals, the
 - "ready in 1" tag hid the card's name -> moved onto the picture.
 - Still not perfect: the old wolf nearly fills the frame, so the intent tag overlaps his ear; the pond-and-bridge backdrop is the weakest of the five.
 
+## Draw pile (2026-11-15, Opus): built on branch `draw-pile`, PR for the student
+
+Decisions A-014/A-015, results in `reports/TEST_LOG.md` (2026-11-15). The student picked all six proposed defaults. **Student decisions waiting:** the balance suggestions (Catch Your Breath is in 91% of winning runs; Stray 7%; Honey Cake; Forge nearly unused) and whether to approve a new `reports/baseline.json`. Your playtest note 2 (draft your starting deck) is now the opening draft.
+
+### Needs from Fable (web UI for the draw pile)
+- **Draft and Forge screens:** `deckGrid` overflows with 10-16 cards (4 columns x 4 rows runs past the buttons). It needs scrolling, smaller cards, or a stacked "basket" view.
+- **Opening draft:** `state.opening_picks_left` > 0 means a 3-pick opening draft with no Skip. `screens.js` now titles it "Pack Your Basket" and hides Skip (minimal edit by Opus); a proper opening screen would be nicer.
+- **Pile counts:** `fight.player.piles` = `{draw, discard, spent, deck}`. Show draw and discard piles (and a reshuffle moment: the `reshuffle` event).
+- **Hand size:** `fight.player.cards` is only the hand now (5, 6 with A Bigger Basket, up to 7 with Catch Your Breath draws). Each card also has `upgraded`. `draw` events give how many were drawn.
+- **Forced Pounce:** a `kairos` event with `forced: true, hit: false` means the Wolf's guess was right but her hand allowed nothing else. It lands as a plain hit with no PREDICTED stamp. It needs its own small display (e.g. "No choice: a plain bite"), not the miss animation.
+- Card texts changed: Catch Your Breath, Timber!+, A Bigger Basket.
+
 ## Questions for the student (your playtest notes that change the RULES)
 
 I did everything in your notes that is presentation. Three things you asked for change the rules, so they need your decision and an Opus session (code/AI side). I did not do them silently, because they affect your experiment.
