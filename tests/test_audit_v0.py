@@ -776,10 +776,8 @@ def test_played_card_goes_to_discard_and_is_playable_again_next_turn(cid, upgrad
     f = big(make_fight([cid], intents=["gather"], mnemos_hp=10_000, upgraded=(cid,) if upgraded else ()))
     f.player.energy = 3
     f.play(0)
-    if cid == "steady_breath":      # it draws a card: with an empty draw pile it reshuffles itself back into the hand
-        assert 0 in f.player.hand
-    else:
-        assert 0 in f.player.discard and 0 not in f.player.hand
+    # (Catch Your Breath too: it joins the discard only after its draw, so it can never draw itself)
+    assert 0 in f.player.discard and 0 not in f.player.hand
     end(f)
     assert 0 in f.player.hand and f.can_play(0)
 

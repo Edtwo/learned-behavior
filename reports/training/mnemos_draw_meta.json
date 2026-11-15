@@ -1,0 +1,46 @@
+{
+ "name": "mnemos_draw",
+ "timesteps": 501760,
+ "seed": 5,
+ "n_envs": 7,
+ "opponents": [
+  "random",
+  "greedy",
+  "turtle",
+  "healer",
+  "combo",
+  "adaptive",
+  "noisy"
+ ],
+ "reward_shaping": 0.0,
+ "env_kwargs": {
+  "fights_per_episode": 3,
+  "player_model": "ghost",
+  "study": true
+ },
+ "init_from": "models/mnemos_draw_1000020.zip",
+ "hyperparameters": {
+  "n_steps": 512,
+  "batch_size": 256,
+  "learning_rate": 0.0003,
+  "ent_coef": 0.01,
+  "n_epochs": 10,
+  "net_arch": "sb3 default MLP (64, 64)"
+ },
+ "eval": {
+  "episodes_per_bot": 200,
+  "seed": 1000000,
+  "deterministic": true
+ },
+ "seconds": 636.9,
+ "final_eval": {
+  "timesteps": 501760,
+  "random": 0.8772,
+  "greedy": 0.3053,
+  "turtle": 0.5275,
+  "healer": 0.2589,
+  "combo": 0.227,
+  "adaptive": 0.4005,
+  "noisy": 0.4347
+ }
+}
