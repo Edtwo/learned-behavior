@@ -178,7 +178,9 @@ data/human/      real human playtester data ONLY.
 - **CP5, Mar 26**: playable **web** version (Pyodide + canvas, portrait, works on phones) with pixel art; human playtesting. (App Store build later, on the student's Mac.)
 - **CP6, Apr 16**: analysis and graphs. Final presentation Apr 30.
 
-## 9. Current phase: v0.3, the game runs in the browser; next: art pass (Fable), hosting, playtests
+## 9. Current phase: v0.3 + art pass (branch `art-pass`, PR for the student); next: the student's rule questions, hosting, playtests
+
+- **Art pass** (2026-11-14, Fable): the handcrafted stitched-storybook look, game feel and synthesized sound are built (`web/src/craft.js`, `web/src/art/patterns/`, `web/src/audio.js`, `web/src/book.js`). What was made, what the student must decide (draw pile, starting draft, more path stops) and what Opus should pick up: `design/AUTONOMOUS_PROGRESS.md`.
 
 - **v0.3** (2026-11-14, PR #6): web game (`web/`, Pyodide), NumPy AI (`ai/boss_view.py`, `ai/ghost_numpy.py`), playtest pipeline + Vercel upload (`api/`, `HOSTING.md`), CP6 analysis (`analysis/`), friendly folk + rivals (ON in the web game, OFF in sims). State and resume steps: `design/AUTONOMOUS_PROGRESS.md`.
 
