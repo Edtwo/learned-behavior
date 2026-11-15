@@ -107,7 +107,7 @@ def test_export_roundtrip_needs_no_pytorch(cp2, tmp_path):
     path = tmp_path / "boss.npz"
     export_numpy(cp2, str(path))
     a, b = numpy_policy(cp2), load_numpy_policy(str(path))
-    x = np.random.default_rng(0).random((5, 223), dtype=np.float32)
+    x = np.random.default_rng(0).random((5, cp2.observation_space.shape[0]), dtype=np.float32)   # 87 since A-015
     assert np.allclose(policy_logits(a, x), policy_logits(b, x))
 
 

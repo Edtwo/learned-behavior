@@ -56,3 +56,18 @@ def test_skipped_survey_validates_and_bad_data_is_rejected():
 
 def test_survey_bridge_json_is_the_survey():
     assert json.loads(survey_json()) == SURVEY
+
+
+def test_every_logged_turn_carries_the_hand_and_a_missing_hand_is_rejected():
+    """Draw pile (A-015): the hand is logged every turn, so the analysis can tell 'chose not to' from 'could not'."""
+    run = {**_finished_log(21), "survey": {}, "started": "r1"}
+    assert run["version"] >= "v0.4" and run["turn_log"]
+    for t in run["turn_log"]:
+        assert set(t["available"]) <= set(t["hand"]) and "defend" in t["possible"]
+        assert t["forced"] is (len(t["possible"]) == 1)
+    assert validate_export(_export([run])) == []
+    broken = json.loads(json.dumps(run))
+    del broken["turn_log"][0]["hand"]
+    assert any("hand is not logged" in e for e in validate_export(_export([broken])))
+    old = {**json.loads(json.dumps(broken)), "version": "v0.3"}      # an all-cards build had no hand to log
+    assert validate_export(_export([old])) == []

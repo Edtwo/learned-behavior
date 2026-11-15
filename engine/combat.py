@@ -330,14 +330,13 @@ class Fight:
         s = p.slots[slot_idx]
         card, stats = s.card, s.stats
         p.energy -= stats.cost
-        # Where the card goes (before its effects, so a draw effect never draws the card itself)
+        # Where the card goes: out of the hand now; a normal card joins the discard pile after its effects
         if card.is_ritual or card.is_consume:
             s.used_up = True
             p.hand.remove(slot_idx)
             p.spent.append(slot_idx)
         elif not card.is_echo:                     # Echo stays in the hand: play it again by paying again
-            p.hand.remove(slot_idx)
-            p.discard.append(slot_idx)
+            p.hand.remove(slot_idx)                # (it reaches the discard pile only AFTER its effects, below)
         s.plays += 1
 
         rec = self.turn_rec
@@ -347,10 +346,14 @@ class Fight:
             rec["first_tag"] = card.tag
         self._event("play", card=stats.name, slot=slot_idx)
 
+        to_discard = not (card.is_ritual or card.is_consume or card.is_echo)
         for eff in stats.effects:
             self._apply_effect(eff, s)
             if self.over:
-                return
+                break
+        if to_discard:
+            # After the effects: a card that draws (Catch Your Breath) can never reshuffle and draw itself.
+            p.discard.append(slot_idx)
 
     def _close_turn_record(self) -> None:
         """Finish this turn's decision record and hand it to Mnemos's memory (exactly once per turn)."""
