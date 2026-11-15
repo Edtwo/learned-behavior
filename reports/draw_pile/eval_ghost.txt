@@ -1,0 +1,88 @@
+{
+ "overall": {
+  "always_attack": 0.6929,
+  "counter": 0.6629,
+  "ghost": 0.7684,
+  "ghost+study": 0.7635,
+  "ghost_hand_shown": 0.8208,
+  "turns": 54072
+ },
+ "by_round": {
+  "1": {
+   "always_attack": 0.654,
+   "counter": 0.4495,
+   "ghost": 0.7837,
+   "ghost+study": 0.7837,
+   "ghost_hand_shown": 0.8194,
+   "turns": 10128
+  },
+  "2": {
+   "always_attack": 0.7217,
+   "counter": 0.7518,
+   "ghost": 0.7852,
+   "ghost+study": 0.7759,
+   "ghost_hand_shown": 0.8223,
+   "turns": 8498
+  },
+  "3": {
+   "always_attack": 0.7434,
+   "counter": 0.7605,
+   "ghost": 0.8005,
+   "ghost+study": 0.7911,
+   "ghost_hand_shown": 0.8425,
+   "turns": 6773
+  },
+  "4": {
+   "always_attack": 0.6572,
+   "counter": 0.6736,
+   "ghost": 0.7388,
+   "ghost+study": 0.7257,
+   "ghost_hand_shown": 0.7991,
+   "turns": 6581
+  },
+  "5": {
+   "always_attack": 0.6606,
+   "counter": 0.6684,
+   "ghost": 0.7452,
+   "ghost+study": 0.7536,
+   "ghost_hand_shown": 0.8237,
+   "turns": 6290
+  },
+  "6": {
+   "always_attack": 0.6677,
+   "counter": 0.6741,
+   "ghost": 0.7333,
+   "ghost+study": 0.735,
+   "ghost_hand_shown": 0.8141,
+   "turns": 5959
+  },
+  "7": {
+   "always_attack": 0.7404,
+   "counter": 0.7196,
+   "ghost": 0.7706,
+   "ghost+study": 0.7609,
+   "ghost_hand_shown": 0.8184,
+   "turns": 4935
+  },
+  "8": {
+   "always_attack": 0.726,
+   "counter": 0.7225,
+   "ghost": 0.7732,
+   "ghost+study": 0.763,
+   "ghost_hand_shown": 0.8266,
+   "turns": 4908
+  }
+ },
+ "study_time_seconds": {
+  "mean": 0.0291,
+  "max": 7.1848,
+  "count": 5482
+ }
+}
+adaptive  counter 0.6349  ghost 0.7906  ghost+study 0.7822  hand shown 0.8701  (7439 turns)
+combo     counter 0.7026  ghost 0.8167  ghost+study 0.8066  hand shown 0.8449  (6974 turns)
+greedy    counter 0.8587  ghost 0.9933  ghost+study 0.9945  hand shown 0.9913  (4034 turns)
+healer    counter 0.7732  ghost 0.8631  ghost+study 0.8524  hand shown 0.9176  (9449 turns)
+noisy     counter 0.6886  ghost 0.7515  ghost+study 0.7548  hand shown 0.7718  (10084 turns)
+random    counter 0.4294  ghost 0.5141  ghost+study 0.509  hand shown 0.5463  (6874 turns)
+turtle    counter 0.6026  ghost 0.7266  ghost+study 0.723  hand shown 0.847  (9218 turns)

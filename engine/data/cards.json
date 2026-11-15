@@ -149,7 +149,7 @@
           "amount": 1
         }
       ],
-      "text": "Gain 1 Energy. Draw 1 card.",
+      "text": "Gain 1 Energy. Draw 1 card (from your draw pile).",
       "plus": {
         "effects": [
           {
