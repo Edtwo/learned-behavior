@@ -377,7 +377,7 @@ function drawFight(g) {
   const dealt = (i) => (fast() || calm() ? 1 : easeOut((S.time - S.hand.t0 - i * 0.07) / 0.34));
   const drawOne = (c, i, top) => {
     const { x, y, w, h } = cardPos(i, n), d = dealt(i);
-    const a = findAct((q) => q.type === "play" && q.slot === i);
+    const a = playAct(i);
     const hh = top ? null : hit(x, y, w, h, () => onCard(i), { ap: a ? 2 + c.cost * 2 : 0.05, kind: "card", slot: i, playable: !!a });
     if (d <= 0 || (sel === i && !top)) return;
     const info = cardInfo(c.id, { name: c.name, cost: c.cost, text: c.text, upgraded: c.name.endsWith("+") });
@@ -396,7 +396,7 @@ function drawFight(g) {
   const end = findAct((q) => q.type === "end_turn");
   const helps = f.helps || [];
   if (sel !== null && p.cards[sel]) {
-    const a = findAct((q) => q.type === "play" && q.slot === sel);
+    const a = playAct(sel);
     text(g, a ? "Tap again to play" : "Can't play this now", 5, 306.6, a ? "wolf_eye_1" : "wolf_eye_0", SMALL);
   } else if (helps.length) {
     helps.forEach((h, i) => {
@@ -410,8 +410,15 @@ function drawFight(g) {
   g.restore();
 }
 
+// Draw pile: a card's place in the hand (i) is not its slot in the deck. The engine's play actions name the deck slot.
+function playAct(i) {
+  const c = S.view.state.fight.player.cards[i];
+  const slot = c && c.slot !== undefined ? c.slot : i;
+  return findAct((q) => q.type === "play" && q.slot === slot);
+}
+
 function onCard(slot) {
-  const a = findAct((q) => q.type === "play" && q.slot === slot);
+  const a = playAct(slot);
   if (a && (S.settings.quick || S.ui.sel === slot)) {
     const p = S.view.state.fight.player, c = p.cards[slot], pos = cardPos(slot, p.cards.length);
     const info = cardInfo(c.id, { name: c.name, cost: c.cost, text: c.text, upgraded: c.name.endsWith("+") });
