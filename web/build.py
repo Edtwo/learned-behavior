@@ -37,6 +37,8 @@ def build() -> Path:
     # art/HOW_TO_REPLACE_ART.md): copy it whole, so new art ships with no code change.
     shutil.copytree(ROOT / "art", DIST / "art", dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns("__pycache__", "*.py"))
+    # open-licensed fonts (assets/fonts/, each with its license file)
+    shutil.copytree(ROOT / "assets" / "fonts", DIST / "fonts", ignore=shutil.ignore_patterns(".gitkeep"))
     return DIST
 
 
