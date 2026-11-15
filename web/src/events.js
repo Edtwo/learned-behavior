@@ -65,13 +65,15 @@ export function eventText(e) {
 // Run fn a little later (so a whole turn of events plays out in order instead of all at once).
 const later = (d, fn) => { if (d <= 0) fn(); else S.queue.push({ at: S.time + d, fn }); };
 const anim = (who, type, d) => later(d, () => { S.anim[who] = { type, t0: S.time }; });
+const slash = (who, d) => later(d, () => { S.slashes.push({ who, t0: S.time, seed: S.slashes.length % 3 }); });
 
 export function handleEvents(events) {
   const [wx, wy] = wolfCenter(), [rx, ry] = redCenter();
   S.notes = [];
   let intelItem = null;
   let study = null;
-  let d = 0;                                   // seconds from now at which the current event is shown
+  // seconds from now at which the current event is shown (a played card first has to fly to its target)
+  let d = S.cardFx.length && S.time - S.cardFx[S.cardFx.length - 1].t0 < 0.05 ? 0.24 : 0;
   const step = (n) => { if (!fast() && !calm()) d += n; };
   for (const e of events) {
     const txt = eventText(e);
@@ -79,20 +81,27 @@ export function handleEvents(events) {
                      "heal", "status", "reveal", "help", "forget", "kairos_reset"].includes(e.type);
     if (txt && (inFight || ["sanctum", "forge", "draft", "relic", "visit"].includes(e.type))) { const dd = d; later(dd, () => logLine(txt)); }
     switch (e.type) {
-      case "mnemos_acts": step(0.3); if (e.cat === "attack" || /claw|maul|frenzy|swipe|bite|gnaw/i.test(e.intent || "")) anim("wolf", "lunge", d); step(0.16); break;
+      case "mnemos_acts": {                                         // the Wolf's move pops up as a card of its own
+        step(0.25);
+        const it = S.lastIntent, name = e.intent;
+        if (!fast()) later(d, () => { S.wolfCard = { t0: S.time, it, name }; });
+        audio.sfx("card", d); step(0.95);
+        if (/claw|maul|frenzy|swipe|bite|gnaw/i.test(name || "") || (it && it.cat === "attack")) { anim("wolf", "lunge", d); audio.sfx("jaws", d); }
+        step(0.14);
+        break;
+      }
       case "damage":
         if (e.target === "mnemos") {
-          if (e.hp_lost) { float(wx, wy - 4, "-" + e.hp_lost, "damage", 40, d); anim("wolf", "hurt", d); burst(wx, wy, "wolf_2", 7, d); }
+          if (e.hp_lost) { float(wx, wy - 4, "-" + e.hp_lost, "damage", 40, d); anim("wolf", "hurt", d); burst(wx, wy, "wolf_2", 6 + Math.min(14, e.hp_lost), d, 1.2); slash("wolf", d); later(d, () => wobble(e.hp_lost >= 15 ? 1.2 : 0.45)); }
           else if (e.blocked) float(wx, wy - 4, "blocked", "block", 40, d);
           if (e.hp_lost) later(d, () => { S.flash.wolf = 4; });
           audio.sfx(e.hp_lost >= 15 ? "bighit" : e.hp_lost ? "hit" : "block", d);
-          if (e.hp_lost >= 15) later(d, () => wobble(1));
         } else {
-          if (e.hp_lost) { float(rx + 4, ry - 6, "-" + e.hp_lost, "damage", 40, d); later(d, () => { S.flash.red = 4; }); anim("red", "hit", d); burst(rx, ry + 4, "red_2", 6, d); }
+          if (e.hp_lost) { float(rx + 4, ry - 6, "-" + e.hp_lost, "damage", 40, d); later(d, () => { S.flash.red = 4; wobble(e.hp_lost >= 10 ? 1.3 : 0.6); }); anim("red", "hit", d); burst(rx, ry + 4, "red_2", 6 + Math.min(12, e.hp_lost), d, 1.1); }
+          if (e.hp_lost || e.blocked) slash("red", d);
           if (e.blocked) float(rx + 16, ry + 8, "-" + e.blocked, "block", 40, d);
           audio.sfx(e.hp_lost >= 10 ? "bighit" : e.hp_lost ? "hurt" : "block", d);
-          if (e.hp_lost >= 10) later(d, () => wobble(1));
-          if (!e.hp_lost && e.blocked) anim("red", "block", d);
+          if (!e.hp_lost && e.blocked) { anim("red", "block", d); burst(rx + 6, ry + 4, "block", 6, d, 0.8); }
         }
         step(0.14);
         break;
@@ -112,8 +121,8 @@ export function handleEvents(events) {
         break;
       }
       case "kairos":
-        if (e.hit) { later(d, () => { S.stamp = { t0: S.time, text: "PREDICTED", color: "wolf_eye_0", ttl: 2.3, hit: true }; wobble(1.4); }); anim("wolf", "lunge", d); audio.sfx("pounce_hit", d); audio.sfx("predicted", d + 0.12); }
-        else { later(d, () => { S.stamp = { t0: S.time, text: "Startled!", color: "pounce", ttl: 1.8, hit: false }; }); anim("wolf", "stagger", d); audio.sfx("pounce_miss", d); burst(wx, wy - 10, "pounce", 10, d); }
+        if (e.hit) { later(d, () => { S.stamp = { t0: S.time, text: "PREDICTED", color: "wolf_eye_0", ttl: 2.6, hit: true, sub: `It knew you would ${e.actual}.` }; wobble(1.4); }); anim("wolf", "lunge", d); audio.sfx("pounce_hit", d); audio.sfx("predicted", d + 0.12); }
+        else { later(d, () => { S.stamp = { t0: S.time, text: "Startled!", color: "pounce", ttl: 2.2, hit: false, sub: `It expected you to ${e.prediction}. You chose to ${e.actual}.` }; }); anim("wolf", "stagger", d); audio.sfx("pounce_miss", d); burst(wx, wy - 10, "pounce", 10, d); }
         step(0.3);
         break;
       case "phase_change":

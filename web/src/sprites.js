@@ -12,7 +12,7 @@ const cache = new Map();        // id|scale -> canvas
 const DEFAULT_ANCHORS = {
   wolf_origin: [42, 8],                         // top-left of the 96x96 wolf on the 180x320 screen
   wolf_base_eyes: [[38, 43], [58, 43]],         // centres of the base eye pair inside the 96x96 sprite
-  wolf_habit_eyes: [[10, 12], [86, 10], [6, 38], [90, 36], [12, 62], [84, 60], [20, 26], [76, 26]],   // pair centres
+  wolf_habit_eyes: [[-4, 16], [92, 14], [-6, 52], [98, 36], [-8, 76], [104, 78], [-30, 62], [128, 68]],   // pair centres, in the trees around him
   red_origin: [2, 131],
   intent_icon: [4, 16], gaze_icon: [160, 16],
 };
@@ -89,6 +89,15 @@ export function paint(g, id, x, y, s = 1) {
   g.kk = kk;
   g.restore();
   return true;
+}
+// A flat dark shape of one or more layered sprites (the Wolf as a shadow between the trees).
+export function silhouette(idList, color, scale = 1, k = 0) {
+  const p = P[idList[0]], cv = mk(p.w, p.h, p.pad, k ? (k / V.k) : scale), g = cv.g;
+  for (const id of idList) paint(g, id, 0, 0, 1);
+  g.globalCompositeOperation = "source-in";
+  g.fillStyle = color; g.fillRect(-p.pad, -p.pad, p.w + p.pad * 2, p.h + p.pad * 2);
+  g.globalCompositeOperation = "source-over";
+  return cv.c;
 }
 export function ids() { return Object.keys(P); }
 export function patternSize(id) { return P[id] ? [P[id].w, P[id].h] : null; }

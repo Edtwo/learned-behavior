@@ -121,13 +121,12 @@ def("scene_title", 180, 320, (g) => {
   g.fillStyle = hz; g.fillRect(0, 60, 180, 170);
   const r = rng(5);
   for (let i = 0; i < 26; i++) cross(g, 4 + r() * 172, 4 + r() * 70, 0.45 + r() * 0.55, r() < 0.7 ? "light_1" : "light_0", { flat: true });
-  glow(g, 140, 34, 30, "light_0", 0.16);
-  paper(g, ell(140, 34, 11, 11), "light_0", { lift: 0.3, blur: 1.6, tone: 0.2 });
-  paper(g, ell(144.6, 31, 9.6, 9.6), "night_1", { shadow: false, tone: 0, kind: "linen" });
+  glow(g, 152, 102, 26, "light_0", 0.16);
+  paper(g, ell(152, 102, 9, 9), "light_0", { lift: 0.3, blur: 1.6, tone: 0.2 });
+  paper(g, ell(155.8, 99.6, 7.8, 7.8), "night_1", { shadow: false, tone: 0, kind: "linen" });
   pines(g, 150, mix("night_1", "forest_0", 0.4), 11, 16, 40);
   pines(g, 172, mix("night_1", "forest_0", 0.8), 12, 22, 56);
-  // the Wolf is only a darker shape between the trees. Its eyes are drawn live.
-  paper(g, smooth([[44, 236], [48, 168], [58, 128], [70, 112], [66, 92], [80, 108], [90, 104], [100, 108], [114, 92], [110, 112], [122, 128], [132, 168], [136, 236]], true, 8), "night_0", { lift: 0, blur: 5, shadow: 0.7, tone: 0, jitter: 0.5 });
+  // (the Wolf, a darker shape between the trees, and his eyes are drawn live on top: screens.js)
   for (const [x, w, s] of [[-4, 20, 1], [26, 9, 2], [146, 10, 3], [164, 22, 4]]) trunk(g, x, w, mix("forest_0", "night_0", 0.45), s, -6, 250);
   canopy(g, 9, mix("forest_0", "night_0", 0.3), mix("forest_1", "night_0", 0.35));
   // the hill and the long path

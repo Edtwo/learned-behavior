@@ -3,7 +3,7 @@
 // It is plain HTML/CSS 3D (rotateX at the fold); every layer is a canvas drawn with the same craft.js paper tools.
 // Reduced motion = the book is simply shown open.
 import { paper, felt, stitch, cross, glow, fabric, vignette, hatch, knot, smooth, ell, zig, rr, rng, mix, text } from "./craft.js";
-import { paint } from "./sprites.js";
+import { paint, silhouette } from "./sprites.js";
 import { eyePair } from "./art/patterns/wolf.js";
 
 const el = () => document.getElementById("book");
@@ -80,8 +80,9 @@ export function openBook() {
         felt(g, smooth([[x - 14, 22], [x + w / 2, 0], [x + w + 14, 22], [x + w + 8, 36], [x + w / 2, 42], [x - 8, 36]]), mix("forest_1", "night_0", 0.3 + s * 0.05), { lift: 0.8, blur: 2 });
       }
       // Greymaw, only a darker shape between the trunks, and his eyes
-      paper(g, smooth([[62, h], [64, 76], [72, 58], [69, 40], [80, 54], [90, 51], [100, 54], [111, 40], [108, 58], [116, 76], [118, h]], true, 6), "night_0", { lift: 0.4, blur: 3, tone: 0, jitter: 0.4 });
-      eyePair(g, 90, 68, 1, 1, 2.3);
+      const sil = silhouette(["wolf_body", "wolf_head"], "#0B0A14", 1, g.kk);
+      g.drawImage(sil, 90 - 51, h - 96, 102, 102);
+      paint(g, "wolf_eyes_open", 42, h - 93, 1);
       eyePair(g, 26, 60, 1, 1, 1.1); eyePair(g, 148, 52, 1, 1, 1.1); eyePair(g, 50, 84, 0.45, 1, 1);
     }],
     [0.4, 62, "-49deg", "0.95s", (g, h) => {          // Grandmother's cottage, far along the path

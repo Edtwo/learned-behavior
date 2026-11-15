@@ -1,7 +1,7 @@
 // ui.js: shared UI state, the tap-target registry and reusable handcrafted widgets (felt buttons, paper panels,
 // ribbon bars, card faces, stitched damage tags, thread sparks).
 import {
-  cached, blit, paper, felt, satin, stitch, cross, knot, hatch, text, textW, wrap, rr, ell, shade, mix, rgba, col, rng, hashStr,
+  cached, blit, paper, felt, satin, stitch, seam, cross, knot, hatch, text, textW, wrap, rr, ell, shade, mix, rgba, col, rng, hashStr,
   SIZE, clamp01, easeOut, backOut, glow,
 } from "./craft.js";
 import { getSprite, drawSprite, hasSprite, paint } from "./sprites.js";
@@ -20,6 +20,7 @@ export const S = {
   intentKey: null, intentT0: -9, disp: {},
   inter: [],
   ui: { sel: null, pick: null, replace: null, scroll: 0, maxScroll: 0, confirmRestart: false, nope: null },
+  hand: null, approach: null, wolfCard: null, slashes: [], help: null, lastIntent: null, turnTag: null,
   hits: [], pressed: null,
   seen: new Set(), errors: [],
   eyesShown: 0, eyeAnim: {}, blink: {},
@@ -102,37 +103,40 @@ export function cardArtId(info) {
   return info.type === "ritual" ? "card_art_ritual" : "card_art_" + info.tag;
 }
 
+export const CARD_W = 56, CARD_H = 66;
+function clipRR(g, x, y, w, h, r) { const a = rr(x, y, w, h, r); g.beginPath(); g.moveTo(a[0][0], a[0][1]); for (const p of a) g.lineTo(p[0], p[1]); g.closePath(); }
 function cardFace(g, info, state, cd) {
-  const w = 48, h = 64, thread = RARITY_THREAD[info.rarity] || "wolf_2";
+  const w = CARD_W, h = CARD_H, thread = RARITY_THREAD[info.rarity] || "wolf_2";
   felt(g, rr(0, 0, w, h, 3.6), (TYPE_COLOR[info.type] || TYPE_COLOR.technique)(), { lift: 1, blur: 1.8, tone: 0.16, stitch: thread, inset: 1.5, st: { len: 1.6, gap: 1.1, width: info.rarity === "rare" ? 0.55 : 0.45 } });
-  // the picture, in a paper mount
-  paper(g, rr(3.4, 4, 41.2, 31.4, 2.4), "folk_0", { lift: 0.4, blur: 0.9, tone: 0.1, jitter: 0.12 });
-  g.save();
-  const a = rr(4.3, 4.9, 39.4, 29.6, 1.8);
-  g.beginPath(); g.moveTo(a[0][0], a[0][1]); for (const p of a) g.lineTo(p[0], p[1]); g.closePath(); g.clip();
-  paint(g, cardArtId(info), 4, 4.9, 1.25);
+  // the picture, in a paper mount (a wide strip cut from the 32x24 picture)
+  paper(g, rr(3.4, 3.6, 49.2, 21.6, 2.2), "folk_0", { lift: 0.4, blur: 0.9, tone: 0.1, jitter: 0.12 });
+  g.save(); clipRR(g, 4.2, 4.4, 47.6, 20, 1.6); g.clip();
+  paint(g, cardArtId(info), 4.2, 4.4 - 7.85, 47.6 / 32);
   g.restore();
-  if (info.rarity === "rare") for (const [x, y] of [[44.2, 37.2], [3.8, 37.2]]) cross(g, x, y, 1, "wolf_eye_1");
-  // the name, handwritten on a strip of parchment
-  paper(g, rr(3.4, 39, 41.2, 21.4, 2), info.upgraded ? "folk_0" : mix("folk_0", "folk_1", 0.18), { lift: 0.4, blur: 0.9, tone: 0.12, jitter: 0.14 });
-  if (info.upgraded) stitch(g, rr(4.6, 40.2, 38.8, 19, 1.4), { color: "wolf_eye_0", len: 1.1, gap: 0.9, width: 0.34 });
-  let size = 6.7, lines = wrap(info.name, 38.4, { size });
-  if (lines.length > 2 || lines.some((l) => textW(l, { size }) > 39.4)) { size = 5.9; lines = wrap(info.name, 38.4, { size }); }
-  lines = lines.slice(0, 2);
-  const y0 = 49.7 - (lines.length * size * 1.04) / 2;
-  lines.forEach((ln, i) => text(g, ln, 24, y0 + i * size * 1.04 - 0.6, info.upgraded ? "red_0" : "night_0", { align: "center", size, maxW: 39.4 }));
+  // name and rules, handwritten on parchment
+  paper(g, rr(3.4, 26.8, 49.2, 35.8, 2), info.upgraded ? "folk_0" : mix("folk_0", "folk_1", 0.18), { lift: 0.4, blur: 0.9, tone: 0.12, jitter: 0.14 });
+  if (info.upgraded) stitch(g, rr(4.5, 27.9, 47, 33.6, 1.4), { color: "wolf_eye_0", len: 1.1, gap: 0.9, width: 0.34 });
+  if (info.rarity === "rare") for (const x of [5.6, 50.4]) cross(g, x, 60.4, 0.8, "wolf_eye_0", { flat: true });
+  text(g, info.name, 28, 27.4, info.upgraded ? "red_0" : "night_0", { align: "center", size: 6.3, maxW: 46 });
+  seam(g, 8, 35.4, 48, 35.4, "folk_2", { len: 1.2, gap: 1, width: 0.28, flat: true });
+  const body = String(info.text || "");
+  let size = 5.3, lines = [];
+  for (const sz of [6.6, 6, 5.5, 5.1, 4.8, 4.5, 4.2]) { size = sz; lines = wrap(body, 45.6, { size }); if (lines.length * size * 1.1 <= 25.4) break; }
+  const max = Math.floor(25.4 / (size * 1.1));
+  if (lines.length > max) { lines = lines.slice(0, max); lines[max - 1] = lines[max - 1].replace(/[ ,.;:]*\S*$/, "") + "…"; }
+  const y0 = 36.6 + Math.max(0, (25.4 - lines.length * size * 1.1) / 2 - 0.6);
+  lines.forEach((ln, i) => text(g, ln, 28, y0 + i * size * 1.1, "folk_3", { align: "center", size, maxW: 46.6 }));
   // the cost, on an amber button
-  felt(g, ell(7.6, 7.8, 6, 6), "wolf_eye_0", { lift: 0.6, blur: 1.2, tone: 0.25 });
-  stitch(g, ell(7.6, 7.8, 4.7, 4.7), { color: "wolf_eye_1", len: 0.8, gap: 0.7, width: 0.28, flat: true });
-  text(g, String(info.cost), 7.6, 2.6, "night_0", { align: "center", size: 9.4 });
+  felt(g, ell(7.4, 7.6, 5.8, 5.8), "wolf_eye_0", { lift: 0.6, blur: 1.2, tone: 0.25 });
+  stitch(g, ell(7.4, 7.6, 4.5, 4.5), { color: "wolf_eye_1", len: 0.8, gap: 0.7, width: 0.28, flat: true });
+  text(g, String(info.cost), 7.4, 2.5, "night_0", { align: "center", size: 9.2 });
   // what kind of move it is, on a dark tab
-  felt(g, ell(41, 7.2, 4.8, 4.8), "night_0", { lift: 0.4, blur: 0.9, tone: 0.05 });
-  drawSprite(g, "tag_" + (info.type === "ritual" ? "ritual" : info.tag), 37.6, 3.8, { s: 0.85 });
+  felt(g, ell(49, 7.2, 4.6, 4.6), "night_0", { lift: 0.4, blur: 0.9, tone: 0.05 });
+  drawSprite(g, "tag_" + (info.type === "ritual" ? "ritual" : info.tag), 45.7, 3.9, { s: 0.82 });
   if (state) {
-    g.save(); g.fillStyle = rgba("night_0", state === "dim" ? 0.42 : 0.62);
-    const b = rr(0, 0, w, h, 3.6); g.beginPath(); g.moveTo(b[0][0], b[0][1]); for (const p of b) g.lineTo(p[0], p[1]); g.closePath(); g.fill(); g.restore();
-    if (state === "used") { hatch(g, [[9, 12, 39, 52], [39, 12, 9, 52]], "wolf_1", 0.9); tag(g, "used up", 24, 32, "light_1"); }
-    else if (state === "cd") tag(g, `ready in ${cd}`, 24, 32, "wolf_eye_0");
+    g.save(); g.fillStyle = rgba("night_0", state === "dim" ? 0.42 : 0.62); clipRR(g, 0, 0, w, h, 3.6); g.fill(); g.restore();
+    if (state === "used") { hatch(g, [[11, 12, 45, 54], [45, 12, 11, 54]], "wolf_1", 0.9); tag(g, "used up", 28, 14.6, "light_1"); }
+    else if (state === "cd") tag(g, `ready in ${cd}`, 28, 14.6, "wolf_eye_0");
   }
 }
 // a small paper label, centred on (cx, cy)
@@ -143,19 +147,19 @@ export function tag(g, str, cx, cy, color = "damage", size = 6.4) {
 }
 export function cardSprite(info, o = {}) {
   const state = o.state || "";
-  return cached(["card", info.id, info.upgraded, info.cost, info.name, state, o.cd || 0].join("|"), 48, 64, 4, (g) => cardFace(g, info, state, o.cd), 1.25);
+  return cached(["card", info.id, info.upgraded, info.cost, info.name, info.text, state, o.cd || 0].join("|"), CARD_W, CARD_H, 4, (g) => cardFace(g, info, state, o.cd), 1.25);
 }
-// o: {w, h (compact size), state, cd, selected, lift (0..1), rot, alpha}
+// o: {w (h follows the card's shape), state, cd, selected, lift (0..1), rot, alpha, scale}
 export function drawCard(g, info, x, y, o = {}) {
-  const w = o.w || 48, h = o.h || 64, c = cardSprite(info, o), lift = o.lift || 0;
+  const w = o.w || CARD_W, h = o.h || (w * CARD_H) / CARD_W, c = cardSprite(info, o), lift = o.lift || 0;
   g.save();
   g.translate(x + w / 2, y + h / 2 - lift * 4);
   if (o.rot) g.rotate(o.rot);
-  const s = 1 + lift * 0.07;
+  const s = (1 + lift * 0.07) * (o.scale || 1);
   g.scale(s, s);
   if (o.alpha !== undefined) g.globalAlpha *= o.alpha;
   if (o.selected) {
-    const halo = cached(`cardsel|${w}|${h}`, w, h, 5, (q) => { q.save(); q.shadowColor = col("wolf_eye_0"); q.shadowBlur = 3.4 * q.kk; q.fillStyle = col("wolf_eye_0"); const b = rr(0.4, 0.4, w - 0.8, h - 0.8, 3.6 * w / 48); q.beginPath(); q.moveTo(b[0][0], b[0][1]); for (const p of b) q.lineTo(p[0], p[1]); q.closePath(); q.fill(); q.restore(); });
+    const halo = cached(`cardsel|${w}`, w, h, 5, (q) => { q.save(); q.shadowColor = col("wolf_eye_0"); q.shadowBlur = 3.4 * q.kk; q.fillStyle = col("wolf_eye_0"); clipRR(q, 0.4, 0.4, w - 0.8, h - 0.8, 3.6 * w / CARD_W); q.fill(); q.restore(); });
     blit(g, halo, -w / 2, -h / 2);
   }
   blit(g, c, -w / 2, -h / 2, { w, h });

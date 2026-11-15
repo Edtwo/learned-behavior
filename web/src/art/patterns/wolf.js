@@ -4,7 +4,7 @@
 //   wolf_jaws  phase 2: the jaws open                      wolf_gown  round 8: Grandmother's nightcap and gown
 //   eyes_dark_*  one pair of "eyes in the dark" (a habit the Wolf has learned)
 import { def } from "../../sprites.js";
-import { paper, felt, satin, stitch, backstitch, hatch, knot, cross, glow, smooth, ell, zig, flipX, rng, shade, rgba, trace } from "../../craft.js";
+import { paper, felt, satin, stitch, backstitch, hatch, knot, cross, glow, smooth, ell, zig, flipX, rng, shade, mix } from "../../craft.js";
 
 // a ring of fur spikes around an ellipse, from angle a0 to a1 (radians)
 function furArc(cx, cy, rx, ry, a0, a1, n, depth, seed) {
@@ -17,73 +17,88 @@ function furArc(cx, cy, rx, ry, a0, a1, n, depth, seed) {
   return out;
 }
 
-def("wolf_body", 96, 96, (g) => {
+// The Wolf grows as the run goes on (stage 0 young and lean, 1 grown, 2 old and fearsome). The hand-made
+// "wolf_body" / "wolf_head" images in the manifest replace all three stages.
+const body = (stage) => (g) => {
+  const big = [0.86, 1, 1.12][stage], dark = [0, 0.12, 0.3][stage];
+  const humpC = mix("wolf_0", stage ? "night_0" : "wolf_1", stage ? dark : 0.25), maneC = mix("wolf_1", stage ? "wolf_0" : "wolf_2", stage ? dark : 0.2);
   // the hunched back: higher than the head, so the Wolf looms
-  const hump = [[13, 98], [5, 84], ...furArc(48, 70, 41, 55, Math.PI * 1.06, Math.PI * 1.94, 14, 5, 11), [91, 84], [83, 98]];
-  paper(g, hump, "wolf_0", { tone: 0.16, lift: 1.2, blur: 2.4 });
+  const hump = [[13, 98], [5, 84], ...furArc(48, 70, 41 * (0.9 + big * 0.1), 55 * big, Math.PI * 1.06, Math.PI * 1.94, 14, 3.4 + stage * 1.6, 11), [91, 84], [83, 98]];
+  paper(g, hump, humpC, { tone: 0.16, lift: 1.2, blur: 2.4 });
   const r = rng(3), fur = [];
-  for (let i = 0; i < 46; i++) { const a = Math.PI * (1.08 + r() * 0.84), d = 0.55 + r() * 0.38, x = 48 + Math.cos(a) * 41 * d, y = 70 + Math.sin(a) * 55 * d; if (y < 60) fur.push([x, y, x + Math.cos(a) * 2.6, y + Math.sin(a) * 2.6 + 0.8]); }
-  hatch(g, fur, "wolf_1", 0.5);
-  // the mane around the neck
-  paper(g, furArc(48, 54, 31, 31, 0, Math.PI * 2, 22, 5, 5).slice(0, -1), "wolf_1", { tone: 0.14, lift: 1 });
+  for (let i = 0; i < 30 + stage * 16; i++) { const a = Math.PI * (1.08 + r() * 0.84), d = 0.55 + r() * 0.38, x = 48 + Math.cos(a) * 41 * d, y = 70 + Math.sin(a) * 55 * big * d; if (y < 60) fur.push([x, y, x + Math.cos(a) * 2.6, y + Math.sin(a) * 2.6 + 0.8]); }
+  hatch(g, fur, mix("wolf_1", "wolf_0", dark), 0.5);
+  // the mane around the neck: thin on a young wolf, a heavy ruff on an old one
+  const mr = [25.5, 31, 34][stage];
+  paper(g, furArc(48, 54, mr, mr, 0, Math.PI * 2, 18 + stage * 4, 3 + stage * 2.2, 5).slice(0, -1), maneC, { tone: 0.14, lift: 1 });
   const mane = [];
-  for (let i = 0; i < 40; i++) { const a = r() * 6.28, d = 0.72 + r() * 0.26, x = 48 + Math.cos(a) * 31 * d, y = 54 + Math.sin(a) * 31 * d; mane.push([x, y, x + Math.cos(a) * 3, y + Math.sin(a) * 3]); }
+  for (let i = 0; i < 26 + stage * 14; i++) { const a = r() * 6.28, d = 0.72 + r() * 0.26, x = 48 + Math.cos(a) * mr * d, y = 54 + Math.sin(a) * mr * d; mane.push([x, y, x + Math.cos(a) * 3, y + Math.sin(a) * 3]); }
   hatch(g, mane, "wolf_2", 0.45);
   // front legs and the pale chest
   for (const sx of [0, 1]) {
     const leg = [[25, 70], [38, 68], [39.5, 92], [24, 92]];
-    paper(g, sx ? flipX(leg, 48) : leg, "wolf_1", { tone: 0.2 });
+    paper(g, sx ? flipX(leg, 48) : leg, mix("wolf_0", "wolf_1", 0.55), { tone: 0.2 });
   }
-  const bib = [[35, 62], [61, 62], [67, 80], ...zig([66, 82], [30, 82], 6, -7, rng(8)), [29, 80]];
+  const bib = [[37, 62], [59, 62], [63, 78], ...zig([62, 80], [34, 80], 5, -8, rng(8)), [33, 78]];
   paper(g, bib, "wolf_2", { tone: 0.2, stitch: shade("wolf_2", 0.35), inset: 1.4 });
   hatch(g, [[42, 70, 41, 75], [48, 71, 48, 77], [54, 70, 55, 75], [45, 78, 44, 83], [51, 78, 52, 83]], "light_0", 0.4);
   for (const cx of [31.5, 64.5]) {
     felt(g, smooth([[cx - 8, 93], [cx - 6, 88.5], [cx, 87.5], [cx + 6, 88.5], [cx + 8, 93], [cx + 6, 97], [cx - 6, 97]]), "wolf_2", { tone: 0.12 });
-    hatch(g, [[cx - 3.5, 92, cx - 4, 96.5], [cx, 92, cx, 97], [cx + 3.5, 92, cx + 4, 96.5]], "night_0", 0.55);
+    hatch(g, [[cx - 3.5, 92, cx - 4, 96.5 + stage * 0.6], [cx, 92, cx, 97 + stage * 0.6], [cx + 3.5, 92, cx + 4, 96.5 + stage * 0.6]], "night_0", 0.5 + stage * 0.12);
   }
-});
+};
+def("wolf_body", 96, 96, body(1)); def("wolf_body_0", 96, 96, body(0)); def("wolf_body_2", 96, 96, body(2));
 
-def("wolf_head", 96, 96, (g) => {
-  // ears: tall, wide apart, tipped outward. The right one has an old notch.
-  const earL = [[24, 37], [16.5, 4], [28, 13], [41, 27]];
-  const earR = [[55, 27], [68, 13], [79.5, 4], [77.5, 16], [73.5, 18.5], [76.5, 23], [72, 37]];
+const head = (stage) => (g) => {
+  const headC = stage === 0 ? mix("wolf_1", "wolf_2", 0.18) : stage === 2 ? mix("wolf_1", "wolf_0", 0.22) : "wolf_1";
+  // ears: tall, wide apart, tipped outward. A grown wolf has an old notch in one; an old wolf in both.
+  const earL = stage === 2 ? [[24, 37], [16.5, 4], [20.5, 14], [24, 15], [23, 20], [28, 13], [41, 27]] : [[24, 37], [16.5, 4], [28, 13], [41, 27]];
+  const earR = stage === 0 ? [[55, 27], [68, 13], [79.5, 4], [72, 37]] : [[55, 27], [68, 13], [79.5, 4], [77.5, 16], [73.5, 18.5], [76.5, 23], [72, 37]];
   paper(g, earL, "wolf_0", { tone: 0.2 }); paper(g, earR, "wolf_0", { tone: 0.2 });
   paper(g, [[25, 32], [20.5, 12], [35, 25.5]], "night_1", { shadow: false, jitter: 0.12 });
-  paper(g, [[71, 32], [74.5, 20], [71.5, 17.5], [61, 25.5]], "night_1", { shadow: false, jitter: 0.12 });
+  paper(g, stage === 0 ? [[71, 32], [75.5, 12], [61, 25.5]] : [[71, 32], [74.5, 20], [71.5, 17.5], [61, 25.5]], "night_1", { shadow: false, jitter: 0.12 });
   hatch(g, [[23, 28, 22, 20], [26, 27, 25.5, 21], [73, 28, 73.5, 23], [69.5, 27, 70, 22]], "wolf_1", 0.4);
   // the head: wide at the cheeks, then a long narrow muzzle pointing down at you
-  const head = [[34, 30], [41, 27], [48, 26], [55, 27], [62, 30], [69, 37], [72, 46],
+  const cheek = stage === 0 ? 0.6 : stage === 2 ? 1.25 : 1, k = (x) => 48 + (x - 48) * (x < 30 || x > 66 ? 0.86 + cheek * 0.14 : 1);
+  const shape = [[34, 30], [41, 27], [48, 26], [55, 27], [62, 30], [69, 37], [72, 46],
     [79, 51], [72, 54], [76.5, 60.5], [68, 60.5], [67, 65], [59, 66.5], [57.5, 75], [53, 82.5], [48, 84], [43, 82.5], [38.5, 75],
-    [37, 66.5], [29, 65], [28, 60.5], [19.5, 60.5], [24, 54], [17, 51], [24, 46], [27, 37]];
-  paper(g, head, "wolf_1", { tone: 0.18, lift: 1.1, blur: 2, stitch: shade("wolf_1", 0.3), inset: 1.5, st: { len: 1.5, gap: 1.2, width: 0.42 } });
-  // cheek fur
+    [37, 66.5], [29, 65], [28, 60.5], [19.5, 60.5], [24, 54], [17, 51], [24, 46], [27, 37]].map(([x, y]) => [k(x), y]);
+  paper(g, shape, headC, { tone: 0.18, lift: 1.1, blur: 2, stitch: shade(headC, 0.3), inset: 1.5, st: { len: 1.5, gap: 1.2, width: 0.42 } });
   hatch(g, [[22, 51.5, 26, 52.5], [22.5, 59, 27, 58], [30, 63, 33, 60.5], [74, 51.5, 70, 52.5], [73.5, 59, 69, 58], [66, 63, 63, 60.5],
-    [31, 33, 33, 30.5], [65, 33, 63, 30.5]], "wolf_2", 0.45);
+    [31, 33, 33, 30.5], [65, 33, 63, 30.5]].map(([x0, y0, x1, y1]) => [k(x0), y0, k(x1), y1]), "wolf_2", 0.45);
   // dark forehead blaze and the pale top of the muzzle
   paper(g, [[48, 26.5], [52, 35], [49.5, 45], [46.5, 45], [44, 35]], "wolf_0", { shadow: 0.25, lift: 0.3, blur: 0.8 });
-  paper(g, smooth([[43.5, 45], [48, 43.5], [52.5, 45], [56.5, 62], [55, 74], [48, 78.5], [41, 74], [39.5, 62]]), "wolf_2", { tone: 0.22, lift: 0.5, blur: 1.2 });
+  paper(g, smooth([[43.5, 45], [48, 43.5], [52.5, 45], [56.5, 62], [55, 74], [48, 78.5], [41, 74], [39.5, 62]]), stage === 2 ? "light_1" : "wolf_2", { tone: 0.22, lift: 0.5, blur: 1.2 });
   hatch(g, [[46, 49, 45.5, 54], [50, 49, 50.5, 54], [48, 56, 48, 61], [44.5, 60, 44, 65], [51.5, 60, 52, 65]], "light_0", 0.38);
-  // eye sockets (so a closed eye is a dark hollow) and the heavy brows
+  // eye sockets (so a closed eye is a dark hollow) and the brows, heavier with age
   for (const sx of [0, 1]) {
     const sock = smooth([[30, 40], [36, 39.2], [42, 42], [46, 47], [40, 48], [34, 46.5]]);
     paper(g, sx ? flipX(sock, 48) : sock, "night_0", { shadow: false, jitter: 0.08, tone: 0 });
-    const brow = [[24.5, 34.5], [45.5, 40], [46, 43.2], [26, 38.6]];
+    const brow = stage === 0 ? [[26, 36.6], [45, 40.4], [45.4, 42.2], [27, 39]] : stage === 2 ? [[23.5, 33], [46, 39.6], [46.6, 44.4], [25, 38.8]] : [[24.5, 34.5], [45.5, 40], [46, 43.2], [26, 38.6]];
     paper(g, sx ? flipX(brow, 48) : brow, "wolf_0", { lift: 0.6, blur: 1.2, tone: 0.2 });
   }
   hatch(g, [[29, 36.4, 33, 37.4], [35, 38, 39, 39], [67, 36.4, 63, 37.4], [61, 38, 57, 39]], "wolf_1", 0.4);
-  // the nose, the mouth, two fangs
+  // the nose, the mouth, two fangs (longer every stage)
   felt(g, smooth([[43, 69.5], [48, 68], [53, 69.5], [51.5, 74.5], [48, 76.2], [44.5, 74.5]]), "night_0", { lift: 0.4, blur: 0.9 });
   hatch(g, [[45.5, 70.4, 48.5, 70]], "wolf_2", 0.4);
   backstitch(g, [[48, 76.5], [48, 79.5]], "night_0", 0.5);
   backstitch(g, smooth([[48, 79.5], [45, 81.3], [41.5, 80], [39.5, 76.5]], false), "night_0", 0.5);
   backstitch(g, smooth([[48, 79.5], [51, 81.3], [54.5, 80], [56.5, 76.5]], false), "night_0", 0.5);
-  paper(g, [[42.2, 81], [45, 81.6], [43.4, 86.5]], "folk_0", { lift: 0.3, blur: 0.6, jitter: 0.06 });
-  paper(g, [[51, 81.6], [53.8, 81], [52.6, 86.5]], "folk_0", { lift: 0.3, blur: 0.6, jitter: 0.06 });
+  const fang = [84, 86.5, 89.5][stage];
+  paper(g, [[42.2, 81], [45, 81.6], [43.4, fang]], "folk_0", { lift: 0.3, blur: 0.6, jitter: 0.06 });
+  paper(g, [[51, 81.6], [53.8, 81], [52.6, fang]], "folk_0", { lift: 0.3, blur: 0.6, jitter: 0.06 });
   for (const [x, y] of [[41.5, 71], [43, 73.5], [54.5, 71], [53, 73.5]]) knot(g, x, y, 0.42, "wolf_0");
-  // the old scar across the muzzle (Find the Old Scar)
-  backstitch(g, [[56, 50], [62.5, 58.5]], "light_1", 0.42);
-  hatch(g, [[56.2, 52.6, 58.6, 51], [58.2, 55.2, 60.6, 53.6], [60.2, 57.8, 62.6, 56.2]], "light_1", 0.38);
-});
+  if (stage >= 1) {            // the old scar across the muzzle (Find the Old Scar)
+    backstitch(g, [[56, 50], [62.5, 58.5]], "light_1", 0.42);
+    hatch(g, [[56.2, 52.6, 58.6, 51], [58.2, 55.2, 60.6, 53.6], [60.2, 57.8, 62.6, 56.2]], "light_1", 0.38);
+  }
+  if (stage === 2) {           // and a newer one through the brow
+    backstitch(g, [[31, 31], [36.5, 50]], "light_1", 0.42);
+    hatch(g, [[30, 34.6, 33.6, 33.8], [31.4, 39.6, 35, 38.8], [34, 48, 37.4, 47.2]], "light_1", 0.38);
+    hatch(g, [[40, 30, 39, 26], [44, 29, 44, 24.6], [52, 29, 52, 24.6], [56, 30, 57, 26]], "light_1", 0.4);      // grey in the fur
+  }
+};
+def("wolf_head", 96, 96, head(1)); def("wolf_head_0", 96, 96, head(0)); def("wolf_head_2", 96, 96, head(2));
 
 // --- the base eyes ------------------------------------------------------------
 function wolfEyes(g, open) {            // open: 1 open, 0.45 half, 0 closed

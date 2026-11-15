@@ -4,6 +4,16 @@ Dated summaries of every test cycle: version, what changed, results, open issues
 
 ---
 
+## 2026-11-14 — art pass (branch `art-pass`): display only
+- **Changed:** the whole web front end's look, feel and sound (`web/src/`), `art/manifest.json` v2, fonts, `CREDITS.md`. Nothing in `engine/`, `ai/`, `webgame/`, `analysis/`.
+- **pytest:** 1,459 passed, 29 skipped (unchanged).
+- **Browser autoplay** (`?autoplay=1&runs=3&until=all&seed=200`, 390x844): 0 errors over 5+ runs; screens reached: title, how-to, class, fight (rounds 1-6), study, intel, path, draft, forge, relic, clearing, a Hunt, settings, defeat. No run was won in that sample, so the victory screen was checked by forcing the end state to "won" (it renders; the win path itself is unchanged engine code).
+- **Real-time play-through** (timer-driven, same tap targets): approach, deal, card play, the Wolf's card, hits, help notes, page turns: 0 console errors.
+- **Sizes checked:** 360x640, 390x844, 1280x800 (letterboxed, fills the height).
+- **Drop-in art:** a PNG listed in `"available"` replaced Red with no code change.
+- **Not tested:** real phones (frame rate, touch, sound on iOS Safari); sound was not listened to by a person; the independent testers were not run (no rules changed).
+- **Open issues:** see `design/AUTONOMOUS_PROGRESS.md` ("Code to-do", "Questions for the student").
+
 ## 2026-11-14 — v0.3: the game in the browser (web build, NumPy AI, playtest pipeline, folk, rivals, Vercel)
 - **Changed:**
   - NumPy-only wolf and Ghost: `ai/boss_view.py`; `ai/ghost_numpy.py` with backprop and Adam by hand.

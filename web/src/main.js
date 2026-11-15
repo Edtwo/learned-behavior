@@ -58,6 +58,8 @@ function applyView(v) {
 }
 S.act = (action) => {
   try {
+    const f = S.view && S.view.state && S.view.state.fight;
+    S.lastIntent = f && f.mnemos ? f.mnemos.intent : null;        // so the Wolf's move can be shown as it is played
     const v = S.game.act(action);
     if (v.error) pushError("game said: " + v.error);
     applyView(v);
@@ -67,7 +69,7 @@ S.start = (classId) => {
   try {
     const seed = S.autoplay ? S.autoplay.seedFor(S.runCount) : Date.now();      // each run gets its own seed
     S.log = []; S.fx = []; S.sparks = []; S.queue = []; S.cardFx = []; S.inter = []; S.eyesShown = 0; S.eyeAnim = {}; S.end = null; S.stamp = null; S.banner = null;
-    S.disp = {}; S.intentKey = null; S.anim = { wolf: null, red: null };
+    S.disp = {}; S.intentKey = null; S.anim = { wolf: null, red: null }; S.fightKey = null; S.hand = null; S.wolfCard = null; S.slashes = []; S.help = null;
     S.runCount++;
     let rivals = "{}";                                     // rivals ON; "{}" = a fresh ledger
     try { rivals = localStorage.getItem("wolf_rivals") || "{}"; } catch (e) { /* storage blocked */ }
@@ -242,7 +244,10 @@ async function boot() {
   if (AUTO) setInterval(() => { S.time += 1 / 30; runQueue(); tick(); render(); }, 6);
   else {
     let last = performance.now(), acc = 0;
+    const timer = params.has("timer");             // dev: ?timer=1 drives the loop with a timer (a hidden tab pauses rAF)
     const loop = (now) => {
+      if (!timer) requestAnimationFrame(loop);
+      if (now - last < 15) return;                 // at most ~60 pictures a second, even on a 120 Hz screen (battery)
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now; acc += dt; S.time += dt;
       runQueue();
@@ -250,9 +255,8 @@ async function boot() {
       while (acc >= 1 / 30 && n++ < 4) { tick(); acc -= 1 / 30; }
       if (acc > 0.2) acc = 0;
       render();
-      requestAnimationFrame(loop);
     };
-    requestAnimationFrame(loop);
+    if (timer) setInterval(() => loop(performance.now()), 16); else requestAnimationFrame(loop);
   }
   try {
     let step = 0;
