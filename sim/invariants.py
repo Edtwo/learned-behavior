@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from engine import statuses as st
 
-MAX_ENERGY = 10
+MAX_ENERGY = 20      # draw pile (A-015): chains of Catch Your Breath copies can legitimately pass 10
 # Exposed/Sapped are capped by the rules (statuses.MAX_TURNS, v1.1); Staggered is at most 2.
 MAX_DURATION = {**st.MAX_TURNS, "staggered": 2}
 

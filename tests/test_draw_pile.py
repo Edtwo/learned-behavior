@@ -236,3 +236,18 @@ def test_wolf_observation_does_not_depend_on_which_cards_are_in_hand():
     p.draw_pile = [i for i in p.draw_pile if i not in out] + p.hand[:2]   # swap 2 hand cards with 2 unseen ones
     p.hand = p.hand[2:] + out
     assert np.array_equal(a, v._obs())
+
+
+def test_two_catch_your_breaths_cannot_loop_for_endless_energy():
+    """Mid-turn draws never reshuffle (A-015): otherwise two copies draw each other back forever."""
+    f = make_fight(["steady_breath", "steady_breath", "flicker"], intents=("gather",))
+    f.player.draw_pile = []                    # all three in hand, nothing to draw
+    gained = 0
+    for _ in range(10):
+        playable = [i for i in f.player.hand if f.player.slots[i].card.id == "steady_breath"]
+        if not playable:
+            break
+        e = f.player.energy
+        f.play(playable[0])
+        gained += f.player.energy - e
+    assert gained == 2                         # each copy once, then they are in the discard pile

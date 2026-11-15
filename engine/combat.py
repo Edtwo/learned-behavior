@@ -186,16 +186,18 @@ class Fight:
     def hand_size(self) -> int:
         return HAND_SIZE + (1 if "seventh_slot" in self.player.relics else 0)   # A Bigger Basket: +1 card
 
-    def draw(self, n: int) -> int:
-        """Draw up to n cards (the hand never holds more than HAND_MAX). Returns how many were drawn."""
+    def draw(self, n: int, reshuffle: bool = True) -> int:
+        """Draw up to n cards (the hand never holds more than HAND_MAX). Returns how many were drawn.
+        reshuffle=False (a card's draw effect, e.g. Catch Your Breath): only from the draw pile, never reshuffling
+        the discard. Otherwise two 0-cost "gain energy, draw" cards could draw each other back forever."""
         p = self.player
         drawn = 0
         for _ in range(n):
             if len(p.hand) >= HAND_MAX:
                 break
             if not p.draw_pile:
-                if not p.discard:
-                    break                          # every card is in the hand or spent
+                if not p.discard or not reshuffle:
+                    break                          # nothing left to draw (or a mid-turn draw: no reshuffle)
                 p.draw_pile, p.discard = p.discard, []
                 self.rng.shuffle(p.draw_pile)
                 self._event("reshuffle", cards=len(p.draw_pile))
@@ -672,7 +674,7 @@ class Fight:
         elif op == "energy":
             p.energy += e["amount"]
         elif op == "draw":
-            self.draw(e["amount"])
+            self.draw(e["amount"], reshuffle=False)
         elif op == "might":
             st.add(p, "might", e["amount"])
         elif op == "cleanse":
