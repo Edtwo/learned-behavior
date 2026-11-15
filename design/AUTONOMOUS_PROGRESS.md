@@ -14,7 +14,7 @@ From now on **Opus 5.5** does code/backend (CP4 finish, NPC balance, rivals, the
 
 ### RESUME HERE
 1. **Student:** play it (`python web/build.py`, then `python web/dev_server.py`, open `http://localhost:8000`), read "Questions for the student" below, merge the PR if you like it.
-2. **Opus (code):** the "Needs from Opus" list below. Start with the student's answers to the three rule questions.
+2. **Opus (code):** build the draw pile: `prompts/opus_draw_pile.md` (it starts by asking the student six detail questions). Then the "Needs from Opus" list below.
 3. **Fable (art), if the student wants more:** listed under "Left for a later art session".
 4. **Hosting (student):** HOSTING.md steps 1-5 (Vercel + Upstash). The production branch is `main`.
 5. **Older open items:** O-4 (Hexweaver+Combo bot wins 98% of tier-0 runs with folk + rivals ON), O-1 (Basket vs Random 88%), O-2 (close games 40%), Vercel functions untested until the first deploy.
@@ -67,7 +67,7 @@ From now on **Opus 5.5** does code/backend (CP4 finish, NPC balance, rivals, the
 
 I did everything in your notes that is presentation. Three things you asked for change the rules, so they need your decision and an Opus session (code/AI side). I did not do them silently, because they affect your experiment.
 
-1. **A real hand drawn from a deck** (random cards each turn). Today all your cards are available every turn **on purpose** (CLAUDE.md section 4): with random draws the Ghost cannot tell "she chose not to heal" from "she had no heal in hand", which adds noise to exactly the thing your experiment measures. It is also why combat can feel like repeating one combo. Options: (a) keep the rule, add variety another way (more cooldowns, cards that change each turn); (b) draw piles, and log the hand each turn so the Ghost sees what was available (a real change: engine, Ghost features, retraining, new baseline). Right now the cards are *dealt* each turn as an animation only.
+1. **ANSWERED 2026-11-15: use a draw pile.** Brief for the Opus session: `prompts/opus_draw_pile.md` (decision A-014). Background: **A real hand drawn from a deck** (random cards each turn). Today all your cards are available every turn **on purpose** (CLAUDE.md section 4): with random draws the Ghost cannot tell "she chose not to heal" from "she had no heal in hand", which adds noise to exactly the thing your experiment measures. It is also why combat can feel like repeating one combo. Options: (a) keep the rule, add variety another way (more cooldowns, cards that change each turn); (b) draw piles, and log the hand each turn so the Ghost sees what was available (a real change: engine, Ghost features, retraining, new baseline). Right now the cards are *dealt* each turn as an animation only.
 2. **Draft your starting deck, and draw new cards after each win.** Possible without hurting the AI. It changes balance (starting loadouts are tuned per upbringing), so it needs a sim round.
 3. **More nodes between Wolf fights** (few early, more near the end; talk to folk, upgrade, draft there). Today there is exactly one stop between fights; the new trail map shows that honestly. More stops per stretch = more healing and upgrades = the difficulty must be re-tuned. Note the boundary in CLAUDE.md section 5b: the map must stay our own (no copy of *Night of the Full Moon*'s or *Slay the Spire*'s map layout).
 
