@@ -15,6 +15,14 @@ Where it plugs in: engine Fight/Run accept a `predictor`. This class implements:
   predict(fight, intent_cat) -> Prediction     (same object the frequency counter returns)
   on_turn_open(fight, rec)                     (snapshots what the player sees, into the turn record)
   adapt(records)                               (the between-round study step)
+THE HAND (draw pile, decision A-015). Red now holds a random hand each turn, so "she didn't heal" can mean "she
+had no heal". The Ghost's input therefore includes the HAND (each card by its features, and whether she could afford
+it), plus a "hand known" flag. It is trained on every turn TWICE: once with the hand shown, once with the hand hidden
+(flag 0, hand numbers zeroed; hide_hand()). So one network answers two questions:
+  hand shown   "given what she held, what did she CHOOSE?"  -> her real preferences (analysis, choice accuracy)
+  hand hidden  "what will she do, not knowing her cards?"   -> what the Wolf uses to Pounce (it never sees the hand)
+Forced turns (only one kind of turn was possible) teach nothing about her and are left out of training and study.
+
 Trickster hooks still work: Forget erases records from Mnemos's memory, so they are never studied, and the
 "last 3 turns" input is read from that same memory. Obscure is applied by the policy, as before.
 """
@@ -26,18 +34,17 @@ from pathlib import Path
 
 import numpy as np
 
-from ai.features import N_SLOT, slot_features
+from ai.features import HAND_MAX, N_DECK, N_HAND, deck_features, hand_features
 from engine import statuses as st
 from engine.content import TAGS, classes
 from engine.memory import Prediction, hp_band
 
-DEFAULT_GHOST = "models/ghost_cp3.pt"
+DEFAULT_GHOST = "models/ghost_draw.pt"    # the draw-pile Ghost (A-015); ghost_cp3.pt is the old, all-cards one
 INTENT_KINDS = ("strike", "crush", "barrage", "ward", "guarded", "gather",
                 "unravel", "drain", "blight", "kairos", "recall")
 INTENT_CATS = ("attack", "defend", "buff", "debuff", "kairos", "special")
 CLASS_IDS = tuple(sorted(classes()))
 RITUALS = ("thornwall", "iron_memory", "venom_shroud", "eclipse", "thousand_faces")
-MAX_SLOTS = 7
 HISTORY = 3                 # how many of the player's previous turns the Ghost sees
 
 
@@ -48,8 +55,10 @@ def _c(x: float) -> float:
 # ---------------------------------------------------------------------------
 # 1. Features: the game from the PLAYER's side of the table, as numbers in [0, 1]
 # ---------------------------------------------------------------------------
-def ghost_features(fight, intent: dict | None = None) -> np.ndarray:
+def ghost_features(fight, intent: dict | None = None, hand_known: bool = True) -> np.ndarray:
     """Everything the player can see when deciding their turn.
+
+    hand_known=False: the same view without her hand (what the Wolf may know), see hide_hand().
 
     intent: the intent Mnemos is showing. Default = the one it actually committed this turn.
     For a Kairos decision Mnemos asks "what would they do if I showed '?'", so the caller passes
@@ -75,19 +84,35 @@ def ghost_features(fight, intent: dict | None = None) -> np.ndarray:
                                              ("might", 10), ("venom", 10))]
     # --- the fight ---
     o += [_c(fight.turn / 20), _c(fight.round_no / 8), _c(fight.kairos_misses / 5), float(fight.last_kairos_missed)]
-    # --- the player's cards (by what they do, not by name) ---
-    for i in range(MAX_SLOTS):
-        o += slot_features(fight, i if i < len(p.slots) else None)
+    # --- her HAND (by what the cards do, not by name), then the deck as anyone watching knows it ---
+    o += [1.0]                                           # HAND_FLAG: 1 = the hand below is real
+    for pos in range(HAND_MAX):
+        o += hand_features(fight, pos)
+    o += deck_features(fight)
     # --- the player's last few turns, as Mnemos remembers them (Forget can erase these) ---
     recent = fight.memory.records[-HISTORY:]
     recent = [None] * (HISTORY - len(recent)) + [r["category"] for r in recent]
     for cat in recent:
         o += [1.0 if cat == t else 0.0 for t in TAGS]
-    return np.asarray(o, dtype=np.float32)
+    x = np.asarray(o, dtype=np.float32)
+    return x if hand_known else hide_hand(x)
 
 
-N_FEATURES = (len(INTENT_KINDS) + len(INTENT_CATS) + 6 + 4 + 4 + len(CLASS_IDS) + len(RITUALS)
-              + 3 + 5 + 4 + MAX_SLOTS * N_SLOT + HISTORY * len(TAGS))
+HAND_FLAG = len(INTENT_KINDS) + len(INTENT_CATS) + 6 + 4 + 4 + len(CLASS_IDS) + len(RITUALS) + 3 + 5 + 4
+HAND_COLS = slice(HAND_FLAG, HAND_FLAG + 1 + HAND_MAX * N_HAND)      # the flag and every hand number
+N_FEATURES = HAND_FLAG + 1 + HAND_MAX * N_HAND + N_DECK + HISTORY * len(TAGS)
+
+
+def hide_hand(X: np.ndarray) -> np.ndarray:
+    """The same view(s) with the hand hidden: flag 0 and all hand numbers 0. Works on one row or a batch."""
+    X = np.array(X, dtype=np.float32, copy=True)
+    X[..., HAND_COLS] = 0.0
+    return X
+
+
+def with_hidden_copies(X: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Training data for both questions: every turn once with the hand shown and once hidden."""
+    return np.concatenate([X, hide_hand(X)]), np.concatenate([y, y])
 
 KAIROS_VIEW = {"kind": "kairos", "cat": "kairos"}
 
@@ -171,7 +196,8 @@ class GhostPredictor:
     def predict(self, fight, intent_cat: str) -> Prediction:
         if self.record_only:
             return fight.memory.predict(intent_cat, hp_band(fight.player.hp_pct))
-        x = ghost_features(fight, KAIROS_VIEW if intent_cat == "kairos" else None)
+        # The Wolf asks WITHOUT her hand: it never sees her cards (A-015)
+        x = ghost_features(fight, KAIROS_VIEW if intent_cat == "kairos" else None, hand_known=False)
         probs = self.predict_proba(x[None, :])[0]
         return Prediction({t: float(probs[i]) for i, t in enumerate(TAGS)},
                           samples=1 + len(fight.memory.records))
@@ -192,12 +218,13 @@ class GhostPredictor:
         """Fine-tune a fresh copy of the pretrained Ghost on this player's turns so far."""
         if self.record_only or not self.adapt_enabled:
             return {"turns_studied": 0, "seconds": 0.0}
-        recs = [r for r in records if "ghost_x" in r and r.get("category") in TAGS]
+        recs = [r for r in records if "ghost_x" in r and r.get("category") in TAGS and not r.get("forced")]
         if len(recs) < self.min_study_turns:
             self.net = self.base
             return {"turns_studied": len(recs), "seconds": 0.0}
         X = np.asarray([r["ghost_x"] for r in recs], dtype=np.float32)
         y = np.asarray([TAGS.index(r["category"]) for r in recs], dtype=np.int64)
+        X, y = with_hidden_copies(X, y)          # learn her choices AND what to expect without seeing her hand
         t0 = time.perf_counter()
         if isinstance(self.base, list):          # NumPy Ghost: backprop + Adam by hand (ai/ghost_numpy.py)
             from ai.ghost_numpy import fine_tune_numpy
@@ -206,7 +233,8 @@ class GhostPredictor:
         else:
             self.net = fine_tune(self.base, X, y, steps=self.adapt_steps, lr=self.adapt_lr,
                                  seed=self.seed + len(recs))
-        acc = float((self.predict_proba(X).argmax(1) == y).mean())
+        half = len(recs)                          # accuracy on the hand-hidden copies = what the Wolf will use
+        acc = float((self.predict_proba(X[half:]).argmax(1) == y[half:]).mean())
         return {"turns_studied": len(recs), "seconds": round(time.perf_counter() - t0, 3),
                 "fit_accuracy": round(acc, 3)}
 

@@ -8,6 +8,8 @@ on exactly the same turns:
   ghost         the pretrained Ghost alone
   ghost+study   the Ghost fine-tuned, before each round, on that same player's earlier rounds of the run
                 ("Mnemos is studying you"). Round 1 has nothing to study, so it equals the pretrained Ghost.
+Draw pile (A-015): "ghost" and "ghost+study" predict with the hand HIDDEN, exactly what the Wolf uses to Pounce.
+"ghost_hand_shown" is the same network with the hand shown: how well it models her CHOICES given her cards.
 A prediction counts as correct if its top guess equals the turn's real category. When the counter has no
 guess yet (too little data), that counts as wrong: Mnemos had nothing to bet on.
 All data here is SYNTHETIC (scripted bots), so it shows the method works, not how humans play.
@@ -28,12 +30,14 @@ from ai.train_ghost import BOT_NAMES, CLASS_IDS, collect
 
 def _score_bot(args):
     bot_idx, d, model_path = args
-    from ai.ghost import GhostPredictor, fine_tune, load_ghost
+    from ai.ghost import GhostPredictor, fine_tune, hide_hand, load_ghost, with_hidden_copies
     net, _ = load_ghost(model_path)
     g = GhostPredictor(net=net)
     sel = d["bot"] == bot_idx
     X, y, runs, rounds, base = d["X"][sel], d["y"][sel], d["run"][sel], d["round"][sel], d["baseline"][sel]
-    pre = g.predict_proba(X).argmax(1)
+    shown = g.predict_proba(X).argmax(1)
+    Xh = hide_hand(X)                                     # the Wolf's view: no hand
+    pre = g.predict_proba(Xh).argmax(1)
     study = pre.copy()
     seconds = []
     for run in np.unique(runs):
@@ -46,16 +50,17 @@ def _score_bot(args):
             if len(past) < g.min_study_turns:
                 continue
             t0 = time.perf_counter()
-            adapted = fine_tune(net, X[past], y[past], steps=g.adapt_steps, lr=g.adapt_lr, seed=int(run) + int(r))
+            adapted = fine_tune(net, *with_hidden_copies(X[past], y[past]), steps=g.adapt_steps, lr=g.adapt_lr,
+                                seed=int(run) + int(r))
             seconds.append(time.perf_counter() - t0)
             g.net = adapted
-            study[now] = g.predict_proba(X[now]).argmax(1)
+            study[now] = g.predict_proba(Xh[now]).argmax(1)
             g.net = net
     # The dumbest possible predictor: always guess "attack" (the most common turn type, ~80% of turns).
     # Any real model must beat this, or its "accuracy" is just the class imbalance talking.
     always_attack = np.zeros_like(y)
     return bot_idx, {"y": y, "rounds": rounds, "cls": d["cls"][sel], "counter": base, "ghost": pre,
-                     "ghost+study": study, "always_attack": always_attack, "study_seconds": seconds}
+                     "ghost+study": study, "ghost_hand_shown": shown, "always_attack": always_attack, "study_seconds": seconds}
 
 
 def _acc(pred, y):
@@ -63,7 +68,7 @@ def _acc(pred, y):
 
 
 def summarize(per_bot: dict) -> dict:
-    methods = ("always_attack", "counter", "ghost", "ghost+study")
+    methods = ("always_attack", "counter", "ghost", "ghost+study", "ghost_hand_shown")
     out = {"by_bot": {}, "by_round": {}, "by_class": {}, "overall": {}}
     pooled = defaultdict(list)
     for b, r in per_bot.items():
@@ -127,11 +132,11 @@ def main(argv=None):
     ap.add_argument("--runs-per-combo", type=int, default=15)
     ap.add_argument("--seed", type=int, default=900_000)
     ap.add_argument("--workers", type=int, default=7)
-    ap.add_argument("--model", default="models/ghost_cp3.pt")
-    ap.add_argument("--out", default="reports/eval_ghost_cp3.json")
+    ap.add_argument("--model", default="models/ghost_draw.pt")
+    ap.add_argument("--out", default="reports/eval_ghost_draw.json")
     args = ap.parse_args(argv)
     t0 = time.time()
-    cache = Path(f"data/synthetic/ghost/eval_s{args.seed}_r{args.runs_per_combo}.npz")
+    cache = Path(f"data/synthetic/ghost/eval_draw_s{args.seed}_r{args.runs_per_combo}.npz")
     if cache.exists():
         d = dict(np.load(cache))
     else:
@@ -146,10 +151,11 @@ def main(argv=None):
                          "seconds": round(time.time() - t0, 1), "synthetic": True}
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(summary, indent=1))
-    plot(summary, Path("reports/plots/ghost_cp3_accuracy.png"))
+    plot(summary, Path(f"reports/plots/{Path(args.model).stem}_accuracy.png"))
     print(json.dumps({k: summary[k] for k in ("overall", "by_round", "study_time_seconds")}, indent=1))
     for b, v in summary["by_bot"].items():
-        print(f"{b:9s} counter {v['counter']}  ghost {v['ghost']}  ghost+study {v['ghost+study']}  ({v['turns']} turns)")
+        print(f"{b:9s} counter {v['counter']}  ghost {v['ghost']}  ghost+study {v['ghost+study']}  "
+              f"hand shown {v['ghost_hand_shown']}  ({v['turns']} turns)")
 
 
 if __name__ == "__main__":

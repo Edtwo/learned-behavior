@@ -14,7 +14,7 @@ def test_trickster_hp_and_starting_deck():
     from engine.run import Run
     r = Run("trickster", seed=0)
     assert r.max_hp == 76                    # decision A-003 (was 80)
-    assert [c.card_id for c in r.deck] == ["flicker", "hold_fast", "quick_cut", "feint", "echoing_blow"]
+    assert [c.card_id for c in r.deck] == ["flicker", "hold_fast", "quick_cut", "feint", "echoing_blow", "flicker", "hold_fast"]   # A-015: 7 cards
 
 
 def test_quick_cut_costs_zero():

@@ -4,7 +4,8 @@ import pytest
 from engine.mnemos import FixedPolicy
 from engine.run import Run
 from engine.combat import tier_cfg
-from engine.content import classes
+from engine.content import cards, classes
+from tests.conftest import to_hand
 
 
 def win_fight(run):
@@ -12,7 +13,8 @@ def win_fight(run):
     assert run.phase == "fight"
     run.fight.mnemos.hp = 1
     run.fight.mnemos.block = 0
-    run.step({"type": "play", "slot": 0})
+    # draw pile (A-015): deck card 0 (flicker) may not be in her hand, so put it there first
+    run.step({"type": "play", "slot": to_hand(run.fight, run.fight.player.slots[0].card.id)})
 
 
 def lose_fight(run):
@@ -24,7 +26,8 @@ def lose_fight(run):
 def test_run_starts_in_first_fight_with_starting_deck():
     r = Run("bastion", seed=1)
     assert r.phase == "fight" and r.round == 1
-    assert [c.card_id for c in r.deck] == ["flicker", "hold_fast", "rampart", "answer_in_kind", "shield_bash"]
+    assert [c.card_id for c in r.deck] == ["flicker", "hold_fast", "rampart", "answer_in_kind", "shield_bash",
+                                           "flicker", "hold_fast"]   # A-015: 7 cards
     assert r.fight.mnemos.max_hp == 60
 
 
@@ -65,24 +68,25 @@ def test_draft_shows_three_cards_and_adds_pick():
     assert len(set(r.offers)) == 3
     picked = r.offers[0]
     r.step({"type": "draft", "pick": 0, "replace": None})
-    assert r.deck[-1].card_id == picked and len(r.deck) == 6
+    assert r.deck[-1].card_id == picked and len(r.deck) == 8   # 7 + 1
     assert r.round == 2 and r.phase == "fight"
 
 
-def test_draft_never_offers_owned_cards_or_starters():
+def test_draft_offers_real_cards_and_copies_of_owned_cards_are_allowed():
+    # draw pile (A-015): replaces "never offers owned cards". Copies of owned cards may be offered and drafted now.
     r = Run("bastion", seed=3)
     win_fight(r)
     r.step({"type": "path", "choice": "draft"})
-    owned = {c.card_id for c in r.deck}
-    assert not (set(r.offers) & owned)
+    assert len(r.offers) == 3 and all(c in cards() for c in r.offers)
 
 
-def test_full_deck_requires_replacing():
+def test_no_deck_cap_so_draft_never_asks_to_replace():
+    # draw pile (A-015): replaces "full deck requires replacing". The deck just keeps growing.
     r = Run("bastion", seed=4)
     win_fight(r)
     r.step({"type": "path", "choice": "draft"})
-    r.step({"type": "draft", "pick": 0, "replace": None})   # 5 starters + 1 = full
-    assert len(r.deck) == 6
+    r.step({"type": "draft", "pick": 0, "replace": None})
+    assert len(r.deck) == 8 and r.max_slots is None
     win_fight(r)
     r.step({"type": "path", "choice": "sanctum"})
     win_fight(r)                              # round 3 -> relic
@@ -90,10 +94,10 @@ def test_full_deck_requires_replacing():
     win_fight(r)
     r.step({"type": "path", "choice": "draft"})
     acts = r.legal_actions()
-    assert all(a.get("replace") is not None for a in acts if not a.get("skip"))
+    assert all(a.get("replace") is None for a in acts if not a.get("skip"))
     new = r.offers[1]
-    r.step({"type": "draft", "pick": 1, "replace": 0})
-    assert len(r.deck) == 6 and r.deck[0].card_id == new
+    r.step({"type": "draft", "pick": 1, "replace": None})
+    assert len(r.deck) == 9 and r.deck[-1].card_id == new
 
 
 def test_skip_gives_max_hp_and_bigger_next_draft():
@@ -245,7 +249,8 @@ def test_mourning_veil_blocks_once_below_thirty_percent():
 
 
 def test_glass_of_lethe_first_kairos_misses():
-    f = make_fight(["hold_fast"], intents=[("kairos", "defend"), ("kairos", "defend"), "gather"],
+    # draw pile (A-015): flicker (never played) makes defend a real choice; a one-card hand would be "forced"
+    f = make_fight(["hold_fast", "flicker"], intents=[("kairos", "defend"), ("kairos", "defend"), "gather"],
                    relics=("glass_of_lethe",))
     play(f, "hold_fast")
     f.end_turn()
@@ -255,7 +260,10 @@ def test_glass_of_lethe_first_kairos_misses():
     assert f.kairos_hits == 1
 
 
-def test_seventh_slot_allows_seven_cards():
+def test_seventh_slot_draws_an_extra_card():
+    # draw pile (A-015): A Bigger Basket = draw 1 extra card each turn (hand 6 instead of 5); no deck cap any more
     r = Run("bastion", seed=4)
+    assert r.max_slots is None and len(r.fight.player.hand) == 5
     r.relics.append("seventh_slot")
-    assert r.max_slots == 7
+    r._start_next_fight()
+    assert len(r.fight.player.hand) == 6

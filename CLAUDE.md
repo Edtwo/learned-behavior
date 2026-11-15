@@ -58,12 +58,12 @@ Inspired by Slay the Spire **mechanics**; all names, cards and art are **origina
   - Might: +X damage on attacks (permanent this fight)
   - Venom: lose X HP at turn start, then X decreases by 1
 - **Card types**: Strike (attack), Technique (skill), Ritual (power: permanent for the fight, played once).
-- **Keywords**: Consume (removed for rest of fight after use), Echo (cooldown-free but costs more).
+- **Keywords**: Consume (removed for rest of fight after use), Echo (stays in hand after play, so it can be replayed by paying again; costs more).
 - **Rarity**: Common, Uncommon, Rare. Drafts show 3 cards weighted by rarity + Skip (Skip must be a real strategic choice).
 - **Upgrades**: each card has one upgraded version (Card+).
-- **Between-round path**: Draft (new card) / Forge (upgrade one card) / Sanctum (heal 30% max HP). Every 3rd round a Relic is offered instead (~5 relics, passive).
+- **Between-round path**: Draft (add a new card; no cap since the draw pile) / Forge (upgrade one card) / Sanctum (heal 30% max HP). Every 3rd round a Relic is offered instead (~5 relics, passive).
 - **CHANGING (student, 2026-11-15): the game will switch to a real draw pile** (a random hand each turn), because combat felt like one repeated combo. Not built yet: brief in `prompts/opus_draw_pile.md`, decision A-014. **Until that lands, the engine still follows the old rule:**
-- **NO random draw pile**: all equipped cards (max 6) are available every turn, limited by energy and cooldowns. Reason: random draws would add noise to the Ghost's training data (can't tell "skipped a card" from "didn't have it").
+- **Draw pile (student's decision 2026-11-15, A-014/A-015; reverses the old "NO random draw pile" rule):** start with 10 cards (5 core + 2 basics + a 3-pick opening draft), no deck cap, copies allowed; draw 5 each turn (A Bigger Basket: 6; hand max 7), discard the rest at turn end, reshuffle the discard when the draw pile is empty (seeded with the run's generator). **No card cooldowns**; Echo stays in hand after play; Consume/Ritual are spent for the fight. Why: with every card always available, combat was "the same combo over and over". **The old rule's reason still holds**, random hands add noise to the Ghost's data ("chose not to heal" vs "had no heal"), so: every turn logs the hand (`hand`, `available`, `possible`, `forced`); the Ghost gets the hand as input (trained with it shown and hidden); **Mnemos never sees the hand** (it Pounces from the hand-hidden view); intel rates count only turns where the choice was possible; forced turns (one possible category) are left out of intel/accuracy, and a Pounce on one is a plain hit.
 - **Classes** (names/cards/passives are placeholders until finalized in `design/GDD.md`):
   1. **Bastion** (defense/counter): strong block and retaliation; predictable. Passive idea: keep 25% of unused block. Tests whether Mnemos exploits predictable players.
   2. **Hexweaver** (status combos): sets up Venom/Exposed/Might before payoffs. Tests whether Mnemos punishes setup turns.

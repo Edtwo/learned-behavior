@@ -8,7 +8,7 @@ from ai.gym_env import ACTIONS, MnemosEnv
 from ai.mnemos_policy import NeuralPolicy, masked_probs, policy_logits
 from engine import statuses as st
 from engine.combat import tier_cfg
-from engine.content import mnemos_cfg
+from engine.content import cards, mnemos_cfg
 from tests.conftest import make_fight, play
 
 K = mnemos_cfg()["kairos"]
@@ -18,6 +18,10 @@ X = K["hit_mult"]
 
 
 def pounce(deck, pred, **kw):
+    # draw pile (A-015): a hand that allows only one kind of turn is "forced" and a Pounce on it is no real read.
+    # A deck of only defend cards gets a Flicker (never played) so attacking was also possible.
+    if all(cards()[c].tag == "defend" for c in deck):
+        deck = list(deck) + ["flicker"]
     return make_fight(deck, intents=[("kairos", pred), "gather"], **kw)
 
 

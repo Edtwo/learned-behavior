@@ -45,10 +45,10 @@ class OwnedCard:
 
 @dataclass
 class Slot:
-    """An equipped card during a fight, with its fight-only state."""
+    """One card of the deck during a fight, with its fight-only state. Slot i = deck card i, for the whole fight;
+    which PILE it is in (draw / hand / discard / spent) is kept by PlayerFighter as lists of slot numbers."""
     owned: OwnedCard
-    cooldown_left: int = 0      # 0 = ready
-    used_up: bool = False       # Consume cards after use, Rituals after their one play
+    used_up: bool = False       # Consume cards after use, Rituals after their one play (they go to the spent pile)
     plays: int = 0              # times played this fight
 
     @property
@@ -67,6 +67,11 @@ class PlayerFighter(Combatant):
         super().__init__("Player", max_hp, hp)
         self.class_id = class_id
         self.slots = [Slot(owned=c) for c in deck]
+        # The draw pile (decision A-015). Each pile is a list of slot numbers. The draw pile's END is its top.
+        self.draw_pile: list[int] = []
+        self.hand: list[int] = []
+        self.discard: list[int] = []
+        self.spent: list[int] = []        # Consumed cards and played Rituals: gone for the rest of the fight
         self.relics = set(relics)
         self.energy = 0
         self.bonus_energy_next = 0        # extra energy promised for next turn
