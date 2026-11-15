@@ -322,3 +322,10 @@ in the browser's localStorage, so rivals remember you across runs) and OFF in si
 **Held (need the student + code work):** a real random draw pile (conflicts with the documented "no random draw pile" rule that protects the Ghost's training data), drafting the starting deck / drawing after wins, more than one stop between Wolf fights. Written up in `design/AUTONOMOUS_PROGRESS.md` ("Questions for the student").
 **Undo.** Each feature is local to `web/src/screens.js` / `ui.js` / `events.js`.
 
+## A-014 (2026-11-15) The student chose a real draw pile (not built yet)
+
+**Decided by the student** after playing the art-pass build: combat felt static, "the same combo over and over". Asked directly, with the cost explained (noise in the Ghost's data, engine + Ghost + boss retrain, new baseline), the student chose **"Use a draw pile"**.
+**What this reverses.** the old rule, "NO random draw pile". The reason for the old rule still matters, so the build must log the hand each turn, give the Ghost the hand, and count intel rates only over turns where the choice was possible.
+**Status.** Not built. It is engine and AI work, so it goes to a work session. Open details (deck size, hand size, cooldowns, starting draft) are listed there for the student.
+**Undo.** Nothing to undo yet; remove the brief.
+
