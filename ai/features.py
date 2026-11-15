@@ -24,9 +24,11 @@ CARD_FEATURE_NAMES = (
     + [f"tag_{t}" for t in TAGS]
     + ["echo", "consume", "conditional", "upgraded"]
 )
-SLOT_FEATURE_NAMES = ["present", "cooldown_left", "used_up", "playable"] + CARD_FEATURE_NAMES
+# One card in the HAND (draw pile, A-015): is there a card here, can she afford it, and what it does.
+HAND_FEATURE_NAMES = ["present", "playable"] + CARD_FEATURE_NAMES
+HAND_MAX = 7               # = engine.combat.HAND_MAX
 N_CARD = len(CARD_FEATURE_NAMES)
-N_SLOT = len(SLOT_FEATURE_NAMES)
+N_HAND = len(HAND_FEATURE_NAMES)
 
 
 def _clip(x: float) -> float:
@@ -66,10 +68,37 @@ def card_features(card, stats, upgraded: bool) -> list[float]:
     return out
 
 
-def slot_features(fight, slot_idx: int | None) -> list[float]:
-    """One equipped-card slot in a fight (all zeros if the slot is empty)."""
-    if slot_idx is None or slot_idx >= len(fight.player.slots):
-        return [0.0] * N_SLOT
-    s = fight.player.slots[slot_idx]
-    head = [1.0, _clip(s.cooldown_left / 3), float(s.used_up), float(fight.can_play(slot_idx))]
-    return head + card_features(s.card, s.stats, s.owned.upgraded)
+def hand_features(fight, pos: int) -> list[float]:
+    """The card at position `pos` of her hand (all zeros if the hand has fewer cards)."""
+    p = fight.player
+    if pos >= len(p.hand):
+        return [0.0] * N_HAND
+    i = p.hand[pos]
+    s = p.slots[i]
+    return [1.0, float(fight.can_play(i))] + card_features(s.card, s.stats, s.owned.upgraded)
+
+
+DECK_FEATURE_NAMES = (["deck_size", "draw_pile", "discard_pile", "spent"]
+                      + [f"unseen_{t}" for t in TAGS] + [f"deck_{t}" for t in TAGS]
+                      + [f"mean_{n}" for n in CARD_FEATURE_NAMES])
+N_DECK = len(DECK_FEATURE_NAMES)
+
+
+def deck_features(fight) -> list[float]:
+    """What ANYONE watching the fight knows about her deck, without seeing her hand.
+
+    The Wolf has seen every card she played, so it knows the discard and spent piles; the cards it has NOT seen
+    since the last shuffle are the draw pile plus her hand together ("unseen"). Their mix of tags says what she
+    COULD be holding, which is all the Wolf may know (decision A-015: the Wolf never sees the hand)."""
+    p = fight.player
+    n = max(1, len(p.slots))
+    unseen = p.draw_pile + p.hand
+    u = max(1, len(unseen))
+    out = [_clip(len(p.slots) / 20), _clip(len(p.draw_pile) / 20), _clip(len(p.discard) / 20), _clip(len(p.spent) / 10)]
+    out += [sum(1 for i in unseen if p.slots[i].card.tag == t) / u for t in TAGS]
+    out += [sum(1 for s in p.slots if s.card.tag == t) / n for t in TAGS]
+    mean = [0.0] * N_CARD
+    for s in p.slots:
+        for k, v in enumerate(card_features(s.card, s.stats, s.owned.upgraded)):
+            mean[k] += v / n
+    return out + mean

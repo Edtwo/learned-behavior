@@ -16,7 +16,9 @@
         "hold_fast",
         "rampart",
         "answer_in_kind",
-        "shield_bash"
+        "shield_bash",
+        "flicker",
+        "hold_fast"
       ]
     },
     {
@@ -34,7 +36,9 @@
         "hold_fast",
         "seep",
         "hex_bolt",
-        "echoing_blow"
+        "echoing_blow",
+        "flicker",
+        "hold_fast"
       ]
     },
     {
@@ -52,8 +56,11 @@
         "hold_fast",
         "quick_cut",
         "feint",
-        "echoing_blow"
+        "echoing_blow",
+        "flicker",
+        "hold_fast"
       ]
     }
-  ]
+  ],
+  "_comment_deck": "Draw pile (A-015): starting_deck = the 5 tuned core cards + a 2nd Hazel Switch and a 2nd Pull the Hood Tight; an opening draft of 3 picks brings it to 10."
 }

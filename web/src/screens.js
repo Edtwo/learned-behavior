@@ -699,18 +699,20 @@ function deckGrid(g, y, o = {}) {
 
 function drawDraft(g) {
   const st = S.view.state, offers = st.offers;
-  heading(g, "Draft a Card", `basket ${st.deck.length} of ${st.max_slots}`);
+  // Draw pile (A-015): no deck cap, a pick is always added; the opening draft (3 picks) has no Skip.
+  const opening = st.opening_picks_left || 0;
+  heading(g, opening ? "Pack Your Basket" : "Draft a Card", opening ? `pick ${4 - opening} of 3` : `basket ${st.deck.length} cards`);
   const x0 = (W - (offers.length * 48 + (offers.length - 1) * 5)) / 2;
   offers.forEach((o, i) => {
     const x = x0 + i * 53;
     drawCard(g, cardInfo(o.id, {}), x, 32, { selected: S.ui.pick === i, lift: S.ui.pick === i ? 0.6 : 0 });
     hit(x, 32, 48, 57, () => { S.ui.pick = i; S.ui.replace = null; }, { ap: 1, kind: "offer", slot: i });
   });
-  const full = st.deck.length >= st.max_slots;
+  const full = false;
   const pick = S.ui.pick;
   panel(g, 6, 100, 168, 46);
   if (pick === null) {
-    paragraph(g, "Tap a card to look at it. Skipping is a real choice: +5 max HP and a bigger draft next time.", 11, 104, 158, "light_1", { maxLines: 5, ...SMALL });
+    paragraph(g, opening ? "Tap a card to look at it. Pick 3 cards to fill your basket before the first fight." : "Tap a card to look at it. Skipping is a real choice: +5 max HP, a bigger draft next time, and your best cards come up more often.", 11, 104, 158, "light_1", { maxLines: 5, ...SMALL });
   } else {
     const o = offers[pick], c = S.content.cards[o.id];
     text(g, o.name, 11, 103, "wolf_eye_1", { size: 7.4, maxW: 100 });
@@ -726,7 +728,7 @@ function drawDraft(g) {
   const label = pick === null ? "Pick a card" : (full && S.ui.replace === null ? "Pick a card to replace" : `Take ${offers[pick].name}`);
   button(g, label, 8, 265, 164, 18, () => { if (take) S.act(take); }, { disabled: !take, ap: 3, id: "take", edge: "wolf_eye_0", sfx: "card" });
   const skip = findAct((q) => q.type === "draft" && q.skip);
-  button(g, "Skip  (+5 max HP)", 8, 290, 164, 18, () => skip && S.act(skip), { ap: 0.7, id: "skip", bg: PANEL(), edge: "wolf_1", sfx: "page" });
+  if (skip) button(g, "Skip  (+5 max HP)", 8, 290, 164, 18, () => S.act(skip), { ap: 0.7, id: "skip", bg: PANEL(), edge: "wolf_1", sfx: "page" });
 }
 
 function drawForge(g) {

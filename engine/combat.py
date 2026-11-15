@@ -9,11 +9,17 @@ How a fight is driven (by a bot, the CLI, or later the Gymnasium env):
         fight.step(action)
 
 Turn order (design/GDD.md section 2):
-    1. player turn start  (Block reset, Venom, Energy, cooldowns, start-of-turn Rituals)
+    1. player turn start  (Block reset, Venom, Energy, draw a hand, start-of-turn Rituals)
     2. Mnemos chooses its intent  <- it commits BEFORE the player acts
     3. player plays cards, ends turn (player-side timed statuses tick)
     4. Mnemos turn start  (Block reset, Venom)
     5. intent resolves (Kairos checks its prediction here), Mnemos-side timed statuses tick
+
+The draw pile (decision A-015, 2026-11-15): Red's deck is shuffled with the fight's seeded random generator. Each turn
+she draws HAND_SIZE cards (A Bigger Basket: +1); at the end of her turn the rest of her hand is discarded; when the
+draw pile is empty the discard pile is shuffled back in. Played cards go to the discard pile, except Echo (it stays
+in the hand, so it can be played again by paying again) and Consume / Ritual cards (spent for the rest of the fight).
+Every turn record logs the hand, so the Wolf's memory can tell "chose not to heal" from "had no heal in hand".
 """
 from __future__ import annotations
 
@@ -25,6 +31,8 @@ from engine.memory import Memory, hp_band
 from engine.state import Mnemos, OwnedCard, PlayerFighter
 
 BASE_ENERGY = 3
+HAND_SIZE = 5           # cards drawn at the start of each turn
+HAND_MAX = 7            # the hand never holds more (the web UI lays out up to 7); extra draws stay in the pile
 BULWARK_KEEP = 0.25
 MOURNING_VEIL_BLOCK = 12
 MOURNING_VEIL_THRESHOLD = 0.30
@@ -37,8 +45,12 @@ def tier_cfg(tier: int) -> dict:
 class Fight:
     def __init__(self, player: PlayerFighter, mnemos: Mnemos, policy, *, memory: Memory | None = None,
                  tier: int = 0, round_no: int = 1, fight_index: int = 0, habits: tuple = (),
-                 turn_limit: int | None = None, predictor=None, helps: dict | None = None):
+                 turn_limit: int | None = None, predictor=None, helps: dict | None = None,
+                 rng: random.Random | None = None):
+        """rng: the seeded generator that shuffles the draw pile (the Run passes its own deck stream).
+        None = a fixed seed, so a fight is still reproducible."""
         self.player = player
+        self.rng = rng if rng is not None else random.Random(f"deck-{round_no}-{fight_index}")
         # Signature helps from friendly folk (design/NPCS.md): {npc_id: uses left this fight}. Empty = none.
         self.helps: dict[str, int] = dict(helps or {})
         self.helps_used: list[tuple[str, int]] = []    # (npc_id, turn) in the order they were used
@@ -64,6 +76,7 @@ class Fight:
         self.kairos_attempts = 0
         self.kairos_hits = 0
         self.kairos_misses = 0
+        self.kairos_forced = 0                     # Pounces that "read" a turn her hand forced (A-015)
         self.last_kairos_missed = False
         self.kairos_revealed = False               # Feint
         self.lethe_used = False                    # Glass of Lethe relic
@@ -87,26 +100,33 @@ class Fight:
     @classmethod
     def quick(cls, class_id: str = "bastion", deck=None, *, hp=None, mnemos_hp=None, policy=None,
               tier=0, round_no=1, relics=(), seed=0, upgraded=(), memory=None, habits=()):
-        """Build a ready-to-start fight with sensible defaults. `deck` is a list of card ids."""
+        """Build a ready-to-start fight with sensible defaults. `deck` is a list of card ids.
+        Default deck = the class's 5 CORE cards: with a hand of 5, a deck of 5 or fewer is all in hand every turn,
+        which keeps rule tests simple. (A real run starts with 7 + an opening draft, engine/run.py.)"""
         from engine.mnemos import ScriptedPolicy, mnemos_max_hp  # local import avoids a cycle
         cdef = classes()[class_id]
-        deck_ids = list(deck if deck is not None else cdef.starting_deck)
+        deck_ids = list(deck if deck is not None else cdef.starting_deck[:HAND_SIZE])
         owned = [OwnedCard(cid, cid in upgraded) for cid in deck_ids]
         player = PlayerFighter(class_id, cdef.hp, cdef.hp if hp is None else hp, owned, tuple(relics))
         boss = Mnemos(mnemos_hp if mnemos_hp is not None else mnemos_max_hp(round_no, tier))
         pol = policy if policy is not None else ScriptedPolicy(random.Random(seed))
-        return cls(player, boss, pol, memory=memory, tier=tier, round_no=round_no, habits=habits)
+        return cls(player, boss, pol, memory=memory, tier=tier, round_no=round_no, habits=habits,
+                   rng=random.Random(f"{seed}-deck"))
 
     # ------------------------------------------------------------------
     # Public driving API
     # ------------------------------------------------------------------
     def start(self) -> None:
+        p = self.player
+        p.draw_pile = list(range(len(p.slots)))
+        self.rng.shuffle(p.draw_pile)
+        p.hand, p.discard, p.spent = [], [], []
         self._begin_player_turn()
 
     def legal_actions(self) -> list[dict]:
         if self.over or self.awaiting_intent:
             return []
-        acts = [{"type": "play", "slot": i} for i in range(len(self.player.slots)) if self.can_play(i)]
+        acts = [{"type": "play", "slot": i} for i in self.player.hand if self.can_play(i)]
         acts += [{"type": "help", "npc": n} for n in self.helps if self.can_help(n)]
         acts.append({"type": "end_turn"})
         return acts
@@ -155,10 +175,42 @@ class Fight:
             self._after_mnemos_hp_loss()
 
     def can_play(self, slot_idx: int) -> bool:
-        if self.over or not (0 <= slot_idx < len(self.player.slots)):
+        if self.over or slot_idx not in self.player.hand:
             return False
         s = self.player.slots[slot_idx]
-        return (not s.used_up) and s.cooldown_left == 0 and s.stats.cost <= self.player.energy
+        return (not s.used_up) and s.stats.cost <= self.player.energy
+
+    # ------------------------------------------------------------------
+    # The draw pile (A-015)
+    # ------------------------------------------------------------------
+    def hand_size(self) -> int:
+        return HAND_SIZE + (1 if "seventh_slot" in self.player.relics else 0)   # A Bigger Basket: +1 card
+
+    def draw(self, n: int) -> int:
+        """Draw up to n cards (the hand never holds more than HAND_MAX). Returns how many were drawn."""
+        p = self.player
+        drawn = 0
+        for _ in range(n):
+            if len(p.hand) >= HAND_MAX:
+                break
+            if not p.draw_pile:
+                if not p.discard:
+                    break                          # every card is in the hand or spent
+                p.draw_pile, p.discard = p.discard, []
+                self.rng.shuffle(p.draw_pile)
+                self._event("reshuffle", cards=len(p.draw_pile))
+            p.hand.append(p.draw_pile.pop())
+            drawn += 1
+        if drawn:
+            self._event("draw", cards=drawn)
+        return drawn
+
+    def possible_categories(self) -> list[str]:
+        """Which turn categories she could choose right now, from the cards she can afford in her hand.
+        'defend' is always possible: ending the turn without playing counts as defend."""
+        p = self.player
+        tags = {p.slots[i].card.tag for i in p.hand if self.can_play(i)} | {"defend"}
+        return [t for t in TAGS if t in tags]
 
     def step(self, action: dict) -> None:
         if self.over:
@@ -202,14 +254,12 @@ class Fight:
             if self.over:
                 return
 
-        # 3. Energy and cooldowns
+        # 3. Energy and a fresh hand
         p.energy = BASE_ENERGY + p.bonus_energy_next
         p.bonus_energy_next = 0
         if self.turn == 1 and "cracked_hourglass" in p.relics:
             p.energy += 1
-        for s in p.slots:
-            if s.cooldown_left > 0:
-                s.cooldown_left -= 1
+        self.draw(self.hand_size())
 
         # 4. Start-of-turn Rituals
         if "iron_memory" in p.rituals:
@@ -259,7 +309,11 @@ class Fight:
             "mnemos_exposed": st.has(m, "exposed"),
             "after_kairos_miss": self.last_kairos_missed,
             "hp_lost_prev": p.hp_lost_last_enemy_turn,
-            "available": [s.card.id for i, s in enumerate(p.slots) if self.can_play(i)],
+            # The hand (A-015): every card she held, the ones she could afford, and the turn categories she
+            # could have chosen. Habits and accuracy only count turns where a choice was really possible.
+            "hand": [p.slots[i].card.id for i in p.hand],
+            "available": [p.slots[i].card.id for i in p.hand if self.can_play(i)],
+            "possible": self.possible_categories(),
             "meaningful": self.count_meaningful_choices(),
             "prediction": pred_cat, "prediction_conf": round(pred_conf, 4),
             "cards": [], "energy_by_tag": {t: 0.0 for t in TAGS}, "first_tag": None,
@@ -276,10 +330,14 @@ class Fight:
         s = p.slots[slot_idx]
         card, stats = s.card, s.stats
         p.energy -= stats.cost
+        # Where the card goes (before its effects, so a draw effect never draws the card itself)
         if card.is_ritual or card.is_consume:
             s.used_up = True
-        elif not card.is_echo:
-            s.cooldown_left = stats.cooldown
+            p.hand.remove(slot_idx)
+            p.spent.append(slot_idx)
+        elif not card.is_echo:                     # Echo stays in the hand: play it again by paying again
+            p.hand.remove(slot_idx)
+            p.discard.append(slot_idx)
         s.plays += 1
 
         rec = self.turn_rec
@@ -302,6 +360,12 @@ class Fight:
         rec = self.turn_rec
         rec["category"] = self.turn_category(rec)
         rec["energy_left"] = self.player.energy
+        # A card drawn mid-turn (Catch Your Breath) can open a new option: whatever she played was possible.
+        rec["possible"] = [t for t in TAGS if t in rec["possible"] or any(c["tag"] == t for c in rec["cards"])]
+        rec["forced"] = len(rec["possible"]) == 1          # only one kind of turn was possible: no real choice
+        # Ended the turn with energy AND an affordable card still in hand (for the "unspent energy" habit)
+        p = self.player
+        rec["could_spend"] = any(p.slots[i].stats.cost <= p.energy for i in p.hand)
         self.memory.record(rec)
         self.turn_log.append(rec)
 
@@ -316,6 +380,9 @@ class Fight:
         if "thousand_faces" in p.rituals and len({c["tag"] for c in rec["cards"]}) >= 3:
             p.bonus_energy_next += 1
 
+        # The rest of the hand is discarded
+        p.discard.extend(p.hand)
+        p.hand = []
         self._end_of_turn_ticks("player")
         self._mnemos_turn()
 
@@ -406,8 +473,21 @@ class Fight:
         if "glass_of_lethe" in p.relics and not self.lethe_used:
             self.lethe_used = True
             auto_miss = True
-        hit = (pred == actual) and not auto_miss
         counters = mnemos_cfg()["kairos"]["counters"]
+        if rec.get("forced") and pred == actual and not auto_miss:
+            # Her hand allowed only this kind of turn (A-015): reading it proves nothing, so the Pounce lands as a
+            # plain hit (the counter's base damage, no special effect, no critical) and counts as neither a hit
+            # nor a miss. The turn is also left out of intel, the counter's memory and accuracy.
+            self.kairos_attempts -= 1
+            self.kairos_forced += 1
+            rec["kairos"] = {"prediction": pred, "actual": actual, "hit": False, "forced": True}
+            self._event("kairos", prediction=pred, actual=actual, hit=False, forced=True,
+                        counter=counters[pred]["name"], auto_miss=False)
+            c = counters[pred]
+            base = c["min_damage"] if pred == "attack" else c["damage"]
+            self._mnemos_attack(int(base * tier_cfg(self.tier)["dmg_mult"]))
+            return
+        hit = (pred == actual) and not auto_miss
         rec["kairos"] = {"prediction": pred, "actual": actual, "hit": hit}
         self._event("kairos", prediction=pred, actual=actual, hit=hit,
                     counter=counters[pred]["name"], auto_miss=auto_miss)
@@ -588,6 +668,8 @@ class Fight:
             self._apply_to_mnemos(e["status"], e["amount"])
         elif op == "energy":
             p.energy += e["amount"]
+        elif op == "draw":
+            self.draw(e["amount"])
         elif op == "might":
             st.add(p, "might", e["amount"])
         elif op == "cleanse":
@@ -727,6 +809,8 @@ class Fight:
                 out["setup"] += st.get(m, "venom")
             elif op == "cleanse":
                 out["setup"] += sum(st.get(p, d) for d in ("exposed", "sapped", "venom"))
+            elif op == "draw":
+                out["setup"] += 2 * e["amount"]
             else:  # energy, might, ritual, reveal, obscure, forget
                 out["setup"] += e.get("amount", 2) if op != "ritual" else 4
         return out
@@ -743,7 +827,8 @@ class Fight:
         """Legal cards this turn that are not obviously wasted (fun metric: 'meaningful choices')."""
         p, m = self.player, self.mnemos
         n = 0
-        for i, s in enumerate(p.slots):
+        for i in p.hand:
+            s = p.slots[i]
             if not self.can_play(i):
                 continue
             ops = {e["op"] for e in s.stats.effects}
@@ -774,12 +859,17 @@ class Fight:
                 "class": p.class_id, "hp": p.hp, "max_hp": p.max_hp, "block": p.block,
                 "energy": p.energy, "statuses": dict(p.statuses), "rituals": dict(p.rituals),
                 "relics": sorted(p.relics),
+                # Only the HAND (A-015). "slot" is the deck card's number, used by {"type": "play", "slot": i}.
+                # (cooldown_left stays, always 0, so older front ends keep working.)
                 "cards": [
-                    {"slot": i, "id": s.card.id, "name": s.stats.name, "cost": s.stats.cost,
-                     "type": s.card.type, "tag": s.card.tag, "text": s.stats.text,
-                     "cooldown_left": s.cooldown_left, "used_up": s.used_up, "playable": self.can_play(i)}
-                    for i, s in enumerate(p.slots)
+                    {"slot": i, "id": p.slots[i].card.id, "name": p.slots[i].stats.name,
+                     "cost": p.slots[i].stats.cost, "type": p.slots[i].card.type, "tag": p.slots[i].card.tag,
+                     "text": p.slots[i].stats.text, "upgraded": p.slots[i].owned.upgraded,
+                     "cooldown_left": 0, "used_up": False, "playable": self.can_play(i)}
+                    for i in p.hand
                 ],
+                "piles": {"draw": len(p.draw_pile), "discard": len(p.discard), "spent": len(p.spent),
+                          "deck": len(p.slots)},
             },
             "mnemos": {
                 "hp": m.hp, "max_hp": m.max_hp, "block": m.block, "statuses": dict(m.statuses),

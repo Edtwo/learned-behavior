@@ -26,13 +26,13 @@ from engine.content import classes
 from engine.run import Run
 
 CONDITIONS = ("adaptive", "frozen")
-BOSS_NPZ = "models/mnemos_cp4.npz"
-GHOST_NPZ = "models/ghost_cp3.npz"
-VERSION = "v0.2"
+BOSS_NPZ = "models/mnemos_draw.npz"      # the draw-pile wolf and Ghost (A-015); the cp4/cp3 ones need all cards
+GHOST_NPZ = "models/ghost_draw.npz"
+VERSION = "v0.4-draw"
 
 
 def _compact(turns: list[dict]) -> list[dict]:
-    """The Ghost's 231 input numbers per turn, rounded to 4 decimals: about 3x smaller uploads, same analysis."""
+    """The Ghost's input numbers per turn, rounded to 4 decimals: about 3x smaller uploads, same analysis."""
     return [{**t, "ghost_x": [round(x, 4) for x in t["ghost_x"]]} if "ghost_x" in t else t for t in turns]
 
 
