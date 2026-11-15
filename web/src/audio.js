@@ -91,6 +91,7 @@ const SFX = {
   predicted: (o, t) => { tone(o, t, 120, 60, 0.18, 0.6); noise(o, t, 0.06, 0.3, "lowpass", 900); for (const f of [N(24), N(31), N(36) * 1.003]) tone(o, t + 0.06, f, f, 1.1, 0.1, "sine", 0.004); },
   eye: (o, t) => { pluck(o, t, N(17), 0.2, 0.9); tone(o, t + 0.12, N(36), N(36), 0.8, 0.05, "sine", 0.05); },
   jaws: (o, t) => { tone(o, t, 90, 44, 0.9, 0.5, "sawtooth", 0.08); noise(o, t, 0.8, 0.2, "lowpass", 500, 200); },
+  step: (o, t) => { tone(o, t, 130, 70, 0.06, 0.13, "triangle"); noise(o, t, 0.05, 0.1, "lowpass", 800, 300); },                 // a footstep on the trail
   page: (o, t) => { noise(o, t, 0.2, 0.12, "bandpass", 900, 3800, 0.7); noise(o, t + 0.1, 0.14, 0.07, "highpass", 3000); },
   begin: (o, t) => { [0, 7, 12, 15].forEach((s, i) => pluck(o, t + i * 0.11, N(s + 12), 0.16, 1)); },
   victory: (o, t) => { [0, 4, 7, 12, 16, 19, 24].forEach((s, i) => pluck(o, t + i * 0.13, N(s + 5), 0.2, 1.6)); pad(o, t + 0.2, [N(5), N(9), N(12)], 2.4, 0.05); },
