@@ -149,7 +149,7 @@
           "amount": 1
         }
       ],
-      "text": "Gain 1 Energy. Draw 1 card (from your draw pile).",
+      "text": "Gain 1 Energy. Draw 1 card (from your draw pile). Consume.",
       "plus": {
         "effects": [
           {
@@ -161,8 +161,11 @@
             "amount": 2
           }
         ],
-        "text": "Gain 1 Energy. Draw 2 cards."
-      }
+        "text": "Gain 1 Energy. Draw 2 cards. Consume."
+      },
+      "keywords": [
+        "consume"
+      ]
     },
     {
       "id": "shield_bash",
