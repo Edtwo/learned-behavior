@@ -164,10 +164,10 @@ class Folk:
                 continue
             op = d["perk"]["op"]
             if op == "tell_predictability":
-                wolf = [f for f in run.fight_log if f.get("enemy") != "rival"]     # rival fights are not the Wolf
+                wolf = [f for f in run.fight_log if f.get("enemy") not in ("rival", "beast")]     # rival and beast fights are not the Wolf
                 last = wolf[-1] if wolf else None
                 recs = [r for r in run.turn_log if last and r["round"] == last["round"] and r["prediction"]
-                        and r.get("enemy") != "rival"]
+                        and r.get("enemy") not in ("rival", "beast")]
                 if not last or last.get("prediction_accuracy") is None or not recs:
                     out.append({"npc": nid, "text": d["lines"]["tell_none"]})
                     continue

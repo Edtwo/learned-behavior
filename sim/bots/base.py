@@ -118,7 +118,33 @@ class Bot:
         return best or {"type": "end_turn"}
 
     # ---------------- between fights ----------------
+    def map_action(self, run) -> dict:
+        """The node map (A-016): walk toward what this bot needs. Sanctum when hurt; a fight or a hunt when healthy
+        (they pay a card); otherwise a Draft while the deck is small, then Forge or a friend."""
+        kinds = {n["id"]: n["kind"] for n in run.stretch["nodes"]}
+        reach = {kinds[a["node"]]: a for a in run.legal_actions()}
+        pick = lambda k: reach[k]                                   # noqa: E731
+        if len(reach) == 1:
+            return next(iter(reach.values()))
+        hp = run.hp / run.max_hp
+        if hp < self.sanctum_below and "sanctum" in reach:
+            return pick("sanctum")
+        if hp >= self.hunt_min_hp:
+            for k in ("hunt", "fight"):
+                if k in reach and self.rng.random() < self.hunt_rate:
+                    return pick(k)
+        if "clearing" in reach and hp >= 0.6 and len(run.deck) >= self.big_deck and self.rng.random() < self.clearing_rate:
+            return pick("clearing")
+        if len(run.deck) < self.big_deck and "draft" in reach:
+            return pick("draft")
+        for k in ("forge", "draft", "sanctum"):
+            if k in reach:
+                return pick(k)
+        return next(iter(reach.values()))
+
     def path_action(self, run) -> dict:
+        if run.map_on:
+            return self.map_action(run)
         legal = {a["choice"] for a in run.legal_actions()}
         if run.hp / run.max_hp < self.sanctum_below:
             return {"type": "path", "choice": "sanctum"}
