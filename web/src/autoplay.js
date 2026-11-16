@@ -92,7 +92,7 @@ export function autoStep() {
   }
   if (ph === "path") {
     const hpr = S.view.state.hp / S.view.state.max_hp;
-    const opts = ["path_draft", "path_forge", "path_sanctum", "path_clearing", "path_hunt"].map(byId).filter(Boolean);
+    const opts = ["path_draft", "path_forge", "path_sanctum", "path_clearing", "path_hunt", "path_keepsake", "path_fight", "path_wolf"].map(byId).filter(Boolean);
     const san = byId("path_sanctum");
     if (hpr < 0.5 && san) { tap(san, 4); return; }
     tap(pick(opts.filter((h) => h.meta.id !== "path_sanctum").length ? opts.filter((h) => h.meta.id !== "path_sanctum") : opts), 4); return;
