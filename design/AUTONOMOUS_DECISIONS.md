@@ -349,3 +349,11 @@ in the browser's localStorage, so rivals remember you across runs) and OFF in si
 - Bots: never skip the opening draft; later, take the best offer only if it is worth >= 0.9 x the deck's average card (else Skip); "Draft by default" until the deck has 14 cards.
 **Undo.** Revert the `draw-pile` branch merge; `models/mnemos_cp4.*` and `models/ghost_cp3.*` still exist for the old rules.
 - **Fixes from the tester round (2026-11-15):** (1) a played card joins the discard pile only after its effects, so Catch Your Breath can never draw itself (rules-auditor). (2) **A card's mid-turn draw never reshuffles the discard pile** (only the turn-start draw does): two copies of Catch Your Breath could otherwise draw each other back for endless energy (sim-tester: "energy out of range: 11"). Card text now says "Draw 1 card (from your draw pile)". The invariant energy bound went 10 -> 20, since a chain of copies can legitimately pass 10. Undo: `reshuffle=False` in `_apply_effect` op "draw".
+
+## A-016 (2026-11-15) The run becomes a roguelike node map (student's answers to prompts/opus_roguelike_map.md)
+
+**Decided by the student (all defaults):**
+1. **Map shape:** rows of stops before each Wolf fight 1,1,2,2,3,3,4 (rounds 1-7; ~16 stops + 8 Wolf fights, target 15-20 min runs); 2-3 lanes per row; each stop links to 1-2 stops in the next row; every lane ends at the Wolf; the player sees only the stretch to the next Wolf.
+2. **Small fights:** new **lesser beasts** (scripted forest creatures) as a `fight` node, plus the existing rival Hunts. The Ghost/Wolf studies **only Wolf fights**; every logged turn names its enemy.
+3. **Card rewards:** pick 1 of 3 (or skip for +max HP) after **every** won fight; Draft nodes become a rarer, bigger offer (uncommon or better).
+4. **Healing:** rebalance by sim: lower the after-Wolf rest, keep Sanctum at 30%, weaken the Catch Your Breath card (it is in 91% of winning runs; limit 60%); target ~15-20% run wins at tier 0.
