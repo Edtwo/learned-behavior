@@ -99,8 +99,14 @@ def apply_overrides(overrides: dict | None) -> None:
         if key.startswith("card."):                  # e.g. "card.seep.cooldown": 2 (base and upgraded)
             from engine.content import cards
             _, cid, field = key.split(".")
-            for stats in (cards()[cid].base, cards()[cid].plus):
-                object.__setattr__(stats, field, val)
+            card = cards()[cid]
+            if hasattr(card.base, field):
+                for stats in (card.base, card.plus):
+                    object.__setattr__(stats, field, val)
+            elif hasattr(card, field):               # card-level fields, e.g. keywords
+                object.__setattr__(card, field, tuple(val) if isinstance(val, list) else val)
+            else:                                    # never silently ignore a what-if
+                raise KeyError(f"card {cid} has no field {field!r}")
             continue
         node = mnemos_cfg()
         *path, last = key.split(".")

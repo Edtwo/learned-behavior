@@ -69,7 +69,7 @@ def test_rest_comes_before_the_path_choice_and_event_order():
     r = Run("trickster", seed=11)
     hp_end = win_fight(r, hp_before=5)
     assert r.phase == "path"
-    assert r.hp == min(r.max_hp, hp_end + int(r.max_hp * 0.5))
+    assert r.hp == min(r.max_hp, hp_end + int(r.max_hp * tier_cfg(0)["rest_heal"]))
     kinds = [e["type"] for e in r.pop_events()]
     assert kinds.index("rest") < kinds.index("phase")
     # path_log hp_pct for the next choice reflects the rested HP
@@ -88,9 +88,11 @@ def test_fight_log_keeps_the_pre_rest_hp_for_close_game_metrics():
 def test_rest_then_sanctum_stack_and_clamp():
     r = Run("bastion", seed=2)
     end = win_fight(r, hp_before=5)
-    assert r.hp == end + 45                                 # 50% of 90
+    mx = classes()["bastion"].hp
+    rest = int(mx * tier_cfg(0)["rest_heal"])
+    assert r.hp == end + rest
     r.step({"type": "path", "choice": "sanctum"})
-    assert r.hp == min(90, end + 45 + 27)                   # +30% of 90, clamped at max
+    assert r.hp == min(mx, end + rest + int(mx * tier_cfg(0)["sanctum_heal"]))   # sanctum, clamped at max
 
 
 def test_rest_then_relic_round_heal_stack():
@@ -98,7 +100,7 @@ def test_rest_then_relic_round_heal_stack():
     go_to_round(r, 3)
     end = win_fight(r, hp_before=5)
     assert r.phase == "relic"
-    rested = min(80, end + 40)
+    rested = min(80, end + int(80 * tier_cfg(0)["rest_heal"]))
     assert r.hp == rested
     r.step({"type": "relic", "skip": True})
     assert r.hp == min(80, rested + 12)                     # int(80 * 0.15)
@@ -111,14 +113,15 @@ def test_rest_uses_max_hp_after_skip_reward():
     r.step({"type": "draft", "skip": True})                 # +5 max HP and +5 HP
     assert r.max_hp == 95
     end = win_fight(r, hp_before=5)
-    assert r.hp == min(95, end + int(95 * 0.5))             # 47, not 45
+    assert r.hp == min(95, end + int(95 * tier_cfg(0)["rest_heal"]))   # uses 95, not 90
 
 
-@pytest.mark.parametrize("cls,tier,heal", [("trickster", 2, 30), ("trickster", 3, 22),
-                                           ("hexweaver", 3, 24), ("bastion", 1, 45), ("bastion", 3, 27)])
-def test_rest_amounts_are_floored(cls, tier, heal):
+@pytest.mark.parametrize("cls,tier", [("trickster", 2), ("trickster", 3),
+                                      ("hexweaver", 3), ("bastion", 1), ("bastion", 3)])
+def test_rest_amounts_are_floored(cls, tier):
     r = Run(cls, tier=tier, seed=4)
     end = win_fight(r, hp_before=3)
+    heal = int(classes()[cls].hp * tier_cfg(tier)["rest_heal"])      # int() floors
     assert r.hp == end + heal
 
 
@@ -138,7 +141,8 @@ def test_no_rest_on_a_timeout():
 
 def test_rest_heal_is_decreasing_and_positive_in_data():
     vals = [tier_cfg(t)["rest_heal"] for t in range(4)]
-    assert vals == [0.5, 0.5, 0.4, 0.3]
+    assert vals == [0.4, 0.4, 0.32, 0.24]
+    assert all(v > 0 for v in vals) and vals == sorted(vals, reverse=True)
 
 
 # ---------------------------------------------------------------- A-003 class HP
@@ -158,8 +162,8 @@ def test_gdd_class_hp_matches_data():
 
 def test_gdd_documents_tier_rest_and_it_matches_data():
     text = (ROOT / "design" / "GDD.md").read_text(encoding="utf-8")
-    assert "50% at tiers 0 and 1, 40% at tier 2, 30% at tier 3" in text
-    assert [mnemos_cfg()["tiers"][str(t)]["rest_heal"] for t in range(4)] == [0.5, 0.5, 0.4, 0.3]
+    assert "40% at tiers 0 and 1, 32% at tier 2, 24% at tier 3" in text
+    assert [mnemos_cfg()["tiers"][str(t)]["rest_heal"] for t in range(4)] == [0.4, 0.4, 0.32, 0.24]
 
 
 def test_ambiguity_pin_tier3_sanctum_is_25_percent_in_data():

@@ -187,10 +187,12 @@ def test_rest_emitted_before_phase_event_and_matches_formula(tier, cls):
 
 
 def test_rest_rounds_down_not_up():
-    r = Run("trickster", tier=2, seed=1)                  # 76 * 0.4 = 30.4
+    r = Run("trickster", tier=2, seed=1)                  # 76 * rest_heal is not a whole number: floor
+    exact = 76 * tier_cfg(2)["rest_heal"]
+    assert exact != int(exact)
     r.fight.player.hp = 1
     win_fight(r)
-    assert r.hp == 1 + 30
+    assert r.hp == 1 + int(exact)
 
 
 def test_final_round_win_gives_no_rest():
@@ -246,7 +248,7 @@ def test_rest_then_sanctum_is_capped_at_max_hp():
     r = Run("bastion", seed=1)
     r.fight.player.hp = r.max_hp - 10
     win_fight(r)
-    assert r.hp == r.max_hp                                # 50% rest overflows, capped
+    assert r.hp == r.max_hp                                # the rest overflows, capped
     r.step({"type": "path", "choice": "sanctum"})
     assert events_of(r, "sanctum")[-1]["healed"] == 0
     assert r.fight.player.hp == r.max_hp
@@ -312,9 +314,9 @@ def test_training_between_fight_heal(tier, cls):
 
 
 def test_training_heal_is_never_below_30_percent_and_follows_rest_plus_10():
-    # tier 0/1: 0.6, tier 2: 0.5, tier 3: max(0.30, 0.40) = 0.4
+    # rest 0.4/0.4/0.32/0.24 + 0.10, floored at 0.30: 0.5, 0.5, 0.42, 0.34
     got = [max(0.30, mnemos_cfg()["tiers"][str(t)]["rest_heal"] + 0.10) for t in range(4)]
-    assert got == pytest.approx([0.6, 0.6, 0.5, 0.4])
+    assert got == pytest.approx([0.5, 0.5, 0.42, 0.34])
 
 
 # ----------------------------------------------------------------------------- npcs=False

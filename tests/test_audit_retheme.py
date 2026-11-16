@@ -242,8 +242,12 @@ APPROVED_LATER_CHANGES = {
                     (("intents", "blight", "repeat_mult"), 0.5),
                     (("kairos", "confidence_threshold"), 0.8),
                     # Autonomous run 2026-11-11, decision A-005: Red rests after every won fight
-                    (("tiers", "0", "rest_heal"), 0.5), (("tiers", "1", "rest_heal"), 0.5),
-                    (("tiers", "2", "rest_heal"), 0.4), (("tiers", "3", "rest_heal"), 0.3)],
+                    (("tiers", "0", "rest_heal"), 0.4), (("tiers", "1", "rest_heal"), 0.4),
+                    (("tiers", "2", "rest_heal"), 0.32), (("tiers", "3", "rest_heal"), 0.24)],
+    # A-016 rebalance (approved 2026-11-15): rest 0.5/0.5/0.4/0.3 -> 0.4/0.4/0.32/0.24 (rest_heal listed above), and
+    # "Catch Your Breath" (steady_breath, cards.json index 5) gains the Consume keyword (+ ". Consume." in its texts).
+    # The cards.json comparison is skipped (draw pile A-015), so this entry documents the approved change.
+    # (("cards", 5, "keywords"), ["consume"])
     # Autonomous run 2026-11-11, decision A-003: class balance against the CP4 wolf
     # (classes.json holds a LIST, so the path uses the list index: 0 = bastion, 2 = trickster)
     "classes.json": [(("classes", 0, "hp"), 90), (("classes", 2, "hp"), 76)],

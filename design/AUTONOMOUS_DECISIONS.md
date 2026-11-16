@@ -356,3 +356,26 @@ in the browser's localStorage, so rivals remember you across runs) and OFF in si
 2. **Small fights:** new **lesser beasts** (scripted forest creatures) as a `fight` node, plus the existing rival Hunts. The Ghost/Wolf studies **only Wolf fights**; every logged turn names its enemy.
 3. **Card rewards:** pick 1 of 3 (or skip for +max HP) after **every** won fight; Draft nodes become a rarer, bigger offer (uncommon or better).
 4. **Healing:** rebalance by sim: lower the after-Wolf rest, keep Sanctum at 30%, weaken the Catch Your Breath card (it is in 91% of winning runs; limit 60%); target ~15-20% run wins at tier 0.
+
+## A-017 (2026-11-15) Node-map rebalance: Catch Your Breath gets Consume; after-Wolf rest 40/40/32/24%
+
+**Evidence** (`reports/balance_map/`, neural wolf, tier 0, map + folk + rivals ON as in the web game, 60 games per
+class/bot, seed 81000): with the map's card rewards, bots won **34.5%** of runs (target 15-20%). Catch Your
+Breath (0 cost: +1 energy, +1 card) was in 85% of winning runs; the Combo bot chained copies (5,652 plays in 58 runs).
+| Variant | Run wins | Card in winning runs | Class spread |
+|---|---|---|---|
+| map as built | 34.5% | 85% | 24 pts |
+| rest 30% | 24.9% | 83% | - |
+| card cost 1 + rest 30% | 8.4% | - | - |
+| Consume | 22.6% | 68% | 18 pts |
+| **Consume + rest 40%** | **17.1%** | 70% | 14 pts |
+| Consume + rest 30% | 14.0% | 64% | 12 pts |
+| Consume + uncommon + rest 40% | 14.6% | 64% (+ Sharp Recall 61%) | Trickster 6.9% |
+
+**Choice.** Consume (each copy once per fight, which kills the chain) + rest 40% at tiers 0-1, scaled the same
+at tiers 2-3 (32%, 24%). Run wins land in the target band; close games 25% and comebacks 33% both improved.
+**Open (O-5).** The card is still in 70% of winning runs (limit 60%), and the class spread is 14 points (limit 10;
+the Stray/Trickster lags). Next levers: the card's +1 energy, or Trickster HP. Retest with the testers.
+**Fixed along the way:** `sim.run --set card.X.field` silently ignored card-level fields such as keywords; it now
+sets them, and raises on unknown fields.
+**Undo.** Remove "consume" from steady_breath in `engine/data/cards.json`; set rest_heal back to 0.5/0.5/0.4/0.3.
