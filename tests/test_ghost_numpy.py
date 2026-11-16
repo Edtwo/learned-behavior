@@ -71,10 +71,14 @@ def _run_with(predictor, seed=4):
     return r.summary()
 
 
-def test_numpy_ghost_plays_and_studies_a_whole_run():
-    g = GhostPredictor(path="models/ghost_cp3.npz", seed=4)
+def test_numpy_ghost_plays_and_studies_a_whole_run(tmp_path):
+    # draw pile (A-015): the old ghost_cp3.npz no longer fits the new inputs, so export the current Ghost to a temp .npz
+    net, meta = load_ghost()
+    npz = str(tmp_path / "g.npz")
+    export_ghost_npz(numpy_layers(net), meta, npz)
+    g = GhostPredictor(path=npz, seed=4)
     s = _run_with(g)
     assert isinstance(g.base, list)
-    assert s == _run_with(GhostPredictor(path="models/ghost_cp3.npz", seed=4))   # deterministic
+    assert s == _run_with(GhostPredictor(path=npz, seed=4))   # deterministic
     if len(s["fights"]) > 1:
         assert g.net is not g.base                     # it studied the player between rounds

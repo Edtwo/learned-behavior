@@ -23,7 +23,7 @@ from sim.bots.base import Bot
 from sim.bots.noisy import NOISE, NoisyBot
 from sim.bots.styles import HealerBot
 from sim.run import play_game
-from tests.conftest import make_fight, play, slot_of
+from tests.conftest import make_fight, play, slot_of, to_hand
 
 KCFG = mnemos_cfg()["kairos"]
 SHATTER = KCFG["counters"]["defend"]["damage"]
@@ -304,7 +304,8 @@ def test_threshold_rises_after_a_real_miss_and_blocks_a_borderline_gamble():
 @pytest.mark.usefixtures("old_scripted_threshold")
 def test_a_kairos_hit_does_not_raise_the_threshold():
     mem = _mem(12, 20)
-    f = Fight.quick("bastion", ["hold_fast"], mnemos_hp=5000, memory=mem,
+    # draw pile (A-015): flicker (never played) makes defend a real choice; a one-card hand would be "forced"
+    f = Fight.quick("bastion", ["hold_fast", "flicker"], mnemos_hp=5000, memory=mem,
                     policy=FixedPolicy(["strike", "strike", ("kairos", "defend"), "strike", "strike"]))
     f.player.max_hp = f.player.hp = 10_000
     f.start()
@@ -329,7 +330,7 @@ def test_kairos_miss_counter_resets_each_fight_but_memory_persists():
     mem = r.memory
     r.fight.mnemos.hp = 1
     r.fight.mnemos.block = 0
-    r.step({"type": "play", "slot": 0})
+    r.step({"type": "play", "slot": to_hand(r.fight, r.fight.player.slots[0].card.id)})   # A-015: put it in hand
     r.step({"type": "path", "choice": "sanctum"})
     assert r.fight.kairos_misses == 0       # a new fight starts with a clean threshold
     assert r.memory is mem and len(mem.records) >= 1
@@ -413,7 +414,8 @@ def _win(run):
     assert run.phase == "fight"
     run.fight.mnemos.hp = 1
     run.fight.mnemos.block = 0
-    run.step({"type": "play", "slot": 0})
+    # draw pile (A-015): deck card 0 (flicker) may not be in her hand, so put it there first
+    run.step({"type": "play", "slot": to_hand(run.fight, run.fight.player.slots[0].card.id)})
 
 
 def _advance_to_relic(run, hp=None):
@@ -618,7 +620,10 @@ def test_eye_reaches_run_public_state():
 def rec(**kw):
     base = {"fight": 0, "turn": 1, "intent_kind": "strike", "intent_cat": "attack", "intent_damage": 7,
             "hp_pct": 0.9, "hp_band": "high", "mnemos_exposed": False, "after_kairos_miss": False,
-            "hp_lost_prev": 0, "available": [], "cards": [], "category": "attack", "energy_left": 0}
+            "hp_lost_prev": 0, "cards": [], "category": "attack", "energy_left": 0,
+            # draw pile (A-015): habits only count turns where the choice was possible, so by default she held an
+            # attack, a defend and a heal card on every turn
+            "available": ["flicker", "hold_fast", "mend"]}
     base.update(kw)
     return base
 
@@ -948,9 +953,10 @@ def test_noisy_games_are_deterministic_per_seed_and_complete_cleanly():
 # ======================================================================
 
 GDD_LOADOUTS = {
-    "bastion": (90, ("flicker", "hold_fast", "rampart", "answer_in_kind", "shield_bash")),
-    "hexweaver": (80, ("flicker", "hold_fast", "seep", "hex_bolt", "echoing_blow")),
-    "trickster": (76, ("flicker", "hold_fast", "quick_cut", "feint", "echoing_blow")),
+    # draw pile (A-015): the starting deck is the old 5 cards + flicker + hold_fast
+    "bastion": (90, ("flicker", "hold_fast", "rampart", "answer_in_kind", "shield_bash", "flicker", "hold_fast")),
+    "hexweaver": (80, ("flicker", "hold_fast", "seep", "hex_bolt", "echoing_blow", "flicker", "hold_fast")),
+    "trickster": (76, ("flicker", "hold_fast", "quick_cut", "feint", "echoing_blow", "flicker", "hold_fast")),
 }
 
 
@@ -961,4 +967,4 @@ def test_class_hp_and_starting_loadout_match_gdd(cid):
     assert c.hp == hp and c.starting_deck == deck
     r = Run(cid)
     assert [x.card_id for x in r.deck] == list(deck) and r.max_hp == r.hp == hp
-    assert len(r.fight.player.slots) == 5 <= r.max_slots
+    assert len(r.fight.player.slots) == 7 and r.max_slots is None   # A-015: no deck cap

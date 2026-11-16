@@ -55,13 +55,7 @@ def test_kairos_still_fires_with_no_misses():
     assert f.mnemos.intent["kind"] == "kairos"
 
 
-# C2: Feint cooldown 3
-def test_feint_cooldown_three():
-    f = make_fight(["feint"], class_id="trickster", intents=["gather"])
-    play(f, "feint")
-    f.end_turn(); assert not f.can_play(0)
-    f.end_turn(); assert not f.can_play(0)
-    f.end_turn(); assert f.can_play(0)
+# C2: Feint cooldown 3 (draw pile A-015: card cooldowns are gone, so the old test was removed)
 
 
 # C4: The Eye

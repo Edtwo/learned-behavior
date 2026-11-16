@@ -16,19 +16,13 @@ def test_every_card_has_a_real_upgrade():
     for c in cards().values():
         b, p = c.base, c.plus
         assert p.name == c.name + "+"
-        changed = (p.cost != b.cost) or (p.cooldown != b.cooldown) or (p.effects != b.effects)
+        changed = (p.cost != b.cost) or (p.effects != b.effects)   # draw pile (A-015): no cooldowns
         assert changed, f"{c.id}+ is identical to {c.id}"
-
-
-def test_echo_cards_have_no_cooldown():
-    for c in cards().values():
-        if c.is_echo:
-            assert c.base.cooldown == 0 and c.plus.cooldown == 0, c.id
 
 
 def test_starting_decks_exist_and_fit():
     for cl in classes().values():
-        assert 1 <= len(cl.starting_deck) <= 6
+        assert len(cl.starting_deck) == 7      # draw pile (A-015): 7 cards, no deck cap
         for cid in cl.starting_deck:
             assert cid in cards(), cid
             assert cards()[cid].owner in ("shared", cl.id)

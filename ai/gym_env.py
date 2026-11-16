@@ -22,9 +22,9 @@ import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
 
-from ai.boss_view import (A_KAIROS, A_RECALL, ACTIONS, CLASS_IDS, MAX_SLOTS, RITUALS,  # noqa: F401
+from ai.boss_view import (A_KAIROS, A_RECALL, ACTIONS, CLASS_IDS, MAX_DECK, RITUALS,  # noqa: F401
                           STATUS_SCALE, BossView, _clip)
-from ai.features import N_SLOT, slot_features  # noqa: F401
+from ai.features import N_DECK, deck_features  # noqa: F401
 from engine import statuses as st
 from engine.combat import Fight
 from engine.content import TAGS, classes, draft_pool, mnemos_cfg, relics
@@ -81,10 +81,11 @@ class MnemosEnv(BossView, gym.Env):
         # (with 1 fight per episode this is exactly the CP2 draw; with k fights it leaves room for rounds r..r+k-1)
         round_no = r.randint(1, mnemos_cfg()["rounds_per_run"] - self.fights_per_episode + 1)
 
-        # Randomized deck: the starting deck plus 0-1 drafted cards, some upgraded
+        # Randomized deck (draw pile, A-015): the 7-card start + the 3-card opening draft + 0-5 later drafts
+        # (copies allowed), some upgraded. That covers the 10-15 card decks the bots actually reach.
         deck_ids = list(cdef.starting_deck)
-        pool = [c.id for c in draft_pool(class_id) if c.id not in deck_ids]
-        deck_ids += r.sample(pool, k=r.randint(0, 1))
+        pool = [c.id for c in draft_pool(class_id)]
+        deck_ids += [r.choice(pool) for _ in range(r.randint(3, 8))]
         deck = [OwnedCard(cid, r.random() < 0.3) for cid in deck_ids]
         relic_ids = tuple(r.sample(sorted(relics()), k=r.randint(0, 2)))
         hp = max(1, int(cdef.hp * r.uniform(0.5, 1.0)))
@@ -111,7 +112,7 @@ class MnemosEnv(BossView, gym.Env):
         boss = Mnemos(mnemos_max_hp(round_no, self._tier))
         self._last_hp = (player.hp, boss.hp)
         return Fight(player, boss, policy=None, memory=self.memory, tier=self._tier, round_no=round_no,
-                     fight_index=self.fight_index, predictor=self.predictor)
+                     fight_index=self.fight_index, predictor=self.predictor, rng=random.Random(self.rng.random()))
 
     def _next_fight(self) -> None:
         """Between fights: the Ghost studies the player (if allowed), the player rests a little, rematch."""

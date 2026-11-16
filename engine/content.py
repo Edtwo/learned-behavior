@@ -24,7 +24,6 @@ class CardStats:
     """The numbers for one version of a card (base or upgraded)."""
     name: str
     cost: int
-    cooldown: int        # CD N: unavailable for the next N-1 turns after playing. 1 = once per turn. 0 = Echo.
     effects: tuple       # tuple of effect dicts, run in order by the engine
     text: str
 
@@ -86,7 +85,6 @@ def _card_from_json(d: dict) -> CardDef:
     base = CardStats(
         name=d["name"],
         cost=d["cost"],
-        cooldown=d.get("cooldown", 1),
         effects=tuple(d["effects"]),
         text=d["text"],
     )
@@ -94,7 +92,6 @@ def _card_from_json(d: dict) -> CardDef:
     plus = CardStats(
         name=d["name"] + "+",
         cost=p.get("cost", base.cost),
-        cooldown=p.get("cooldown", base.cooldown),
         effects=tuple(p.get("effects", d["effects"])),
         text=p.get("text", base.text),
     )

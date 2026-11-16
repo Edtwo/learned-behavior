@@ -67,8 +67,10 @@ class Memory:
             (lambda r: r["hp_band"] == band, 0.9),
             (lambda r: True, 0.8),
         )
+        # Forced turns (her hand allowed only one kind of turn, A-015) say nothing about her: left out.
+        chosen = [r for r in self.records if not r.get("forced")]
         for match, factor in levels:
-            counts = Counter(r["category"] for r in self.records if match(r))
+            counts = Counter(r["category"] for r in chosen if match(r))
             n = sum(counts.values())
             if n >= MIN_SAMPLES:
                 return Prediction({t: factor * counts[t] / n for t in TAGS}, n)

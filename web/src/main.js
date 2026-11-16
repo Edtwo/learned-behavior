@@ -60,6 +60,7 @@ S.act = (action) => {
   try {
     const f = S.view && S.view.state && S.view.state.fight;
     S.lastIntent = f && f.mnemos ? f.mnemos.intent : null;        // so the Wolf's move can be shown as it is played
+    if (action && (action.type === "path" || action.type === "relic") && S.view && S.view.state) (S.trailLog = S.trailLog || {})[S.view.state.round] = action.type === "relic" ? "keepsake" : action.choice;   // for the trail map
     const v = S.game.act(action);
     if (v.error) pushError("game said: " + v.error);
     applyView(v);
@@ -68,7 +69,7 @@ S.act = (action) => {
 S.start = (classId) => {
   try {
     const seed = S.autoplay ? S.autoplay.seedFor(S.runCount) : Date.now();      // each run gets its own seed
-    S.log = []; S.fx = []; S.sparks = []; S.queue = []; S.cardFx = []; S.inter = []; S.eyesShown = 0; S.eyeAnim = {}; S.end = null; S.stamp = null; S.banner = null;
+    S.log = []; S.fx = []; S.sparks = []; S.queue = []; S.cardFx = []; S.inter = []; S.eyesShown = 0; S.trailLog = {}; S.trail = null; S.eyeAnim = {}; S.end = null; S.stamp = null; S.banner = null;
     S.disp = {}; S.intentKey = null; S.anim = { wolf: null, red: null }; S.fightKey = null; S.hand = null; S.wolfCard = null; S.slashes = []; S.help = null;
     S.runCount++;
     let rivals = "{}";                                     // rivals ON; "{}" = a fresh ledger

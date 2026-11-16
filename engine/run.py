@@ -3,7 +3,9 @@
 The Run is a small state machine. `phase` says what decision is pending:
     "fight"   -> fight actions: {"type": "play", "slot": i} / {"type": "end_turn"}
     "path"    -> {"type": "path", "choice": "draft" | "forge" | "sanctum" | "clearing" | "hunt"}
-    "draft"   -> {"type": "draft", "pick": i, "replace": slot_or_None} / {"type": "draft", "skip": True}
+    "draft"   -> {"type": "draft", "pick": i, "replace": None} / {"type": "draft", "skip": True}
+                 (no deck cap since the draw pile, A-015: a pick is always ADDED; "replace" stays None for old clients.
+                  A run starts with an OPENING draft of 3 picks, no skip, before the first fight.)
     "forge"   -> {"type": "forge", "slot": i}
     "relic"   -> {"type": "relic", "pick": i} / {"type": "relic", "skip": True}
     "won" / "lost" -> run is over
@@ -29,19 +31,24 @@ from engine.state import Mnemos, OwnedCard, PlayerFighter
 RARITY_WEIGHTS = {"common": 60, "uncommon": 30, "rare": 10}
 RELIC_ROUNDS = (3, 6)          # after these rounds, a Relic replaces the path choice
 SKIP_MAX_HP = 5
-MAX_SLOTS = 6
+OPENING_PICKS = 3              # the opening draft: core 5 + 2 basics + 3 picks = a 10-card starting deck (A-015)
+# Default for Run(opening_draft=None). The game, sims and training use True. tests/conftest.py sets it to False so
+# the many tests written before the draw pile still start at the first fight; new tests pass opening_draft=True.
+OPENING_DRAFT_DEFAULT = True
 
 
 class Run:
     def __init__(self, class_id: str, tier: int = 0, seed: int = 0, policy_factory=None, predictor=None,
-                 npcs: bool = False, rivals: dict | None = None):
+                 npcs: bool = False, rivals: dict | None = None, opening_draft: bool | None = None):
         """predictor: optional player model (e.g. ai.ghost.GhostPredictor). None = frequency counter.
         If it has adapt(records), it is called between rounds: 'Mnemos is studying you...'
         npcs: True = friendly folk can be met in a Clearing (design/NPCS.md). Off by default, so every
         older seed, test and baseline plays out exactly as before.
         rivals: None = no rivals (default). A profile dict (engine.rivals.new_profile(), or one saved from an
         earlier run) = rivals on: a "Hunt" is offered after rounds 2, 4, 5 and 7 (design/RIVALS.md). After the
-        run, `rival_profile()` returns the updated profile to save."""
+        run, `rival_profile()` returns the updated profile to save.
+        opening_draft: True (the game) = pick 3 cards before the first fight. False = start fighting at once with
+        the 7-card starting deck (tests and quick experiments)."""
         cdef = classes()[class_id]
         self.class_id = class_id
         self.tier = tier
@@ -54,6 +61,7 @@ class Run:
 
         self.rng_mnemos = random.Random(f"{seed}-mnemos")
         self.rng_draft = random.Random(f"{seed}-draft")
+        self.rng_deck = random.Random(f"{seed}-deck")     # shuffles the draw pile; its own stream (A-015)
         self.policy = (policy_factory or (lambda rng: ScriptedPolicy(rng)))(self.rng_mnemos)
         self.memory = Memory()          # Mnemos remembers the player across the whole run
         self.predictor = predictor
@@ -82,12 +90,21 @@ class Run:
         self.fight_accuracies: list[float] = []
         self.events: list[dict] = []
 
-        self._start_next_fight()
+        if opening_draft is None:
+            opening_draft = OPENING_DRAFT_DEFAULT
+        self.opening_left = OPENING_PICKS if opening_draft else 0
+        if self.opening_left:
+            self.offers = self._draft_offers()
+            self.phase = "draft"
+            self._event("phase", phase="draft", opening=True)
+        else:
+            self._start_next_fight()
 
     # ------------------------------------------------------------------
     @property
-    def max_slots(self) -> int:
-        return MAX_SLOTS + (1 if "seventh_slot" in self.relics else 0)
+    def max_slots(self) -> None:
+        """No deck cap since the draw pile (A-015). Kept (always None) so older callers keep working."""
+        return None
 
     @property
     def over(self) -> bool:
@@ -118,7 +135,7 @@ class Run:
         self.fight = Fight(player, boss, self.policy, memory=self.memory, tier=self.tier,
                            round_no=self.round, fight_index=self.round - 1,
                            habits=self.intel.active_habits(), predictor=self.predictor,
-                           helps=self.folk.fight_helps() if self.folk is not None else None)
+                           helps=self.folk.fight_helps() if self.folk is not None else None, rng=self.rng_deck)
         self.phase = "fight"
         self.fight.start()
         self._drain_fight_events()
@@ -139,7 +156,8 @@ class Run:
             self.hp += rested
             self._event("rest", healed=rested)
         recs = f.turn_log
-        predicted = [r for r in recs if r["prediction"] is not None]
+        # forced turns (one possible category) are left out: reading them proves nothing (A-015)
+        predicted = [r for r in recs if r["prediction"] is not None and not r.get("forced")]
         acc = sum(r["prediction"] == r["category"] for r in predicted) / len(predicted) if predicted else None
         if acc is not None:
             self.fight_accuracies.append(acc)
@@ -150,7 +168,7 @@ class Run:
             "mnemos_hp_pct": round(f.mnemos.hp_pct, 4), "mnemos_min_hp_pct": round(f.mnemos_min_hp_pct, 4),
             "kairos_attempts": f.kairos_attempts, "kairos_hits": f.kairos_hits,
             "prediction_accuracy": acc, "damage_by_card": dict(f.damage_by_card),
-            "plays_by_card": {s.card.id: s.plays for s in f.player.slots if s.plays},
+            "plays_by_card": _plays_by_card(f), "kairos_forced": f.kairos_forced,
             "eyes": self.last_intel["eyes"] if self.last_intel else 0,
         })
         if self.folk is not None:
@@ -189,7 +207,7 @@ class Run:
         # A throw-away Memory and NO Ghost: nothing a rival sees or does ever reaches the Wolf's memory, the
         # Ghost's study or the intel habits (the experiment measures the Wolf only).
         self.fight = Fight(player, fighter, policy, memory=Memory(), tier=self.tier,
-                           round_no=self.round, fight_index=self.round - 1)
+                           round_no=self.round, fight_index=self.round - 1, rng=self.rng_deck)
         self.phase = "fight"
         self._event("rival_intro", **intro)
         self.fight.start()
@@ -209,7 +227,7 @@ class Run:
             "result": f.result, "turns": f.turn, "player_hp_pct": round(f.player.hp_pct, 4),
             "player_min_hp_pct": round(f.player_min_hp_pct, 4), "rival_hp_pct": round(f.mnemos.hp_pct, 4),
             "close_call": rec["close_call"], "finisher": finisher, "damage_by_card": dict(f.damage_by_card),
-            "plays_by_card": {s.card.id: s.plays for s in f.player.slots if s.plays},
+            "plays_by_card": _plays_by_card(f),
         })
         self._hunt_entry["result"] = "win" if won else "loss"
         texts = rivals_cfg()["texts"]
@@ -242,8 +260,8 @@ class Run:
         return bool(self.offers)
 
     def _draft_offers(self) -> list[str]:
-        owned = {c.card_id for c in self.deck}
-        pool = [c for c in draft_pool(self.class_id) if c.id not in owned]
+        # Copies are allowed since the draw pile (A-015): a card you own can be offered again.
+        pool = list(draft_pool(self.class_id))
         offers = []
         for _ in range(self.next_draft_size):
             by_rarity = {r: [c for c in pool if c.rarity == r and c.id not in offers] for r in RARITY_WEIGHTS}
@@ -277,12 +295,8 @@ class Run:
                     acts.append({"type": "visit", "npc": n, "gift": True})
             return acts
         if self.phase == "draft":
-            acts = [{"type": "draft", "skip": True}]
-            for i in range(len(self.offers)):
-                if len(self.deck) < self.max_slots:
-                    acts.append({"type": "draft", "pick": i, "replace": None})
-                else:
-                    acts.extend({"type": "draft", "pick": i, "replace": s} for s in range(len(self.deck)))
+            acts = [] if self.opening_left else [{"type": "draft", "skip": True}]   # the opening draft has no skip
+            acts += [{"type": "draft", "pick": i, "replace": None} for i in range(len(self.offers))]
             return acts
         if self.phase == "forge":
             return [{"type": "forge", "slot": i} for i, c in enumerate(self.deck) if not c.upgraded]
@@ -337,6 +351,22 @@ class Run:
             self._start_next_fight()
             return
 
+        if t == "draft" and self.opening_left:
+            # The opening draft: not a path choice, so it goes to draft_log only (source "opening")
+            cid = self.offers[action["pick"]]
+            self.deck.append(OwnedCard(cid))
+            entry = {"round": 0, "choice": "draft", "source": "opening", "hp_pct": hp_pct,
+                     "offers": list(self.offers), "skipped": False, "picked": cid, "replaced": None}
+            self.draft_log.append(entry)
+            self._event("draft", **{k: v for k, v in entry.items() if k != "round"})
+            self.opening_left -= 1
+            if self.opening_left:
+                self.offers = self._draft_offers()
+                self._event("phase", phase="draft", opening=True)
+            else:
+                self._start_next_fight()
+            return
+
         if t == "draft":
             entry = {"round": self.round, "choice": "draft", "hp_pct": hp_pct, "offers": list(self.offers)}
             hunt_prize = self._hunt_draft
@@ -350,13 +380,8 @@ class Run:
                 entry.update(skipped=True, picked=None)
             else:
                 cid = self.offers[action["pick"]]
-                if action["replace"] is None:
-                    self.deck.append(OwnedCard(cid))
-                    entry.update(skipped=False, picked=cid, replaced=None)
-                else:
-                    old = self.deck[action["replace"]]
-                    self.deck[action["replace"]] = OwnedCard(cid)
-                    entry.update(skipped=False, picked=cid, replaced=old.card_id)
+                self.deck.append(OwnedCard(cid))
+                entry.update(skipped=False, picked=cid, replaced=None)
             if not hunt_prize:
                 self.path_log.append(entry)
             self.draft_log.append(entry)
@@ -420,6 +445,7 @@ class Run:
                 out["intel"] = {"lines": [l["text"] for l in self.last_intel["lines"]],
                                 "eyes": self.last_intel["eyes"], "relearn": self.last_intel["relearn"]}
         if self.phase == "draft":
+            out["opening_picks_left"] = self.opening_left       # > 0 = the opening draft (no Skip)
             out["offers"] = [{"index": i, "id": cid, "name": cards()[cid].name, "rarity": cards()[cid].rarity,
                               "text": cards()[cid].base.text, "cost": cards()[cid].base.cost}
                              for i, cid in enumerate(self.offers)]
@@ -457,7 +483,8 @@ class Run:
             "fights": wolf_fights, "paths": self.path_log, "drafts": self.draft_log,
             "final_deck": [c.card_id + ("+" if c.upgraded else "") for c in self.deck],
             "relics": list(self.relics),
-            "turns": [{k: r[k] for k in ("round", "turn", "category", "meaningful", "intent_kind", "prediction")}
+            "turns": [{k: r.get(k) for k in ("round", "turn", "category", "meaningful", "intent_kind", "prediction",
+                                             "possible", "forced")}
                       for r in self.turn_log if r.get("enemy") != "rival"],
             "eyes": self.last_intel["eyes"] if self.last_intel else 0,
             "intel_lines": [l["id"] for l in self.last_intel["lines"]] if self.last_intel else [],
@@ -474,3 +501,12 @@ class Run:
         return {"hunts_offered": sum(1 for e in self.rivals.log if e["event"] == "offered"),
                 "hunts_taken": len(fights), "fights": fights, "log": list(self.rivals.log),
                 "profile": self.rivals.export()}
+
+
+def _plays_by_card(f) -> dict[str, int]:
+    """Plays per card id this fight (copies of the same card are added together)."""
+    out: dict[str, int] = {}
+    for s in f.player.slots:
+        if s.plays:
+            out[s.card.id] = out.get(s.card.id, 0) + s.plays
+    return out
