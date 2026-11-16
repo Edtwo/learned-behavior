@@ -187,7 +187,8 @@ def render_fight(state: dict) -> str:
         rows.append("  Rituals: " + ", ".join(f"{k} {v}" for k, v in p["rituals"].items()))
     if p["relics"]:
         rows.append("  Keepsakes: " + ", ".join(relics()[r].name if r in relics() else r for r in p["relics"]))
-    rows.append("Cards:")
+    pl = p.get("piles", {})
+    rows.append(f"Hand (draw pile {pl.get('draw', 0)}, discard {pl.get('discard', 0)}, spent {pl.get('spent', 0)}):")
     for c in p["cards"]:
         if c["used_up"]:
             status = "used"

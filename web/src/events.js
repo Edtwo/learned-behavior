@@ -28,6 +28,7 @@ export function eventText(e) {
     }
     case "mnemos_acts": return `${Foe()} uses ${e.intent}.`;
     case "kairos":
+      if (e.forced && !e.hit) return `The Pounce: a plain bite. It guessed right, but your hand left you no other choice.`;
       if (e.hit) return `The Pounce: ${e.counter}. Predicted! It knew you would ${e.actual}.`;
       return `The Pounce misses${e.auto_miss ? " (" + (S.content.relics.glass_of_lethe?.name || "keepsake") + ")" : ""}. It expected you to ${e.prediction}, you chose ${e.actual}. The Wolf is Startled!`;
     case "phase_change": return `The jaws open. "...all the better to eat you with."`;
@@ -40,6 +41,7 @@ export function eventText(e) {
     case "reveal": return `${cardName("feint")}: the Wolf expects you to ${e.prediction}.`;
     case "help": return `${e.name}: ${e.line}`;
     case "forget": return `The Wolf loses your scent: it forgets your last ${e.turns} turns.`;
+    case "reshuffle": return "You gather the used cards back into your basket.";
     case "kairos_reset": return "The Wolf can't find your scent: no Pounce for a while.";
     case "fight_over":
       if (foeName || rivalNow()) return null;        // the rival_result event tells this one
@@ -78,7 +80,7 @@ export function handleEvents(events) {
   for (const e of events) {
     const txt = eventText(e);
     const inFight = ["play", "damage", "mnemos_acts", "kairos", "phase_change", "prepared", "enrage", "venom", "thorns",
-                     "heal", "status", "reveal", "help", "forget", "kairos_reset"].includes(e.type);
+                     "heal", "status", "reveal", "help", "forget", "kairos_reset", "reshuffle"].includes(e.type);
     if (txt && (inFight || ["sanctum", "forge", "draft", "relic", "visit"].includes(e.type))) { const dd = d; later(dd, () => logLine(txt)); }
     switch (e.type) {
       case "mnemos_acts": {                                         // the Wolf's move pops up as a card of its own
@@ -120,8 +122,10 @@ export function handleEvents(events) {
         audio.sfx("status", d);
         break;
       }
+      case "reshuffle": float(rx + 14, ry + 12, "basket refilled", "light_1", 44, d); audio.sfx("card", d); audio.sfx("card", d + 0.08); break;
       case "kairos":
-        if (e.hit) { later(d, () => { S.stamp = { t0: S.time, text: "PREDICTED", color: "wolf_eye_0", ttl: 2.6, hit: true, sub: `It knew you would ${e.actual}.` }; wobble(1.4); }); anim("wolf", "lunge", d); audio.sfx("pounce_hit", d); audio.sfx("predicted", d + 0.12); }
+        if (e.forced && !e.hit) { later(d, () => { S.stamp = { t0: S.time, text: "No choice", color: "wolf_2", ttl: 2.2, hit: false, sub: "It guessed right, but your hand allowed nothing else: a plain bite." }; }); anim("wolf", "lunge", d); audio.sfx("hit", d); }
+        else if (e.hit) { later(d, () => { S.stamp = { t0: S.time, text: "PREDICTED", color: "wolf_eye_0", ttl: 2.6, hit: true, sub: `It knew you would ${e.actual}.` }; wobble(1.4); }); anim("wolf", "lunge", d); audio.sfx("pounce_hit", d); audio.sfx("predicted", d + 0.12); }
         else { later(d, () => { S.stamp = { t0: S.time, text: "Startled!", color: "pounce", ttl: 2.2, hit: false, sub: `It expected you to ${e.prediction}. You chose to ${e.actual}.` }; }); anim("wolf", "stagger", d); audio.sfx("pounce_miss", d); burst(wx, wy - 10, "pounce", 10, d); }
         step(0.3);
         break;

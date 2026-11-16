@@ -58,12 +58,11 @@ Inspired by Slay the Spire **mechanics**; all names, cards and art are **origina
   - Might: +X damage on attacks (permanent this fight)
   - Venom: lose X HP at turn start, then X decreases by 1
 - **Card types**: Strike (attack), Technique (skill), Ritual (power: permanent for the fight, played once).
-- **Keywords**: Consume (removed for rest of fight after use), Echo (cooldown-free but costs more).
+- **Keywords**: Consume (removed for rest of fight after use), Echo (stays in hand after play, so it can be replayed by paying again; costs more).
 - **Rarity**: Common, Uncommon, Rare. Drafts show 3 cards weighted by rarity + Skip (Skip must be a real strategic choice).
 - **Upgrades**: each card has one upgraded version (Card+).
-- **Between-round path**: Draft (new card) / Forge (upgrade one card) / Sanctum (heal 30% max HP). Every 3rd round a Relic is offered instead (~5 relics, passive).
-- **CHANGING (student, 2026-11-15): the game will switch to a real draw pile** (a random hand each turn), because combat felt like one repeated combo. Not built yet: brief in `prompts/opus_draw_pile.md`, decision A-014. **Until that lands, the engine still follows the old rule:**
-- **NO random draw pile**: all equipped cards (max 6) are available every turn, limited by energy and cooldowns. Reason: random draws would add noise to the Ghost's training data (can't tell "skipped a card" from "didn't have it").
+- **Between-round path**: Draft (add a new card; no cap since the draw pile) / Forge (upgrade one card) / Sanctum (heal 30% max HP). Every 3rd round a Relic is offered instead (~5 relics, passive).
+- **Draw pile (student's decision 2026-11-15, A-014/A-015; reverses the old "NO random draw pile" rule):** start with 10 cards (5 core + 2 basics + a 3-pick opening draft), no deck cap, copies allowed; draw 5 each turn (A Bigger Basket: 6; hand max 7), discard the rest at turn end, reshuffle the discard when the draw pile is empty (seeded with the run's generator). **No card cooldowns**; Echo stays in hand after play; Consume/Ritual are spent for the fight. Why: with every card always available, combat was "the same combo over and over". **The old rule's reason still holds**, random hands add noise to the Ghost's data ("chose not to heal" vs "had no heal"), so: every turn logs the hand (`hand`, `available`, `possible`, `forced`); the Ghost gets the hand as input (trained with it shown and hidden); **Mnemos never sees the hand** (it Pounces from the hand-hidden view); intel rates count only turns where the choice was possible; forced turns (one possible category) are left out of intel/accuracy, and a Pounce on one is a plain hit.
 - **Classes** (names/cards/passives are placeholders until finalized in `design/GDD.md`):
   1. **Bastion** (defense/counter): strong block and retaliation; predictable. Passive idea: keep 25% of unused block. Tests whether Mnemos exploits predictable players.
   2. **Hexweaver** (status combos): sets up Venom/Exposed/Might before payoffs. Tests whether Mnemos punishes setup turns.
@@ -179,7 +178,9 @@ data/human/      real human playtester data ONLY.
 - **CP5, Mar 26**: playable **web** version (Pyodide + canvas, portrait, works on phones) with pixel art; human playtesting. (App Store build later, on the student's Mac.)
 - **CP6, Apr 16**: analysis and graphs. Final presentation Apr 30.
 
-## 9. Current phase: v0.3 + art pass (branch `art-pass`, PR for the student); next: the student's rule questions, hosting, playtests
+## 9. Current phase: v0.3 + art pass + draw pile (PRs for the student); next: draw-pile balance decisions, Fable UI for bigger decks, hosting, playtests
+
+- **Draw pile** (2026-11-15, Opus, branch `draw-pile`, decisions A-014/A-015): real hand of 5, opening draft, no cooldowns, hand logged, Ghost sees the hand, Wolf never does. Models `models/ghost_draw.pt`, `models/mnemos_draw.zip` (DEFAULT). Results and open balance items: `reports/TEST_LOG.md` 2026-11-15 (92.4% vs Random, Ghost 76.8% hand-hidden; Catch Your Breath in 91% of winning runs; Stray 7%). `reports/baseline.json` is still the CP4 run until the student approves a new one.
 
 - **Art pass** (2026-11-14, Fable): the handcrafted stitched-storybook look, game feel and synthesized sound are built (`web/src/craft.js`, `web/src/art/patterns/`, `web/src/audio.js`, `web/src/book.js`). What was made, what the student must decide (draw pile, starting draft, more path stops) and what Opus should pick up: `design/AUTONOMOUS_PROGRESS.md`.
 

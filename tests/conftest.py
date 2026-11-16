@@ -23,6 +23,31 @@ def play(fight, card_id):
     fight.play(slot_of(fight, card_id))
 
 
+def to_hand(fight, card_id) -> int:
+    """Draw pile (A-015): move a card (the first copy not already in hand) into the hand, from whatever pile it is in,
+    so a rule test can play it. Returns its slot. Only for tests: it bypasses the shuffle on purpose."""
+    p = fight.player
+    for i, s in enumerate(p.slots):
+        if s.card.id == card_id and i not in p.hand and not s.used_up:
+            for pile in (p.draw_pile, p.discard):
+                if i in pile:
+                    pile.remove(i)
+            p.hand.append(i)
+            return i
+    for i in p.hand:
+        if p.slots[i].card.id == card_id:
+            return i
+    raise KeyError(card_id)
+
+
+@pytest.fixture(autouse=True)
+def _runs_start_at_the_first_fight(monkeypatch):
+    """Tests written before the draw pile (A-015) expect a Run to start in its first fight. Runs in tests skip the
+    opening draft unless a test passes Run(..., opening_draft=True) (tests/test_draw_pile.py does)."""
+    import engine.run
+    monkeypatch.setattr(engine.run, "OPENING_DRAFT_DEFAULT", False)
+
+
 @pytest.fixture
 def fight_factory():
     return make_fight

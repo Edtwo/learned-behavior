@@ -294,6 +294,12 @@ Until now PyTorch did the "learning" part for us: we wrote `loss.backward()` and
 
 **In the code:** `loss_and_grads` and `fine_tune_numpy` in `ai/ghost_numpy.py`; the check against PyTorch is in `tests/test_ghost_numpy.py`; challenge 05 has you write the backward pass yourself.
 
+## 40. What she COULD do is part of the data (the draw pile)
+
+Until now every card was in Red's hand every turn, so whatever she did was a pure **choice**. With the draw pile (your decision, 2026-11-15) she holds 5 random cards. That breaks a hidden assumption in behavior cloning (the Ghost copies what players do): a label like "she didn't heal" now has two possible causes, "she chose not to" or "she had no heal card". If the Ghost only saw what she did, it would learn a blurry mix of her *habits* and her *luck*. This is called **confounding**: something you didn't measure (the hand) changes both what she can do and what she does. The fix is to **measure it**: every turn now logs the hand, and the Ghost gets the hand as **input** (each card by its features). The same idea fixes intel: "You heal below 40% HP" is now measured only over turns where a heal was in her hand, otherwise the **denominator** is wrong and the Wolf would under-estimate how often she heals when she can. Turns with no choice at all (**forced** turns, only one possible category) are left out of intel and accuracy, and a Pounce on one is only a plain hit. One twist: the Wolf must NOT see her hand (that would be cheating). So the Ghost is trained on every turn twice, once with the hand shown and once hidden (a bit like dropout, but on a whole group of inputs). "Hand shown" answers "what does she choose from these cards?" (80.9% on unseen synthetic runs), "hand hidden" answers "what will she do, cards unseen?" (75.5%), which is what the Wolf bets on. The gap between them is the luck of the draw. The Wolf's own network got a new input too (pile sizes and the mix of cards it has not seen since the shuffle), so it had to be retrained; we kept its old skills with **weight surgery**: copy every weight whose input still means the same thing, start the new inputs at zero.
+
+**In the code:** the hand in each turn record and `possible_categories` in `engine/combat.py`; `_can` in `engine/habits.py`; `hide_hand` / `with_hidden_copies` in `ai/ghost.py`; `deck_features` in `ai/features.py`; `transplant` in `ai/train_boss.py`; challenge 06 (`learning/challenges/challenge_06_choice_rate.py`).
+
 ---
 
 ## Session log
@@ -329,3 +335,7 @@ Until now PyTorch did the "learning" part for us: we wrote `loss.backward()` and
 - The wolf and the Ghost now run without PyTorch: the boss in NumPy, and the Ghost's *study* step via **backpropagation and Adam written by hand** (concept 39). The whole game runs in a browser through Pyodide.
 - Challenge 05 offered: `learning/challenges/challenge_05_backprop.py`.
 
+### 2026-11-15 — The draw pile (Opus session)
+- You chose a real draw pile (combat felt like one repeated combo). The cost you were warned about is real: random hands add noise to the Ghost's data. Fixed by measuring the hand (concept 40): logged every turn, an input to the Ghost, and honest intel denominators. The Wolf never sees the hand.
+- New models: `models/ghost_draw.pt` and `models/mnemos_draw.zip` (the old cp3/cp4 ones need the old 223-number observation).
+- Challenge 06 offered: `learning/challenges/challenge_06_choice_rate.py`.

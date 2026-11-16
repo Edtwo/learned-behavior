@@ -63,6 +63,29 @@ From now on **Opus 5.5** does code/backend (CP4 finish, NPC balance, rivals, the
 - "ready in 1" tag hid the card's name -> moved onto the picture.
 - Still not perfect: the old wolf nearly fills the frame, so the intent tag overlaps his ear; the pond-and-bridge backdrop is the weakest of the five.
 
+## Draw pile (2026-11-15, Opus): built on branch `draw-pile`, PR for the student
+
+Decisions A-014/A-015, results in `reports/TEST_LOG.md` (2026-11-15). The student picked all six proposed defaults. **Student decisions waiting:** the balance suggestions (Catch Your Breath is in 91% of winning runs; Stray 7%; Honey Cake; Forge nearly unused) and whether to approve a new `reports/baseline.json`. Your playtest note 2 (draft your starting deck) is now the opening draft.
+
+### Needs from Fable (web UI for the draw pile)
+- **Draft and Forge screens:** `deckGrid` overflows with 10-16 cards (4 columns x 4 rows runs past the buttons). It needs scrolling, smaller cards, or a stacked "basket" view.
+- **Opening draft:** `state.opening_picks_left` > 0 means a 3-pick opening draft with no Skip. `screens.js` now titles it "Pack Your Basket" and hides Skip (minimal edit by Opus); a proper opening screen would be nicer.
+- **Pile counts:** `fight.player.piles` = `{draw, discard, spent, deck}`. Show draw and discard piles (and a reshuffle moment: the `reshuffle` event).
+- **Hand size:** `fight.player.cards` is only the hand now (5, 6 with A Bigger Basket, up to 7 with Catch Your Breath draws). Each card also has `upgraded`. `draw` events give how many were drawn.
+- **Forced Pounce:** a `kairos` event with `forced: true, hit: false` means the Wolf's guess was right but her hand allowed nothing else. It lands as a plain hit with no PREDICTED stamp. It needs its own small display (e.g. "No choice: a plain bite"), not the miss animation.
+- Card texts changed: Catch Your Breath, Timber!+, A Bigger Basket.
+
+## Forest map and draw-pile display (2026-11-15, Fable), on branch `draw-pile`
+
+The student's direction: **"turn this into a roguelike"**, with a Slay-the-Spire-like node map in an immersive forest, and more animation.
+
+- **The Path is now a forest map** (`web/src/trail.js`): a tall paper forest that scrolls up toward the Wolf, darker the deeper you go. Stops are nodes on stitched trails; tap one to read it, tap again (or "Go") and Red walks there. The beaten Wolf leaves a crossed mark, the next one waits as a shadow with eyes among the pines (bigger each stage), eyes in the dark multiply as he learns, pines sway, a crow crosses. Screenshots: `reports/screenshots/after/trail_map*.jpg`.
+- **It draws a graph, not a fixed layout.** Today the engine offers one row of stops, so the map shows that. The real roguelike structure (several rows, branching, small fights) is rules work: **brief for Opus in `prompts/opus_roguelike_map.md`**, with the exact data the map screen expects (`state.map`). The screen needs no change when that data arrives.
+- **Draw pile on screen:** basket and used-card counts in the fight, the rest of the hand is put away when you end the turn, the hand floats slightly, "basket refilled" on a reshuffle, a forced Pounce shows "No choice" instead of the miss animation, Draft and Forge scroll when the basket is big.
+- **Bug fixed (found by browser autoplay):** tapping a card in the hand played a different card (hand position was used as the deck slot).
+- **Checked:** autoplay 3 runs, seeds 200 and 201, 0 errors, every screen reached (including a full win). **Not checked:** real phones, sound by ear, the forced-Pounce and reshuffle moments by eye (they are rare in autoplay), `pytest` (no Python changed).
+- Done from the "Needs from Fable" list above: Draft/Forge overflow, pile counts, reshuffle, forced Pounce. Still open: a nicer opening-draft screen.
+
 ## Questions for the student (your playtest notes that change the RULES)
 
 I did everything in your notes that is presentation. Three things you asked for change the rules, so they need your decision and an Opus session (code/AI side). I did not do them silently, because they affect your experiment.

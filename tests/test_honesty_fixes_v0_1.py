@@ -2,7 +2,7 @@
 from engine.habits import IntelTracker
 from engine.run import Run
 from sim.play_cli import render_event, render_fight
-from tests.conftest import make_fight, play
+from tests.conftest import make_fight, play, to_hand
 from tests.test_memory_and_intel import rec
 
 
@@ -29,7 +29,7 @@ def test_cli_says_nothing_played_yet():
     text = render_fight(r.public_state())
     assert "nothing played yet" in text
     assert "Pounce: allowed from next turn" in text or "Pounce: not allowed for" in text
-    r.step({"type": "play", "slot": 0})
+    r.step({"type": "play", "slot": to_hand(r.fight, r.fight.player.slots[0].card.id)})   # A-015: put it in hand
     assert "This turn counts as: ATTACK" in render_fight(r.public_state())
 
 

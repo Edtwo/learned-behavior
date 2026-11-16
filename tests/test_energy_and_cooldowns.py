@@ -37,32 +37,28 @@ def test_illegal_cards_are_not_in_legal_actions():
     assert {"type": "end_turn"} in f.legal_actions()
 
 
-def test_cooldown_1_means_once_per_turn():
+def test_played_card_leaves_the_hand_and_is_back_next_turn():
+    # draw pile (A-015): replaces "cooldown 1 means once per turn". A played card goes to the discard pile; in a
+    # one-card deck it is redrawn next turn.
     f = make_fight(["flicker"])
     play(f, "flicker")
-    assert not f.can_play(0)
+    assert not f.can_play(0) and 0 in f.player.discard
     f.end_turn()
     assert f.can_play(0)
 
 
-def test_cooldown_3_skips_two_turns():
-    f = make_fight(["mend"], hp=50)
-    play(f, "mend")
+def test_with_a_bigger_deck_a_played_card_waits_for_the_reshuffle():
+    # draw pile (A-015): replaces the cooldown tests. 6 cards, hand of 5: a card played this turn is in the discard
+    # pile and cannot come back until the draw pile runs out (then the discard is reshuffled in).
+    f = make_fight(["flicker", "hold_fast", "rampart", "mend", "seep", "hex_bolt"], hp=50)
+    played = f.player.hand[0]
+    f.play(played)
+    assert played in f.player.discard and played not in f.player.hand
+    left_in_pile = list(f.player.draw_pile)
+    assert len(left_in_pile) == 1                                # 6 cards - 5 dealt
     f.end_turn()
-    assert not f.can_play(0)
-    f.end_turn()
-    assert not f.can_play(0)
-    f.end_turn()
-    assert f.can_play(0)
-
-
-def test_upgrade_can_change_cooldown():
-    f = make_fight(["steady_breath"], upgraded=("steady_breath",))
-    play(f, "steady_breath")
-    f.end_turn()
-    assert not f.can_play(0)
-    f.end_turn()
-    assert f.can_play(0)
+    assert len(f.player.hand) == 5
+    assert left_in_pile[0] in f.player.hand                      # the last card of the pile comes first, then a reshuffle
 
 
 def test_echo_can_be_played_repeatedly_in_one_turn():

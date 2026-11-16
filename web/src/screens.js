@@ -14,6 +14,7 @@ import { PT, drawConsent, drawSurvey, drawDelete, titleExtras } from "./playtest
 import { eyePair } from "./art/patterns/wolf.js";
 import { bandOfRound } from "./art/patterns/scenes.js";
 import { audio } from "./audio.js";
+import { drawTrail } from "./trail.js";
 
 const legal = () => (S.view && S.view.legal_actions) || [];
 const findAct = (pred) => legal().find(pred);
@@ -377,7 +378,7 @@ function drawFight(g) {
   const dealt = (i) => (fast() || calm() ? 1 : easeOut((S.time - S.hand.t0 - i * 0.07) / 0.34));
   const drawOne = (c, i, top) => {
     const { x, y, w, h } = cardPos(i, n), d = dealt(i);
-    const a = findAct((q) => q.type === "play" && q.slot === i);
+    const a = playAct(i);
     const hh = top ? null : hit(x, y, w, h, () => onCard(i), { ap: a ? 2 + c.cost * 2 : 0.05, kind: "card", slot: i, playable: !!a });
     if (d <= 0 || (sel === i && !top)) return;
     const info = cardInfo(c.id, { name: c.name, cost: c.cost, text: c.text, upgraded: c.name.endsWith("+") });
@@ -387,7 +388,8 @@ function drawFight(g) {
     const no = S.ui.nope;
     if (no && no.slot === i && !calm()) { const age = S.time - no.t0; if (age < 0.32) rot += Math.sin(age * 44) * 0.05 * (1 - age / 0.32); else S.ui.nope = null; }
     const bx = rx + 6, by = ry + 14;                 // the basket the cards come out of
-    drawCard(g, info, bx + (x - bx) * d, by + (y - by) * d - Math.sin(d * Math.PI) * 10, { w, state, cd: c.cooldown_left, lift, rot, selected: top, scale: 0.3 + 0.7 * d, alpha: Math.min(1, d * 2.5) });
+    const float = d < 1 || calm() || top ? 0 : Math.sin(S.time * 1.5 + i * 1.1) * 0.45;       // a held hand is never quite still
+    drawCard(g, info, bx + (x - bx) * d, by + (y - by) * d - Math.sin(d * Math.PI) * 10 + float, { w, state, cd: c.cooldown_left, lift, rot, selected: top, scale: 0.3 + 0.7 * d, alpha: Math.min(1, d * 2.5) });
   };
   p.cards.forEach((c, i) => drawOne(c, i, false));
   if (sel !== null && p.cards[sel]) drawOne(p.cards[sel], sel, true);          // the lifted card goes on top
@@ -396,7 +398,7 @@ function drawFight(g) {
   const end = findAct((q) => q.type === "end_turn");
   const helps = f.helps || [];
   if (sel !== null && p.cards[sel]) {
-    const a = findAct((q) => q.type === "play" && q.slot === sel);
+    const a = playAct(sel);
     text(g, a ? "Tap again to play" : "Can't play this now", 5, 306.6, a ? "wolf_eye_1" : "wolf_eye_0", SMALL);
   } else if (helps.length) {
     helps.forEach((h, i) => {
@@ -404,14 +406,35 @@ function drawFight(g) {
       button(g, h.name, 4 + i * 45, 303, 43, 14, () => a && S.act(a), { disabled: !a, ap: 1.5, bg: "forest_1", edge: "forest_2", size: 5.8 });
     });
   } else {
-    text(g, p.energy > 0 ? "Tap a card to choose it" : "Out of energy: end your turn", 5, 306.6, "wolf_2", SMALL);
+    const piles = p.piles;
+    if (piles) {                                       // draw pile (the basket) and the cards already used
+      [["basket", piles.draw, "forest_1"], ["used", piles.discard, "wolf_0"]].forEach(([lbl, cnt, c], k) => {
+        const x = 5 + k * 42;
+        for (let j = Math.min(2, Math.max(0, cnt - 1)); j >= 0; j--) blit(g, cached("pile|" + c, 6, 8, 2, (q) => paper(q, rr(0, 0, 6, 8, 1), c, { lift: 0.4, blur: 0.8, tone: 0.2, jitter: 0.06, stitch: "folk_1", inset: 0.9, st: { len: 0.8, gap: 0.7, width: 0.22 } })), x + j * 0.9, 301.4 - j * 0.7, cnt ? undefined : { alpha: 0.35 });
+        text(g, `${cnt} ${lbl}`, x + 10, 302, cnt ? "light_0" : "wolf_1", TINY);
+      });
+      text(g, p.energy > 0 ? "Tap a card to choose it" : "Out of energy: end your turn", 5, 310.6, "wolf_2", { size: 5.4 });
+    } else text(g, p.energy > 0 ? "Tap a card to choose it" : "Out of energy: end your turn", 5, 306.6, "wolf_2", SMALL);
   }
-  if (end) button(g, "End turn", 98, 303, 78, 14, () => { S.ui.sel = null; S.act(end); }, { ap: 0.4, id: "end", bg: "red_0", edge: p.energy > 0 ? "red_2" : "wolf_eye_0", sfx: "page" });
+  if (end) button(g, "End turn", 98, 303, 78, 14, () => {
+    if (!calm() && !fast() && p.piles) p.cards.forEach((c, i) => {          // the rest of the hand is put away
+      const info = cardInfo(c.id, { name: c.name, cost: c.cost, text: c.text, upgraded: c.name.endsWith("+") });
+      S.cardFx.push({ info, ...cardPos(i, n), tx: 50, ty: 306, t0: S.time + i * 0.035 });
+    });
+    S.ui.sel = null; S.act(end);
+  }, { ap: 0.4, id: "end", bg: "red_0", edge: p.energy > 0 ? "red_2" : "wolf_eye_0", sfx: "page" });
   g.restore();
 }
 
+// Draw pile: a card's place in the hand (i) is not its slot in the deck. The engine's play actions name the deck slot.
+function playAct(i) {
+  const c = S.view.state.fight.player.cards[i];
+  const slot = c && c.slot !== undefined ? c.slot : i;
+  return findAct((q) => q.type === "play" && q.slot === slot);
+}
+
 function onCard(slot) {
-  const a = findAct((q) => q.type === "play" && q.slot === slot);
+  const a = playAct(slot);
   if (a && (S.settings.quick || S.ui.sel === slot)) {
     const p = S.view.state.fight.player, c = p.cards[slot], pos = cardPos(slot, p.cards.length);
     const info = cardInfo(c.id, { name: c.name, cost: c.cost, text: c.text, upgraded: c.name.endsWith("+") });
@@ -432,6 +455,7 @@ export function drawOverlays(g) {
   S.cardFx = S.cardFx.filter((c) => S.time - c.t0 < 0.3);
   for (const c of S.cardFx) {
     const p = (S.time - c.t0) / 0.3, e = p * p, sc = 1 - 0.62 * e;
+    if (p < 0) continue;                               // staggered: not thrown yet
     const x = c.x + (c.tx - c.w / 2 - c.x) * e, y = c.y + (c.ty - c.h / 2 - c.y) * e - Math.sin(p * Math.PI) * 14;
     g.save(); g.translate(x + c.w / 2, y + c.h / 2); g.rotate((c.tx > 60 ? 1 : -1) * e * 0.5); g.scale(sc, sc); g.globalAlpha *= 1 - e * 0.7;
     drawCard(g, c.info, -c.w / 2, -c.h / 2, { w: c.w });
@@ -616,71 +640,9 @@ function drawIntel(g, item) {
 // ---------------------------------------------------------------------------
 // PATH / DRAFT / FORGE / RELIC / CLEARING
 // ---------------------------------------------------------------------------
-function hpLine(g, y) {
-  const st = S.view.state;
-  bar(g, 30, y, 120, 9.4, st.hp, st.max_hp, st.hp / st.max_hp < 0.3 ? "damage" : "red_1", `Red  ${st.hp} / ${st.max_hp}`);
-}
-
-// The trail: every stretch of the path ends at the Wolf, and he is bigger each time. Between fights you choose one stop.
-function trailMap(g, st, y0) {
-  const n = st.rounds || S.content.rounds || 8, pts = [];
-  for (let i = 0; i < n; i++) pts.push([17 + i * (146 / (n - 1)), y0 + 20 + Math.sin(i * 1.35 + 0.4) * 9 - i * 1.1]);
-  stitch(g, smooth(pts, false, 6), { color: "folk_2", closed: false, len: 2, gap: 1.5, width: 0.5 });
-  pts.forEach(([x, y], i) => {
-    const r = i + 1, done = r <= st.round, next = r === st.round + 1, last = r === n, rad = 4.6 + i * 0.55;
-    if (next && !calm()) glow(g, x, y, rad + 7 + Math.sin(S.time * 4) * 1.5, "wolf_eye_0", 0.35);
-    g.save(); if (!done && !next) g.globalAlpha *= 0.7;
-    disc(g, x, y, Math.round(rad * 2) / 2, done ? mix("forest_0", "night_0", 0.3) : last ? mix("red_0", "night_0", 0.5) : "night_0");
-    if (done) cross(g, x, y, rad * 0.45, "red_1");
-    else { const s2 = (rad * 1.25) / 8; drawSprite(g, "icon_eye", x - 4 * s2, y - 4 * s2, { s: s2 }); }
-    g.restore();
-    if (last) { paper(g, [[x - 4, y - rad - 1], [x, y - rad - 5.4], [x + 4, y - rad - 1]], "folk_3", { lift: 0.3, blur: 0.6, jitter: 0.05 }); knot(g, x, y - rad - 1.4, 0.7, "wolf_eye_0"); }
-  });
-  // Red, resting between the last fight and the next
-  const a = pts[Math.max(0, st.round - 1)], b = pts[Math.min(n - 1, st.round)], bob = calm() ? 0 : Math.sin(S.time * 3) * 0.8;
-  drawSprite(g, "red_" + (hasSprite("red_" + st.class) ? st.class : "bastion"), (a[0] + b[0]) / 2 - 6.4, (a[1] + b[1]) / 2 - 14 + bob, { s: 0.4 });
-}
-
+// The path between fights is the forest map in trail.js.
 function drawPath(g) {
-  const st = S.view.state;
-  heading(g, "The Path", `after ${pathName(st.round)}  ·  next: ${pathName(st.round + 1)}`);
-  trailMap(g, st, 30);
-  hpLine(g, 68);
-  let y = 80;
-  for (const n of S.notes) { y += 6.6 * paragraph(g, n, 9, y, 162, "light_1", { maxLines: 1, size: 6, lineHeight: 6.6 }); }
-  y = Math.max(y + 1, 88);
-  text(g, "Choose one stop before the Wolf finds you again", 90, y, "light_0", { align: "center", ...SMALL, maxW: 166 });
-  y += 9;
-  const choices = {
-    draft: ["path_draft", "Draft", "Add a new card to your basket."],
-    forge: ["path_forge", "Forge", "Upgrade one of your cards."],
-    sanctum: ["path_sanctum", "Sanctum", "Rest by the candle and heal."],
-    clearing: ["path_clearing", "A Clearing", "Spend the evening with a friend."],
-    hunt: ["path_hunt", "The Hunt", st.hunt ? `${st.hunt.display}${st.hunt.new ? "" : ` (met ${st.hunt.encounters}×)`}. Win: a Draft.` : ""],
-  };
-  const keys = ["draft", "forge", "sanctum", "clearing", "hunt"];
-  const shown = keys.filter((k) => k === "forge" || findAct((q) => q.type === "path" && q.choice === k)).length;
-  const bh = shown > 4 ? 30 : 36, step = bh + (shown > 4 ? 3 : 4);
-  for (const key of keys) {
-    const a = findAct((q) => q.type === "path" && q.choice === key);
-    if (!a && key !== "forge") continue;
-    const [ic, title, desc] = choices[key];
-    const dis = !a;
-    const hh = dis ? null : hit(8, y, 164, bh, () => S.act(a), { ap: key === "sanctum" ? 1.2 : 1, id: "path_" + key, sfx: "page" });
-    const press = hh && isPressed(hh) ? 0.7 : 0;
-    g.save(); if (dis) g.globalAlpha *= 0.55;
-    panel(g, 8, y + press, 164, bh, { sel: !!press });
-    disc(g, 23, y + bh / 2 + press, 11);
-    icon(g, ic, 15, y + bh / 2 - 8 + press);
-    text(g, title, 40, y + 3.4 + press, dis ? "wolf_2" : "wolf_eye_1", { size: 8 });
-    paragraph(g, dis ? "Everything is already sharpened." : desc, 40, y + 13 + press, 128, "light_0", { maxLines: 2, ...SMALL });
-    g.restore();
-    y += step;
-  }
-  y = Math.max(y + 2, 276);
-  seam(g, 14, y - 2, 166, y - 2, "wolf_0", { len: 2.2, gap: 1.5, width: 0.42 });
-  paragraph(g, "Your basket: " + st.deck.map((c) => c.name).join(", "), 9, y + 1, 162, "light_0", { maxLines: 3, size: 5.8, lineHeight: 6.3 });
-  if (st.relics.length) text(g, "Keepsakes: " + st.relics.map((r) => (S.content.relics[r] ? S.content.relics[r].name : r)).join(", "), 9, 308, "wolf_eye_0", { size: 5.8, maxW: 162 });
+  drawTrail(g, S.view.state, { findAct, ambient, wolfStage, pathName });       // the forest map: web/src/trail.js
 }
 
 function deckGrid(g, y, o = {}) {
@@ -692,25 +654,28 @@ function deckGrid(g, y, o = {}) {
     const x = x0 + (i % cols) * (cw + gap), yy = y + Math.floor(i / cols) * (ch + 1.4);
     const ok = o.selectable ? o.selectable(i) : false;
     drawCard(g, cardInfo(c.id, { upgraded: c.upgraded }), x, yy, { w: cw, state: o.dimOthers && !ok ? "dim" : "", selected: o.selected === i, lift: o.selected === i ? 0.5 : 0 });
-    if (ok) hit(x, yy, cw, ch, () => o.onTap(i), { ap: 1, kind: "deck", slot: i });
+    if (o.clip && (yy + ch < o.clip[0] || yy > o.clip[1])) return;          // scrolled out of sight
+    if (ok && (!o.clip || (yy + ch * 0.5 > o.clip[0] && yy + ch * 0.5 < o.clip[1]))) hit(x, yy, cw, ch, () => o.onTap(i), { ap: 1, kind: "deck", slot: i });
   });
   return y + Math.ceil(n / cols) * (ch + 1.4);
 }
 
 function drawDraft(g) {
   const st = S.view.state, offers = st.offers;
-  heading(g, "Draft a Card", `basket ${st.deck.length} of ${st.max_slots}`);
+  // Draw pile (A-015): no deck cap, a pick is always added; the opening draft (3 picks) has no Skip.
+  const opening = st.opening_picks_left || 0;
+  heading(g, opening ? "Pack Your Basket" : "Draft a Card", opening ? `pick ${4 - opening} of 3` : `basket ${st.deck.length} cards`);
   const x0 = (W - (offers.length * 48 + (offers.length - 1) * 5)) / 2;
   offers.forEach((o, i) => {
     const x = x0 + i * 53;
     drawCard(g, cardInfo(o.id, {}), x, 32, { selected: S.ui.pick === i, lift: S.ui.pick === i ? 0.6 : 0 });
     hit(x, 32, 48, 57, () => { S.ui.pick = i; S.ui.replace = null; }, { ap: 1, kind: "offer", slot: i });
   });
-  const full = st.deck.length >= st.max_slots;
+  const full = false;
   const pick = S.ui.pick;
   panel(g, 6, 100, 168, 46);
   if (pick === null) {
-    paragraph(g, "Tap a card to look at it. Skipping is a real choice: +5 max HP and a bigger draft next time.", 11, 104, 158, "light_1", { maxLines: 5, ...SMALL });
+    paragraph(g, opening ? "Tap a card to look at it. Pick 3 cards to fill your basket before the first fight." : "Tap a card to look at it. Skipping is a real choice: +5 max HP, a bigger draft next time, and your best cards come up more often.", 11, 104, 158, "light_1", { maxLines: 5, ...SMALL });
   } else {
     const o = offers[pick], c = S.content.cards[o.id];
     text(g, o.name, 11, 103, "wolf_eye_1", { size: 7.4, maxW: 100 });
@@ -720,13 +685,13 @@ function drawDraft(g) {
   let selectable = null;
   if (full && pick !== null) selectable = () => true;
   text(g, full && pick !== null ? "Replace which card?" : "Your basket", 90, 148.6, full && pick !== null ? "wolf_eye_0" : "wolf_2", { align: "center", ...SMALL });
-  deckGrid(g, 157, { small: true, selectable, selected: S.ui.replace, onTap: (i) => { S.ui.replace = i; } });
+  scrollArea(g, 155, 262, (gg, y0) => deckGrid(gg, y0 + 2, { small: true, selectable, selected: S.ui.replace, onTap: (i) => { S.ui.replace = i; }, clip: [155, 262] }) - y0);
   let take = null;
   if (pick !== null) take = findAct((q) => q.type === "draft" && q.pick === pick && q.replace === (full ? S.ui.replace : null) && !q.skip);
   const label = pick === null ? "Pick a card" : (full && S.ui.replace === null ? "Pick a card to replace" : `Take ${offers[pick].name}`);
   button(g, label, 8, 265, 164, 18, () => { if (take) S.act(take); }, { disabled: !take, ap: 3, id: "take", edge: "wolf_eye_0", sfx: "card" });
   const skip = findAct((q) => q.type === "draft" && q.skip);
-  button(g, "Skip  (+5 max HP)", 8, 290, 164, 18, () => skip && S.act(skip), { ap: 0.7, id: "skip", bg: PANEL(), edge: "wolf_1", sfx: "page" });
+  if (skip) button(g, "Skip  (+5 max HP)", 8, 290, 164, 18, () => S.act(skip), { ap: 0.7, id: "skip", bg: PANEL(), edge: "wolf_1", sfx: "page" });
 }
 
 function drawForge(g) {
@@ -734,8 +699,9 @@ function drawForge(g) {
   heading(g, "The Forge", "Pick a card to upgrade");
   const ok = (i) => !!findAct((q) => q.type === "forge" && q.slot === i);
   const sel = S.ui.pick;
-  const yEnd = deckGrid(g, 32, { selectable: ok, dimOthers: true, selected: sel, onTap: (i) => { S.ui.pick = i; } });
-  const py = Math.max(yEnd + 3, 166);
+  let py = 166;
+  if (st.deck.length > 8) scrollArea(g, 29, 196, (gg, y0) => deckGrid(gg, y0 + 3, { selectable: ok, dimOthers: true, selected: sel, onTap: (i) => { S.ui.pick = i; }, clip: [29, 196] }) - y0), py = 200;
+  else py = Math.max(deckGrid(g, 32, { selectable: ok, dimOthers: true, selected: sel, onTap: (i) => { S.ui.pick = i; } }) + 3, 166);
   panel(g, 6, py, 168, 290 - py);
   if (sel === null) paragraph(g, "Tap a card, then forge it. An upgraded card is stronger or cheaper.", 11, py + 5, 158, "light_1", { maxLines: 4, ...SMALL });
   else {

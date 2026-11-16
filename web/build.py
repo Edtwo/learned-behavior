@@ -18,7 +18,7 @@ DIST = ROOT / "web" / "dist"
 
 PY_FILES = ["ai/boss_view.py", "ai/features.py", "ai/mnemos_policy.py", "ai/ghost.py", "ai/ghost_numpy.py"]
 PY_DIRS = ["engine", "webgame"]
-DATA = ["models/mnemos_cp4.npz", "models/ghost_cp3.npz", "art/palette.json"]
+DATA = ["models/mnemos_draw.npz", "models/ghost_draw.npz", "art/palette.json"]
 
 
 def build() -> Path:
