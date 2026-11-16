@@ -39,8 +39,9 @@ def _compact(turns: list[dict]) -> list[dict]:
 class GameSession:
     def __init__(self, class_id: str, seed: int, tier: int = 0, condition: str = "adaptive",
                  npcs: bool = True, models_dir: str = "models", sample: bool = True,
-                 rival_profile: str | None = None):
-        """rival_profile: None = rivals OFF (the default); a JSON string (use "{}" for a fresh profile, or the
+                 rival_profile: str | None = None, node_map: bool = True):
+        """node_map: the roguelike node map between Wolf fights (A-016); ON for the web game.
+        rival_profile: None = rivals OFF (the default); a JSON string (use "{}" for a fresh profile, or the
         string rival_profile_json() returned after an earlier run) = rivals ON (design/RIVALS.md)."""
         if class_id not in classes():
             raise ValueError(f"unknown class {class_id!r}")
@@ -53,7 +54,8 @@ class GameSession:
         self.run = Run(class_id, tier=tier, seed=seed,
                        policy_factory=lambda rng: NeuralPolicy(rng, numpy_path=boss, deterministic=not sample),
                        predictor=GhostPredictor(path=ghost, seed=seed, adapt=(condition == "adaptive")),
-                       npcs=npcs, rivals=json.loads(rival_profile) if rival_profile is not None else None)
+                       npcs=npcs, rivals=json.loads(rival_profile) if rival_profile is not None else None,
+                       map=node_map)
         self.actions_taken = 0
 
     # ------------------------------------------------------------------

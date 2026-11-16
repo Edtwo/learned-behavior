@@ -98,8 +98,8 @@ def _run_accuracy(turns: list[dict], min_round: int) -> float | None:
 def analyze(runs: list[dict]) -> dict:
     # Rival fights (design/RIVALS.md) are logged with "enemy": "rival". The experiment is about the WOLF, so drop
     # them here once: every number below is about wolf fights only.
-    runs = [{**r, "turn_log": [t for t in r["turn_log"] if t.get("enemy") != "rival"],
-             "fight_log": [f for f in r["fight_log"] if f.get("enemy") != "rival"]} for r in runs]
+    runs = [{**r, "turn_log": [t for t in r["turn_log"] if t.get("enemy") not in ("rival", "beast")],
+             "fight_log": [f for f in r["fight_log"] if f.get("enemy") not in ("rival", "beast")]} for r in runs]
     by_cond = {c: [r for r in runs if r["condition"] == c] for c in CONDITIONS}
     out: dict = {"runs": {c: len(v) for c, v in by_cond.items()},
                  "players": {c: len({r["_player"] for r in v}) for c, v in by_cond.items()}}
@@ -131,7 +131,7 @@ def analyze(runs: list[dict]) -> dict:
     wolf = {c: defaultdict(lambda: [0, 0, 0, 0]) for c in CONDITIONS}     # wolf wins, fights, pounces, landed
     for c, rs in by_cond.items():
         for r in rs:
-            for f in (x for x in r["fight_log"] if x.get("enemy") != "rival"):     # rival fights are not the Wolf
+            for f in (x for x in r["fight_log"] if x.get("enemy") not in ("rival", "beast")):     # rival fights are not the Wolf
                 w = wolf[c][f["round"]]
                 w[0] += f["result"] != "win"
                 w[1] += 1
@@ -153,7 +153,7 @@ def analyze(runs: list[dict]) -> dict:
 
     # --- diversity ---
     out["move_entropy_bits"] = {
-        c: mean_se([entropy(Counter(t["category"] for t in r["turn_log"] if t.get("category") and t.get("enemy") != "rival")) for r in rs])[0]
+        c: mean_se([entropy(Counter(t["category"] for t in r["turn_log"] if t.get("category") and t.get("enemy") not in ("rival", "beast"))) for r in rs])[0]
         for c, rs in by_cond.items()}
     decks = Counter(tuple(sorted(r["summary"]["final_deck"])) for r in runs if r.get("summary"))
     out["distinct_final_decks"] = {"distinct": len(decks), "runs": sum(decks.values())}
