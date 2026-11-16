@@ -279,7 +279,10 @@ def test_habit_bias_can_push_confidence_over_the_gate_and_cap_at_one():
 def rec(**kw):
     base = {"fight": 0, "turn": 1, "intent_kind": "strike", "intent_cat": "attack", "intent_damage": 7,
             "hp_pct": 0.9, "hp_band": "high", "mnemos_exposed": False, "after_kairos_miss": False,
-            "hp_lost_prev": 0, "available": [], "cards": [], "category": "attack", "energy_left": 0}
+            "hp_lost_prev": 0, "cards": [], "category": "attack", "energy_left": 0,
+            # draw pile (A-015): by default she held an attack, a defend and a heal card (habits only count turns
+            # where the choice was possible)
+            "available": ["flicker", "hold_fast", "mend", "last_light"]}
     base.update(kw)
     return base
 
@@ -300,12 +303,13 @@ def test_heal_low_counts_a_heal_card_even_when_another_tag_dominates_the_turn():
     assert m["n"] == 1 and m["rate"] == 1.0
 
 
-def test_heal_low_ignores_a_turn_with_no_heal_card_and_counts_it_in_the_denominator():
+def test_heal_low_counts_a_turn_with_a_heal_available_but_unused_and_ignores_one_with_no_heal_card():
+    # draw pile (A-015): a turn where she held no heal card is not a choice, so it is left out of the denominator
     recs = [rec(hp_pct=0.2, cards=[MEND, HOLD], category="defend"),
-            rec(hp_pct=0.2, cards=[HOLD], category="defend"),
-            rec(hp_pct=0.2, cards=[], category="defend")]
+            rec(hp_pct=0.2, cards=[HOLD], category="defend"),                          # heal was in hand, not used
+            rec(hp_pct=0.2, cards=[], category="defend", available=["hold_fast"])]      # no heal card held: ignored
     m = heal_low(recs)
-    assert m["n"] == 3 and m["rate"] == pytest.approx(1 / 3)
+    assert m["n"] == 2 and m["rate"] == pytest.approx(1 / 2)
 
 
 def test_heal_low_is_strictly_below_40_percent():

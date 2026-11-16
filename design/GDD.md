@@ -1,6 +1,6 @@
 # Learned Behavior — Game Design Document
 
-**Version:** 1.2 (2026-11-08) · **Status:** approved. v1.1 applied fun-round-1 changes (A1–E4); v1.2 applies fun-round-2 changes (F1–F8, design/FUN_REPORT.md §R2.4)
+**Version:** 1.3 (2026-11-15) · **Status:** approved. v1.1 applied fun-round-1 changes (A1–E4); v1.2 applies fun-round-2 changes (F1–F8, design/FUN_REPORT.md §R2.4); **v1.3 replaces "every card every turn" with a real draw pile** (student's decision A-014, details A-015, §2b). Card cooldown columns in §4 are historical: card cooldowns no longer exist.
 All names, cards and art are original. Numbers are starting values; the fun-testing loop (Phase D) will tune them.
 
 ---
@@ -18,14 +18,23 @@ All names, cards and art are original. Numbers are starting values; the fun-test
 | Rule | Value |
 |---|---|
 | Energy | 3 per turn, unspent energy is lost |
-| Equipped cards | start with 5, max 6 (all available every turn, no draw pile) |
-| Card availability | **Cooldown (CD) N** = after playing, the card is unavailable for the next N−1 turns. **CD1 = once per turn.** CD2 = skip one turn. |
-| Echo | no cooldown: can be played several times in the same turn, but costs more than a comparable card |
-| Consume | after use, gone for the rest of this fight |
-| Ritual | played once per fight; its effect lasts the whole fight |
+| Deck (v1.3) | start with **10**: the class's 5 core cards + a 2nd Hazel Switch and a 2nd Pull the Hood Tight + **3 opening-draft picks**. **No cap**; copies allowed |
+| Hand (v1.3) | draw **5** at turn start (A Bigger Basket: 6; never more than 7 in hand); the rest of the hand is discarded at turn end; the discard pile is reshuffled when the draw pile is empty. The shuffle uses the run's seeded generator |
+| Card availability (v1.3) | a card can be played when it is **in your hand** and you can pay its cost. **No card cooldowns** (the draw pile limits repeats now) |
+| Echo | stays in your hand after you play it, so it can be played again the same turn by paying again; costs more than a comparable card |
+| Consume | after use, gone for the rest of this fight (spent pile) |
+| Ritual | played once per fight (then spent); its effect lasts the whole fight |
 | Block | absorbs damage; resets at the start of its owner's next turn |
 | Player HP | **carries over between fights** (heal via the rest after each won fight (§9), Sanctum, Mend, Last Light) |
 | Losing a fight | ends the run |
+
+### 2b. The draw pile and the experiment (v1.3)
+
+Random hands add noise to what Mnemos learns: "she didn't heal" can mean "she had no heal". So:
+- **Every turn logs the hand**: `hand` (cards held), `available` (affordable), `possible` (turn categories she could choose; defend is always possible), `forced` (only one category possible). The playtest export requires these fields (`analysis/schema.py`).
+- **The Ghost sees the hand** as input (each hand card by its features), trained with the hand shown AND hidden. **Mnemos never sees the hand**: its Pounce guess uses the hand-hidden view, and its own network sees only public deck information (pile sizes, the tag mix of the cards it hasn't seen since the last shuffle).
+- **Forced turns** (one possible category) are left out of intel, the frequency counter and accuracy. A Pounce that "reads" a forced turn lands as a plain hit (the counter's base damage, no ×2, no special effect) and counts as neither hit nor miss.
+- **Intel rates count only turns where the choice was possible** (§7): e.g. "heals below 40%" is measured over low-HP turns with a heal in hand.
 
 ### Turn order
 
@@ -33,9 +42,9 @@ All names, cards and art are original. Numbers are starting values; the fun-test
 Fight start
 └─ Repeat:
    1. Player turn start: player Block resets (Bulwark keeps 25%), Venom ticks, Energy = 3,
-      cooldowns count down, start-of-turn Rituals trigger
+      draw a hand of 5, start-of-turn Rituals trigger
    2. Mnemos chooses its intent (shown to the player)          ← commits BEFORE the player acts
-   3. Player plays cards (any order, energy and cooldowns permitting), then ends turn
+   3. Player plays cards from her hand (any order, energy permitting), then ends turn; the rest of the hand is discarded
       → timed statuses that count the player's turns tick down
    4. Mnemos turn start: Mnemos Block resets, Venom ticks
    5. Mnemos's intent resolves (Kairos checks its prediction here)
@@ -120,7 +129,7 @@ Every card's data also stores features for the Ghost (damage, block, heal, cost,
 | Echoing Blow | 1 | Strike | Common | Echo | attack | Deal 4 | Deal 6 | dumping spare energy; very predictable if spammed |
 | Mend | 1 | Technique | Common | 3 | heal | Heal 9 | Heal 12 | sustain across a run |
 | Sharp Recall | 2 | Strike | Common | 1 | attack | Deal 12 | Deal 16 | big single hit, pairs with Exposed |
-| Steady Breath | 0 | Technique | Common | 3 | setup | Gain 1 Energy | CD 2 | 4-energy turns for Rituals / bursts |
+| Steady Breath | 0 | Technique | Common | — | setup | Gain 1 Energy. **Draw 1 card** (v1.3) | Draw 2 | 4-energy turns for Rituals / bursts; digging for a card |
 | Shield Bash | 2 | Strike | Uncommon | 2 | attack | Deal 7, gain 7 Block | 9 / 9 | hybrid turns that confuse Kairos |
 | Weak Point | 1 | Technique | Uncommon | 2 | setup | Apply Exposed 2 | Cost 0 | burst setup for any class |
 | Dull the Blade | 1 | Technique | Uncommon | 2 | setup | Apply Sapped 2, gain 3 Block | 6 Block | answers big Attack intents |
@@ -135,7 +144,7 @@ Every card's data also stores features for the Ghost (damage, block, heal, cost,
 | Rampart | 2 | Technique | Common (starter) | 1 | defend | Gain 12 Block | 16 Block | core defense, feeds Bulwark |
 | Answer in Kind | 1 | Strike | Common (starter) | 1 | attack | Deal 4; +4 if you have Block | 6 / +5 | rewards blocking first |
 | Stand Unbroken | 1 | Technique | Common | 2 | defend | Gain 8 Block; +4 if Mnemos's intent is an Attack | 10 / +5 | reading intents (Thornfort) |
-| Bulwark Slam | 1 | Strike | Uncommon | 2 | attack | Deal damage equal to your Block | CD 1 | Living Wall payoff |
+| Bulwark Slam | 1 | Strike | Uncommon | — | attack | Deal damage equal to your Block | Cost 0 (v1.3) | Living Wall payoff |
 | Thornwall | 1 | Ritual | Uncommon | Ritual | setup | Whenever Mnemos hits you, deal 3 damage back | 5 back | Thornfort core |
 | Reprisal | 2 | Strike | Uncommon | 2 | attack | Deal 8 + the HP you lost during Mnemos's last turn | Deal 11 + | comebacks, punishes big hits |
 | Iron Memory | 2 | Ritual | Rare | Ritual | setup | At the start of your turn, gain 4 Block | 6 Block | Living Wall engine |
@@ -179,7 +188,7 @@ Offered after rounds 3 and 6: pick 1 of 2 random relics (or skip).
 | Mourning Veil | The first time each fight you drop below 30% HP, gain 12 Block | Comebacks, Bastion Thornfort, Reprisal |
 | Glass of Lethe | The first Kairos each fight automatically misses | Trickster Bait; any class that fears Kairos |
 | Ink of Ruin | Statuses you apply last +1 turn; Venom you apply +1 | Hexweaver (both builds), Weak Point / Dull the Blade users |
-| Seventh Slot | Equip up to 7 cards | Run variety, hybrid builds |
+| Seventh Slot (A Bigger Basket) | Draw 1 extra card each turn (v1.3; was "equip up to 7 cards") | Run variety, hybrid builds |
 
 ---
 
@@ -327,7 +336,8 @@ Trigger: Mnemos's prediction accuracy over the last 2 fights drops **≥20 point
 | 1, 2, 4, 5, 7 | **Draft** / **Forge** / **Sanctum** (pick one) |
 | 3, 6 | **Relic** (pick 1 of 2, or skip), then rest: heal 15% of max HP |
 
-- **Draft:** 3 cards from your class + shared pool, weighted Common 60% / Uncommon 30% / Rare 10%. If you already have 6 cards you must replace one. **Skip** gives +5 max HP and your next draft shows 4 cards. Skipping also keeps your deck familiar to Mnemos, which is the trade-off.
+- **Opening draft (v1.3):** before round 1, pick 1 of 3 three times (no skip). Not a path choice (not in the path log).
+- **Draft:** 3 cards from your class + shared pool (copies of cards you own can appear), weighted Common 60% / Uncommon 30% / Rare 10%. The pick is **added** (no cap, no replacing, v1.3). **Skip** gives +5 max HP and your next draft shows 4 cards. Skipping keeps your deck thin (your best cards come up more often) and familiar to Mnemos, which is the trade-off.
 - **Forge:** upgrade one equipped card to Card+ (each card once).
 - **Sanctum:** heal 30% of max HP.
 - **Catch your breath (CP4, 2026-11-11, decision A-005):** after every **won** fight except the last, before the choice above, you recover a share of your max HP: **50% at tiers 0 and 1, 40% at tier 2, 30% at tier 3** (`tiers.N.rest_heal` in `engine/data/mnemos.json`). Reason: HP carries over, and a fight against the trained wolf costs most of an HP bar, so round 2 was a cliff (bots won 0.2% of runs). The rest changes no fight, only how hurt you are when the next one starts. Measured with it: bots win about 16% of tier-0 runs and about 5% at tier 1.

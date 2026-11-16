@@ -12,7 +12,7 @@ def test_hexweaver_hp_and_starting_deck():
     from engine.run import Run
     r = Run("hexweaver", seed=0)
     assert r.max_hp == 80
-    assert [c.card_id for c in r.deck] == ["flicker", "hold_fast", "seep", "hex_bolt", "echoing_blow"]
+    assert [c.card_id for c in r.deck] == ["flicker", "hold_fast", "seep", "hex_bolt", "echoing_blow", "flicker", "hold_fast"]   # A-015: 7 cards
 
 
 def test_seep_applies_venom_plus_passive():

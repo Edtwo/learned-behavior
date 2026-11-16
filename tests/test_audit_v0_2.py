@@ -142,7 +142,8 @@ def test_kairos_miss_is_not_an_attack_sapped_on_mnemos_waits():
 
 
 def test_kairos_hit_counter_ticks_player_exposed_and_mnemos_sapped():
-    f = big(make_fight(["hold_fast"], class_id="bastion",
+    # draw pile (A-015): flicker gives a real choice (a one-card hand is "forced" and not a real read)
+    f = big(make_fight(["hold_fast", "flicker"], class_id="bastion",
                        intents=["unravel", ("kairos", "defend")]))
     end(f)                                   # Unravel
     st.add(f.mnemos, "sapped", 2)
@@ -157,7 +158,7 @@ def test_kairos_hit_counter_ticks_player_exposed_and_mnemos_sapped():
 
 def test_sapped_weakens_kairos_counter_PIN():
     """Sapped Mnemos deals 25% less with a Kairos counter too (counter uses attack_damage)."""
-    f = big(make_fight(["hold_fast"], intents=["ward", ("kairos", "defend")]))
+    f = big(make_fight(["hold_fast", "flicker"], intents=["ward", ("kairos", "defend")]))   # A-015: flicker = a real choice
     st.add(f.mnemos, "sapped", 2)
     play(f, "hold_fast"); end(f)
     play(f, "hold_fast")

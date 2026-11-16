@@ -131,9 +131,15 @@ def train(timesteps: int, seed: int = 0, name: str = "mnemos", n_envs: int = 4, 
     venv = make_vec_env(make_env(opponents, 0.0, env_kwargs), n_envs=n_envs, seed=seed, vec_env_cls=vec_cls)
     hp = dict(n_steps=n_steps, batch_size=batch_size, learning_rate=learning_rate, ent_coef=ent_coef,
               n_epochs=n_epochs)
-    if init_from:
-        # Same network shape (the observation is still 223 numbers), so the old weights load directly.
+    old = MaskablePPO.load(init_from, device="cpu") if init_from else None
+    if old is not None and old.observation_space.shape == venv.observation_space.shape:
+        # Same network shape, so the old weights load directly.
         model = MaskablePPO.load(init_from, env=venv, device="cpu", seed=seed, verbose=verbose, **hp)
+    elif old is not None:
+        # The observation changed size (draw pile, A-015: 223 -> 87 numbers), so the old weights cannot load as
+        # they are. WEIGHT SURGERY: build a fresh network and copy every weight that still means the same thing.
+        model = MaskablePPO("MlpPolicy", venv, seed=seed, device="cpu", verbose=verbose, **hp)
+        transplant(old, model)
     else:
         model = MaskablePPO("MlpPolicy", venv, seed=seed, device="cpu", verbose=verbose, **hp)
     cb = EvalLogger(name, eval_freq, eval_episodes, eval_seed, opponents, csv_dir, model_dir, env_kwargs)
@@ -150,6 +156,45 @@ def train(timesteps: int, seed: int = 0, name: str = "mnemos", n_envs: int = 4, 
     with open(csv_dir / f"{name}_meta.json", "w", encoding="utf-8") as fh:
         json.dump(meta, fh, indent=1)
     return model, cb
+
+
+# Old (CP4, all cards available) observation layout -> new (draw pile) layout. Only the player's CARDS block changed:
+# 7 equipped slots x 24 numbers (old) became one public deck summary (ai.features.deck_features). Everything before
+# and after that block is the same numbers in the same order.
+OLD_PREFIX, OLD_CARDS = 22, 7 * 24
+
+
+def transplant(old, new) -> dict:
+    """Copy the trained weights of `old` into `new`, input column by input column.
+
+    In the first layer of each network (policy and value), every input number has its own column of weights.
+    Columns of inputs that kept their meaning are copied; the new deck-summary columns start at ZERO, so on day one
+    the transplanted wolf acts exactly like the old one would without looking at cards, and PPO then learns what
+    the new inputs are worth. Every deeper layer is copied unchanged. (NOTES: transfer learning, weight surgery.)"""
+    import torch
+    from ai.features import N_DECK
+    o_sd, n_sd = old.policy.state_dict(), new.policy.state_dict()
+    copied, surgery = [], []
+    with torch.no_grad():
+        for k, w in n_sd.items():
+            ow = o_sd.get(k)
+            if ow is None:
+                continue
+            if ow.shape == w.shape:
+                w.copy_(ow)
+                copied.append(k)
+            elif w.dim() == 2 and ow.shape[0] == w.shape[0] and ow.shape[1] == OLD_PREFIX + OLD_CARDS + (
+                    w.shape[1] - OLD_PREFIX - N_DECK):
+                tail = w.shape[1] - OLD_PREFIX - N_DECK
+                w.zero_()
+                w[:, :OLD_PREFIX] = ow[:, :OLD_PREFIX]
+                w[:, OLD_PREFIX + N_DECK:] = ow[:, OLD_PREFIX + OLD_CARDS:OLD_PREFIX + OLD_CARDS + tail]
+                surgery.append(k)
+            else:
+                raise ValueError(f"cannot transplant {k}: {tuple(ow.shape)} -> {tuple(w.shape)}")
+    new.policy.load_state_dict(n_sd)
+    print(f"transplant: {len(copied)} tensors copied, first-layer surgery on {surgery}")
+    return {"copied": copied, "surgery": surgery}
 
 
 def main(argv=None):

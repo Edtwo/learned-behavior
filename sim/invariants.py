@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from engine import statuses as st
 
-MAX_ENERGY = 10
+MAX_ENERGY = 20      # draw pile (A-015): chains of Catch Your Breath copies can legitimately pass 10
 # Exposed/Sapped are capped by the rules (statuses.MAX_TURNS, v1.1); Staggered is at most 2.
 MAX_DURATION = {**st.MAX_TURNS, "staggered": 2}
 
@@ -69,18 +69,22 @@ def check_fight(fight, events) -> None:
     if not fight.over:
         listed = {a["slot"] for a in fight.legal_actions() if a["type"] == "play"}
         for i, s in enumerate(p.slots):
-            truly = (not s.used_up) and s.cooldown_left == 0 and s.stats.cost <= p.energy
+            truly = i in p.hand and (not s.used_up) and s.stats.cost <= p.energy
             if truly != (i in listed):
                 _fail(f"mask wrong for slot {i} ({s.card.id}): playable={truly}, listed={i in listed}")
-            if s.cooldown_left < 0:
-                _fail(f"negative cooldown on {s.card.id}")
+        # draw pile (A-015): every card is in exactly one pile, spent cards are used up, the hand is not too big
+        piles = p.draw_pile + p.hand + p.discard + p.spent
+        if sorted(piles) != list(range(len(p.slots))):
+            _fail(f"cards lost or duplicated between piles: {sorted(piles)}")
+        if len(p.hand) > 7:
+            _fail(f"hand too big: {len(p.hand)}")
+        if any(not p.slots[i].used_up for i in p.spent) or any(p.slots[i].used_up for i in p.hand):
+            _fail("spent pile and used_up disagree")
 
 
 def check_run(run) -> None:
     if not (0 <= run.hp <= run.max_hp):
         _fail(f"run HP out of range {run.hp}/{run.max_hp}")
-    if len(run.deck) > run.max_slots:
-        _fail(f"deck too big: {len(run.deck)} > {run.max_slots}")
     if run.round > run.rounds:
         _fail(f"round {run.round} > {run.rounds}")
     if run.phase == "fight":

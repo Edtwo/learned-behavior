@@ -12,7 +12,10 @@ GOLDEN = json.loads((Path(__file__).parent / "data" / "rivals_off_golden.json").
 
 
 def test_seeded_runs_match_the_pre_rivals_golden_hashes():
-    """The hashes were captured BEFORE the Rivals system was written (only the new "enemy" log key is ignored)."""
+    """The hashes were captured BEFORE the Rivals system was written (only the new "enemy" log key is ignored).
+    draw pile (A-015): the draw pile changed every seeded game on purpose, so the hashes were re-captured with
+    rivals OFF on the draw-pile engine. They still pin "rivals off = nothing changes" from now on; the
+    test_rivals_none_has_no_rival_traces tests below check there are no rival traces."""
     assert compute() == GOLDEN
 
 

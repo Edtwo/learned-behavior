@@ -1,0 +1,12 @@
+random    mnemos_win=0.924 len=7.3 kairos/fight=0.04 kairos_success=0.5455
+greedy    mnemos_win=0.448 len=5.6 kairos/fight=0.21 kairos_success=0.878
+turtle    mnemos_win=0.713 len=7.7 kairos/fight=0.04 kairos_success=0.5294
+healer    mnemos_win=0.366 len=5.9 kairos/fight=0.25 kairos_success=0.8316
+combo     mnemos_win=0.298 len=5.8 kairos/fight=0.21 kairos_success=0.8281
+adaptive  mnemos_win=0.507 len=6.5 kairos/fight=0.13 kairos_success=0.839
+noisy     mnemos_win=0.566 len=6.4 kairos/fight=0.17 kairos_success=0.6905
+overall mnemos_win=0.546  (88.7s) -> reports\eval_mnemos_draw_s10000.json
+
+real	1m29.552s
+user	0m0.000s
+sys	0m0.000s

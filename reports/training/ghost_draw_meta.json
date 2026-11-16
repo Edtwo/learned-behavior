@@ -1,0 +1,26 @@
+{
+ "n_features": 250,
+ "hidden": [
+  128,
+  64
+ ],
+ "dropout": 0.1,
+ "tags": [
+  "attack",
+  "defend",
+  "heal",
+  "setup"
+ ],
+ "train_turns": 193019,
+ "val_turns": 22062,
+ "data": "data\\synthetic\\ghost\\ghost_draw_data_s100000_r60.npz",
+ "best_epoch": 30,
+ "val_acc": 0.7822,
+ "val_acc_hand_shown": 0.8094,
+ "val_acc_hand_hidden": 0.755,
+ "always_attack_acc": 0.6798,
+ "hand_input": true,
+ "val_baseline_acc_frequency_counter": 0.7005,
+ "train_seconds": 72.1,
+ "synthetic": true
+}
