@@ -1,0 +1,62 @@
+"""Lesser beasts: the small `fight` stops on the node map (decision A-016, data in engine/data/beasts.json).
+
+A beast is a Mnemos-shaped enemy (HP, Block, statuses, one intent per turn) with `enemy = "beast"`, so the battle
+engine knows: no Pounce, no phase 2, no prediction. They are fought like Hunts: the Run gives the fight a throw-away
+Memory and NO Ghost, so nothing a beast sees ever reaches the Wolf's memory, the Ghost's study or the intel lines.
+Every logged turn and fight says "enemy": "beast" so the analysis can leave them out.
+"""
+from __future__ import annotations
+
+import random
+from functools import lru_cache
+
+from engine.content import _load, mnemos_cfg
+from engine.rivals import RivalPolicy
+from engine.state import Mnemos
+
+
+@lru_cache(maxsize=1)
+def beast_defs() -> dict:
+    return _load("beasts.json")["beasts"]
+
+
+class BeastFighter(Mnemos):
+    enemy = "beast"
+
+    def __init__(self, max_hp: int, *, beast_id: str, start_block: int = 0):
+        super().__init__(max_hp)
+        d = beast_defs()[beast_id]
+        self.name = d["name"]
+        self.beast_id = beast_id
+        self.gimmick = dict(d["gimmick"])
+        self.fury_gained = 0
+        self.block = start_block
+
+
+def beast_max_hp(beast_id: str, round_no: int, tier: int) -> int:
+    """HP scales with the round and the tier exactly like the Wolf's (same hp_mult)."""
+    d = beast_defs()[beast_id]
+    return int(round((d["hp"] + d["hp_per_round"] * (round_no - 1)) * mnemos_cfg()["tiers"][str(tier)]["hp_mult"]))
+
+
+class BeastPolicy(RivalPolicy):
+    """A seeded weighted pick from the beast's intent pool (same anti-repeat rules as the rivals)."""
+
+    def __init__(self, rng: random.Random, beast_id: str):
+        super().__init__(rng, "toll_keeper")        # any archetype: the spec is replaced right away
+        self.spec = beast_defs()[beast_id]
+        self.archetype = beast_id
+
+
+def pick_beast(rng: random.Random) -> str:
+    return rng.choice(sorted(beast_defs()))
+
+
+def begin_beast_fight(beast_id: str, seed, round_no: int, tier: int):
+    """Returns (fighter, policy, intro). The policy has its own seeded stream (never the Wolf's)."""
+    d = beast_defs()[beast_id]
+    fighter = BeastFighter(beast_max_hp(beast_id, round_no, tier), beast_id=beast_id, start_block=d["start_block"])
+    policy = BeastPolicy(random.Random(f"{seed}-beast-fight-{round_no}-{beast_id}"), beast_id)
+    intro = {"beast_id": beast_id, "name": d["name"], "blurb": d["blurb"], "gimmick": d["gimmick"]["text"],
+             "hp": fighter.max_hp}
+    return fighter, policy, intro

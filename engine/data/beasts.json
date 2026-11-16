@@ -1,0 +1,38 @@
+{
+  "_comment": "Lesser beasts of the wood: the 'fight' nodes on the map (decision A-016). Original creatures, scripted, no Pounce, no second phase. They never reach the Wolf's memory, the Ghost or the intel (engine/beasts.py). HP and damage scale with round and tier like the Wolf's. Gimmick ops: toll / fury_on_break (as the rivals) and thorns (new).",
+  "beasts": {
+    "briar_boar": {
+      "name": "Briar Boar",
+      "blurb": "Thick-skinned and stubborn. Each time you break its Block it grows angrier.",
+      "hp": 34, "hp_per_round": 3, "start_block": 8,
+      "gimmick": {"op": "fury_on_break", "amount": 1, "max": 2, "text": "Stubborn: starts with Block. When it breaks it gains 1 Fury (up to 2)."},
+      "intents": [
+        {"kind": "gore", "name": "Gore", "cat": "attack", "damage": 7, "hits": 1, "weight": 34},
+        {"kind": "charge", "name": "Bramble Charge", "cat": "attack", "damage": 10, "hits": 1, "weight": 24},
+        {"kind": "root", "name": "Dig In", "cat": "defend", "block": 9, "weight": 26}
+      ]
+    },
+    "lantern_magpie": {
+      "name": "Lantern Magpie",
+      "blurb": "A thief that loves shiny things. Every hit steals Block from you.",
+      "hp": 28, "hp_per_round": 3, "start_block": 0,
+      "gimmick": {"op": "toll", "amount": 2, "text": "Thief: every hit steals 2 of your Block."},
+      "intents": [
+        {"kind": "peck", "name": "Peck", "cat": "attack", "damage": 4, "hits": 2, "weight": 34},
+        {"kind": "dive", "name": "Dive", "cat": "attack", "damage": 8, "hits": 1, "weight": 28},
+        {"kind": "flutter", "name": "Dazzle", "cat": "debuff", "damage": 3, "hits": 1, "apply": {"sapped": 1}, "weight": 22}
+      ]
+    },
+    "thistle_stag": {
+      "name": "Thistle Stag",
+      "blurb": "Its antlers are thick with thorns. Every blow you land pricks you back.",
+      "hp": 32, "hp_per_round": 3, "start_block": 0,
+      "gimmick": {"op": "thorns", "amount": 2, "text": "Thorns: each time you hit it, you take 2 damage."},
+      "intents": [
+        {"kind": "antler", "name": "Antler Sweep", "cat": "attack", "damage": 7, "hits": 1, "weight": 36},
+        {"kind": "stamp", "name": "Stamp", "cat": "attack", "damage": 4, "hits": 2, "weight": 24},
+        {"kind": "brace", "name": "Lower the Head", "cat": "defend", "block": 8, "weight": 24}
+      ]
+    }
+  }
+}
