@@ -1,0 +1,3 @@
+adaptive  runs=1680 read=0.8301 greymaw_wins=0.1837 pounce/fight=0.6448 pounce_lands=0.8845 player_run_win=0.222
+frozen    runs=1680 read=0.8313 greymaw_wins=0.1767 pounce/fight=0.5179 pounce_lands=0.8777 player_run_win=0.2381
+errors: 0 | seconds: 31.0

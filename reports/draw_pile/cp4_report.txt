@@ -1,0 +1,27 @@
+model models/mnemos_draw.zip  overrides={}  force_conf=None  (26.3s)
+overall: Greymaw fight wins 0.254  turns 7.12  Pounce/fight 0.308  landed 0.76
+  bastion    player wins 0.769  turns 8.781  Pounce/fight 0.471  landed 0.758
+  hexweaver  player wins 0.780  turns 5.988  Pounce/fight 0.18  landed 0.785
+  trickster  player wins 0.683  turns 6.614  Pounce/fight 0.277  landed 0.745
+  class gap: 9.6 points (target <= 10)
+    bastion    random=0.22  greedy=0.91  turtle=0.40  healer=0.94  combo=0.94  adaptive=0.67  noisy=0.78
+    hexweaver  random=0.35  greedy=0.81  turtle=0.72  healer=0.87  combo=0.97  adaptive=0.81  noisy=0.72
+    trickster  random=0.03  greedy=0.81  turtle=0.50  healer=0.84  combo=0.82  adaptive=0.69  noisy=0.66
+  vs random    Greymaw wins 0.778  Pounce/fight 0.076
+  vs greedy    Greymaw wins 0.156  Pounce/fight 0.43
+  vs turtle    Greymaw wins 0.436  Pounce/fight 0.05
+  vs healer    Greymaw wins 0.114  Pounce/fight 0.469
+  vs combo     Greymaw wins 0.085  Pounce/fight 0.352
+  vs adaptive  Greymaw wins 0.271  Pounce/fight 0.253
+  vs noisy     Greymaw wins 0.279  Pounce/fight 0.314
+  Pounce share of allowed turns by Ghost confidence: {'0.00-0.60': 0.019, '0.60-0.80': 0.064, '0.80-0.95': 0.167, '0.95-1.00': 0.275}
+  turn worth when the Ghost is >= 80% sure (Red HP lost / wolf HP lost next turn):
+    ward           n= 1075  red_lost=2.053  wolf_lost_next=3.959
+    barrage        n=  865  red_lost=18.852  wolf_lost_next=12.919
+    kairos         n=  671  red_lost=14.197  wolf_lost_next=13.786  landed=0.735
+    guarded        n=  544  red_lost=3.917  wolf_lost_next=8.214
+    blight         n=  333  red_lost=5.856  wolf_lost_next=14.825
+    gather         n=  103  red_lost=-0.223  wolf_lost_next=14.019
+    unravel        n=   80  red_lost=-0.087  wolf_lost_next=15.0
+    crush          n=   24  red_lost=16.708  wolf_lost_next=19.85
+    drain          n=   11  red_lost=3.455  wolf_lost_next=11.182

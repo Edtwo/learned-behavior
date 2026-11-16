@@ -1,0 +1,615 @@
+{
+ "by_bot": {
+  "adaptive": {
+   "always_attack": 0.6971,
+   "counter": 0.6349,
+   "ghost": 0.7906,
+   "ghost+study": 0.7822,
+   "ghost_hand_shown": 0.8701,
+   "turns": 7439,
+   "by_round": {
+    "1": {
+     "always_attack": 0.9305,
+     "counter": 0.4715,
+     "ghost": 0.9251,
+     "ghost+study": 0.9251,
+     "ghost_hand_shown": 0.943
+    },
+    "2": {
+     "always_attack": 0.9521,
+     "counter": 0.9453,
+     "ghost": 0.9425,
+     "ghost+study": 0.9367,
+     "ghost_hand_shown": 0.9492
+    },
+    "3": {
+     "always_attack": 0.9674,
+     "counter": 0.9511,
+     "ghost": 0.9586,
+     "ghost+study": 0.9561,
+     "ghost_hand_shown": 0.9486
+    },
+    "4": {
+     "always_attack": 0.4042,
+     "counter": 0.4203,
+     "ghost": 0.6127,
+     "ghost+study": 0.5409,
+     "ghost_hand_shown": 0.7654
+    },
+    "5": {
+     "always_attack": 0.3987,
+     "counter": 0.4553,
+     "ghost": 0.6366,
+     "ghost+study": 0.6809,
+     "ghost_hand_shown": 0.8089
+    },
+    "6": {
+     "always_attack": 0.4444,
+     "counter": 0.5374,
+     "ghost": 0.6341,
+     "ghost+study": 0.6734,
+     "ghost_hand_shown": 0.8132
+    },
+    "7": {
+     "always_attack": 0.929,
+     "counter": 0.8023,
+     "ghost": 0.9098,
+     "ghost+study": 0.7908,
+     "ghost_hand_shown": 0.881
+    },
+    "8": {
+     "always_attack": 0.9152,
+     "counter": 0.8225,
+     "ghost": 0.9014,
+     "ghost+study": 0.8974,
+     "ghost_hand_shown": 0.9211
+    }
+   }
+  },
+  "combo": {
+   "always_attack": 0.799,
+   "counter": 0.7026,
+   "ghost": 0.8167,
+   "ghost+study": 0.8066,
+   "ghost_hand_shown": 0.8449,
+   "turns": 6974,
+   "by_round": {
+    "1": {
+     "always_attack": 0.8731,
+     "counter": 0.3677,
+     "ghost": 0.8774,
+     "ghost+study": 0.8774,
+     "ghost_hand_shown": 0.8914
+    },
+    "2": {
+     "always_attack": 0.8323,
+     "counter": 0.8199,
+     "ghost": 0.8427,
+     "ghost+study": 0.8292,
+     "ghost_hand_shown": 0.8571
+    },
+    "3": {
+     "always_attack": 0.8183,
+     "counter": 0.7911,
+     "ghost": 0.8346,
+     "ghost+study": 0.8009,
+     "ghost_hand_shown": 0.8716
+    },
+    "4": {
+     "always_attack": 0.8071,
+     "counter": 0.7728,
+     "ghost": 0.8242,
+     "ghost+study": 0.8276,
+     "ghost_hand_shown": 0.855
+    },
+    "5": {
+     "always_attack": 0.7881,
+     "counter": 0.7485,
+     "ghost": 0.8068,
+     "ghost+study": 0.8021,
+     "ghost_hand_shown": 0.844
+    },
+    "6": {
+     "always_attack": 0.7474,
+     "counter": 0.7027,
+     "ghost": 0.7791,
+     "ghost+study": 0.7638,
+     "ghost_hand_shown": 0.8108
+    },
+    "7": {
+     "always_attack": 0.7701,
+     "counter": 0.7224,
+     "ghost": 0.7915,
+     "ghost+study": 0.7915,
+     "ghost_hand_shown": 0.8153
+    },
+    "8": {
+     "always_attack": 0.7349,
+     "counter": 0.7027,
+     "ghost": 0.7606,
+     "ghost+study": 0.7439,
+     "ghost_hand_shown": 0.7992
+    }
+   }
+  },
+  "greedy": {
+   "always_attack": 0.9948,
+   "counter": 0.8587,
+   "ghost": 0.9933,
+   "ghost+study": 0.9945,
+   "ghost_hand_shown": 0.9913,
+   "turns": 4034,
+   "by_round": {
+    "1": {
+     "always_attack": 0.9927,
+     "counter": 0.425,
+     "ghost": 0.9916,
+     "ghost+study": 0.9916,
+     "ghost_hand_shown": 0.9874
+    },
+    "2": {
+     "always_attack": 0.9942,
+     "counter": 0.993,
+     "ghost": 0.993,
+     "ghost+study": 0.9942,
+     "ghost_hand_shown": 0.9907
+    },
+    "3": {
+     "always_attack": 0.9919,
+     "counter": 0.9887,
+     "ghost": 0.9903,
+     "ghost+study": 0.9919,
+     "ghost_hand_shown": 0.9887
+    },
+    "4": {
+     "always_attack": 0.9935,
+     "counter": 0.9913,
+     "ghost": 0.9892,
+     "ghost+study": 0.9935,
+     "ghost_hand_shown": 0.9892
+    },
+    "5": {
+     "always_attack": 1.0,
+     "counter": 0.9974,
+     "ghost": 1.0,
+     "ghost+study": 1.0,
+     "ghost_hand_shown": 1.0
+    },
+    "6": {
+     "always_attack": 0.9968,
+     "counter": 0.9968,
+     "ghost": 0.9968,
+     "ghost+study": 0.9968,
+     "ghost_hand_shown": 0.9968
+    },
+    "7": {
+     "always_attack": 1.0,
+     "counter": 0.9912,
+     "ghost": 0.9956,
+     "ghost+study": 1.0,
+     "ghost_hand_shown": 1.0
+    },
+    "8": {
+     "always_attack": 1.0,
+     "counter": 0.9953,
+     "ghost": 1.0,
+     "ghost+study": 1.0,
+     "ghost_hand_shown": 0.9907
+    }
+   }
+  },
+  "healer": {
+   "always_attack": 0.8346,
+   "counter": 0.7732,
+   "ghost": 0.8631,
+   "ghost+study": 0.8524,
+   "ghost_hand_shown": 0.9176,
+   "turns": 9449,
+   "by_round": {
+    "1": {
+     "always_attack": 0.8928,
+     "counter": 0.464,
+     "ghost": 0.8988,
+     "ghost+study": 0.8988,
+     "ghost_hand_shown": 0.9288
+    },
+    "2": {
+     "always_attack": 0.8769,
+     "counter": 0.8702,
+     "ghost": 0.8835,
+     "ghost+study": 0.8653,
+     "ghost_hand_shown": 0.9248
+    },
+    "3": {
+     "always_attack": 0.8387,
+     "counter": 0.8257,
+     "ghost": 0.8637,
+     "ghost+study": 0.8585,
+     "ghost_hand_shown": 0.9223
+    },
+    "4": {
+     "always_attack": 0.8358,
+     "counter": 0.8155,
+     "ghost": 0.8623,
+     "ghost+study": 0.8464,
+     "ghost_hand_shown": 0.8994
+    },
+    "5": {
+     "always_attack": 0.8189,
+     "counter": 0.8013,
+     "ghost": 0.8631,
+     "ghost+study": 0.8506,
+     "ghost_hand_shown": 0.9299
+    },
+    "6": {
+     "always_attack": 0.8122,
+     "counter": 0.8114,
+     "ghost": 0.8469,
+     "ghost+study": 0.8319,
+     "ghost_hand_shown": 0.9179
+    },
+    "7": {
+     "always_attack": 0.8086,
+     "counter": 0.8042,
+     "ghost": 0.8455,
+     "ghost+study": 0.8385,
+     "ghost_hand_shown": 0.8999
+    },
+    "8": {
+     "always_attack": 0.7935,
+     "counter": 0.7876,
+     "ghost": 0.8411,
+     "ghost+study": 0.8301,
+     "ghost_hand_shown": 0.9159
+    }
+   }
+  },
+  "noisy": {
+   "always_attack": 0.7551,
+   "counter": 0.6886,
+   "ghost": 0.7515,
+   "ghost+study": 0.7548,
+   "ghost_hand_shown": 0.7718,
+   "turns": 10084,
+   "by_round": {
+    "1": {
+     "always_attack": 0.8143,
+     "counter": 0.4526,
+     "ghost": 0.7932,
+     "ghost+study": 0.7932,
+     "ghost_hand_shown": 0.7955
+    },
+    "2": {
+     "always_attack": 0.7819,
+     "counter": 0.7644,
+     "ghost": 0.7644,
+     "ghost+study": 0.7707,
+     "ghost_hand_shown": 0.7777
+    },
+    "3": {
+     "always_attack": 0.7671,
+     "counter": 0.7417,
+     "ghost": 0.764,
+     "ghost+study": 0.7694,
+     "ghost_hand_shown": 0.7832
+    },
+    "4": {
+     "always_attack": 0.7845,
+     "counter": 0.7592,
+     "ghost": 0.7665,
+     "ghost+study": 0.7788,
+     "ghost_hand_shown": 0.7682
+    },
+    "5": {
+     "always_attack": 0.7276,
+     "counter": 0.7043,
+     "ghost": 0.7365,
+     "ghost+study": 0.7405,
+     "ghost_hand_shown": 0.7768
+    },
+    "6": {
+     "always_attack": 0.7208,
+     "counter": 0.683,
+     "ghost": 0.7168,
+     "ghost+study": 0.7265,
+     "ghost_hand_shown": 0.7514
+    },
+    "7": {
+     "always_attack": 0.7255,
+     "counter": 0.707,
+     "ghost": 0.7308,
+     "ghost+study": 0.7273,
+     "ghost_hand_shown": 0.7573
+    },
+    "8": {
+     "always_attack": 0.7055,
+     "counter": 0.703,
+     "ghost": 0.7316,
+     "ghost+study": 0.7224,
+     "ghost_hand_shown": 0.7595
+    }
+   }
+  },
+  "random": {
+   "always_attack": 0.4716,
+   "counter": 0.4294,
+   "ghost": 0.5141,
+   "ghost+study": 0.509,
+   "ghost_hand_shown": 0.5463,
+   "turns": 6874,
+   "by_round": {
+    "1": {
+     "always_attack": 0.4764,
+     "counter": 0.3492,
+     "ghost": 0.5192,
+     "ghost+study": 0.5192,
+     "ghost_hand_shown": 0.5506
+    },
+    "2": {
+     "always_attack": 0.4595,
+     "counter": 0.4613,
+     "ghost": 0.5201,
+     "ghost+study": 0.509,
+     "ghost_hand_shown": 0.5652
+    },
+    "3": {
+     "always_attack": 0.5042,
+     "counter": 0.4887,
+     "ghost": 0.5328,
+     "ghost+study": 0.5209,
+     "ghost_hand_shown": 0.5602
+    },
+    "4": {
+     "always_attack": 0.4623,
+     "counter": 0.4693,
+     "ghost": 0.5084,
+     "ghost+study": 0.507,
+     "ghost_hand_shown": 0.5168
+    },
+    "5": {
+     "always_attack": 0.538,
+     "counter": 0.5042,
+     "ghost": 0.5316,
+     "ghost+study": 0.5253,
+     "ghost_hand_shown": 0.5464
+    },
+    "6": {
+     "always_attack": 0.4505,
+     "counter": 0.4307,
+     "ghost": 0.4876,
+     "ghost+study": 0.4728,
+     "ghost_hand_shown": 0.505
+    },
+    "7": {
+     "always_attack": 0.4379,
+     "counter": 0.4704,
+     "ghost": 0.4911,
+     "ghost+study": 0.5059,
+     "ghost_hand_shown": 0.5385
+    },
+    "8": {
+     "always_attack": 0.3665,
+     "counter": 0.4389,
+     "ghost": 0.4118,
+     "ghost+study": 0.4027,
+     "ghost_hand_shown": 0.4932
+    }
+   }
+  },
+  "turtle": {
+   "always_attack": 0.4291,
+   "counter": 0.6026,
+   "ghost": 0.7266,
+   "ghost+study": 0.723,
+   "ghost_hand_shown": 0.847,
+   "turns": 9218,
+   "by_round": {
+    "1": {
+     "always_attack": 0.2621,
+     "counter": 0.5686,
+     "ghost": 0.787,
+     "ghost+study": 0.787,
+     "ghost_hand_shown": 0.8819
+    },
+    "2": {
+     "always_attack": 0.4071,
+     "counter": 0.63,
+     "ghost": 0.7422,
+     "ghost+study": 0.7203,
+     "ghost_hand_shown": 0.8543
+    },
+    "3": {
+     "always_attack": 0.4424,
+     "counter": 0.6332,
+     "ghost": 0.7335,
+     "ghost+study": 0.7133,
+     "ghost_hand_shown": 0.8593
+    },
+    "4": {
+     "always_attack": 0.4487,
+     "counter": 0.6203,
+     "ghost": 0.6883,
+     "ghost+study": 0.6863,
+     "ghost_hand_shown": 0.8294
+    },
+    "5": {
+     "always_attack": 0.5126,
+     "counter": 0.6011,
+     "ghost": 0.6929,
+     "ghost+study": 0.7104,
+     "ghost_hand_shown": 0.8186
+    },
+    "6": {
+     "always_attack": 0.5512,
+     "counter": 0.5929,
+     "ghost": 0.6845,
+     "ghost+study": 0.6786,
+     "ghost_hand_shown": 0.8357
+    },
+    "7": {
+     "always_attack": 0.5615,
+     "counter": 0.5846,
+     "ghost": 0.6603,
+     "ghost+study": 0.6859,
+     "ghost_hand_shown": 0.8179
+    },
+    "8": {
+     "always_attack": 0.5593,
+     "counter": 0.6199,
+     "ghost": 0.707,
+     "ghost+study": 0.6961,
+     "ghost_hand_shown": 0.8099
+    }
+   }
+  }
+ },
+ "by_round": {
+  "1": {
+   "always_attack": 0.654,
+   "counter": 0.4495,
+   "ghost": 0.7837,
+   "ghost+study": 0.7837,
+   "ghost_hand_shown": 0.8194,
+   "turns": 10128
+  },
+  "2": {
+   "always_attack": 0.7217,
+   "counter": 0.7518,
+   "ghost": 0.7852,
+   "ghost+study": 0.7759,
+   "ghost_hand_shown": 0.8223,
+   "turns": 8498
+  },
+  "3": {
+   "always_attack": 0.7434,
+   "counter": 0.7605,
+   "ghost": 0.8005,
+   "ghost+study": 0.7911,
+   "ghost_hand_shown": 0.8425,
+   "turns": 6773
+  },
+  "4": {
+   "always_attack": 0.6572,
+   "counter": 0.6736,
+   "ghost": 0.7388,
+   "ghost+study": 0.7257,
+   "ghost_hand_shown": 0.7991,
+   "turns": 6581
+  },
+  "5": {
+   "always_attack": 0.6606,
+   "counter": 0.6684,
+   "ghost": 0.7452,
+   "ghost+study": 0.7536,
+   "ghost_hand_shown": 0.8237,
+   "turns": 6290
+  },
+  "6": {
+   "always_attack": 0.6677,
+   "counter": 0.6741,
+   "ghost": 0.7333,
+   "ghost+study": 0.735,
+   "ghost_hand_shown": 0.8141,
+   "turns": 5959
+  },
+  "7": {
+   "always_attack": 0.7404,
+   "counter": 0.7196,
+   "ghost": 0.7706,
+   "ghost+study": 0.7609,
+   "ghost_hand_shown": 0.8184,
+   "turns": 4935
+  },
+  "8": {
+   "always_attack": 0.726,
+   "counter": 0.7225,
+   "ghost": 0.7732,
+   "ghost+study": 0.763,
+   "ghost_hand_shown": 0.8266,
+   "turns": 4908
+  }
+ },
+ "by_class": {
+  "bastion": {
+   "always_attack": 0.6819,
+   "counter": 0.6769,
+   "ghost": 0.7729,
+   "ghost+study": 0.7704,
+   "ghost_hand_shown": 0.8185
+  },
+  "hexweaver": {
+   "always_attack": 0.7337,
+   "counter": 0.6546,
+   "ghost": 0.7637,
+   "ghost+study": 0.7536,
+   "ghost_hand_shown": 0.8129
+  },
+  "trickster": {
+   "always_attack": 0.6639,
+   "counter": 0.6535,
+   "ghost": 0.7676,
+   "ghost+study": 0.7652,
+   "ghost_hand_shown": 0.8322
+  }
+ },
+ "overall": {
+  "always_attack": 0.6929,
+  "counter": 0.6629,
+  "ghost": 0.7684,
+  "ghost+study": 0.7635,
+  "ghost_hand_shown": 0.8208,
+  "turns": 54072
+ },
+ "share_of_turns": {
+  "attack": 0.6929,
+  "defend": 0.2313,
+  "heal": 0.0328,
+  "setup": 0.043
+ },
+ "recall_by_category": {
+  "attack": {
+   "always_attack": 1.0,
+   "counter": 0.8315,
+   "ghost": 0.925,
+   "ghost+study": 0.9102,
+   "ghost_hand_shown": 0.9336,
+   "turns": 37468
+  },
+  "defend": {
+   "always_attack": 0.0,
+   "counter": 0.3485,
+   "ghost": 0.4693,
+   "ghost+study": 0.4954,
+   "ghost_hand_shown": 0.6223,
+   "turns": 12507
+  },
+  "heal": {
+   "always_attack": 0.0,
+   "counter": 0.1394,
+   "ghost": 0.3132,
+   "ghost+study": 0.2692,
+   "ghost_hand_shown": 0.4464,
+   "turns": 1772
+  },
+  "setup": {
+   "always_attack": 0.0,
+   "counter": 0.0353,
+   "ghost": 0.2004,
+   "ghost+study": 0.2181,
+   "ghost_hand_shown": 0.3553,
+   "turns": 2325
+  }
+ },
+ "study_time_seconds": {
+  "mean": 0.0291,
+  "max": 7.1848,
+  "count": 5482
+ },
+ "config": {
+  "runs_per_combo": 15,
+  "seed": 900000,
+  "model": "models/ghost_draw.pt",
+  "seconds": 42.4,
+  "synthetic": true
+ }
+}

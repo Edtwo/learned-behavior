@@ -14,7 +14,7 @@ from engine.content import cards, classes, mnemos_cfg
 from engine.memory import Memory
 from engine.mnemos import FixedPolicy, ScriptedPolicy, make_intent, mnemos_max_hp
 from engine.run import Run
-from tests.conftest import make_fight, play, slot_of
+from tests.conftest import make_fight, play, slot_of, to_hand
 
 # These audits check the BASE Pounce counter formulas; the CP4 critical-hit x2 is tested in test_kairos.py.
 pytestmark = pytest.mark.usefixtures("no_pounce_crit")
@@ -265,9 +265,10 @@ def test_venom_ignores_block_and_bulwark_keep():
 # ======================================================================
 
 @pytest.mark.parametrize("tier", [0, 1, 2, 3])
+# draw pile (A-015): a one-card deck forces her turn (nothing else possible), and a forced turn is no real read; flicker gives a choice
 def test_shatter_scales_with_tier(tier):
     dmg = int(SHATTER * tier_mult(tier))
-    f = big(make_fight(["rampart"], intents=[("kairos", "defend"), "gather"], tier=tier))
+    f = big(make_fight(["rampart", "flicker"], intents=[("kairos", "defend"), "gather"], tier=tier))
     play(f, "rampart")
     b = f.player.hp
     end(f)
@@ -343,7 +344,7 @@ def test_unweave_also_removes_sapped_and_exposed():
 
 
 def test_empty_turn_triggers_shatter_not_miss():
-    f = big(make_fight(["rampart"], intents=[("kairos", "defend"), "gather"]))
+    f = big(make_fight(["rampart", "flicker"], intents=[("kairos", "defend"), "gather"]))
     f.player.block = 6          # carried block is removed by Shatter
     b = f.player.hp
     end(f)
@@ -357,7 +358,7 @@ def test_empty_turn_does_not_satisfy_attack_prediction():
 
 
 def test_lethe_first_kairos_misses_second_hits():
-    f = big(make_fight(["hold_fast"], intents=[("kairos", "defend"), ("kairos", "defend"), "gather"],
+    f = big(make_fight(["hold_fast", "flicker"], intents=[("kairos", "defend"), ("kairos", "defend"), "gather"],
                        relics=("glass_of_lethe",)))
     play(f, "hold_fast")
     b = f.player.hp
@@ -695,10 +696,13 @@ def test_echo_with_might_each_play_gets_might():
     assert not f.can_play(0)         # out of energy only
 
 
-def test_echo_has_no_cooldown_after_turn_end():
+def test_echo_stays_in_hand_after_playing_and_is_there_next_turn():
+    # draw pile (A-015): cooldowns are gone; an Echo card stays in hand after it is played (replayable by paying again)
     f = make_fight(["echoing_blow"], intents=["gather"], mnemos_hp=1000)
-    play(f, "echoing_blow"); end(f)
-    assert f.can_play(0) and f.player.slots[0].cooldown_left == 0
+    play(f, "echoing_blow")
+    assert 0 in f.player.hand and f.can_play(0)
+    end(f)
+    assert 0 in f.player.hand and f.can_play(0)
 
 
 def test_patient_knife_updates_with_each_play_after_miss():
@@ -742,11 +746,12 @@ def test_rituals_and_consumes_reset_between_fights_in_a_run():
     r.deck.append(r.deck[0].__class__("thornwall"))
     r._start_next_fight()           # rebuild a fight with thornwall in the deck
     f = r.fight
+    to_hand(f, "thornwall")       # draw pile (A-015): make sure the card is in hand
     play(f, "thornwall")
     assert "thornwall" in f.player.rituals
     f.mnemos.hp = 1
     f.mnemos.block = 0
-    f.play(slot_of(f, "flicker")) if f.can_play(slot_of(f, "flicker")) else None
+    f.play(to_hand(f, "flicker"))
     if f.over:
         r._end_fight()
         r.step({"type": "path", "choice": "sanctum"})
@@ -765,19 +770,16 @@ def _plain_cd_cards():
 
 @pytest.mark.parametrize("upgraded", [False, True])
 @pytest.mark.parametrize("cid", _plain_cd_cards())
-def test_cooldown_n_means_unavailable_for_n_minus_1_turns(cid, upgraded):
+def test_played_card_goes_to_discard_and_is_playable_again_next_turn(cid, upgraded):
+    # draw pile (A-015): replaces the old cooldown test. In a one-card deck a played card is in the discard pile,
+    # then redrawn next turn, so it is playable again.
     f = big(make_fight([cid], intents=["gather"], mnemos_hp=10_000, upgraded=(cid,) if upgraded else ()))
     f.player.energy = 3
-    stats = f.player.slots[0].stats
-    n = stats.cooldown
     f.play(0)
-    avail = []
-    for _ in range(n + 1):
-        end(f)
-        avail.append(f.can_play(0))
-    # turn k+1 (k = 1..): available only when k >= n
-    expected = [k >= n for k in range(1, n + 2)]
-    assert avail == expected, (cid, n)
+    # (Catch Your Breath too: it joins the discard only after its draw, so it can never draw itself)
+    assert 0 in f.player.discard and 0 not in f.player.hand
+    end(f)
+    assert 0 in f.player.hand and f.can_play(0)
 
 
 # ======================================================================
@@ -800,7 +802,7 @@ SPEC = {
     "rampart": (2, 1, "defend", "technique", 2, 1),
     "answer_in_kind": (1, 1, "attack", "strike", 1, 1),
     "stand_unbroken": (1, 2, "defend", "technique", 1, 2),
-    "bulwark_slam": (1, 2, "attack", "strike", 1, 1),
+    "bulwark_slam": (1, 2, "attack", "strike", 0, 1),   # draw pile (A-015): Timber!+ costs 0
     "thornwall": (1, None, "setup", "ritual", 1, None),
     "reprisal": (2, 2, "attack", "strike", 2, 2),
     "iron_memory": (2, None, "setup", "ritual", 2, None),
@@ -834,8 +836,7 @@ def test_card_cost_cd_tag_type_and_plus_match_gdd(cid):
     c = cards()[cid]
     assert c.tag == tag and c.type == typ
     assert c.base.cost == cost and c.plus.cost == cost_p
-    if cd is not None:
-        assert c.base.cooldown == cd and c.plus.cooldown == cd_p
+    # draw pile (A-015): card cooldowns were removed, so the GDD's cooldown column is no longer compared
 
 
 # unconditional per-card effect table: id -> (base, plus), each a dict of measured outcomes
@@ -943,14 +944,15 @@ def test_stand_unbroken_bonus_vs_guarded_barrage_crush_kairos():
         assert f.player.block == 8 + bonus, it
 
 
-@pytest.mark.parametrize("upgraded,cd", [(False, 2), (True, 1)])
-def test_bulwark_slam_damage_equals_block_and_cd(upgraded, cd):
+@pytest.mark.parametrize("upgraded", [False, True])
+def test_bulwark_slam_damage_equals_block_and_goes_to_discard(upgraded):
     f = make_fight(["rampart", "bulwark_slam"], intents=["gather"], mnemos_hp=1000,
                    upgraded=("bulwark_slam",) if upgraded else ())
     f.player.energy = 3
     play(f, "rampart"); play(f, "bulwark_slam")
     assert 1000 - f.mnemos.hp == 12
-    assert f.player.slots[slot_of(f, "bulwark_slam")].cooldown_left == cd
+    # draw pile (A-015): no cooldown any more; a played card goes to the discard pile
+    assert slot_of(f, "bulwark_slam") in f.player.discard
 
 
 def test_bulwark_slam_with_exposed_and_might():
@@ -1182,7 +1184,7 @@ def test_barrage_might_applies_per_hit_and_block_checked_each_hit():
 
 
 def test_kairos_counter_tier_and_mnemos_might_applies():
-    f = big(make_fight(["rampart"], intents=[("kairos", "defend"), "gather"]))
+    f = big(make_fight(["rampart", "flicker"], intents=[("kairos", "defend"), "gather"]))
     st.add(f.mnemos, "might", 3)
     play(f, "rampart")
     b = f.player.hp
@@ -1198,7 +1200,8 @@ def win_fight(run):
     assert run.phase == "fight"
     run.fight.mnemos.hp = 1
     run.fight.mnemos.block = 0
-    run.step({"type": "play", "slot": 0})
+    # draw pile (A-015): deck card 0 (flicker) may not be in her hand, so put it there first
+    run.step({"type": "play", "slot": to_hand(run.fight, run.fight.player.slots[0].card.id)})
 
 
 def go(run, choice="sanctum"):
@@ -1264,41 +1267,44 @@ def test_cracked_hourglass_through_run_gives_four_energy_turn_one_of_next_fight(
     assert r.fight.player.energy == 3
 
 
-def test_seventh_slot_via_run_allows_seventh_card_not_eighth():
+def test_no_deck_cap_and_bigger_basket_draws_a_sixth_card():
+    # draw pile (A-015): replaces the old 6/7-slot cap tests. There is no deck cap; "A Bigger Basket" (seventh_slot)
+    # makes her draw one extra card each turn (6 instead of 5).
     r = Run("bastion", seed=5)
-    go(r, "draft") if False else None
+    start = len(r.deck)
+    assert start == 7                              # the starting deck is 7 cards now
     win_fight(r); r.step({"type": "path", "choice": "draft"}); r.step({"type": "draft", "pick": 0, "replace": None})
-    assert len(r.deck) == 6                       # v1.1: starts at 5 cards, so one draft fills 6
+    assert len(r.deck) == start + 1
     win_fight(r); r.step({"type": "path", "choice": "sanctum"})
+    assert len(r.fight.player.hand) == 5
     win_fight(r)
     r.offers = ["seventh_slot", "ink_of_ruin"]
     r.step({"type": "relic", "pick": 0})
+    assert len(r.fight.player.hand) == 6
     win_fight(r); r.step({"type": "path", "choice": "draft"})
     assert all(a.get("replace") is None for a in r.legal_actions() if "pick" in a)
     r.step({"type": "draft", "pick": 0, "replace": None})
-    assert len(r.deck) == 7
-    assert len(r.fight.player.slots) == 6 or True
+    assert len(r.deck) == start + 2
     win_fight(r)
     r.step({"type": "path", "choice": "draft"})
-    assert all(a.get("replace") is not None for a in r.legal_actions() if "pick" in a)
+    assert all(a.get("replace") is None for a in r.legal_actions() if "pick" in a)   # never asked to replace
 
 
-def test_full_deck_replacement_keeps_size_removes_old_and_resets_upgrade():
+def test_draft_never_asks_to_replace_a_card_even_with_a_big_deck():
+    # draw pile (A-015): replaces the old "full deck requires replacing" test
     r = Run("bastion", seed=7)
-    win_fight(r); r.step({"type": "path", "choice": "draft"}); r.step({"type": "draft", "pick": 0, "replace": None})
-    win_fight(r); r.step({"type": "path", "choice": "sanctum"})
-    assert len(r.deck) == 6
-    r.deck[0].upgraded = True
-    win_fight(r)
-    r.step({"type": "relic", "skip": True})
-    win_fight(r)
-    r.step({"type": "path", "choice": "draft"})
-    old = r.deck[0].card_id
-    pick = r.offers[1]
-    assert not any(a["replace"] is None for a in r.legal_actions() if "pick" in a)
-    r.step({"type": "draft", "pick": 1, "replace": 0})
-    assert len(r.deck) == 6 and r.deck[0].card_id == pick and not r.deck[0].upgraded
-    assert r.draft_log[-1]["replaced"] == old
+    drafts = 0
+    while drafts < 4:
+        win_fight(r)
+        if r.phase == "relic":
+            r.step({"type": "relic", "skip": True})
+            win_fight(r)
+        r.step({"type": "path", "choice": "draft"})
+        if drafts < 3:
+            r.step({"type": "draft", "pick": 0, "replace": None})
+        drafts += 1
+    assert len(r.deck) == 10
+    assert all(a["replace"] is None for a in r.legal_actions() if "pick" in a)
 
 
 def test_cannot_replace_out_of_range_or_pick_out_of_range():
@@ -1383,7 +1389,7 @@ def test_forge_each_card_once_and_forge_unavailable_when_all_upgraded():
     r = Run("bastion", seed=4)
     win_fight(r)
     r.step({"type": "path", "choice": "forge"})
-    assert len(r.legal_actions()) == len(r.deck) == 5
+    assert len(r.legal_actions()) == len(r.deck) == 7     # draw pile (A-015): 7-card starting deck
     r.step({"type": "forge", "slot": 2})
     assert r.deck[2].upgraded and r.fight.player.slots[2].stats.name == cards()["rampart"].name + "+"
     win_fight(r)

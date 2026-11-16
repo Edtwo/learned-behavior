@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ai.features import N_SLOT, slot_features
+from ai.features import N_DECK, deck_features
 from engine import statuses as st
 from engine.content import TAGS, classes, mnemos_cfg
 from engine.mnemos import make_intent
@@ -19,7 +19,7 @@ ACTIONS = ("strike", "crush", "barrage", "ward", "guarded", "gather",
 A_KAIROS = ACTIONS.index("kairos")
 A_RECALL = ACTIONS.index("recall")
 CLASS_IDS = tuple(sorted(classes()))
-MAX_SLOTS = 7
+MAX_DECK = 20              # deck size is scaled by this (no cap since the draw pile, A-015)
 RITUALS = ("thornwall", "iron_memory", "venom_shroud", "eclipse", "thousand_faces")
 STATUS_SCALE = {"exposed": 4, "sapped": 4, "staggered": 2, "might": 10, "venom": 10}
 
@@ -69,7 +69,7 @@ class BossView:
 
     # ------------------------------------------------------------------
     def _zero_obs(self) -> list[float]:
-        return [0.0] * (14 + len(CLASS_IDS) + len(RITUALS) + MAX_SLOTS * N_SLOT
+        return [0.0] * (14 + len(CLASS_IDS) + len(RITUALS) + N_DECK
                         + 10 + 6 + 6 + len(ACTIONS))
 
     def _obs(self) -> np.ndarray:
@@ -80,13 +80,13 @@ class BossView:
         o += [p.hp_pct, _clip(p.max_hp / 100), _clip(p.block / 50), _clip(p.energy / 5)]
         o += [_clip(st.get(p, s) / STATUS_SCALE[s]) for s in ("exposed", "sapped", "might", "venom")]
         o += [_clip(p.hp_lost_last_enemy_turn / 30), float(p.veil_used),
-              _clip(len(p.slots) / MAX_SLOTS), _clip(len(p.relics) / 5),
+              _clip(len(p.slots) / MAX_DECK), _clip(len(p.relics) / 5),
               float("glass_of_lethe" in p.relics and not f.lethe_used), _clip(p.bonus_energy_next / 2)]
         o += [1.0 if p.class_id == c else 0.0 for c in CLASS_IDS]
         o += [1.0 if r in p.rituals else 0.0 for r in RITUALS]
-        # --- the player's equipped cards (by features, not IDs) ---
-        for i in range(MAX_SLOTS):
-            o += slot_features(f, i if i < len(p.slots) else None)
+        # --- the player's deck as the Wolf knows it: NOT her hand (A-015), only the public pile counts and the
+        #     mix of cards it has not seen since the last shuffle (by features, not IDs) ---
+        o += deck_features(f)
         # --- Mnemos itself (10) ---
         o += [m.hp_pct, _clip(m.max_hp / 200), _clip(m.block / 50), float(m.phase == 2)]
         o += [_clip(st.get(m, s) / STATUS_SCALE[s]) for s in ("exposed", "sapped", "staggered", "might", "venom")]

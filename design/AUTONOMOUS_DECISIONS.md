@@ -329,3 +329,22 @@ in the browser's localStorage, so rivals remember you across runs) and OFF in si
 **Status.** Not built. It is engine and AI work, so it goes to a work session. Open details (deck size, hand size, cooldowns, starting draft) are listed there for the student.
 **Undo.** Nothing to undo yet; remove the brief.
 
+
+## A-015 (2026-11-15) The draw pile, built (the student's six answers)
+
+**Asked as one batch; the student chose the proposed default every time:**
+1. Deck 10, hand 5, no cap; draw 5 at turn start, discard the rest at turn end, reshuffle the discard when the draw pile is empty (seeded: `Run.rng_deck`, its own stream). Copies allowed. Hand max 7 (the web layout).
+2. Start deck = the 5 tuned core cards + a 2nd Hazel Switch + a 2nd Pull the Hood Tight (`classes.json`) + an **opening draft** of 3 picks (pick 1 of 3, no skip; `Run(opening_draft=True)`, logged in `draft_log` with `source: "opening"`, not in `path_log`).
+3. **Card cooldowns removed** (data + engine). Consume stays. **Echo = stays in the hand after play** (replay by paying again). Rituals and Consume go to a spent pile.
+4. Draft **adds** the card (no replace; `replace` stays `None` in the action for old clients); Forge unchanged; Skip unchanged (+5 max HP, 4-card next draft).
+5. Catch Your Breath: "Gain 1 Energy. Draw 1 card." (+: draw 2). Timber!: no cooldown (+: cost 0). Many Hoods: unchanged. A Bigger Basket: draw 1 extra card each turn.
+6. **The Pounce and the hand:** the Wolf never sees the hand. A turn is **forced** when only one category was possible (`possible` has one entry; defend is always possible, an empty turn counts as defend). A Pounce that "reads" a forced turn deals the counter's base damage × tier, no ×2, no special effect, and is neither hit nor miss (`fight.kairos_forced`); forced turns are left out of intel, the frequency counter, the Ghost's training/study and accuracy.
+
+**Choices made in the build (mine, all reversible):**
+- Turn records add `hand`, `available` (affordable hand cards), `possible`, `forced`, `could_spend`. `analysis/schema.py` requires the hand fields for runs whose `version >= "v0.4"`; older all-cards exports stay valid but must never be pooled with draw-pile runs.
+- The Ghost's input: a 7-slot hand block (+ a "hand known" flag) and a public deck summary replace the 7 equipped-slot block (250 numbers). Trained and studied on every turn twice, hand shown and hidden; the Wolf asks with the hand hidden. New model `models/ghost_draw.pt`/`.npz`.
+- The Wolf's observation: the 7-slot card block (168 numbers, it included which cards were playable) became `deck_features` (32 numbers: pile sizes, the tag mix of cards not seen since the shuffle, the deck's average card). 223 -> 87 numbers. Retrained from CP4 by weight surgery (`transplant` in `ai/train_boss.py`): `models/mnemos_draw.zip`/`.npz`. The CP4 models are kept but no longer run.
+- `Fight.quick()` defaults to the 5 core cards (a deck of <= 5 is fully in hand every turn), so rule tests stay simple. `tests/conftest.py` makes `Run` skip the opening draft in older tests (`engine.run.OPENING_DRAFT_DEFAULT`); `tests/test_draw_pile.py` covers it.
+- Bots: never skip the opening draft; later, take the best offer only if it is worth >= 0.9 x the deck's average card (else Skip); "Draft by default" until the deck has 14 cards.
+**Undo.** Revert the `draw-pile` branch merge; `models/mnemos_cp4.*` and `models/ghost_cp3.*` still exist for the old rules.
+- **Fixes from the tester round (2026-11-15):** (1) a played card joins the discard pile only after its effects, so Catch Your Breath can never draw itself (rules-auditor). (2) **A card's mid-turn draw never reshuffles the discard pile** (only the turn-start draw does): two copies of Catch Your Breath could otherwise draw each other back for endless energy (sim-tester: "energy out of range: 11"). Card text now says "Draw 1 card (from your draw pile)". The invariant energy bound went 10 -> 20, since a chain of copies can legitimately pass 10. Undo: `reshuffle=False` in `_apply_effect` op "draw".

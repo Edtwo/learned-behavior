@@ -10,7 +10,10 @@ HEAL_CARD = {"id": "mend", "tag": "heal", "cost": 1, "type": "technique"}
 def rec(**kw):
     base = {"fight": 0, "turn": 1, "intent_kind": "strike", "intent_cat": "attack", "intent_damage": 10,
             "hp_pct": 0.9, "hp_band": "high", "mnemos_exposed": False, "after_kairos_miss": False,
-            "hp_lost_prev": 0, "available": [], "cards": [], "category": "attack", "energy_left": 0}
+            "hp_lost_prev": 0, "cards": [], "category": "attack", "energy_left": 0,
+            # draw pile (A-015): habits only count turns where the choice was possible; by default she held an
+            # attack, a defend and a heal card on every turn
+            "available": ["flicker", "hold_fast", "mend", "last_light", "rampart"]}
     base.update(kw)
     return base
 

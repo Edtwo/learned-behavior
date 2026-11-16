@@ -42,8 +42,9 @@ def test_turnabout_minimum_damage():
     assert f.player.hp == f.player.max_hp - X * counter("attack")["min_damage"]   # flicker deals less than the minimum
 
 
+# draw pile (A-015): the decks below hold a Flicker too: a one-card hand is "forced" and a Pounce on it is no real read
 def test_shatter_breaks_block_when_defend_predicted():
-    f = make_fight(["rampart"], intents=[("kairos", "defend"), "gather"])
+    f = make_fight(["rampart", "flicker"], intents=[("kairos", "defend"), "gather"])
     play(f, "rampart")          # 12 Block, all removed first
     f.end_turn()
     assert f.player.hp == f.player.max_hp - X * counter("defend")["damage"]
@@ -144,7 +145,7 @@ def test_obscure_hook_halves_confidence():
 # --- CP4: a landed Pounce is a critical hit ------------------------------------------------
 def test_landed_pounce_is_a_critical_hit():
     assert X == 2
-    f = make_fight(["rampart"], intents=[("kairos", "defend"), "gather"])
+    f = make_fight(["rampart", "flicker"], intents=[("kairos", "defend"), "gather"])
     play(f, "rampart")
     f.end_turn()
     assert f.player.hp == f.player.max_hp - 2 * counter("defend")["damage"]
@@ -152,7 +153,7 @@ def test_landed_pounce_is_a_critical_hit():
 
 def test_critical_hit_doubles_after_fury():
     """Fury is added first, then the whole hit is doubled: (counter + 3) x 2."""
-    f = make_fight(["rampart"], intents=[("kairos", "defend"), "gather"])
+    f = make_fight(["rampart", "flicker"], intents=[("kairos", "defend"), "gather"])
     st.add(f.mnemos, "might", 3)
     play(f, "rampart")
     f.end_turn()
@@ -168,7 +169,7 @@ def test_missed_pounce_is_not_doubled_and_still_staggers():
 
 def test_pounce_damage_is_capped():
     """Fury + Torn + x2 could reach 100 (a one-shot); one Pounce deals at most kairos.max_damage."""
-    f = make_fight(["rampart"], intents=[("kairos", "defend"), "gather"], hp=76)
+    f = make_fight(["rampart", "flicker"], intents=[("kairos", "defend"), "gather"], hp=76)
     st.add(f.mnemos, "might", 10)
     st.add(f.player, "exposed", 2)
     play(f, "rampart")

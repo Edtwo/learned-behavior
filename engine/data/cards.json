@@ -9,7 +9,6 @@
       "rarity": "common",
       "starter": true,
       "cost": 1,
-      "cooldown": 1,
       "tag": "attack",
       "effects": [
         {
@@ -36,7 +35,6 @@
       "rarity": "common",
       "starter": true,
       "cost": 1,
-      "cooldown": 1,
       "tag": "defend",
       "effects": [
         {
@@ -62,7 +60,6 @@
       "type": "strike",
       "rarity": "common",
       "cost": 1,
-      "cooldown": 0,
       "keywords": [
         "echo"
       ],
@@ -91,7 +88,6 @@
       "type": "technique",
       "rarity": "common",
       "cost": 1,
-      "cooldown": 3,
       "tag": "heal",
       "effects": [
         {
@@ -117,7 +113,6 @@
       "type": "strike",
       "rarity": "common",
       "cost": 2,
-      "cooldown": 1,
       "tag": "attack",
       "effects": [
         {
@@ -143,18 +138,30 @@
       "type": "technique",
       "rarity": "common",
       "cost": 0,
-      "cooldown": 3,
       "tag": "setup",
       "effects": [
         {
           "op": "energy",
           "amount": 1
+        },
+        {
+          "op": "draw",
+          "amount": 1
         }
       ],
-      "text": "Gain 1 Energy. Cooldown 3.",
+      "text": "Gain 1 Energy. Draw 1 card (from your draw pile).",
       "plus": {
-        "cooldown": 2,
-        "text": "Gain 1 Energy. Cooldown 2."
+        "effects": [
+          {
+            "op": "energy",
+            "amount": 1
+          },
+          {
+            "op": "draw",
+            "amount": 2
+          }
+        ],
+        "text": "Gain 1 Energy. Draw 2 cards."
       }
     },
     {
@@ -164,7 +171,6 @@
       "type": "strike",
       "rarity": "uncommon",
       "cost": 2,
-      "cooldown": 2,
       "tag": "attack",
       "effects": [
         {
@@ -198,7 +204,6 @@
       "type": "technique",
       "rarity": "uncommon",
       "cost": 1,
-      "cooldown": 2,
       "tag": "setup",
       "effects": [
         {
@@ -220,7 +225,6 @@
       "type": "technique",
       "rarity": "uncommon",
       "cost": 1,
-      "cooldown": 2,
       "tag": "setup",
       "effects": [
         {
@@ -256,7 +260,6 @@
       "type": "technique",
       "rarity": "uncommon",
       "cost": 1,
-      "cooldown": 3,
       "tag": "setup",
       "effects": [
         {
@@ -284,7 +287,6 @@
       "type": "technique",
       "rarity": "rare",
       "cost": 2,
-      "cooldown": 1,
       "keywords": [
         "consume"
       ],
@@ -313,7 +315,6 @@
       "type": "ritual",
       "rarity": "rare",
       "cost": 2,
-      "cooldown": 1,
       "tag": "setup",
       "effects": [
         {
@@ -340,7 +341,6 @@
       "rarity": "common",
       "starter": true,
       "cost": 2,
-      "cooldown": 1,
       "tag": "defend",
       "effects": [
         {
@@ -367,7 +367,6 @@
       "rarity": "common",
       "starter": true,
       "cost": 1,
-      "cooldown": 1,
       "tag": "attack",
       "effects": [
         {
@@ -395,7 +394,6 @@
       "type": "technique",
       "rarity": "common",
       "cost": 1,
-      "cooldown": 2,
       "tag": "defend",
       "effects": [
         {
@@ -423,17 +421,16 @@
       "type": "strike",
       "rarity": "uncommon",
       "cost": 1,
-      "cooldown": 2,
       "tag": "attack",
       "effects": [
         {
           "op": "damage_equal_block"
         }
       ],
-      "text": "Deal damage equal to your Block. Cooldown 2.",
+      "text": "Deal damage equal to your Block.",
       "plus": {
-        "cooldown": 1,
-        "text": "Deal damage equal to your Block. Cooldown 1."
+        "cost": 0,
+        "text": "Deal damage equal to your Block."
       }
     },
     {
@@ -443,7 +440,6 @@
       "type": "ritual",
       "rarity": "uncommon",
       "cost": 1,
-      "cooldown": 1,
       "tag": "setup",
       "effects": [
         {
@@ -471,7 +467,6 @@
       "type": "strike",
       "rarity": "uncommon",
       "cost": 2,
-      "cooldown": 2,
       "tag": "attack",
       "effects": [
         {
@@ -499,7 +494,6 @@
       "type": "ritual",
       "rarity": "rare",
       "cost": 2,
-      "cooldown": 1,
       "tag": "setup",
       "effects": [
         {
@@ -527,7 +521,6 @@
       "type": "technique",
       "rarity": "rare",
       "cost": 2,
-      "cooldown": 1,
       "keywords": [
         "consume"
       ],
@@ -557,7 +550,6 @@
       "rarity": "common",
       "starter": true,
       "cost": 1,
-      "cooldown": 1,
       "tag": "setup",
       "effects": [
         {
@@ -586,7 +578,6 @@
       "rarity": "common",
       "starter": true,
       "cost": 1,
-      "cooldown": 1,
       "tag": "attack",
       "effects": [
         {
@@ -614,7 +605,6 @@
       "type": "technique",
       "rarity": "common",
       "cost": 1,
-      "cooldown": 2,
       "tag": "setup",
       "effects": [
         {
@@ -642,7 +632,6 @@
       "type": "technique",
       "rarity": "uncommon",
       "cost": 1,
-      "cooldown": 2,
       "tag": "setup",
       "effects": [
         {
@@ -680,7 +669,6 @@
       "type": "technique",
       "rarity": "uncommon",
       "cost": 1,
-      "cooldown": 2,
       "tag": "setup",
       "effects": [
         {
@@ -700,7 +688,6 @@
       "type": "ritual",
       "rarity": "uncommon",
       "cost": 1,
-      "cooldown": 1,
       "tag": "setup",
       "effects": [
         {
@@ -721,7 +708,6 @@
       "type": "strike",
       "rarity": "rare",
       "cost": 3,
-      "cooldown": 3,
       "tag": "attack",
       "effects": [
         {
@@ -749,7 +735,6 @@
       "type": "ritual",
       "rarity": "rare",
       "cost": 2,
-      "cooldown": 1,
       "tag": "setup",
       "effects": [
         {
@@ -784,7 +769,6 @@
       "rarity": "common",
       "starter": true,
       "cost": 0,
-      "cooldown": 1,
       "tag": "attack",
       "effects": [
         {
@@ -811,7 +795,6 @@
       "rarity": "common",
       "starter": true,
       "cost": 1,
-      "cooldown": 3,
       "tag": "defend",
       "effects": [
         {
@@ -835,7 +818,6 @@
       "type": "technique",
       "rarity": "common",
       "cost": 1,
-      "cooldown": 1,
       "tag": "defend",
       "effects": [
         {
@@ -861,7 +843,6 @@
       "type": "technique",
       "rarity": "uncommon",
       "cost": 1,
-      "cooldown": 2,
       "tag": "setup",
       "effects": [
         {
@@ -895,7 +876,6 @@
       "type": "strike",
       "rarity": "uncommon",
       "cost": 2,
-      "cooldown": 2,
       "tag": "attack",
       "effects": [
         {
@@ -923,7 +903,6 @@
       "type": "strike",
       "rarity": "uncommon",
       "cost": 1,
-      "cooldown": 0,
       "keywords": [
         "echo"
       ],
@@ -954,7 +933,6 @@
       "type": "ritual",
       "rarity": "rare",
       "cost": 1,
-      "cooldown": 1,
       "tag": "setup",
       "effects": [
         {
@@ -975,7 +953,6 @@
       "type": "technique",
       "rarity": "rare",
       "cost": 1,
-      "cooldown": 1,
       "keywords": [
         "consume"
       ],

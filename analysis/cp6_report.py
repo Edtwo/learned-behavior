@@ -89,7 +89,9 @@ def load_runs(data_dir: Path, allow_synthetic: bool) -> tuple[list[dict], dict]:
 
 
 def _run_accuracy(turns: list[dict], min_round: int) -> float | None:
-    ts = [t for t in turns if t["round"] >= min_round and t.get("prediction") is not None and t.get("category")]
+    # forced turns (her hand allowed one kind of turn only, A-015) are not predictions of a choice: left out
+    ts = [t for t in turns if t["round"] >= min_round and t.get("prediction") is not None and t.get("category")
+          and not t.get("forced")]
     return sum(t["prediction"] == t["category"] for t in ts) / len(ts) if len(ts) >= 3 else None
 
 
@@ -107,7 +109,7 @@ def analyze(runs: list[dict]) -> dict:
     for c, rs in by_cond.items():
         for r in rs:
             for t in r["turn_log"]:
-                if t.get("prediction") is not None and t.get("category"):
+                if t.get("prediction") is not None and t.get("category") and not t.get("forced"):
                     a = acc[c][t["round"]]
                     a[0] += t["prediction"] == t["category"]
                     a[1] += 1

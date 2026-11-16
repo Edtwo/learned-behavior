@@ -49,6 +49,8 @@ class Bot:
     gift_above = 0.60          # only pays an HP gift when HP% is above this
     hunt_rate = 0.35           # path: chance to take a rival Hunt when one waits and HP% >= hunt_min_hp (design/RIVALS.md)
     hunt_min_hp = 0.60
+    big_deck = 14              # draw pile (A-015): past this many cards a bot stops treating Draft as the default path
+    draft_bar = 0.9            # draft a card only if it is worth >= this x the deck's average card (else Skip)
 
     def __init__(self, rng: random.Random):
         self.rng = rng
@@ -125,11 +127,11 @@ class Bot:
             return {"type": "path", "choice": "hunt"}
         # (the dice are only rolled when someone is in the Clearing, so runs without folk are unchanged)
         # Like a sensible person: draft first, and only spend a path choice on a friend when healthy (A-009).
-        full = len(run.deck) >= run.max_slots
+        full = len(run.deck) >= self.big_deck
         if (self.clearing_rate > 0 and "clearing" in legal and full and run.hp / run.max_hp >= 0.6
                 and self.rng.random() < self.clearing_rate):
             return {"type": "path", "choice": "clearing"}
-        if len(run.deck) < run.max_slots:
+        if not full:
             return {"type": "path", "choice": "draft"}
         if "forge" in legal and self.rng.random() < 0.5:
             return {"type": "path", "choice": "forge"}
@@ -149,12 +151,13 @@ class Bot:
     def draft_action(self, run) -> dict:
         vals = [card_static_value(cid, self.weights) for cid in run.offers]
         best = max(range(len(vals)), key=lambda i: vals[i])
-        if len(run.deck) < run.max_slots:
+        if getattr(run, "opening_left", 0):          # the opening draft: no Skip
             return {"type": "draft", "pick": best, "replace": None}
+        # No deck cap (A-015), but every extra card makes the best cards come up less often: only take a card
+        # that is about as good as the deck's average card, otherwise Skip (+5 max HP, bigger next draft).
         deck_vals = [card_static_value(c.card_id, self.weights) for c in run.deck]
-        worst = min(range(len(deck_vals)), key=lambda i: deck_vals[i])
-        if vals[best] > deck_vals[worst] * 1.1:
-            return {"type": "draft", "pick": best, "replace": worst}
+        if vals[best] >= self.draft_bar * sum(deck_vals) / len(deck_vals):
+            return {"type": "draft", "pick": best, "replace": None}
         return {"type": "draft", "skip": True}
 
     def forge_action(self, run) -> dict:

@@ -4,6 +4,10 @@ RULE: an intel line is never hardcoded. It appears only when the measurement bel
 habit is real: rate >= threshold over at least min_n samples. Every line carries its numbers
 (rate, n) so you can check it against the logs.
 
+DRAW PILE RULE (A-015): a habit is a CHOICE, so each rate only counts turns where that choice was possible.
+"You heal below 40% HP" is measured over low-HP turns where a heal card was in her hand and affordable, never
+over turns where she had no heal to play. Forced turns (only one kind of turn possible) are left out entirely.
+
 Input data:
   records: Mnemos's memory of player turns (engine/memory.py). Forget can erase some!
   paths:   between-round choices, e.g. {"choice": "sanctum", "hp_pct": 0.32} or {"choice": "draft", "skipped": True}
@@ -13,6 +17,20 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 
 from engine.content import cards, intel_cfg
+
+
+def _can(r: dict, tag: str) -> bool:
+    """Could she have played a card with this tag this turn? (an affordable card in hand, or one she played)"""
+    av = r.get("available")
+    if av is None:                         # an old record from before the draw pile: everything was available
+        return True
+    return any(cards()[c].tag == tag for c in av) or any(c["tag"] == tag for c in r["cards"])
+
+
+def _held(r: dict, card_id: str) -> bool:
+    """Could she have played this exact card this turn?"""
+    av = r.get("available")
+    return True if av is None else (card_id in av or any(c["id"] == card_id for c in r["cards"]))
 
 
 def _rate(subset, pred) -> tuple[float, int]:
@@ -36,27 +54,30 @@ def _name(card_id: str) -> str:
 def measure_all(records: list[dict], paths: list[dict]) -> dict[str, dict]:
     """Return {habit_id: {"rate", "n", "params"}} for every habit we can measure."""
     out: dict[str, dict] = {}
-    R = records
+    R = [r for r in records if not r.get("forced")]       # forced turns are not choices (A-015)
     fights = _by_fight(R)
 
     def put(hid, rate_n, **params):
         out[hid] = {"rate": rate_n[0], "n": rate_n[1], "params": params}
 
     # F4: a low-HP turn counts as healing if ANY heal card was played (not only if healing was the majority)
-    put("heal_low", _rate([r for r in R if r["hp_pct"] < 0.4], lambda r: any(c["tag"] == "heal" for c in r["cards"])))
-    put("always_attack", _rate(R, lambda r: r["category"] == "attack"))
-    put("block_big_attack", _rate([r for r in R if r["intent_cat"] == "attack" and r["intent_damage"] >= 12],
-                                  lambda r: r["category"] == "defend"))
-    firsts = [recs[0] for recs in fights.values() if recs[0]["turn"] == 1 and recs[0]["cards"]]
+    put("heal_low", _rate([r for r in R if r["hp_pct"] < 0.4 and _can(r, "heal")],
+                          lambda r: any(c["tag"] == "heal" for c in r["cards"])))
+    put("always_attack", _rate([r for r in R if _can(r, "attack")], lambda r: r["category"] == "attack"))
+    put("block_big_attack", _rate([r for r in R if r["intent_cat"] == "attack" and r["intent_damage"] >= 12
+                                   and _can(r, "defend")], lambda r: r["category"] == "defend"))
+    firsts = [recs[0] for recs in fights.values() if recs[0]["turn"] == 1 and recs[0]["cards"]
+              and any(cards()[c].type == "strike" for c in recs[0].get("available", ["flicker"]))]
     put("strike_first", _rate(firsts, lambda r: r["cards"][0]["type"] == "strike"))
 
-    # favorite card: played in the most turns
+    # favorite card: played in the most turns; its rate is out of the turns she HELD it (A-015)
     # dict.fromkeys = de-duplicate but keep play order. (A set's order changes with PYTHONHASHSEED, which made
     # ties between equally common cards break differently on each run: a reproducibility bug.)
     per_turn = Counter(cid for r in R for cid in dict.fromkeys(c["id"] for c in r["cards"]))
     if per_turn:
         cid, cnt = per_turn.most_common(1)[0]
-        out["favorite_card"] = {"rate": cnt / len(R), "n": len(R),
+        held = sum(1 for r in R if _held(r, cid))
+        out["favorite_card"] = {"rate": cnt / held if held else 0.0, "n": held,
                                 "params": {"card": _name(cid), "tag": cards()[cid].tag}}
 
     # opener: the FIRST card played on turn 1 (not just any card that turn)
@@ -64,31 +85,39 @@ def measure_all(records: list[dict], paths: list[dict]) -> dict[str, dict]:
     op_counts = Counter(r["cards"][0]["id"] for r in openers if r["cards"])
     if op_counts:
         cid, cnt = op_counts.most_common(1)[0]
-        out["opener_card"] = {"rate": cnt / len(openers), "n": len(openers),
+        held = sum(1 for r in openers if _held(r, cid))
+        out["opener_card"] = {"rate": cnt / held if held else 0.0, "n": held,
                               "params": {"card": _name(cid), "tag": cards()[cid].tag}}
 
-    put("attack_into_ward", _rate([r for r in R if r["intent_kind"] == "ward"], lambda r: r["category"] == "attack"))
+    put("attack_into_ward", _rate([r for r in R if r["intent_kind"] == "ward" and _can(r, "attack")],
+                                  lambda r: r["category"] == "attack"))
 
     # setup before a big strike: look at the previous turn in the same fight
     burst, prev_setup = 0, 0
     for recs in fights.values():
         for prev, cur in zip(recs, recs[1:]):
-            if cur["turn"] != prev["turn"] + 1:
+            if cur["turn"] != prev["turn"] + 1 or not _can(prev, "setup"):
                 continue
             if any(c["type"] == "strike" and c["cost"] >= 2 for c in cur["cards"]):
                 burst += 1
                 prev_setup += prev["category"] == "setup"
     out["setup_before_burst"] = {"rate": prev_setup / burst if burst else 0.0, "n": burst, "params": {}}
 
-    ritual_fights = [recs for recs in fights.values() if any(c["type"] == "ritual" for r in recs for c in r["cards"])]
+    # only fights where a Ritual was in her hand on turn 1 or 2 (otherwise "early" was never possible)
+    ritual_fights = [recs for recs in fights.values() if any(c["type"] == "ritual" for r in recs for c in r["cards"])
+                     and any(r["turn"] <= 2 and any(cards()[c].type == "ritual" for c in r.get("available", ["kindled_will"]))
+                             for r in recs)]
     early = sum(1 for recs in ritual_fights
                 if all(r["turn"] <= 2 for r in recs if any(c["type"] == "ritual" for c in r["cards"])))
     out["rituals_early"] = {"rate": early / len(ritual_fights) if ritual_fights else 0.0,
                             "n": len(ritual_fights), "params": {}}
 
-    put("hide_from_kairos", _rate([r for r in R if r["intent_kind"] == "kairos"], lambda r: r["category"] == "defend"))
-    put("pounce_exposed", _rate([r for r in R if r["mnemos_exposed"]], lambda r: r["category"] == "attack"))
-    put("turtle_after_hit", _rate([r for r in R if r["hp_lost_prev"] >= 15], lambda r: r["category"] == "defend"))
+    put("hide_from_kairos", _rate([r for r in R if r["intent_kind"] == "kairos" and _can(r, "defend")],
+                                  lambda r: r["category"] == "defend"))
+    put("pounce_exposed", _rate([r for r in R if r["mnemos_exposed"] and _can(r, "attack")],
+                                lambda r: r["category"] == "attack"))
+    put("turtle_after_hit", _rate([r for r in R if r["hp_lost_prev"] >= 15 and _can(r, "defend")],
+                                  lambda r: r["category"] == "defend"))
 
     # card pair: A then B in the same turn, out of turns where both were available
     both, ordered = Counter(), Counter()
@@ -113,8 +142,10 @@ def measure_all(records: list[dict], paths: list[dict]) -> dict[str, dict]:
         out["card_pair"] = {"rate": best[0], "n": best[1],
                             "params": {"cardA": _name(a), "cardB": _name(b), "tag": cards()[a].tag}}
 
-    put("cornered_attack", _rate([r for r in R if r["hp_pct"] < 0.3], lambda r: r["category"] == "attack"))
-    put("charge_after_miss", _rate([r for r in R if r["after_kairos_miss"]], lambda r: r["category"] == "attack"))
+    put("cornered_attack", _rate([r for r in R if r["hp_pct"] < 0.3 and _can(r, "attack")],
+                                 lambda r: r["category"] == "attack"))
+    put("charge_after_miss", _rate([r for r in R if r["after_kairos_miss"] and _can(r, "attack")],
+                                   lambda r: r["category"] == "attack"))
 
     # rhythm: when the last two turns differed, does this turn repeat the one two turns ago?
     hits, n = 0, 0
@@ -122,11 +153,14 @@ def measure_all(records: list[dict], paths: list[dict]) -> dict[str, dict]:
         for a, b, c in zip(recs, recs[1:], recs[2:]):
             if c["turn"] - a["turn"] != 2 or a["category"] == b["category"]:
                 continue
+            if a["category"] != "defend" and not _can(c, a["category"]):
+                continue                   # repeating was not possible: her hand had no such card
             n += 1
             hits += c["category"] == a["category"]
     out["rhythm"] = {"rate": hits / n if n else 0.0, "n": n, "params": {}}
 
-    put("unspent_energy", _rate(R, lambda r: r["energy_left"] >= 1))
+    # unspent energy only counts when an affordable card was still in her hand (A-015)
+    put("unspent_energy", _rate(R, lambda r: r["energy_left"] >= 1 and r.get("could_spend", True)))
     put("sanctum_retreat", _rate([p for p in paths if p["hp_pct"] < 0.5 and p["choice"] in ("draft", "forge", "sanctum")],
                                  lambda p: p["choice"] == "sanctum"))
     put("skip_drafts", _rate([p for p in paths if p["choice"] == "draft"], lambda p: p.get("skipped", False)))
