@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Pattern gallery</title>
+<link rel="stylesheet" href="fonts.css">
+<style>body{margin:0;background:#0B0A14;color:#DDE3EA;font:14px "Patrick Hand",sans-serif}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+// Dev page: every pattern, enlarged. ?z=4 sets the zoom, ?only=wolf filters ids, ?k=2 sets device px per unit.
+import { setPalette, setScale, fabric, text, V } from "./craft.js";
+import { ids, getSprite, patternSize, paint } from "./sprites.js";
+import "./art/patterns/index.js";
+const q = new URLSearchParams(location.search), z = +(q.get("z") || 3), only = q.get("only");
+setPalette(await (await fetch("palette.json")).json());
+try { await Promise.all([document.fonts.load('10px "Patrick Hand"'), document.fonts.load('10px "IM Fell English SC"')]); } catch (e) {}
+const k = +(q.get("k") || 2); setScale(k);
+const list = ids().filter((id) => !only || only.split(",").some((o) => id.includes(o)));
+const Wd = Math.floor((+(q.get("w")) || innerWidth || 1000) / k); let x = 6, y = 6, rowH = 0; const pos = [];
+for (const id of list) { const [w, h] = patternSize(id); const cw = Math.max(w * z, 40) + 8; if (x + cw > Wd) { x = 6; y += rowH + 14; rowH = 0; } pos.push([id, x, y, w, h]); x += cw; rowH = Math.max(rowH, h * z); }
+const c = document.getElementById("c"); c.width = Wd * k; c.height = (y + rowH + 20) * k; c.style.width = Wd + "px";
+const g = c.getContext("2d"); g.setTransform(k, 0, 0, k, 0, 0); g.kk = k;
+fabric(g, 0, 0, Wd, y + rowH + 20, q.get("bg") || "night_1", "linen");
+const layered = { wolf_head: ["wolf_body"], wolf_eyes_open: ["wolf_body", "wolf_head"], wolf_eyes_half: ["wolf_body", "wolf_head"], wolf_eyes_closed: ["wolf_body", "wolf_head"], wolf_jaws: ["wolf_body", "wolf_head", "wolf_eyes_open"], wolf_gown: ["wolf_body", "wolf_head", "wolf_eyes_open"] };
+for (const [id, px, py, w, h] of pos) {
+  for (const under of (q.has("flat") ? [] : layered[id] || [])) paint(g, under, px, py, z);
+  if (id === "wolf_jaws" || id === "wolf_gown") { paint(g, id, px, py, z); if (id === "wolf_gown") paint(g, "wolf_eyes_open", px, py, z); }
+  else paint(g, id, px, py, z);
+  text(g, id, px, py + h * z + 2, "light_1", { size: 6 });
+}
+window.GALLERY_DONE = list.length;
+</script></body></html>

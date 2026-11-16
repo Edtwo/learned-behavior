@@ -7,20 +7,93 @@ Brief: `prompts/fable_complete_game.md`. Decisions: `design/AUTONOMOUS_DECISIONS
 
 From now on **Opus 5.5** does code/backend (CP4 finish, NPC balance, rivals, the Pyodide engine bridge, playtest pipeline, CP6 analysis); **Fable** is used for art, music and visual design (polish bar §4b). Session 2 (Opus) picked up from here.
 
-## Where things stand (2026-11-14, Opus): code side DONE -> next is Fable (art, sound, game feel)
+## Where things stand (2026-11-14, Fable): art pass built on branch `art-pass`, PR open for the student
 
-- **`main` = v0.3** (tag `v0.3`, PR #6). Everything is merged: the web game, NumPy AI, playtest pipeline + Vercel upload, CP6 analysis, friendly folk, rivals. 1,459 tests pass; independent testers are clean (reports/TEST_LOG.md, 2026-11-14).
-- **Old branches** (`web-engine`, `rivals-wip`, `cp3-ghost`, `cp4-wolf-learns`, `retheme-wolf`, `fix-retheme-test-pin`, `claude/*`) are fully merged and safe to delete. Deletion was left to the student.
+- **`main` = v0.3** (code side, Opus). **Branch `art-pass`** = the handcrafted stitched-storybook art pass (this section). The student merges the PR.
+- Engine, AI, analysis and tests are untouched: 1,459 tests pass. Browser autoplay: 0 errors, every screen reached.
 
 ### RESUME HERE
-1. **Art pass (Fable):** start a Fable session with `prompts/fable_art_handoff.md`, on a branch `art-pass` off `main`.
-2. **Hosting (student):** HOSTING.md steps 1-5 (Vercel + Upstash). The production branch is `main`.
-3. **Open items:**
-   - O-4: the Hexweaver+Combo bot wins 98% of tier-0 runs with folk + rivals ON (balance-analyst pass).
-   - O-1: Basket vs Random at 88%.
-   - O-2: close games at 40%.
-   - The Vercel functions are untested until the first real deploy.
-4. **After playtests:** `python -m analysis.fetch_playtests`, then `python -m analysis.cp6_report` (CP6, Apr 16).
+1. **Student:** play it (`python web/build.py`, then `python web/dev_server.py`, open `http://localhost:8000`), read "Questions for the student" below, merge the PR if you like it.
+2. **Opus (code):** build the draw pile: `prompts/opus_draw_pile.md` (it starts by asking the student six detail questions). Then the "Needs from Opus" list below.
+3. **Fable (art), if the student wants more:** listed under "Left for a later art session".
+4. **Hosting (student):** HOSTING.md steps 1-5 (Vercel + Upstash). The production branch is `main`.
+5. **Older open items:** O-4 (Hexweaver+Combo bot wins 98% of tier-0 runs with folk + rivals ON), O-1 (Basket vs Random 88%), O-2 (close games 40%), Vercel functions untested until the first deploy.
+
+## What I made and why (art pass, Fable, for the student)
+
+**The look: everything is paper, thread and cloth, drawn by code.** One small renderer (`web/src/craft.js`) knows how to make a paper cut-out (wobbly scissor edge, grain, shadow), a running stitch, a satin-stitch fill, cross-stitches, French knots, and linen / felt / paper surfaces. Every picture is a short "pattern" that uses those tools (`web/src/art/patterns/`). No image files, no AI images, nothing from another game.
+
+- **Greymaw** is a layered paper puppet: hunched back higher than his head, heavy mane, long narrow muzzle, slanted amber satin-stitch eyes, an old scar. He breathes, tilts his head, blinks, lunges, flinches and staggers. **He grows with the run:** a lean young wolf in rounds 1-2, grown in 3-5, old, scarred and huge in 6-8; in round 8 he wears Grandmother's nightcap and gown.
+- **Red** is a paper doll with three outfits (axe / herb basket / patched cloak and scarf) and a different way of standing for each.
+- **Cards** are felt (red Strike, blue Technique, violet Ritual) with a border sewn in the rarity's thread, a picture unique to each of the 36 cards, the cost on an amber button and **the rules text on the card**.
+- **Five forest backdrops** that get darker (village edge, old mill, black pond and toll bridge, deep woods, the cottage), with fireflies, drifting fog and falling leaves.
+- **Icons** in one style: claw marks, felt shield, the violet Pounce eye with a "?" (it pulses and glows), the Gaze eye in an embroidery hoop, energy as amber buttons.
+- **Friendly folk portraits** in embroidery hoops and three hooded rival hunters.
+- **Loading screen = a pop-up book** (CSS 3D): the book opens, layers stand up from the fold (forest, Greymaw's shape and eyes between the trunks, the cottage, Red on the path), and the loading progress is a line of stitches.
+- **Fonts:** Patrick Hand (handwriting) and IM Fell English SC (titles), both open-licensed, in `assets/fonts/`, credited in `CREDITS.md`.
+
+**Game feel**
+- Cards are dealt out of Red's basket each turn, lift when chosen, fly to their target when played, and wobble when they can't be played.
+- **The Wolf plays its move as a card of its own:** it pops up ("the Wolf plays: Maul"), then is thrown at you. Claw marks rake across Red; your hits leave a bright cut on the Wolf and throw off loose threads; the whole page wobbles like shaken paper on big hits.
+- Damage numbers are little stitched luggage tags. HP ribbons drain smoothly.
+- **PREDICTED** is a gold appliqué patch slapped on and sewn down stitch by stitch, with one line saying what it guessed. A miss shows a violet "Startled!" patch with what it expected and what you did.
+- A new habit: the forest dims and a new pair of eyes is stitched in thread by thread, then opens.
+- **Every fight opens with an approach:** the trees slide past, Red walks in, the Wolf comes out of the dark, the place name is sewn across the sky.
+- Page-turn transitions between screens. The study screen shows the Wolf circling Red, sewing a scent trail around her.
+- **Reduced motion** (settings) turns off wobble, flashes, flying things and transitions.
+
+**Clarity (from the student's playtest notes)**
+- A one-page **"How the Wolf Hunts"** before the first run (and a "How it works" button on the title).
+- **Tap the two corner icons** in a fight (each has a small "?") for a plain explanation of the intent tag and of the Gaze / the Pounce.
+- The intent line now starts with "Next:"; the context line says "The Wolf will remember this turn as: attack".
+- The path choice is now **a trail map**: eight Wolf nodes that get bigger, the cottage at the end, Red's marker, and the stops you can choose.
+
+**Sound and music: all synthesized in code** (`web/src/audio.js`, Web Audio), so there is nothing to license. 20 effects (card, hit, block, heal, Poison, Pounce charge / hit / miss, PREDICTED, eye opening, click, victory, defeat...) and two loops in D minor (a slow music-box forest loop, a tenser fight loop with a heartbeat). Settings: music and sound volume, mute, remembered.
+
+**Known visual issues from the handoff:** (1) cat-like wolf: fixed; (2) muddy victory: new morning-at-the-cottage scene; (3) tiny on desktop: the page now fills the window height at full resolution; (4) long card text: on the card, auto-sized; (5) Gaze words are now lost / guessing / knows you / certain, and "WAIT n" is "pounce in n" / "can pounce"; (6) font: done.
+
+**Screenshots:** `reports/screenshots/before/` (placeholders), `reports/screenshots/after/` (every screen, plus 360x640 and desktop), `reports/screenshots/moments/` (approach, the Wolf's card, hits, help note, how-to).
+
+### Visual review notes (what I criticised and fixed)
+- Wolf read as a tombstone-shaped lump -> reshaped the back; legs darker than the chest so they recede.
+- Title wolf silhouette read as a cat -> replaced by Greymaw's real shape as a shadow, with his real eyes.
+- Moon collided with the Gaze hoop; habit eyes sat on the Wolf's ears -> moved (anchors changed in the manifest).
+- Log ribbon covered the Wolf's mouth; PREDICTED patch and the Jaws banner covered his eyes -> moved lower.
+- Damage tag appeared before the played card arrived -> feedback now waits for the card to land.
+- "ready in 1" tag hid the card's name -> moved onto the picture.
+- Still not perfect: the old wolf nearly fills the frame, so the intent tag overlaps his ear; the pond-and-bridge backdrop is the weakest of the five.
+
+## Questions for the student (your playtest notes that change the RULES)
+
+I did everything in your notes that is presentation. Three things you asked for change the rules, so they need your decision and an Opus session (code/AI side). I did not do them silently, because they affect your experiment.
+
+1. **ANSWERED 2026-11-15: use a draw pile.** Brief for the Opus session: `prompts/opus_draw_pile.md` (decision A-014). Background: **A real hand drawn from a deck** (random cards each turn). Today all your cards are available every turn **on purpose** (CLAUDE.md section 4): with random draws the Ghost cannot tell "she chose not to heal" from "she had no heal in hand", which adds noise to exactly the thing your experiment measures. It is also why combat can feel like repeating one combo. Options: (a) keep the rule, add variety another way (more cooldowns, cards that change each turn); (b) draw piles, and log the hand each turn so the Ghost sees what was available (a real change: engine, Ghost features, retraining, new baseline). Right now the cards are *dealt* each turn as an animation only.
+2. **Draft your starting deck, and draw new cards after each win.** Possible without hurting the AI. It changes balance (starting loadouts are tuned per upbringing), so it needs a sim round.
+3. **More nodes between Wolf fights** (few early, more near the end; talk to folk, upgrade, draft there). Today there is exactly one stop between fights; the new trail map shows that honestly. More stops per stretch = more healing and upgrades = the difficulty must be re-tuned. Note the boundary in CLAUDE.md section 5b: the map must stay our own (no copy of *Night of the Full Moon*'s or *Slay the Spire*'s map layout).
+
+Also still open from before: **consent wording** for testers under 18, and **where to host**.
+
+## Needs from Opus (code side)
+
+- The three rule questions above, once the student answers.
+- `mnemos_acts` events carry only the intent name. The UI keeps the previous view's intent to show the Wolf's card; an `intent` object on the event would be cleaner.
+- In a Hunt, the first damage line can say "The Wolf takes N damage" (foe name is tracked from the event stream in `web/src/events.js`; the rival's name arrives after the first event in some batches). Display only.
+- `kairos` events: a short display name for the counter would let the PREDICTED patch name it.
+- Balance/"same combo" feel: see question 1.
+
+## Left for a later art session
+
+- A second pass on the pond/bridge backdrop and on the old wolf's framing.
+- Unique small sprites for the folk (they have portraits only) and per-card play effects.
+- A page-turn between rounds inside the pop-up book; more music variety.
+- Haptics (`navigator.vibrate`) on hits for phones.
+
+## Steps for the student
+
+- **Play locally:** `python web/build.py`, `python web/dev_server.py`, open `http://localhost:8000`. See every pattern: `http://localhost:8000/gallery.html?z=4`.
+- **Replace art with your own drawings or photos of real crafts:** `art/HOW_TO_REPLACE_ART.md` (save a PNG, add its id to `"available"`, rebuild).
+- **Hosting:** HOSTING.md (Vercel). The build folder is `web/dist`. Fonts and art ship inside it; Pyodide still loads from its CDN.
+- **App Store (later, on your Mac):** wrap `web/dist` with Capacitor (`npm init @capacitor/app`, set `webDir` to `web/dist`, `npx cap add ios`, open in Xcode). Before that, download Pyodide into the build so the app works offline (an Opus task: change `PYODIDE_URL` in `web/src/bridge.js` to a local folder). You need an Apple Developer account ($99/year) to publish.
 
 ## What I built and why (session 3, for the student)
 
@@ -37,7 +110,7 @@ From now on **Opus 5.5** does code/backend (CP4 finish, NPC balance, rivals, the
 | 1 | Finish CP4, PR, v0.2, baseline | Feb 26 | done (v0.2) |
 | 2 | Friendly NPCs (`design/NPCS.md`) | - | done (v0.3) |
 | 3 | Rivals (`design/RIVALS.md`) | - | done (v0.3) |
-| 4 | CP5 web game (Pyodide + canvas), art, sound, polish loop | Mar 26 | playable on phones (placeholder art); art/sound/polish = Fable |
+| 4 | CP5 web game (Pyodide + canvas), art, sound, polish loop | Mar 26 | playable on phones; art, sound and game feel done on branch `art-pass` (PR for the student) |
 | 5 | Playtest pipeline (no real data) | Mar 26 | done, OFF by default; consent wording + hosting = student |
 | 6 | CP6 analysis scripts | Apr 16 | done (tested on synthetic data) |
 | 7 | Final report and presentation support | Apr 30 | not started |

@@ -62,6 +62,7 @@ Inspired by Slay the Spire **mechanics**; all names, cards and art are **origina
 - **Rarity**: Common, Uncommon, Rare. Drafts show 3 cards weighted by rarity + Skip (Skip must be a real strategic choice).
 - **Upgrades**: each card has one upgraded version (Card+).
 - **Between-round path**: Draft (new card) / Forge (upgrade one card) / Sanctum (heal 30% max HP). Every 3rd round a Relic is offered instead (~5 relics, passive).
+- **CHANGING (student, 2026-11-15): the game will switch to a real draw pile** (a random hand each turn), because combat felt like one repeated combo. Not built yet: brief in `prompts/opus_draw_pile.md`, decision A-014. **Until that lands, the engine still follows the old rule:**
 - **NO random draw pile**: all equipped cards (max 6) are available every turn, limited by energy and cooldowns. Reason: random draws would add noise to the Ghost's training data (can't tell "skipped a card" from "didn't have it").
 - **Classes** (names/cards/passives are placeholders until finalized in `design/GDD.md`):
   1. **Bastion** (defense/counter): strong block and retaliation; predictable. Passive idea: keep 25% of unused block. Tests whether Mnemos exploits predictable players.
@@ -178,7 +179,9 @@ data/human/      real human playtester data ONLY.
 - **CP5, Mar 26**: playable **web** version (Pyodide + canvas, portrait, works on phones) with pixel art; human playtesting. (App Store build later, on the student's Mac.)
 - **CP6, Apr 16**: analysis and graphs. Final presentation Apr 30.
 
-## 9. Current phase: v0.3, the game runs in the browser; next: art pass (Fable), hosting, playtests
+## 9. Current phase: v0.3 + art pass (branch `art-pass`, PR for the student); next: the student's rule questions, hosting, playtests
+
+- **Art pass** (2026-11-14, Fable): the handcrafted stitched-storybook look, game feel and synthesized sound are built (`web/src/craft.js`, `web/src/art/patterns/`, `web/src/audio.js`, `web/src/book.js`). What was made, what the student must decide (draw pile, starting draft, more path stops) and what Opus should pick up: `design/AUTONOMOUS_PROGRESS.md`.
 
 - **v0.3** (2026-11-14, PR #6): web game (`web/`, Pyodide), NumPy AI (`ai/boss_view.py`, `ai/ghost_numpy.py`), playtest pipeline + Vercel upload (`api/`, `HOSTING.md`), CP6 analysis (`analysis/`), friendly folk + rivals (ON in the web game, OFF in sims). State and resume steps: `design/AUTONOMOUS_PROGRESS.md`.
 

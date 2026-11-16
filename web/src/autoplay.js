@@ -57,6 +57,7 @@ export function autoStep() {
   if (S.screen === "consent") { tap(byId("join"), 3); return; }          // ?playtest=1: autoplay joins
   if (S.screen === "survey") { tap(pick(S.hits.filter((h) => h.meta.id && String(h.meta.id).startsWith("ans"))), 2); return; }   // random valid answers
   if (S.screen === "title") { tap(byId("begin"), 3); return; }
+  if (S.screen === "howto") { tap(byId("howto_ok"), 3); return; }
   if (S.screen === "class") {
     if (!S.ui.pick) {
       const ids = byKind("class");
