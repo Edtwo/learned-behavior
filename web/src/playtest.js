@@ -7,8 +7,9 @@
 // The export has EXACTLY the shape analysis/schema.py accepts:
 //   {format: "wolf-playtest-1", player_id, consent: true, created: "YYYY-MM-DD", runs: [...]}
 import { PLAYTEST_ENABLED, SUBMIT_URL, DELETE_URL } from "./config.js";
-import { rect, text, paragraph, line } from "./gfx.js";
-import { S, W, H, button } from "./ui.js";
+import { text, paragraph, seam, blit, LH } from "./craft.js";
+import { getSprite } from "./sprites.js";
+import { S, button, PANEL } from "./ui.js";
 import { CONSENT_PLACEHOLDER, CONSENT_TITLE, CONSENT_PARAGRAPHS } from "./consent.js";
 
 const KEY = "wolf_playtest";
@@ -106,50 +107,54 @@ function answer(id, a) {
 // ---------------------------------------------------------------------------
 // screens
 // ---------------------------------------------------------------------------
+function head(g, title, sub) {
+  blit(g, getSprite("scene_page"), 0, 0);
+  text(g, title, 90, 5, "wolf_eye_0", { align: "center", font: "title", size: 11.5, maxW: 160 });
+  if (sub) text(g, sub, 90, 18.4, "light_1", { align: "center", size: 6.2 });
+  seam(g, 14, 27.4, 166, 27.4, "wolf_1", { len: 2.2, gap: 1.5, width: 0.42 });
+}
+const QUIET = () => ({ bg: PANEL(), edge: "wolf_1" });
+
 export function drawConsent(g) {
-  rect(g, 0, 0, W, H, "night_0");
-  text(g, CONSENT_TITLE, 90, 6, "wolf_eye_0", { align: "center" });
-  line(g, 10, 16, 170, 16, "wolf_0");
-  let y = 22;
-  for (const p of CONSENT_PARAGRAPHS) y += 6 * paragraph(g, p, 10, y, 160, "light_0") + 4;
-  if (CONSENT_PLACEHOLDER) paragraph(g, CONSENT_PLACEHOLDER, 10, y + 2, 160, "damage");
-  button(g, "JOIN THE EXPERIMENT", 15, 252, 150, 20, () => { join(); S.screen = PT.back; }, { ap: 3, id: "join", edge: "wolf_eye_0" });
-  button(g, "JUST PLAY", 15, 280, 150, 20, () => { decline(); S.screen = PT.back; }, { ap: 1, id: "justplay", bg: "night_1", edge: "wolf_1", hi: "night_1" });
+  head(g, CONSENT_TITLE.charAt(0) + CONSENT_TITLE.slice(1).toLowerCase());
+  let y = 33;
+  const o = { size: 6.4, lineHeight: 7.1 };
+  for (const p of CONSENT_PARAGRAPHS) y += 7.1 * paragraph(g, p, 11, y, 158, "light_0", o) + 4;
+  if (CONSENT_PLACEHOLDER) paragraph(g, CONSENT_PLACEHOLDER, 11, y + 2, 158, "damage", o);
+  button(g, "Join the experiment", 15, 252, 150, 20, () => { join(); S.screen = PT.back; }, { ap: 3, id: "join", edge: "wolf_eye_0" });
+  button(g, "Just play", 15, 280, 150, 20, () => { decline(); S.screen = PT.back; }, { ap: 1, id: "justplay", ...QUIET() });
 }
 
 export function drawSurvey(g) {
   const q = PT.survey[PT.q];
-  rect(g, 0, 0, W, H, "night_0");
-  text(g, "HOW WAS THE PATH?", 90, 6, "wolf_eye_0", { align: "center" });
-  text(g, `QUESTION ${PT.q + 1} OF ${PT.survey.length}`, 90, 15, "light_1", { align: "center" });
-  line(g, 10, 22, 170, 22, "wolf_0");
-  paragraph(g, q.text, 10, 36, 160, "light_0", { maxLines: 4 });
+  head(g, "How Was the Path?", `question ${PT.q + 1} of ${PT.survey.length}`);
+  paragraph(g, q.text, 11, 40, 158, "light_0", { maxLines: 6 });
   if (q.type === "scale") {
-    for (let i = 1; i <= 5; i++) button(g, String(i), 12 + (i - 1) * 31, 100, 28, 24, () => answer(q.id, i), { ap: 1, id: "ans" + i });
-    text(g, q.low, 12, 130, "light_1");
-    text(g, q.high, 168, 130, "light_1", { align: "right" });
+    for (let i = 1; i <= 5; i++) button(g, String(i), 12 + (i - 1) * 31, 104, 28, 24, () => answer(q.id, i), { ap: 1, id: "ans" + i, size: 9 });
+    text(g, q.low, 12, 132, "light_1", { size: 6.2 });
+    text(g, q.high, 168, 132, "light_1", { align: "right", size: 6.2 });
   } else {
-    q.options.forEach((o, i) => button(g, o, 20, 100 + i * 28, 140, 22, () => answer(q.id, o), { ap: 1, id: "ans_" + o }));
+    q.options.forEach((o, i) => button(g, o, 20, 104 + i * 27, 140, 22, () => answer(q.id, o), { ap: 1, id: "ans_" + o }));
   }
-  button(g, "SKIP SURVEY", 40, 292, 100, 16, () => { S.screen = "end"; submitRun(PT.cur); }, { ap: 0, id: "skipsurvey", bg: "night_1", edge: "wolf_1", hi: "night_1" });
+  button(g, "Skip survey", 40, 292, 100, 16, () => { S.screen = "end"; submitRun(PT.cur); }, { ap: 0, id: "skipsurvey", ...QUIET() });
 }
 
 export function drawDelete(g) {
-  rect(g, 0, 0, W, H, "night_0");
-  text(g, "DELETE MY DATA?", 90, 40, "damage", { align: "center", scale: 2 });
-  paragraph(g, "This erases your anonymous code, every run on this device, and every run already sent. It cannot be undone.", 14, 90, 152, "light_0");
-  button(g, "YES, DELETE IT", 20, 160, 140, 22, () => { deleteAll(); S.screen = "title"; }, { ap: 0, id: "confirm_delete", bg: "night_1", edge: "damage", hi: "red_0" });
-  button(g, "NO, KEEP IT", 20, 190, 140, 22, () => { S.screen = "title"; }, { ap: 1, id: "keep", edge: "wolf_eye_0" });
+  head(g, "Delete My Data?");
+  paragraph(g, "This erases your anonymous code, every run on this device, and every run already sent. It cannot be undone.", 14, 60, 152, "light_0");
+  button(g, "Yes, delete it", 20, 160, 140, 22, () => { deleteAll(); S.screen = "title"; }, { ap: 0, id: "confirm_delete", bg: PANEL(), edge: "damage" });
+  button(g, "No, keep it", 20, 190, 140, 22, () => { S.screen = "title"; }, { ap: 1, id: "keep", edge: "wolf_eye_0" });
 }
 
 // extra buttons on the title screen
 export function titleExtras(g) {
   if (!PT.on) return;
   if (joined()) {
-    text(g, `RUNS SENT: ${sentCount()}`, 90, 254, "light_1", { align: "center" });
-    button(g, "SAVE MY DATA", 30, 264, 120, 16, () => saveFile(), { ap: 0, id: "save_data", bg: "night_1", edge: "wolf_eye_0", hi: "night_1" });
-    button(g, "DELETE MY DATA", 30, 284, 120, 16, () => { S.screen = "delete"; }, { ap: 0, id: "delete_data", bg: "night_1", edge: "damage", hi: "night_1" });
+    text(g, `runs sent: ${sentCount()}`, 90, 264, "light_1", { align: "center", size: 6, outline: true });
+    button(g, "Save my data", 30, 273, 120, 15, () => saveFile(), { ap: 0, id: "save_data", bg: PANEL(), edge: "wolf_eye_0" });
+    button(g, "Delete my data", 30, 291, 120, 15, () => { S.screen = "delete"; }, { ap: 0, id: "delete_data", bg: PANEL(), edge: "damage" });
   } else {
-    button(g, "JOIN THE EXPERIMENT", 20, 264, 140, 16, () => { PT.back = "title"; S.screen = "consent"; }, { ap: 0, id: "join_later", bg: "night_1", edge: "wolf_1", hi: "night_1" });
+    button(g, "Join the experiment", 20, 270, 140, 16, () => { PT.back = "title"; S.screen = "consent"; }, { ap: 0, id: "join_later", ...QUIET() });
   }
 }
+void LH;

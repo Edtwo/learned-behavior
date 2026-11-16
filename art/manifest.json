@@ -1,11 +1,11 @@
 {
- "_comment": "Sprite manifest. Every sprite the game draws is listed here. To replace a placeholder: save your PNG at its path, add its id to \"available\", reload. See art/HOW_TO_REPLACE_ART.md.",
- "version": 1,
+ "_comment": "Sprite manifest. Every picture in the game is listed here. Each one is drawn by a code \"pattern\" (web/src/art/patterns/) unless you add your own image: save a PNG at its path, add its id to \"available\", rebuild, reload. See art/HOW_TO_REPLACE_ART.md.",
+ "version": 2,
  "logical_size": [
   180,
   320
  ],
- "scale": "integer, nearest-neighbor",
+ "scale": "drawn at full device resolution (180x320 logical units); images are scaled smoothly to the listed size",
  "palette": "palette.json",
  "available": [],
  "anchors": {
@@ -25,41 +25,41 @@
   ],
   "wolf_habit_eyes": [
    [
-    10,
-    12
+    -4,
+    16
    ],
    [
-    86,
-    10
+    92,
+    14
    ],
    [
-    6,
-    38
+    -6,
+    52
    ],
    [
-    90,
+    98,
     36
    ],
    [
-    12,
+    -8,
+    76
+   ],
+   [
+    104,
+    78
+   ],
+   [
+    -30,
     62
    ],
    [
-    84,
-    60
-   ],
-   [
-    20,
-    26
-   ],
-   [
-    76,
-    26
+    128,
+    68
    ]
   ],
   "red_origin": [
    2,
-   128
+   131
   ],
   "intent_icon": [
    4,
@@ -75,29 +75,29 @@
    48,
    64
   ],
-  "compact_size": [
-   42,
-   56
-  ],
   "art": [
    32,
    24
   ],
+  "art_shown_at": [
+   40,
+   30
+  ],
   "art_origin": [
-   8,
-   11
+   4,
+   4.9
   ],
-  "cost_gem_center": [
-   7,
-   7
+  "cost_button_center": [
+   7.6,
+   7.8
   ],
-  "frame_by_type": {
-   "strike": "red_1",
-   "technique": "block",
-   "ritual": "pounce"
+  "backing_by_type": {
+   "strike": "deep red felt",
+   "technique": "blue felt",
+   "ritual": "violet felt"
   },
-  "border_by_rarity": {
-   "common": "wolf_1",
+  "thread_by_rarity": {
+   "common": "wolf_2",
    "uncommon": "block",
    "rare": "wolf_eye_0"
   }
@@ -109,7 +109,7 @@
     128
    ],
    "path": "art/sprites/bg_forest.png",
-   "desc": "Night-forest backdrop behind the wolf (top of the fight screen). Opaque."
+   "desc": "OPTIONAL: one backdrop for every round. If listed in \"available\" it replaces bg_forest_0..4."
   },
   "wolf_body": {
    "size": [
@@ -117,7 +117,7 @@
     96
    ],
    "path": "art/sprites/wolf_body.png",
-   "desc": "Greymaw: body, head, ears, closed mouth. Transparent background. Drawn at anchors.wolf_origin.",
+   "desc": "Greymaw: hunched back, mane, chest and paws (the head is the separate wolf_head layer). Transparent background. Drawn at anchors.wolf_origin.",
    "layer": "1 body"
   },
   "wolf_gown": {
@@ -516,6 +516,494 @@
    ],
    "path": "art/sprites/card_art_<card_id>.png",
    "desc": "OPTIONAL per-card art, e.g. card_art_hold_fast (engine card id). Used instead of the tag art when its id is listed in available."
+  },
+  "bg_forest_0": {
+   "size": [
+    180,
+    128
+   ],
+   "path": "art/sprites/bg_forest_0.png",
+   "desc": "Fight backdrop, rounds 1-2 (the village edge, Birch Hollow). Opaque."
+  },
+  "bg_forest_1": {
+   "size": [
+    180,
+    128
+   ],
+   "path": "art/sprites/bg_forest_1.png",
+   "desc": "Fight backdrop, rounds 3-4 (the Old Mill, the Bramble Path). Opaque."
+  },
+  "bg_forest_2": {
+   "size": [
+    180,
+    128
+   ],
+   "path": "art/sprites/bg_forest_2.png",
+   "desc": "Fight backdrop, rounds 5-6 (the Black Pond, the Toll Bridge). Opaque."
+  },
+  "bg_forest_3": {
+   "size": [
+    180,
+    128
+   ],
+   "path": "art/sprites/bg_forest_3.png",
+   "desc": "Fight backdrop, round 7 (the Deep Woods). Opaque."
+  },
+  "bg_forest_4": {
+   "size": [
+    180,
+    128
+   ],
+   "path": "art/sprites/bg_forest_4.png",
+   "desc": "Fight backdrop, round 8 (Grandmother's Cottage). Opaque."
+  },
+  "card_art_answer_in_kind": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_answer_in_kind.png",
+   "desc": "Card picture for \"Answer the Axe\"."
+  },
+  "card_art_bloom_of_rot": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_bloom_of_rot.png",
+   "desc": "Card picture for \"Let It Steep\"."
+  },
+  "card_art_bulwark_slam": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_bulwark_slam.png",
+   "desc": "Card picture for \"Timber!\"."
+  },
+  "card_art_clean_slate": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_clean_slate.png",
+   "desc": "Card picture for \"Shake It Off\"."
+  },
+  "card_art_crescendo": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_crescendo.png",
+   "desc": "Card picture for \"Bitter Harvest\"."
+  },
+  "card_art_dull_the_blade": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_dull_the_blade.png",
+   "desc": "Card picture for \"Pepper in Its Eyes\"."
+  },
+  "card_art_echoing_blow": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_echoing_blow.png",
+   "desc": "Card picture for \"Pebble Toss\"."
+  },
+  "card_art_eclipse": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_eclipse.png",
+   "desc": "Card picture for \"Wolfsbane Brew\"."
+  },
+  "card_art_exploit_the_gap": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_exploit_the_gap.png",
+   "desc": "Card picture for \"While It Stumbles\"."
+  },
+  "card_art_feint": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_feint.png",
+   "desc": "Card picture for \"Read the Tracks\"."
+  },
+  "card_art_festering_mark": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_festering_mark.png",
+   "desc": "Card picture for \"Nettle Rash\"."
+  },
+  "card_art_flicker": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_flicker.png",
+   "desc": "Card picture for \"Hazel Switch\"."
+  },
+  "card_art_forget": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_forget.png",
+   "desc": "Card picture for \"Scatter the Scent\"."
+  },
+  "card_art_hex_bolt": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_hex_bolt.png",
+   "desc": "Card picture for \"Thorn Dart\"."
+  },
+  "card_art_hold_fast": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_hold_fast.png",
+   "desc": "Card picture for \"Pull the Hood Tight\"."
+  },
+  "card_art_iron_memory": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_iron_memory.png",
+   "desc": "Card picture for \"Father's Lessons\"."
+  },
+  "card_art_kindled_will": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_kindled_will.png",
+   "desc": "Card picture for \"Red's Resolve\"."
+  },
+  "card_art_last_light": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_last_light.png",
+   "desc": "Card picture for \"Grandmother's Wine\"."
+  },
+  "card_art_mend": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_mend.png",
+   "desc": "Card picture for \"Honey Cake\"."
+  },
+  "card_art_obscure": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_obscure.png",
+   "desc": "Card picture for \"Fog in the Hollow\"."
+  },
+  "card_art_patient_knife": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_patient_knife.png",
+   "desc": "Card picture for \"Whittled Patience\"."
+  },
+  "card_art_quick_cut": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_quick_cut.png",
+   "desc": "Card picture for \"Pocket Knife\"."
+  },
+  "card_art_rampart": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_rampart.png",
+   "desc": "Card picture for \"Woodpile Wall\"."
+  },
+  "card_art_reprisal": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_reprisal.png",
+   "desc": "Card picture for \"Settle the Score\"."
+  },
+  "card_art_seep": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_seep.png",
+   "desc": "Card picture for \"Nightshade Drops\"."
+  },
+  "card_art_sharp_recall": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_sharp_recall.png",
+   "desc": "Card picture for \"Hatpin Lunge\"."
+  },
+  "card_art_shield_bash": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_shield_bash.png",
+   "desc": "Card picture for \"Basket Swing\"."
+  },
+  "card_art_slip_away": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_slip_away.png",
+   "desc": "Card picture for \"Duck the Branches\"."
+  },
+  "card_art_stand_unbroken": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_stand_unbroken.png",
+   "desc": "Card picture for \"Rooted Like Oak\"."
+  },
+  "card_art_steady_breath": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_steady_breath.png",
+   "desc": "Card picture for \"Catch Your Breath\"."
+  },
+  "card_art_thornwall": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_thornwall.png",
+   "desc": "Card picture for \"Bramble Hedge\"."
+  },
+  "card_art_thousand_faces": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_thousand_faces.png",
+   "desc": "Card picture for \"Many Hoods\"."
+  },
+  "card_art_unyielding": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_unyielding.png",
+   "desc": "Card picture for \"Heartwood\"."
+  },
+  "card_art_venom_shroud": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_venom_shroud.png",
+   "desc": "Card picture for \"Wormwood Smoke\"."
+  },
+  "card_art_weak_point": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_weak_point.png",
+   "desc": "Card picture for \"Find the Old Scar\"."
+  },
+  "card_art_wither_hex": {
+   "size": [
+    32,
+    24
+   ],
+   "path": "art/sprites/card_art_wither_hex.png",
+   "desc": "Card picture for \"Drowsy Poppy\"."
+  },
+  "folk_apprentice": {
+   "size": [
+    32,
+    32
+   ],
+   "path": "art/sprites/folk_apprentice.png",
+   "desc": "Portrait of a friendly folk in the Clearing (id = folk_<npc id from engine/data/npcs.json>)."
+  },
+  "folk_beekeeper": {
+   "size": [
+    32,
+    32
+   ],
+   "path": "art/sprites/folk_beekeeper.png",
+   "desc": "Portrait of a friendly folk in the Clearing (id = folk_<npc id from engine/data/npcs.json>)."
+  },
+  "folk_crow": {
+   "size": [
+    32,
+    32
+   ],
+   "path": "art/sprites/folk_crow.png",
+   "desc": "Portrait of a friendly folk in the Clearing (id = folk_<npc id from engine/data/npcs.json>)."
+  },
+  "folk_lamplighter": {
+   "size": [
+    32,
+    32
+   ],
+   "path": "art/sprites/folk_lamplighter.png",
+   "desc": "Portrait of a friendly folk in the Clearing (id = folk_<npc id from engine/data/npcs.json>)."
+  },
+  "folk_unknown": {
+   "size": [
+    32,
+    32
+   ],
+   "path": "art/sprites/folk_unknown.png",
+   "desc": "Portrait of a friendly folk in the Clearing (id = folk_<npc id from engine/data/npcs.json>)."
+  },
+  "icon_energy_off": {
+   "size": [
+    8,
+    8
+   ],
+   "path": "art/sprites/icon_energy_off.png",
+   "desc": "A spent energy button."
+  },
+  "path_hunt": {
+   "size": [
+    16,
+    16
+   ],
+   "path": "art/sprites/path_hunt.png",
+   "desc": "Path choice: the Hunt (a rival)."
+  },
+  "rival_gamekeeper": {
+   "size": [
+    96,
+    96
+   ],
+   "path": "art/sprites/rival_gamekeeper.png",
+   "desc": "A rival hunter, drawn in the Wolf's place during a Hunt (id = rival_<archetype>)."
+  },
+  "rival_hedge_witch": {
+   "size": [
+    96,
+    96
+   ],
+   "path": "art/sprites/rival_hedge_witch.png",
+   "desc": "A rival hunter, drawn in the Wolf's place during a Hunt (id = rival_<archetype>)."
+  },
+  "rival_toll_keeper": {
+   "size": [
+    96,
+    96
+   ],
+   "path": "art/sprites/rival_toll_keeper.png",
+   "desc": "A rival hunter, drawn in the Wolf's place during a Hunt (id = rival_<archetype>)."
+  },
+  "scene_page": {
+   "size": [
+    180,
+    320
+   ],
+   "path": "art/sprites/scene_page.png",
+   "desc": "The cloth behind every menu page. Opaque."
+  },
+  "scene_title": {
+   "size": [
+    180,
+    320
+   ],
+   "path": "art/sprites/scene_title.png",
+   "desc": "Title page backdrop (the Wolf, his eyes and Red are drawn on top by code). Opaque."
+  },
+  "scene_victory": {
+   "size": [
+    180,
+    150
+   ],
+   "path": "art/sprites/scene_victory.png",
+   "desc": "Victory picture: morning at the cottage (Red is drawn at the door by code). Opaque."
+  },
+  "tag_attack": {
+   "size": [
+    8,
+    8
+   ],
+   "path": "art/sprites/tag_attack.png",
+   "desc": "Small mark in the top-right corner of a card: what kind of move it is."
+  },
+  "tag_defend": {
+   "size": [
+    8,
+    8
+   ],
+   "path": "art/sprites/tag_defend.png",
+   "desc": "Small mark in the top-right corner of a card: what kind of move it is."
+  },
+  "tag_heal": {
+   "size": [
+    8,
+    8
+   ],
+   "path": "art/sprites/tag_heal.png",
+   "desc": "Small mark in the top-right corner of a card: what kind of move it is."
+  },
+  "tag_ritual": {
+   "size": [
+    8,
+    8
+   ],
+   "path": "art/sprites/tag_ritual.png",
+   "desc": "Small mark in the top-right corner of a card: what kind of move it is."
+  },
+  "tag_setup": {
+   "size": [
+    8,
+    8
+   ],
+   "path": "art/sprites/tag_setup.png",
+   "desc": "Small mark in the top-right corner of a card: what kind of move it is."
+  },
+  "wolf_head": {
+   "size": [
+    96,
+    96
+   ],
+   "path": "art/sprites/wolf_head.png",
+   "desc": "Greymaw's head (ears, muzzle, brows, scar), drawn over wolf_body so it can bob. If you replace wolf_body with a full drawing that already has a head, the built-in head is hidden."
+  },
+  "wolf_prowl": {
+   "size": [
+    44,
+    24
+   ],
+   "path": "art/sprites/wolf_prowl.png",
+   "desc": "The Wolf seen from the side, facing right (he circles Red on the study screen)."
   }
  }
 }

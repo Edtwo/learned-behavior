@@ -302,3 +302,30 @@ fights still 76%). Hunting stays an optional risk-for-a-card. Rivals are ON in t
 in the browser's localStorage, so rivals remember you across runs) and OFF in sims and the baseline (`--rivals`).
 `analysis/cp6_report.py` drops `"enemy": "rival"` turns and fights, so the experiment measures the wolf only.
 **Undo.** Remove the rest block in `Run._end_rival_fight`; pass `rivalProfile = null` in `web/src/main.js`.
+
+## A-012 (2026-11-14) Art pass: how the handcrafted look is built
+
+**Direction (student, handoff section 1b):** paper cut-outs + embroidery + fabric, drawn in code at full device resolution. No pixel grid, no AI images.
+**Choices.**
+- One renderer, `web/src/craft.js`; patterns in `web/src/art/patterns/`; `web/src/sprites.js` is the registry. `gfx.js` (pixel helpers, bitmap font) is deleted.
+- The UI keeps its 180x320 logical layout; the canvas is sized to the window at up to 5.5 device pixels per unit, rendering at most ~60 times a second.
+- Fonts: Patrick Hand + IM Fell English SC (SIL OFL), self-hosted in `assets/fonts/` with their license files.
+- **All sound and music are synthesized in code** (`web/src/audio.js`) instead of using downloaded assets or the SoundWeaver skill: no license question at all.
+- The loading screen is a CSS-3D pop-up book (`web/src/book.js`), no library.
+- New sprite ids in the manifest (version 2): `wolf_head`, `wolf_body_0/_2`, `wolf_head_0/_2`, `wolf_prowl`, `bg_forest_0..4`, `scene_*`, `folk_*`, `rival_*`, `tag_*`, `card_art_<id>` for all 36 cards. Anchors changed: `wolf_habit_eyes` (moved off the Wolf's ears into the trees), `red_origin` (2,131).
+- Small tooling edits outside the art files: `web/build.py` copies the fonts; `web/dev_server.py` honors `PORT` and has a dev-only `/__shot/<name>` endpoint that saves canvas screenshots to `reports/screenshots/`; `web/src/autoplay.js` taps through the new how-to page. Dev URL flags: `?book=1` (keep the book open), `?timer=1` (run the loop on a timer in a hidden tab).
+**Undo.** `git revert` the art-pass merge; the v0.3 placeholder UI comes back whole.
+
+## A-013 (2026-11-14) Student playtest notes: presentation done, rule changes held for a decision
+
+**Done as presentation only (no rule or number changed):** rules text on cards; cards dealt from the basket each turn (animation; every card is still available); the Wolf grows young -> old by round (sprite and size only); the Wolf's move pops up as its own card; claw marks, cuts, stronger wobble; approach animation; how-to page; tap-to-explain intent and Gaze; the path choice drawn as a trail map.
+**Held (need the student + code work):** a real random draw pile (conflicts with the documented "no random draw pile" rule that protects the Ghost's training data), drafting the starting deck / drawing after wins, more than one stop between Wolf fights. Written up in `design/AUTONOMOUS_PROGRESS.md` ("Questions for the student").
+**Undo.** Each feature is local to `web/src/screens.js` / `ui.js` / `events.js`.
+
+## A-014 (2026-11-15) The student chose a real draw pile (not built yet)
+
+**Decided by the student** after playing the art-pass build: combat felt static, "the same combo over and over". Asked directly, with the cost explained (noise in the Ghost's data, engine + Ghost + boss retrain, new baseline), the student chose **"Use a draw pile"**.
+**What this reverses.** the old rule, "NO random draw pile". The reason for the old rule still matters, so the build must log the hand each turn, give the Ghost the hand, and count intel rates only over turns where the choice was possible.
+**Status.** Not built. It is engine and AI work, so it goes to a work session. Open details (deck size, hand size, cooldowns, starting draft) are listed there for the student.
+**Undo.** Nothing to undo yet; remove the brief.
+

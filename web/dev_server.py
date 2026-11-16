@@ -37,6 +37,13 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):  # noqa: N802 (http.server naming)
         n = int(self.headers.get("Content-Length", 0))
+        if self.path.startswith("/__shot/"):
+            # dev only: the page posts a PNG of its canvas (window.WOLF.shot("name")) for the visual review loop
+            name = "".join(ch for ch in self.path[len("/__shot/"):] if ch.isalnum() or ch in "-_/")
+            out = ROOT / "reports" / "screenshots" / (name + ".png")
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(self.rfile.read(n))
+            return self._reply(200, {"ok": True, "saved": str(out.relative_to(ROOT))})
         try:
             d = json.loads(self.rfile.read(n) or b"{}")
         except json.JSONDecodeError:
@@ -61,6 +68,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
+    import os
+    port = int(os.environ.get("PORT") or (sys.argv[1] if len(sys.argv) > 1 else 8000))   # PORT: set by preview tools
     print(f"serving web/dist with fake /api on http://localhost:{port}")
     ThreadingHTTPServer(("", port), partial(Handler, directory=str(ROOT / "web" / "dist"))).serve_forever()
