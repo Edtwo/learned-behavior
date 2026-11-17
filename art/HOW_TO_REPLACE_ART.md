@@ -30,6 +30,7 @@ The page is **180 x 320 units** (portrait) and is drawn at the phone's real reso
 | `wolf_prowl` | 44x24 | The Wolf from the side, facing right (study screen). |
 | `eyes_dark_open` / `_half` / `_closed` | 9x4 | One pair of eyes in the dark (a learned habit). Up to 8 pairs at `anchors.wolf_habit_eyes`. |
 | `red_bastion`, `red_hexweaver`, `red_trickster` | 32x32 | Red, one per upbringing. Drawn at `anchors.red_origin`. |
+| `red_<class>_surprised` / `_happy` / `_hurt` / `_angry` / `_worried` | 32x32 | Her reactions. If you replace `red_<class>` with your own image, add your own reaction images too, or she keeps one face. |
 | `bg_forest_0` .. `bg_forest_4` | 180x128 | Fight backdrops (rounds 1-2, 3-4, 5-6, 7, 8). `bg_forest` replaces all five. |
 | `scene_title`, `scene_page`, `scene_victory` | 180x320 / 180x320 / 180x150 | Title backdrop, the cloth behind menus, the victory picture. |
 | `intent_*`, `gaze_0..3`, `relic_*`, `path_*` | 16x16 | Intent icons, the Gaze, keepsakes, path stops. |

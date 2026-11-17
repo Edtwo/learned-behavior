@@ -11,6 +11,7 @@ import {
 import { drawSprite, hasSprite, silhouette } from "./sprites.js";
 import { S, W, H, hit, button, panel, bar, icon, isPressed, calm, fast } from "./ui.js";
 import { eyePair } from "./art/patterns/wolf.js";
+import { thicket } from "./art/patterns/garden.js";
 import { audio } from "./audio.js";
 
 const ROW = 75;                 // world units between two rows of the map
@@ -88,7 +89,7 @@ function fromEngine(m, findAct) {
 // ---------------------------------------------------------------------------------------------------------------
 // The forest floor (cached tiles) and the trees
 // ---------------------------------------------------------------------------------------------------------------
-const floorCol = (d) => mix("forest_0", "night_0", 0.22 + 0.5 * clamp01(d));
+const floorCol = (d) => mix(mix("forest_0", "night_0", 0.72), "night_0", 0.5 * clamp01(d));      // near black: the garden is the color
 const leafCol = (d, v) => mix(v ? "forest_2" : "forest_1", "night_1", 0.12 + 0.6 * clamp01(d));
 
 function pine(g, x, y, h, c, seed) {
@@ -122,19 +123,8 @@ function tile(i, total) {
   return cached(`trail|tile|${i}|${total}`, W, TILE, 16, (g) => {
     const r = rng(900 + i * 17), d0 = (i * TILE) / total, d1 = ((i + 1) * TILE) / total;
     fabric(g, 0, 0, W, TILE, floorCol(d0), "felt");
-    const m0 = 0.22 + 0.5 * clamp01(d0), lg = g.createLinearGradient(0, 0, 0, TILE);       // darken toward the top so tiles meet without a seam
-    lg.addColorStop(0, rgba("night_0", (0.5 * (clamp01(d1) - clamp01(d0))) / (1 - m0))); lg.addColorStop(1, rgba("night_0", 0));
-    g.fillStyle = lg; g.fillRect(0, 0, W, TILE);
-    // moss, clearings, a pond now and then
-    for (let k = 0; k < 5; k++) {
-      const cx = 20 + r() * 140, cy = 10 + r() * (TILE - 20), rx = 14 + r() * 20, ry = 7 + r() * 9;
-      paper(g, smooth([[cx - rx, cy], [cx - rx * 0.4, cy - ry], [cx + rx * 0.5, cy - ry * 0.8], [cx + rx, cy + 1], [cx + rx * 0.3, cy + ry], [cx - rx * 0.5, cy + ry * 0.9]]), mix(floorCol(d0), r() < 0.5 ? "forest_1" : "night_0", 0.22), { shadow: false, tone: 0.04, jitter: 0.3, kind: "felt" });
-    }
-    if (i % 3 === 1) {
-      const cx = r() < 0.5 ? 40 : 138, cy = 30 + r() * 80;
-      paper(g, smooth([[cx - 15, cy], [cx - 6, cy - 6], [cx + 9, cy - 5], [cx + 15, cy + 1], [cx + 5, cy + 6], [cx - 9, cy + 5]]), mix("night_1", "block", 0.2), { lift: -0.5, blur: 1.2, tone: 0.05 });
-      hatch(g, [[cx - 8, cy - 1, cx - 1, cy - 1], [cx + 2, cy + 2, cx + 9, cy + 2]], "light_1", 0.32);
-    }
+    // the garden: thick with roses toward the edges, a scatter of leaves in the open middle
+    thicket(g, -8, -4, W + 16, TILE + 8, { seed: 400 + i, keep: (x) => Math.max(0.13, 1 - Math.min(x, W - x) / 34), leaves: 2.6, roses: 0.36, extras: 0.16, canes: 6, kinds: d0 > 0.6 ? ["blood", "dusk", "white", "blood", "dusk"] : d0 > 0.3 ? ["red", "white", "dusk", "blood", "pink"] : undefined });
     // small things on the ground: tufts, stones, mushrooms, ferns
     const tuft = [];
     for (let k = 0; k < 70; k++) { const x = r() * W, y = r() * TILE; tuft.push([x, y, x + (r() - 0.5) * 1.6, y - 1.6 - r() * 2]); }
