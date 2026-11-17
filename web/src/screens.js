@@ -772,13 +772,20 @@ function nameTag(g, name, x, y, right) {
     text(q, name, tw / 2, 1.6, "night_0", { align: "center", size: 7.6, maxW: tw - 6 });
   }), x0, y);
 }
+// which picture of a friend to show: they warm to her as rapport grows
+function folkId(n) {
+  const base = hasSprite("folk_" + n.id) ? "folk_" + n.id : "folk_unknown", mood = n.rapport >= n.max_rapport ? "happy" : n.rapport > 0 ? "calm" : "worried";
+  const first = n.rapport === 0 && S.talk && S.time - S.talk.t0 < 1.4 && !calm() && !fast();       // a start, the first time she steps out of the trees
+  const id = base + "_" + (first ? "surprised" : mood);
+  return hasSprite(id) && (hasImage(id) || !hasImage(base)) ? id : base;
+}
 function drawClearing(g) {
   const st = S.view.state, c = st.clearing || { name: "A Clearing", text: "", folk: [] };
   heading(g, c.name, c.text);
   if (!c.folk.length) return;
   const who = Math.min(S.ui.speaker || 0, c.folk.length - 1), n = c.folk[who];
   if (!calm()) glow(g, 90, 190, 70 + Math.sin(S.time * 6) * 3, "wolf_eye_0", 0.12);        // firelight between them
-  const age = portraitStage(g, "clear|" + st.round + "|" + n.id, st.class, n.rapport > 0 ? "happy" : "calm", (x, y) => drawSprite(g, hasSprite("folk_" + n.id) ? "folk_" + n.id : "folk_unknown", x, y, { s: 2.7 }), false);
+  const age = portraitStage(g, "clear|" + st.round + "|" + n.id, st.class, n.rapport > 0 ? "happy" : "calm", (x, y) => drawSprite(g, folkId(n), x - 20, y - 12, { s: 3.2 }), false);
   // who else is at the fire: tap to turn to them
   c.folk.forEach((f, i) => {
     if (c.folk.length < 2) return;

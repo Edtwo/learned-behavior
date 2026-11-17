@@ -36,7 +36,7 @@ The page is **180 x 320 units** (portrait) and is drawn at the phone's real reso
 | `intent_*`, `gaze_0..3`, `relic_*`, `path_*` | 16x16 | Intent icons, the Gaze, keepsakes, path stops. |
 | `status_*`, `icon_*`, `tag_*` | 8x8 | Status marks, small UI marks, the card-corner marks. |
 | `card_art_<card id>` | 32x24 | One picture per card (36). `card_art_attack/_defend/_heal/_setup/_ritual` are fall-backs. On a card the middle strip of the picture is shown, so keep the subject centred. |
-| `folk_<npc id>` | 32x32 | Portraits of the friendly folk. |
+| `folk_<npc id>` | 32x32 | The friendly folk, whole figures drawn like Red. Reactions: `folk_<npc id>_happy` / `_surprised` / `_worried`. |
 | `rival_<archetype>` | 96x96 | Rival hunters (drawn in the Wolf's place). |
 
 Card frames, buttons, panels, bars, tags and the storybook cover on the loading screen are drawn by code only (`web/src/ui.js`, `web/src/book.js`).
