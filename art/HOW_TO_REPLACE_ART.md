@@ -24,8 +24,8 @@ The page is **180 x 320 units** (portrait) and is drawn at the phone's real reso
 
 | Ids | Size | Notes |
 |---|---|---|
-| `wolf_body`, `wolf_head` | 96x96 | Greymaw, layered like a paper puppet so the head can bob. Drawn at `anchors.wolf_origin`. The code versions grow with the run (`wolf_body_0/_2`, `wolf_head_0/_2` are the young and old wolf); **your `wolf_body` / `wolf_head` replace all stages**. If your `wolf_body` already includes the head, the code head is hidden. |
-| `wolf_eyes_open` / `_half` / `_closed` | 96x96 | The base eyes, one layer per blink step. Centres at `anchors.wolf_base_eyes`. |
+| `wolf_body`, `wolf_head` | 96x96 | Greymaw, layered so the head can bob. Drawn at `anchors.wolf_origin`. The code versions grow up over the run: `wolf_body_0..3`, `wolf_head_0..3` are the pup, the yearling, the grown wolf and the old wolf (the plain names are the grown wolf). **Your `wolf_body` / `wolf_head` replace all four ages**; to replace one age, use its numbered id. If your `wolf_body` already includes the head, the code head is hidden. |
+| `wolf_eyes_open` / `_half` / `_closed` | 96x96 | The base eyes, one layer per blink step, centres at `anchors.wolf_base_eyes`. Each age has its own: add `_0` .. `_3`. |
 | `wolf_jaws`, `wolf_gown` | 96x96 | Phase 2 (jaws open) and round 8 (Grandmother's nightcap and gown), drawn over the head. |
 | `wolf_prowl` | 44x24 | The Wolf from the side, facing right (study screen). |
 | `eyes_dark_open` / `_half` / `_closed` | 9x4 | One pair of eyes in the dark (a learned habit). Up to 8 pairs at `anchors.wolf_habit_eyes`. |

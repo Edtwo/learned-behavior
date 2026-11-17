@@ -105,36 +105,51 @@ for (const id of Object.keys(FOLK)) {
 }
 export function folkFigure(g, id, mood = "calm") { (FOLK[id] || FOLK.unknown)(FOLK_MOODS.includes(mood) ? mood : "calm")(g); }
 
-// --- rivals: hooded hunters, each with one telling prop ---------------------------------
-function hunter(g, cloak, trim) {
-  paper(g, smooth([[48, 22], [62, 30], [70, 56], [80, 98], [16, 98], [26, 56], [34, 30]], true, 8), cloak, { lift: 1.2, blur: 2.6, tone: 0.18 });
-  paper(g, smooth([[48, 40], [58, 52], [66, 98], [30, 98], [38, 52]], true, 8), trim, { lift: 0.5, blur: 1.4, tone: 0.14 });
-  paper(g, smooth([[48, 14], [60, 20], [64, 34], [58, 48], [48, 52], [38, 48], [32, 34], [36, 20]]), cloak, { lift: 1, blur: 2, tone: 0.2, stitch: shade(cloak, 0.3), inset: 1.6 });
-  paper(g, ell(48, 35, 9, 11), "night_0", { shadow: false, jitter: 0.1, tone: 0 });
-  knot(g, 44.4, 34, 0.9, "light_0"); knot(g, 51.6, 34, 0.9, "light_0");
+// --- rivals: three other hunters, drawn like Red (a hood, a round face, one telling thing each) but full size.
+// They are drawn in Red's 32x32 space and scaled up three times, so the proportions are hers.
+function rival(g, o) {
+  const P = (pts, c, q = {}) => paper(g, pts, c, { tone: 0.16, jitter: 0.03, ink: 0.24, ...q });
+  g.save(); g.scale(3, 3);
+  if (o.behind) o.behind(P);
+  for (const x of [12.2, 17]) P([[x, 25.5], [x + 2.8, 25.5], [x + 2.8, 29], [x + 4, 30.6], [x - 0.4, 30.6]], "folk_3");
+  // the cloak
+  P([...smooth([[11, 12.5], [16, 9], [21, 12.5], [24.6, 19.5]], false, 4), [27.5, 27.2], [22, 28.6], [16, 29], [10, 28.6], [4.5, 27.2], [7.4, 19.5]], o.cloak);
+  P([[17.5, 11], [21, 12.8], [24.4, 19.6], [27, 26.6], [19, 28.2]], o.shade, { tone: 0.08, ink: 0.16 });
+  if (o.front) o.front(P);
+  // the hood and the face in it
+  P([[18.5, 2.4], [24.8, 0.4], [23, 6.2]], o.shade);
+  P(smooth([[16, 1.4], [21.6, 3.2], [24.2, 9], [22, 14.6], [16, 16.6], [10, 14.6], [7.8, 9], [10.4, 3.2]], true, 4), o.cloak, { tone: 0.2 });
+  P(ell(16, 10.2, 5.2, 5.5), o.shade, { tone: 0, ink: 0.16 });
+  P(ell(16, 10.4, 4.3, 4.6), o.skin || "folk_1", { tone: 0.12 });
+  if (o.hair) o.hair(P);
+  knot(g, 14.3, 10.5, 0.5, "night_0"); knot(g, 17.7, 10.5, 0.5, "night_0");
+  hatch(g, [[13, 8.7, 15.3, 9.5], [19, 8.7, 16.7, 9.5]], "night_0", 0.42);                       // a rival's scowl
+  if (o.mouth !== false) backstitch(g, [[14.9, 13.4], [16, 13], [17.1, 13.4]], "red_0", 0.36);
+  if (o.face) o.face(P);
+  knot(g, 16, 17, 0.75, o.clasp || "folk_0");
+  g.restore();
 }
-def("rival_gamekeeper", 96, 96, (g) => {
-  paper(g, rr(73.2, 24, 2.2, 74, 1), "folk_2", { lift: 0.6, blur: 1.2 });
-  paper(g, [[74.3, 10], [79, 26], [69.6, 26]], "wolf_2", { lift: 0.6, blur: 1.2, tone: 0.3 });
-  hunter(g, "forest_1", "forest_0");
-  for (let i = 0; i < 5; i++) { paper(g, rr(31 + i * 7, 58 + (i % 2) * 4, 6.4, 9, 1), "wolf_2", { lift: 0.5, blur: 1, tone: 0.3 }); knot(g, 34.2 + i * 7, 60 + (i % 2) * 4, 0.6, "wolf_0"); }
-  backstitch(g, [[30, 56], [66, 56]], "folk_3", 0.7);
-});
-def("rival_hedge_witch", 96, 96, (g) => {
-  hunter(g, "folk_3", "forest_0");
-  const r = rng(4);
-  for (let i = 0; i < 7; i++) { const x = 30 + r() * 36, y = 60 + r() * 30; backstitch(g, [[x, y + 4], [x + (r() - 0.5) * 2, y]], "forest_2", 0.4); knot(g, x, y - 0.6, 0.9, i % 2 ? "poison" : "heal"); }
-  felt(g, smooth([[70, 56], [76, 56], [76.6, 62], [80, 68], [78, 76], [68, 76], [66, 68], [69.4, 62]]), "poison", { lift: 0.6, blur: 1.2, tone: 0.25 });
-  paper(g, rr(70.6, 52, 4.8, 4.4, 0.6), "folk_2", { lift: 0.3, blur: 0.6 }); hatch(g, [[69, 66, 69, 73]], "light_0", 0.5);
-  for (const sx of [0, 1]) { const tw = [[36, 20], [28, 8], [31, 18], [24, 14], [33, 24]]; paper(g, sx ? flipX(tw, 48) : tw, "folk_3", { lift: 0.4, blur: 0.8, jitter: 0.1 }); }
-});
-def("rival_toll_keeper", 96, 96, (g) => {
-  paper(g, rr(19, 34, 2.2, 64, 1), "folk_2", { lift: 0.6, blur: 1.2 });
-  glow(g, 20, 34, 18, "wolf_eye_0", 0.45);
-  felt(g, rr(15, 26, 10, 14, 2), "wolf_eye_0", { lift: 0.6, blur: 1.2, tone: 0.25 }); hatch(g, [[20, 26.6, 20, 39.4], [15.6, 33, 24.4, 33]], "folk_3", 0.6);
-  paper(g, [[13.6, 26.4], [20, 20], [26.4, 26.4]], "folk_3", { lift: 0.4, blur: 0.8 });
-  hunter(g, "wolf_0", "night_1");
-  backstitch(g, [[34, 62], [62, 62]], "folk_2", 0.8);
-  for (let i = 0; i < 4; i++) { felt(g, ell(40 + i * 5.4, 66 + (i % 2) * 2.4, 2.6, 2.6), "wolf_eye_0", { lift: 0.4, blur: 0.8, tone: 0.3 }); stitch(g, ell(40 + i * 5.4, 66 + (i % 2) * 2.4, 1.6, 1.6), { color: "wolf_eye_1", len: 0.5, gap: 0.5, width: 0.22, flat: true }); }
-});
-void satin; void zig; void turn;
+def("rival_gamekeeper", 96, 96, (g) => rival(g, {      // the Gamekeeper: forest green, a boar spear, a belt of snares, a moustache
+  cloak: "forest_1", shade: "forest_0",
+  behind: (P) => { P([[24.4, 30], [25.4, 6.4], [26.6, 6.4], [26, 30]], "folk_2"); P([[26, 0.6], [28.2, 7], [23.8, 7]], "wolf_2", { tone: 0.3 }); hatch(g, [[24, 8.4, 28, 8.4]], "folk_3", 0.6); },
+  front: (P) => { hatch(g, [[8.6, 21.6, 24.6, 21.6]], "folk_3", 0.8); for (let i = 0; i < 4; i++) { P(rr(10 + i * 3.4, 22 + (i % 2) * 0.8, 2.4, 3, 0.4), "wolf_2", { tone: 0.3, ink: 0.18 }); } },
+  face: () => { backstitch(g, smooth([[13.2, 12.6], [14.8, 12], [16, 12.6], [17.2, 12], [18.8, 12.6]], false, 3), "folk_3", 0.7); },
+  mouth: false, clasp: "wolf_eye_0",
+}));
+def("rival_hedge_witch", 96, 96, (g) => rival(g, {     // the Hedge Witch: bark brown, twigs in her hood, grey hair, a green bottle
+  cloak: "folk_3", shade: mix("folk_3", "night_0", 0.4), skin: mix("folk_1", "folk_0", 0.4),
+  behind: (P) => { for (const s of [0, 1]) { const tw = [[11.6, 4.4], [8.6, -0.6], [9.8, 3], [6.6, 1.4], [10.4, 5.6]]; P(s ? flipX(tw, 16) : tw, "folk_2", { tone: 0 }); } },
+  hair: (P) => { for (const s of [0, 1]) { const lock = smooth([[12.4, 8.4], [11.2, 12], [11.6, 16.6], [12.8, 16.2], [12.9, 11.4]], true, 3); P(s ? flipX(lock, 16) : lock, "light_1", { tone: 0.1, ink: 0.18 }); } },
+  front: (P) => {
+    const r = rng(4); for (let i = 0; i < 6; i++) { const x = 9 + r() * 14, y = 20 + r() * 6; hatch(g, [[x, y + 1.4, x + (r() - 0.5), y]], "forest_2", 0.4); knot(g, x, y - 0.3, 0.45, i % 2 ? "poison" : "heal"); }
+    P(smooth([[5.4, 18.6], [7.6, 18.6], [7.8, 20.6], [9, 22.6], [8.4, 25.4], [4.8, 25.4], [4.2, 22.6], [5.2, 20.6]], true, 3), "poison", { tone: 0.25 }); P(rr(5.5, 17.2, 2, 1.6, 0.3), "folk_2", { tone: 0 }); hatch(g, [[5.4, 22, 5.4, 24.4]], "light_0", 0.36);
+  },
+}));
+def("rival_toll_keeper", 96, 96, (g) => rival(g, {     // the Toll Keeper: road grey, a lantern on a pole, a string of coins, one eye covered
+  cloak: "wolf_0", shade: mix("wolf_0", "night_0", 0.45),
+  behind: (P) => { glow(g, 5.6, 9.4, 7, "wolf_eye_0", 0.45); P([[5, 30], [5.2, 12], [6.2, 12], [6.2, 30]], "folk_2"); P([[3.2, 7], [5.7, 4.6], [8.2, 7]], "folk_3", { tone: 0 }); P(rr(3.6, 6.8, 4.2, 5.4, 0.6), "wolf_eye_0", { tone: 0.2 }); hatch(g, [[5.7, 7, 5.7, 12], [3.8, 9.6, 7.6, 9.6]], "folk_3", 0.36); },
+  front: () => { hatch(g, [[10, 20.4, 23, 22.6]], "folk_2", 0.5); for (let i = 0; i < 4; i++) knot(g, 11.6 + i * 3.2, 21.2 + i * 0.5, 1.05, "wolf_eye_0"); },
+  face: (P) => { hatch(g, [[11.8, 8.2, 20.2, 12]], "night_0", 0.5); P(ell(17.7, 10.5, 1.5, 1.4), "night_0", { tone: 0, ink: 0.1 }); },
+  clasp: "wolf_eye_0",
+}));
+void satin; void zig; void turn; void felt; void stitch; void cross; void shade;

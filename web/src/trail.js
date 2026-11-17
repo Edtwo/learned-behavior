@@ -172,7 +172,7 @@ let wolfShadow = {};
 onRescale(() => { wolfShadow = {}; });
 function wolfSil(stage) {
   if (!wolfShadow[stage]) {
-    const ids = stage === 1 ? ["wolf_body", "wolf_head"] : ["wolf_body_" + stage, "wolf_head_" + stage];
+    const ids = ["wolf_body_" + stage, "wolf_head_" + stage];
     wolfShadow[stage] = silhouette(ids.every(hasSprite) ? ids : ["wolf_body", "wolf_head"], mix("night_0", "night_1", 0.12), 0.75);
   }
   return wolfShadow[stage];
@@ -327,7 +327,7 @@ function drawWolfNode(g, q, x, y, G, st, wolfStage, still, t) {
     cross(g, x, y, 3.4, "red_1");
     return;
   }
-  const next = q.state === "next", stage = wolfStage(q.round, G.rounds), sc = (next ? 0.5 : 0.36) * [0.86, 0.96, 1.06][stage];
+  const next = q.state === "next", stage = wolfStage(q.round, G.rounds), sc = (next ? 0.5 : 0.36) * [0.8, 0.9, 1, 1.08][stage];
   g.save(); if (!next) g.globalAlpha *= 0.6;
   if (last) blit(g, cottage(true), x - 17, y - 34);
   else {
@@ -338,7 +338,7 @@ function drawWolfNode(g, q, x, y, G, st, wolfStage, still, t) {
     g.restore();
     const blink = still ? 1 : ((t * 0.31 + q.round) % 1) < 0.035 ? 0.1 : 1, ey = y - 2 - (96 - 43.6) * sc * 0.98;
     for (const dx of [-10, 10]) { glow(g, x + dx * sc, ey, 5.5 * sc * 2, "wolf_eye_0", 0.5 * blink); if (blink > 0.5) g.fillStyle = rgba("wolf_eye_1", 1), g.beginPath(), g.ellipse(x + dx * sc, ey, 3.2 * sc, 1.7 * sc, dx < 0 ? 0.25 : -0.25, 0, 6.3), g.fill(); }
-    for (const [dx, v] of [[-w * 0.42, 0], [w * 0.4, 1], [-w * 0.2, 1]]) blit(g, swayPine(Math.min(3, stage + 1), v), x + dx - 9, y - 24, { w: 18, h: 28 });
+    for (const [dx, v] of [[-w * 0.42, 0], [w * 0.4, 1], [-w * 0.2, 1]]) blit(g, swayPine(Math.min(3, stage), v), x + dx - 9, y - 24, { w: 18, h: 28 });
   }
   if (q.act && !S.trail.walk) hit(x - 16, y - 30, 32, 44, () => tapNode(q), { ap: 1, id: "path_wolf", sfx: "click" });      // a real map: the Wolf is a node you walk to
   if (next && !still) glow(g, x, y + 3, 13 + Math.sin(t * 3) * 1.6, "wolf_eye_0", 0.3);
