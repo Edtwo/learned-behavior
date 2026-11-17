@@ -4,6 +4,7 @@
 //   bg_forest_3 the deep woods                bg_forest_4 Grandmother's cottage
 // A hand-made "bg_forest" image in the manifest replaces all five.
 import { def } from "../../sprites.js";
+import { thicket, BLACK } from "./garden.js";
 import { paper, felt, satin, stitch, backstitch, hatch, knot, cross, glow, fabric, vignette, tex, rect, smooth, ell, zig, rr, turn, rng, shade, mix, rgba } from "../../craft.js";
 
 function pines(g, y, color, seed, hMin, hMax, o = {}) {
@@ -49,7 +50,7 @@ function ground(g, band, dark) {
 
 function forest(band) {
   return (g) => {
-    const dark = [0, 0.12, 0.22, 0.4, 0.3][band], sky = mix("night_1", "night_0", [0, 0.2, 0.35, 0.75, 0.5][band]);
+    const dark = [0, 0.12, 0.22, 0.4, 0.3][band], sky = mix("night_1", BLACK(), [0.55, 0.62, 0.7, 0.9, 0.75][band]);
     fabric(g, 0, 0, 180, 128, sky, "linen");
     const hz = g.createLinearGradient(0, 40, 0, 110);
     hz.addColorStop(0, rgba("light_1", 0)); hz.addColorStop(1, rgba(band === 2 ? "block" : "light_1", 0.16 - dark * 0.2));
@@ -98,6 +99,9 @@ function forest(band) {
       paper(g, [[122, 100], [124, 92], [182, 88], [182, 100], [170, 100], [160, 94], [146, 94], [136, 100]], "folk_3", { lift: 0.5, blur: 1.4, tone: 0.2 });
       stitch(g, [[125, 93.4], [181, 89.6]], { color: "folk_2", closed: false, len: 1.4, gap: 1.1, width: 0.4 });
     }
+    // the garden creeps in: roses in the canopy and brambles at both sides of the path
+    thicket(g, -4, -6, 188, 22, { seed: 70 + band, keep: (x, y) => (Math.abs(x - 90) > 34 ? 0.9 : 0.25) * Math.max(0, 1 - y / 15), leaves: 3.4, roses: 0.7, extras: 0, canes: 2 });
+    thicket(g, -6, 96, 192, 36, { seed: 80 + band, keep: (x, y) => (Math.abs(x - 90) > 36 + (128 - y) * 0.3 ? Math.min(1, (y - 98) / 8) : 0), leaves: 3.6, roses: 0.75, extras: 0.3, canes: 3, kinds: band >= 3 ? ["blood", "dusk", "white", "blood"] : undefined });
     vignette(g, 0, 0, 180, 128, 0.5 + dark * 0.4);
   };
 }
@@ -106,16 +110,11 @@ def("bg_forest", 180, 128, forest(0), 0);
 export const bandOfRound = (round, rounds = 8) => (round >= rounds ? 4 : [0, 0, 1, 1, 2, 2, 3, 3][Math.max(0, Math.min(7, round - 1))]);
 
 // --- the cloth every menu page sits on ------------------------------------------------
-def("scene_page", 180, 320, (g) => {
-  fabric(g, 0, 0, 180, 320, mix("night_1", "night_0", 0.35), "linen");
-  pines(g, 330, mix("night_1", "night_0", 0.75), 7, 20, 44, { shadow: 0.3 });
-  vignette(g, 0, 0, 180, 320, 0.62);
-  stitch(g, rr(3, 3, 174, 314, 5), { color: "wolf_0", len: 2.2, gap: 1.6, width: 0.5 });
-}, 0);
+// (scene_page, the page every menu sits on, is the night garden: garden.js)
 
 // --- the title page: a dark treeline; the eyes and Red are drawn live on top ------------
 def("scene_title", 180, 320, (g) => {
-  fabric(g, 0, 0, 180, 320, "night_1", "linen");
+  fabric(g, 0, 0, 180, 320, mix("night_1", BLACK(), 0.6), "linen");
   const hz = g.createLinearGradient(0, 60, 0, 230);
   hz.addColorStop(0, rgba("light_1", 0)); hz.addColorStop(1, rgba("light_1", 0.2));
   g.fillStyle = hz; g.fillRect(0, 60, 180, 170);
@@ -137,6 +136,9 @@ def("scene_title", 180, 320, (g) => {
   stitch(g, smooth([[95, 212], [102, 232], [94, 258], [114, 292], [128, 322]], false), { color: "folk_3", closed: false, len: 2, gap: 1.5, width: 0.45 });
   paper(g, [[-6, 262], ...zig([-6, 260], [60, 276], 12, -8, rng(3)), [60, 330], [-6, 330]], mix("forest_1", "night_0", 0.45), { lift: -0.6, blur: 2 });
   paper(g, [[124, 278], ...zig([124, 276], [186, 258], 12, -8, rng(4)), [186, 330], [124, 330]], mix("forest_1", "night_0", 0.45), { lift: -0.6, blur: 2 });
+  // the night garden: roses hang from the canopy and crowd the foot of the page, the path stays open
+  thicket(g, -6, -6, 192, 30, { seed: 31, keep: (x, y) => Math.max(0, 1 - y / 20), leaves: 3.4, roses: 0.7, extras: 0, canes: 3 });
+  thicket(g, -6, 226, 192, 100, { seed: 32, keep: (x, y) => (Math.abs(x - 90) > 30 + (y - 226) * 0.12 ? Math.min(1, (y - 226) / 22 + (Math.abs(x - 90) > 66 ? 0.5 : 0)) : 0), leaves: 3.4, roses: 0.6, extras: 0.3, canes: 5 });
   vignette(g, 0, 0, 180, 320, 0.6);
 }, 0);
 

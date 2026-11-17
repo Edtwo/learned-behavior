@@ -159,12 +159,12 @@ function pattern(g, kind) {
 }
 // Lay a texture over whatever is already drawn in this rectangle (call inside a clip for shapes).
 export function tex(g, kind, x, y, w, h, alpha = 1) {
-  g.save(); g.globalAlpha *= alpha; g.fillStyle = pattern(g, kind); g.fillRect(x, y, w, h); g.restore();
+  g.save(); g.globalAlpha *= alpha * 0.4; g.fillStyle = pattern(g, "grain"); g.fillRect(x, y, w, h); g.restore();       // inked look: only a faint paper tooth
 }
 // A rectangle of cloth. kind: "linen" | "felt" | "grain" (paper)
 export function fabric(g, x, y, w, h, color, kind = "linen", alpha = 1) {
   g.fillStyle = col(color); g.fillRect(x, y, w, h);
-  tex(g, kind, x, y, w, h, alpha);
+  tex(g, "grain", x, y, w, h, alpha);
 }
 // Darken the edges of a rectangle (a soft vignette, like light falling on the middle of a page).
 export function vignette(g, x, y, w, h, strength = 0.5, color = "night_0") {
@@ -281,34 +281,32 @@ export function trace(g, pts, closed = true) {
 // PAPER: a cut-out piece. o: {shadow (0..1 | false), lift, blur, jitter, seed, grain, stitch (color | true),
 //                             inset, st: {...stitch options}, tone (0..1 top-to-bottom shading), kind}
 // ---------------------------------------------------------------------------
-export function paper(g, pts, color, o = {}) {
-  const P = cut(pts, true, o.seed ?? seedOf(pts), o.jitter ?? 0.22), c = col(color), k = kOf(g);
-  g.save();
-  if (o.shadow !== false) {
-    g.shadowColor = `rgba(0,0,0,${o.shadow ?? 0.5})`;
-    g.shadowBlur = (o.blur ?? 1.5) * k; g.shadowOffsetY = (o.lift ?? 0.7) * k; g.shadowOffsetX = (o.lift ?? 0.7) * 0.35 * k;
-  }
-  g.fillStyle = c; trace(g, P); g.fill();
+export const INK = "#0A0810";             // the pen: every shape is outlined by hand in near-black ink
+// An ink line along a list of points: drawn twice, slightly apart, like a line gone over with a dip pen.
+export function inkLine(g, pts, closed = true, w = 0.5, seed = 1, color = INK) {
+  g.save(); g.lineJoin = "round"; g.lineCap = "round"; g.strokeStyle = color;
+  g.lineWidth = w; trace(g, pts, closed); g.stroke();
+  if (w >= 0.3) { g.globalAlpha *= 0.55; g.lineWidth = w * 0.42; trace(g, cut(pts, closed, seed + 11, 0.3), closed); g.stroke(); }
   g.restore();
+}
+export function paper(g, pts, color, o = {}) {
+  const P = cut(pts, true, o.seed ?? seedOf(pts), (o.jitter ?? 0.22) * 1.25), c = col(color);
   g.save();
+  g.fillStyle = c; trace(g, P); g.fill();
   trace(g, P); g.clip();
   const [bx, by, bw, bh] = bbox(P), tone = o.tone ?? 0.1;
-  if (tone) {
-    const lg = g.createLinearGradient(0, by, 0, by + bh);
-    lg.addColorStop(0, `rgba(255,255,255,${tone * 0.7})`); lg.addColorStop(0.5, "rgba(255,255,255,0)"); lg.addColorStop(1, `rgba(0,0,0,${tone * 1.2})`);
-    g.fillStyle = lg; g.fillRect(bx, by, bw, bh);
+  if (tone && bw > 2.5 && bh > 2.5) {                 // cel shading: one flat band of shadow, low and to the right
+    g.fillStyle = `rgba(8,6,16,${Math.min(0.3, 0.1 + tone * 0.8)})`;
+    g.beginPath(); g.moveTo(bx + bw * 1.1, by + bh * 0.28); g.quadraticCurveTo(bx + bw * 0.62, by + bh * 0.62, bx - bw * 0.1, by + bh * 0.8); g.lineTo(bx - bw * 0.1, by + bh * 1.1); g.lineTo(bx + bw * 1.1, by + bh * 1.1); g.closePath(); g.fill();
   }
-  tex(g, o.kind || "grain", bx - 1, by - 1, bw + 2, bh + 2, o.grain ?? 1);
-  // the cut edge: a thin light rim on top edges, a thin dark rim on bottom edges (paper has thickness)
-  g.lineWidth = 0.5;
-  g.translate(0, 0.32); g.strokeStyle = "rgba(255,255,255,0.2)"; trace(g, P); g.stroke();
-  g.translate(0, -0.64); g.strokeStyle = "rgba(0,0,0,0.28)"; trace(g, P); g.stroke();
+  tex(g, "grain", bx - 1, by - 1, bw + 2, bh + 2, o.grain ?? 1);
   g.restore();
+  const size = Math.max(bw, bh), lw = o.ink ?? (o.shadow === false ? 0.3 : size < 5 ? 0.3 : size < 14 ? 0.42 : size < 60 ? 0.55 : 0.7);
+  if (lw > 0) inkLine(g, P, true, lw, o.seed ?? seedOf(pts));
   if (o.stitch) stitch(g, P, { color: o.stitch === true ? shade(c, 0.4) : o.stitch, inset: o.inset ?? 1.1, ...(o.st || {}) });
   return P;
 }
-// Felt is thicker and softer than paper: softer shadow, fuzzy texture, no sharp cut rim.
-export function felt(g, pts, color, o = {}) { return paper(g, pts, color, { kind: "felt", blur: 2, tone: 0.06, jitter: 0.12, ...o }); }
+export function felt(g, pts, color, o = {}) { return paper(g, pts, color, { tone: 0.06, jitter: 0.12, ...o }); }
 
 // ---------------------------------------------------------------------------
 // STITCHES
@@ -337,17 +335,14 @@ function strokeSegs(g, segs, dx, dy) {
   for (let i = 0; i < segs.length; i += 4) { g.moveTo(segs[i] + dx, segs[i + 1] + dy); g.lineTo(segs[i + 2] + dx, segs[i + 3] + dy); }
   g.stroke();
 }
-// Running stitch along a line. o: {color, len, gap, width, inset, closed, progress (0..1: sewn so far), flat}
+// A drawn trim line (it used to be a running stitch). o: {color, width, inset, closed, progress (0..1), dash}
 export function stitch(g, pts, o = {}) {
-  const closed = o.closed !== false, w = o.width ?? 0.5;
+  const closed = o.closed !== false, w = (o.width ?? 0.5) * 0.8;
   const P = o.inset ? inset(pts, o.inset, closed) : pts;
-  const segs = dashes(P, closed, o.len ?? 1.7, o.gap ?? 1.0, o.progress ?? 1);
+  const segs = o.dash ? dashes(P, closed, o.len ?? 1.7, o.gap ?? 1.0, o.progress ?? 1) : dashes(P, closed, 1.6, 0.001, o.progress ?? 1);
   if (!segs.length) return;
-  const c = col(o.color || "folk_0");
-  g.save(); g.lineCap = "round";
-  if (!o.flat) { g.strokeStyle = "rgba(0,0,0,0.5)"; g.lineWidth = w * 1.1; strokeSegs(g, segs, 0.14, 0.26); }
-  g.strokeStyle = c; g.lineWidth = w; strokeSegs(g, segs, 0, 0);
-  if (!o.flat) { g.strokeStyle = shade(c, 0.45); g.lineWidth = w * 0.38; strokeSegs(g, segs, -0.04, -0.1); }
+  g.save(); g.lineCap = "round"; g.lineJoin = "round";
+  g.strokeStyle = col(o.color || "folk_0"); g.lineWidth = w; strokeSegs(g, segs, 0, 0);
   g.restore();
 }
 // A straight seam between two points (dividers, strings).
@@ -355,69 +350,40 @@ export function seam(g, x0, y0, x1, y1, color = "wolf_1", o = {}) { stitch(g, [[
 // A sewn line with almost no gaps (outlines, stems, mouths, whiskers).
 export function backstitch(g, pts, color, width = 0.5, o = {}) { stitch(g, pts, { color, width, closed: false, len: 1.5, gap: 0.28, ...o }); }
 
-// Satin stitch: a shape filled with parallel threads. o: {angle, spacing, progress, shadow, outline, sheen}
+// A glossy shape (eyes, the hood): flat color, a crescent of light, an ink outline. o: {progress, outline}
 export function satin(g, pts, color, o = {}) {
-  const c = col(color), sp = o.spacing ?? 0.5, prog = o.progress ?? 1, k = kOf(g);
-  const [bx, by, bw, bh] = bbox(pts), cx = bx + bw / 2, cy = by + bh / 2, R = Math.hypot(bw, bh) / 2 + 0.5;
-  if (o.shadow !== false && prog >= 1) {
-    g.save(); g.shadowColor = "rgba(0,0,0,0.55)"; g.shadowBlur = 1.0 * k; g.shadowOffsetY = 0.4 * k;
-    g.fillStyle = shade(c, -0.35); trace(g, pts); g.fill(); g.restore();
-  }
+  const c = col(color), prog = o.progress ?? 1;
+  const [bx, by, bw, bh] = bbox(pts);
   g.save();
   trace(g, pts); g.clip();
-  if (prog >= 1) { g.fillStyle = shade(c, -0.3); g.fillRect(bx, by, bw, bh); }
-  g.translate(cx, cy); g.rotate(o.angle ?? -0.6);
-  const n = Math.ceil((2 * R) / sp), shown = Math.floor(n * prog), r = rng(seedOf(pts) + 5);
-  const bucket = []; for (let i = 0; i < n; i++) bucket.push(Math.floor(r() * 3));
-  const tones = [shade(c, -0.12), c, shade(c, 0.13)];
-  g.lineWidth = sp * 1.08; g.lineCap = "butt";
-  for (let b = 0; b < 3; b++) {
-    g.strokeStyle = tones[b]; g.beginPath();
-    for (let i = 0; i < shown; i++) if (bucket[i] === b) { const y = -R + i * sp + sp / 2; g.moveTo(-R, y); g.lineTo(R, y); }
-    g.stroke();
-  }
-  // thread shadows between the strands, then a sheen band across the middle
-  g.strokeStyle = "rgba(0,0,0,0.22)"; g.lineWidth = sp * 0.22; g.beginPath();
-  for (let i = 0; i < shown; i++) { const y = -R + i * sp; g.moveTo(-R, y); g.lineTo(R, y); }
-  g.stroke();
-  if (o.sheen !== false) {
-    const sh = g.createLinearGradient(-R, 0, R, 0), s0 = o.sheen ?? 0.3;
-    sh.addColorStop(0.15, "rgba(255,255,255,0)"); sh.addColorStop(0.42, `rgba(255,255,255,${s0})`); sh.addColorStop(0.6, "rgba(255,255,255,0)");
-    sh.addColorStop(1, "rgba(0,0,0,0.18)");
-    g.fillStyle = sh; g.fillRect(-R, -R, 2 * R, shown * sp);
+  g.fillStyle = c; g.fillRect(bx, by, bw * prog, bh);
+  if (prog >= 1) {
+    g.fillStyle = "rgba(8,6,16,0.2)"; g.beginPath(); g.moveTo(bx + bw * 1.1, by + bh * 0.3); g.quadraticCurveTo(bx + bw * 0.6, by + bh * 0.66, bx - bw * 0.1, by + bh * 0.82); g.lineTo(bx - bw * 0.1, by + bh * 1.1); g.lineTo(bx + bw * 1.1, by + bh * 1.1); g.closePath(); g.fill();
+    if (o.sheen !== false && bw > 2) { g.fillStyle = "rgba(255,255,255,0.28)"; g.beginPath(); g.ellipse(bx + bw * 0.34, by + bh * 0.3, bw * 0.16, bh * 0.1, -0.5, 0, 6.3); g.fill(); }
   }
   g.restore();
-  if (o.outline !== false && prog >= 1) { g.save(); g.strokeStyle = shade(c, -0.5); g.lineWidth = 0.3; trace(g, pts); g.stroke(); g.restore(); }
+  if (o.outline !== false && prog >= 1) inkLine(g, pts, true, Math.max(bw, bh) < 6 ? 0.28 : 0.42, seedOf(pts));
 }
-// One cross-stitch (stars, fireflies, sparkles).
+// A little sparkle or mark: two crossed pen strokes (stars, fireflies).
 export function cross(g, x, y, s, color, o = {}) {
-  const c = col(color), w = o.width ?? Math.max(0.35, s * 0.3);
-  g.save(); g.lineCap = "round";
-  if (o.rot) { g.translate(x, y); g.rotate(o.rot); g.translate(-x, -y); }
-  const seg = (dx, dy, st, lw) => { g.strokeStyle = st; g.lineWidth = lw; g.beginPath(); g.moveTo(x - s + dx, y - s + dy); g.lineTo(x + s + dx, y + s + dy); g.moveTo(x + s + dx, y - s + dy); g.lineTo(x - s + dx, y + s + dy); g.stroke(); };
-  if (!o.flat) seg(0.12, 0.22, "rgba(0,0,0,0.45)", w);
-  seg(0, 0, c, w);
-  if (!o.flat) seg(-0.03, -0.08, shade(c, 0.5), w * 0.35);
+  const w = o.width ?? Math.max(0.3, s * 0.26);
+  g.save(); g.lineCap = "round"; g.strokeStyle = col(color); g.lineWidth = w;
+  g.translate(x, y); g.rotate((o.rot || 0) + 0.785);
+  g.beginPath(); g.moveTo(-s * 1.25, 0); g.lineTo(s * 1.25, 0); g.moveTo(0, -s * 1.25); g.lineTo(0, s * 1.25); g.stroke();
   g.restore();
 }
-// A French knot: a tiny raised dot of thread.
+// A dot of paint with an ink ring (pupils, berries, buttons).
 export function knot(g, x, y, r, color) {
-  const c = col(color);
   g.save();
-  g.fillStyle = "rgba(0,0,0,0.5)"; g.beginPath(); g.arc(x + r * 0.2, y + r * 0.35, r, 0, 6.3); g.fill();
-  const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r);
-  gr.addColorStop(0, shade(c, 0.5)); gr.addColorStop(0.5, c); gr.addColorStop(1, shade(c, -0.35));
-  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill();
+  g.fillStyle = col(color); g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill();
+  if (r >= 0.6) { g.strokeStyle = INK; g.lineWidth = Math.min(0.34, r * 0.34); g.stroke(); g.fillStyle = "rgba(255,255,255,0.4)"; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.32, r * 0.26, 0, 6.3); g.fill(); }
   g.restore();
 }
-// A few loose straight stitches inside an area (fur direction, grass, bark).
+// A few loose pen strokes inside an area (fur direction, grass, bark).
 export function hatch(g, list, color, width = 0.45) {
-  const c = col(color);
   g.save(); g.lineCap = "round";
   const segs = []; for (const [x0, y0, x1, y1] of list) segs.push(x0, y0, x1, y1);
-  g.strokeStyle = "rgba(0,0,0,0.45)"; g.lineWidth = width; strokeSegs(g, segs, 0.12, 0.22);
-  g.strokeStyle = c; strokeSegs(g, segs, 0, 0);
-  g.strokeStyle = shade(c, 0.45); g.lineWidth = width * 0.35; strokeSegs(g, segs, -0.03, -0.08);
+  g.strokeStyle = col(color); g.lineWidth = width * 0.85; strokeSegs(g, segs, 0, 0);
   g.restore();
 }
 // A soft glow (eyes in the dark, fireflies, the Pounce).
@@ -469,10 +435,10 @@ export function text(g, str, x, y, color = "light_0", o = {}) {
   g.translate(sx, by); if (sq !== 1) g.scale(sq, 1);
   if (o.shadow) { g.fillStyle = rgba(o.shadow === true ? "night_0" : o.shadow, 0.7); g.fillText(str, size * 0.06, size * 0.1); }
   if (o.outline) { g.strokeStyle = rgba(o.outline === true ? "night_0" : o.outline, 0.82); g.lineWidth = size * 0.3; g.lineJoin = "round"; g.strokeText(str, 0, 0); }
+  if (o.stitched) { g.strokeStyle = INK; g.lineWidth = size * 0.11; g.lineJoin = "round"; g.strokeText(str, 0, 0); }
   g.fillStyle = col(color); g.fillText(str, 0, 0);
-  if (o.stitched) {      // sewn lettering: a darker dashed line of thread around every letter
-    g.setLineDash([size * 0.13, size * 0.1]); g.lineWidth = size * 0.045; g.lineCap = "round";
-    g.strokeStyle = shade(color, -0.45); g.strokeText(str, 0, 0);
+  if (o.stitched) {      // hand lettering: each letter gone around once with the pen
+    g.lineWidth = size * 0.035; g.lineJoin = "round"; g.strokeStyle = INK; g.strokeText(str, 0, 0);
   }
   g.restore();
   return sx;

@@ -93,6 +93,17 @@ The student's direction: **"turn this into a roguelike"**, with a Slay-the-Spire
 - **Checked:** opens in about 2 s on a warm load, title page shows, autoplay 0 errors. **Not checked:** the swing itself by eye at full size (only small pane screenshots), real phones.
 - Screenshots: `reports/screenshots/after/book_cover_loading.jpg`, `book_inside_cover.jpg`, `title_first_page.jpg`.
 
+## Inked night garden (2026-11-16), branch `ink-garden`
+
+**The student's direction (2026-11-16):** rework all the art toward a hand-inked, dark-garden storybook look, from reference images of another indie game. Decided together: an **original** redraw in that general style (ink outlines, flat color, black pages crowded with flowers), nothing copied from the reference game (no characters, logo, layouts or its Alice motifs); and **red roses are allowed**, so "Red's hood is the only warm color" no longer holds.
+
+- **The renderer changed, so every sprite changed at once** (`web/src/craft.js`): shapes are flat color with a hand-drawn ink outline and one band of cel shadow; stitches became drawn trim lines; satin became a glossy flat shape; knots are painted dots. The stitched look is in git history (before this branch).
+- **The night garden** (`web/src/art/patterns/garden.js`): wild roses, bramble leaves, thorny canes, toadstools and star-flowers, planted by `thicket()`. It grows on the menu page, the title page, the fight backdrops and the forest map.
+- **Red keeps her original small hooded sprites** (the student tried a taller, more realistic Red and rejected it). Each upbringing now has **reactions**: `red_<class>_<mood>` with calm, surprised, happy, hurt, angry, worried. In fights she reacts to being hit (hurt), healing (happy), blocking and striking (angry). Sheet: `reports/screenshots/after/red_reactions.jpg`.
+- **Conversations are staged like a visual novel** (the Clearing): Red steps in from the left, the person from the right, large; the speaker is lit, their name is on a paper tag, their words are written out. With two people at the fire you tap a face to turn to them.
+- **Checked:** browser autoplay, 12 runs, 0 errors (victory not reached: the autoplay bot did not win). **Not checked:** real phones; the loading cover and the folk portraits still carry their old designs (hoop frames, sewn border) redrawn in ink, not redesigned.
+- **Still to do for this look:** redesign the folk and rival portraits as full characters for the conversation scenes, restyle the book cover around the garden, give Greymaw a pass, surprised/worried reactions on the Pounce, `art/manifest.json` entries for the reaction sprites, and update the art notes once the student approves the look.
+
 ## Questions for the student (your playtest notes that change the RULES)
 
 I did everything in your notes that is presentation. Three things you asked for change the rules, so they need your decision and code/AI work. I did not do them silently, because they affect your experiment.
