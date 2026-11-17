@@ -86,6 +86,13 @@ The student's direction: **"turn this into a roguelike"**, with a Slay-the-Spire
 - **Checked:** autoplay 3 runs, seeds 200 and 201, 0 errors, every screen reached (including a full win). **Not checked:** real phones, sound by ear, the forced-Pounce and reshuffle moments by eye (they are rare in autoplay), `pytest` (no Python changed).
 - Done from the "Art to-do" list above: Draft/Forge overflow, pile counts, reshuffle, forced Pounce. Still open: a nicer opening-draft screen.
 
+## Storybook cover and first page (2026-11-16)
+
+- **Loading screen** (`web/src/book.js`, replaces the pop-up spread): the closed cloth-bound storybook. While Python loads, a needle sews the gold border and a wreath of fir sprigs around Greymaw's head, so the thread is the progress bar. When the game is ready his eyes open and the cover swings open on its spine (inside: "This book belongs to Red, and to the Wolf who reads it"). Tap to open at once; reduced motion fades instead.
+- **Opening screen** (`drawTitle`): the title page is the first page of the book: a gutter shadow at the spine and a gold border that sews itself in as the cover opens.
+- **Checked:** opens in about 2 s on a warm load, title page shows, autoplay 0 errors. **Not checked:** the swing itself by eye at full size (only small pane screenshots), real phones.
+- Screenshots: `reports/screenshots/after/book_cover_loading.jpg`, `book_inside_cover.jpg`, `title_first_page.jpg`.
+
 ## Questions for the student (your playtest notes that change the RULES)
 
 I did everything in your notes that is presentation. Three things you asked for change the rules, so they need your decision and code/AI work. I did not do them silently, because they affect your experiment.

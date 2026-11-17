@@ -268,11 +268,11 @@ async function boot() {
     bookProgress("The story begins…", 1);
     S.screen = "title";
     if (AUTO) initAutoplay(params);
-    else if (!params.has("book")) setTimeout(() => closeBook(), S.settings.reduced ? 0 : 1600);      // ?book=1 keeps the book open (dev)
+    else if (!params.has("book")) closeBook(false, () => { S.titleT0 = null; });      // the cover opens onto the title page (?book=1 keeps it shut, dev)
   } catch (e) {
     S.loadErr = String(e && e.message ? e.message : e);
     bookProgress("The forest would not wake. This game needs an internet connection the first time.", 0.06);
-    setTimeout(() => closeBook(), 2500);
+    setTimeout(() => closeBook(true), 3500);
     pushError(e);
   }
 }

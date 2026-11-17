@@ -38,7 +38,7 @@ The page is **180 x 320 units** (portrait) and is drawn at the phone's real reso
 | `folk_<npc id>` | 32x32 | Portraits of the friendly folk. |
 | `rival_<archetype>` | 96x96 | Rival hunters (drawn in the Wolf's place). |
 
-Card frames, buttons, panels, bars, tags and the pop-up book are drawn by code only (`web/src/ui.js`, `web/src/book.js`).
+Card frames, buttons, panels, bars, tags and the storybook cover on the loading screen are drawn by code only (`web/src/ui.js`, `web/src/book.js`).
 
 ## Want to change a pattern instead?
 

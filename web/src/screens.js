@@ -792,6 +792,12 @@ function drawTitle(g) {
     paper(q, [[124, 68], ...zig([124, 66], [186, 48], 12, -8, rng(4)), [186, 120], [124, 120]], mix("forest_1", "night_0", 0.45), { lift: -0.6, blur: 2 });
     vignette(q, -40, -210, 260, 330, 0.6);
   }), 0, 210);
+  // the first page of the book: the gutter's shadow on the left, and a gold border sewn in as the cover opens
+  const gut = g.createLinearGradient(0, 0, 14, 0);
+  gut.addColorStop(0, rgba("night_0", 0.6)); gut.addColorStop(1, rgba("night_0", 0));
+  g.fillStyle = gut; g.fillRect(0, 0, 14, H);
+  stitch(g, rr(5, 5, 170, 310, 5), { color: "wolf_eye_0", len: 2.6, gap: 1.5, width: 0.55, progress: easeInOut((t - 0.5) / 2.2) });
+  if (t > 2.4) for (const [x, y] of [[11, 11], [11, 309], [169, 309]]) cross(g, x, y, 1.5, "wolf_eye_1");      // (the settings button sits in the fourth corner)
   const est = t < 0.6 ? null : t < 1.1 ? "closed" : t < 1.7 ? "half" : eyeState("base", 90, 260);
   if (est) { if (est !== "closed") glow(g, 90, 141, 30, "wolf_eye_0", est === "half" ? 0.1 : 0.2); drawSprite(g, "wolf_eyes_" + est, 13.2, 72, { s: 1.6 }); }
   const spots = [[20, 150], [160, 140], [34, 112], [146, 122], [12, 186], [168, 180], [22, 84], [158, 74]];
