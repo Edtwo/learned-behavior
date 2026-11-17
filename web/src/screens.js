@@ -65,11 +65,12 @@ function drawHabitEyes(g, n, ox, oy) {
 // ---------------------------------------------------------------------------
 // The Wolf: a layered paper puppet. It breathes, blinks, lunges, flinches and staggers.
 // ---------------------------------------------------------------------------
-export const wolfStage = (round, rounds = 8) => (round <= 2 ? 0 : round <= Math.max(5, rounds - 3) ? 1 : 2);
-const STAGE_SIZE = [0.84, 0.94, 1.03];
+// Greymaw grows up over the run: pup, yearling, grown wolf, old wolf (two rounds each in an 8-round run)
+export const wolfStage = (round, rounds = 8) => Math.max(0, Math.min(3, Math.floor(((round - 1) * 4) / Math.max(1, rounds))));
+const STAGE_SIZE = [0.8, 0.9, 1, 1.07];
 // o: {stage (0 young .. 2 old), gown, jaws, eyes, dizzy, crouch (about to Pounce), lean, calm, alpha, grow}
 function drawWolf(g, st, ox, oy, o = {}) {
-  const t = S.time, still = calm(), stage = o.stage ?? 1, size = (o.grow ?? 1) * STAGE_SIZE[stage] * (1 + (o.lean || 0) * 0.012);
+  const t = S.time, still = calm(), stage = o.stage ?? 2, size = (o.grow ?? 1) * STAGE_SIZE[stage] * (1 + (o.lean || 0) * 0.012);
   let rot = 0, sx = size, sy = size * (still ? 1 : 1 + 0.012 * Math.sin(t * 1.7)), dx = 0, dy = 0, head = still ? 0 : 0.6 * Math.sin(t * 1.7 + 0.9);
   let tilt = still || o.calm ? 0 : 0.028 * Math.sin(t * 0.63) + 0.012 * Math.sin(t * 1.9);
   if (o.crouch && !still) { sy *= 0.955; dy += 1.5; head += 2.2 + 0.6 * Math.sin(t * 5.2); tilt *= 0.3; }      // coiled to spring
@@ -91,16 +92,16 @@ function drawWolf(g, st, ox, oy, o = {}) {
     return;
   }
   // a hand-made wolf_body / wolf_head image replaces every growth stage
-  const bodyId = hasImage("wolf_body") || stage === 1 ? "wolf_body" : "wolf_body_" + stage;
-  const headId = hasImage("wolf_head") || stage === 1 ? "wolf_head" : "wolf_head_" + stage;
+  const own = (base) => (hasImage(base) || !hasSprite(base + "_" + stage) ? base : base + "_" + stage);
+  const bodyId = own("wolf_body"), headId = own("wolf_head");
   drawSprite(g, bodyId, 0, 0);
   const ownHead = !hasImage("wolf_body") || hasImage("wolf_head");
   g.save(); g.translate(48, 60 + head); g.rotate(tilt); g.translate(-48, -60);
   if (ownHead) drawSprite(g, headId, 0, 0);
   if (o.gown) drawSprite(g, "wolf_gown", 0, 0);
-  if (o.jaws) drawSprite(g, "wolf_jaws", 0, 0);
+  if (o.jaws) drawSprite(g, own("wolf_jaws"), 0, 0);
   if (o.crouch && !still) for (const ex of [38, 58]) glow(g, ex, 43.6, 9, "pounce", 0.3 + 0.2 * Math.sin(t * 5.2));
-  drawSprite(g, "wolf_eyes_" + (o.eyes || eyeState("base", 90, 260)), 0, 0);
+  drawSprite(g, own("wolf_eyes_" + (o.eyes || eyeState("base", 90, 260))), 0, 0);
   if (S.flash.wolf > 0 && !still && !o.calm) { blit(g, getFlash(bodyId), 0, -head, { alpha: 0.75 }); if (ownHead) blit(g, getFlash(headId), 0, 0, { alpha: 0.75 }); }
   g.restore();
   if (o.dizzy && !still) for (let i = 0; i < 3; i++) { const an = t * 3.4 + i * 2.1; cross(g, 48 + Math.cos(an) * 20, 20 + Math.sin(an) * 5, 1.5, i === 1 ? "light_0" : "pounce"); }
