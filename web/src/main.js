@@ -4,7 +4,7 @@ import { loadGame } from "./bridge.js";
 import { setPalette, setScale, V, rgba, clearTextCache, easeInOut } from "./craft.js";
 import { loadManifest } from "./sprites.js";
 import "./art/patterns/index.js";
-import { S, W, H } from "./ui.js";
+import { S, W, H, drawKeywordTip } from "./ui.js";
 import { handleEvents } from "./events.js";
 import { drawScreen, drawOverlays, drawSettingsLayer, screenName } from "./screens.js";
 import { initAutoplay, autoStep } from "./autoplay.js";
@@ -125,7 +125,7 @@ function render() {
     if (age > 0.5) S.wob = null;
     else { const p = 1 - age / 0.5; ctx.translate(W / 2, H / 2); ctx.rotate(Math.sin(age * 38) * 0.011 * S.wob.amp * p); ctx.translate(-W / 2, -H / 2 + Math.sin(age * 31) * 1.3 * S.wob.amp * p); }
   }
-  try { drawScreen(ctx); drawOverlays(ctx); } catch (e) { pushError(e); }
+  try { drawScreen(ctx); drawOverlays(ctx); drawKeywordTip(ctx, S.hover ? hitAt(S.hover) : null); } catch (e) { pushError(e); }
   ctx.restore();
   try { drawSettingsLayer(ctx); } catch (e) { pushError(e); }
   if (turn) {

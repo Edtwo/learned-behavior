@@ -141,14 +141,14 @@ def test_no_rest_on_a_timeout():
 
 def test_rest_heal_is_decreasing_and_positive_in_data():
     vals = [tier_cfg(t)["rest_heal"] for t in range(4)]
-    assert vals == [0.4, 0.4, 0.32, 0.24]
+    assert vals == [0.5, 0.5, 0.4, 0.3]
     assert all(v > 0 for v in vals) and vals == sorted(vals, reverse=True)
 
 
 # ---------------------------------------------------------------- A-003 class HP
 def test_class_hp_values_and_fresh_runs():
-    assert {k: v.hp for k, v in classes().items()} == {"bastion": 90, "hexweaver": 80, "trickster": 76}
-    for cid, hp in (("bastion", 90), ("hexweaver", 80), ("trickster", 76)):
+    assert {k: v.hp for k, v in classes().items()} == {"bastion": 90, "hexweaver": 80, "trickster": 84}
+    for cid, hp in (("bastion", 90), ("hexweaver", 80), ("trickster", 84)):
         r = Run(cid, seed=1)
         assert r.hp == r.max_hp == hp
         assert r.fight.player.max_hp == hp
@@ -157,13 +157,13 @@ def test_class_hp_values_and_fresh_runs():
 def test_gdd_class_hp_matches_data():
     text = (ROOT / "design" / "GDD.md").read_text(encoding="utf-8")
     hps = re.findall(r"^- \*\*HP:\*\* (\d+)", text, flags=re.M)
-    assert [int(x) for x in hps] == [90, 80, 76]
+    assert [int(x) for x in hps] == [90, 80, 84]
 
 
 def test_gdd_documents_tier_rest_and_it_matches_data():
     text = (ROOT / "design" / "GDD.md").read_text(encoding="utf-8")
-    assert "40% at tiers 0 and 1, 32% at tier 2, 24% at tier 3" in text
-    assert [mnemos_cfg()["tiers"][str(t)]["rest_heal"] for t in range(4)] == [0.4, 0.4, 0.32, 0.24]
+    assert "50% at tiers 0 and 1, 40% at tier 2, 30% at tier 3" in text
+    assert [mnemos_cfg()["tiers"][str(t)]["rest_heal"] for t in range(4)] == [0.5, 0.5, 0.4, 0.3]
 
 
 def test_ambiguity_pin_tier3_sanctum_is_25_percent_in_data():

@@ -14,8 +14,8 @@ from tests.test_memory_and_intel import HEAL_CARD, rec
 
 
 # F1: class HP
-def test_class_hp_90_80_76():
-    assert {c: classes()[c].hp for c in classes()} == {"bastion": 90, "hexweaver": 80, "trickster": 76}   # decision A-003
+def test_class_hp_90_80_84():
+    assert {c: classes()[c].hp for c in classes()} == {"bastion": 90, "hexweaver": 80, "trickster": 84}   # decision A-003; A-018 raised Stray to 84
 
 
 # F2: enrage from turn 15

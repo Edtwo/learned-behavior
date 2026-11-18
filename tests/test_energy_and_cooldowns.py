@@ -88,4 +88,4 @@ def test_ritual_can_only_be_played_once_per_fight():
 def test_steady_breath_gives_energy():
     f = make_fight(["steady_breath"])
     play(f, "steady_breath")
-    assert f.player.energy == 4
+    assert f.player.energy == 3 - 1 + 1   # costs 1 (A-018), gains 1

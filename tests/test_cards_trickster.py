@@ -13,7 +13,7 @@ def trick_fight(deck, **kw):
 def test_trickster_hp_and_starting_deck():
     from engine.run import Run
     r = Run("trickster", seed=0)
-    assert r.max_hp == 76                    # decision A-003 (was 80)
+    assert r.max_hp == 84                    # decision A-003 (was 80), A-018 (76 -> 84)
     assert [c.card_id for c in r.deck] == ["flicker", "hold_fast", "quick_cut", "feint", "echoing_blow", "flicker", "hold_fast"]   # A-015: 7 cards
 
 
