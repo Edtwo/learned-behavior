@@ -391,6 +391,16 @@ All numbers are in `engine/data/acts.json`.
 | 2 | ×1.30 | ×1.2 | 45 s | Sanctum heals 25% instead of 30% |
 | 3 | ×1.45 | ×1.3 | 60 s | Phase change at 60% HP instead of 50% |
 
+**Act-mode clarifications (rules audit, 2026-11-17; pinned by `tests/test_audit_acts.py`):**
+- The last act boss pays nothing: winning it wins the run (as in Slay the Spire).
+- Class and Mortar-and-Pestle status bonuses also apply to statuses that keepsakes apply (Hexweaver + Nightshade
+  Vial = 4 Poison; + Torn Ribbon = Torn for 2 turns).
+- "Every Nth card" keepsakes stack their effect, not their rhythm (2 Copper Buttons = 8 Block every 4th card).
+- Heal bonuses add before heal penalties (Drop of Honey + Cracked Hand-Mirror = (heal + 2) × 0.5).
+- Mid-turn draws (cards, keepsakes) never reshuffle the discard (stops zero-cost draw loops); only the turn-start
+  draw reshuffles. Open: Slay the Spire does reshuffle mid-turn; revisit with the Phase 2-3 retune.
+- An empty treasure chest still writes a path_log entry (picked: null).
+
 ---
 
 ## 10. Juice list
