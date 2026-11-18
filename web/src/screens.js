@@ -13,6 +13,7 @@ import { wolfCenter, redCenter } from "./events.js";
 import { PT, drawConsent, drawSurvey, drawDelete, titleExtras } from "./playtest.js";
 import { eyePair } from "./art/patterns/wolf.js";
 import { bandOfRound } from "./art/patterns/scenes.js";
+import { figure } from "./art/patterns/red.js";
 import { audio } from "./audio.js";
 import { drawTrail } from "./trail.js";
 
@@ -64,11 +65,12 @@ function drawHabitEyes(g, n, ox, oy) {
 // ---------------------------------------------------------------------------
 // The Wolf: a layered paper puppet. It breathes, blinks, lunges, flinches and staggers.
 // ---------------------------------------------------------------------------
-export const wolfStage = (round, rounds = 8) => (round <= 2 ? 0 : round <= Math.max(5, rounds - 3) ? 1 : 2);
-const STAGE_SIZE = [0.84, 0.94, 1.03];
+// Greymaw grows up over the run: pup, yearling, grown wolf, old wolf (two rounds each in an 8-round run)
+export const wolfStage = (round, rounds = 8) => Math.max(0, Math.min(3, Math.floor(((round - 1) * 4) / Math.max(1, rounds))));
+const STAGE_SIZE = [0.84, 0.86, 0.95, 1.04];
 // o: {stage (0 young .. 2 old), gown, jaws, eyes, dizzy, crouch (about to Pounce), lean, calm, alpha, grow}
 function drawWolf(g, st, ox, oy, o = {}) {
-  const t = S.time, still = calm(), stage = o.stage ?? 1, size = (o.grow ?? 1) * STAGE_SIZE[stage] * (1 + (o.lean || 0) * 0.012);
+  const t = S.time, still = calm(), stage = o.stage ?? 2, size = (o.grow ?? 1) * STAGE_SIZE[stage] * (1 + (o.lean || 0) * 0.012);
   let rot = 0, sx = size, sy = size * (still ? 1 : 1 + 0.012 * Math.sin(t * 1.7)), dx = 0, dy = 0, head = still ? 0 : 0.6 * Math.sin(t * 1.7 + 0.9);
   let tilt = still || o.calm ? 0 : 0.028 * Math.sin(t * 0.63) + 0.012 * Math.sin(t * 1.9);
   if (o.crouch && !still) { sy *= 0.955; dy += 1.5; head += 2.2 + 0.6 * Math.sin(t * 5.2); tilt *= 0.3; }      // coiled to spring
@@ -90,16 +92,16 @@ function drawWolf(g, st, ox, oy, o = {}) {
     return;
   }
   // a hand-made wolf_body / wolf_head image replaces every growth stage
-  const bodyId = hasImage("wolf_body") || stage === 1 ? "wolf_body" : "wolf_body_" + stage;
-  const headId = hasImage("wolf_head") || stage === 1 ? "wolf_head" : "wolf_head_" + stage;
+  const own = (base) => (hasImage(base) || !hasSprite(base + "_" + stage) ? base : base + "_" + stage);
+  const bodyId = own("wolf_body"), headId = own("wolf_head");
   drawSprite(g, bodyId, 0, 0);
   const ownHead = !hasImage("wolf_body") || hasImage("wolf_head");
   g.save(); g.translate(48, 60 + head); g.rotate(tilt); g.translate(-48, -60);
   if (ownHead) drawSprite(g, headId, 0, 0);
   if (o.gown) drawSprite(g, "wolf_gown", 0, 0);
-  if (o.jaws) drawSprite(g, "wolf_jaws", 0, 0);
+  if (o.jaws) drawSprite(g, own("wolf_jaws"), 0, 0);
   if (o.crouch && !still) for (const ex of [38, 58]) glow(g, ex, 43.6, 9, "pounce", 0.3 + 0.2 * Math.sin(t * 5.2));
-  drawSprite(g, "wolf_eyes_" + (o.eyes || eyeState("base", 90, 260)), 0, 0);
+  drawSprite(g, own("wolf_eyes_" + (o.eyes || eyeState("base", 90, 260))), 0, 0);
   if (S.flash.wolf > 0 && !still && !o.calm) { blit(g, getFlash(bodyId), 0, -head, { alpha: 0.75 }); if (ownHead) blit(g, getFlash(headId), 0, 0, { alpha: 0.75 }); }
   g.restore();
   if (o.dizzy && !still) for (let i = 0; i < 3; i++) { const an = t * 3.4 + i * 2.1; cross(g, 48 + Math.cos(an) * 20, 20 + Math.sin(an) * 5, 1.5, i === 1 ? "light_0" : "pounce"); }
@@ -124,11 +126,21 @@ function drawRed(g, cls, x, y, o = {}) {
     }
   }
   const id = hasSprite("red_" + cls) ? "red_" + cls : "red_bastion";
+  // her face shows what just happened
+  const a2 = o.anim ? S.anim.red : null, age2 = a2 ? t - a2.t0 : 9;
+  const mood = o.mood || (a2 && age2 >= 0 && age2 < 0.7 ? (a2.type === "hit" ? "hurt" : a2.type === "heal" ? "happy" : a2.type === "block" || a2.type === "strike" ? "angry" : "calm") : "calm");
   g.save();
   g.translate(x + 16 * s + dx, y + 31 * s + dy); g.rotate(rot); g.scale(sx, sy); g.translate(-16 * s, -31 * s);
-  drawSprite(g, id, 0, 0, { s });
+  const mid = id + "_" + mood;
+  drawSprite(g, mood !== "calm" && hasSprite(mid) && (hasImage(mid) || !hasImage(id)) ? mid : id, 0, 0, { s });
   if (o.anim && S.flash.red > 0 && !still) { const f = getFlash(id); blit(g, f, 0, 0, { w: 32 * s, h: 32 * s, alpha: 0.7 }); }
   g.restore();
+}
+
+// Red with a mood on her face, drawn sharp enough to be shown large (the conversation portraits)
+export function redFigure(cls, mood = "calm", scale = 1) {
+  const c = ["bastion", "hexweaver", "trickster"].includes(cls) ? cls : "bastion";
+  return cached(`redfig|${c}|${mood}|${scale}`, 32, 32, 3, (q) => figure(q, c, mood), scale);
 }
 
 // Fireflies (twinkling cross-stitches) and drifting fog over the forest.
@@ -737,34 +749,71 @@ function drawRelic(g) {
   button(g, "Leave it", 8, 292, 164, 18, () => skip && S.act(skip), { ap: 0.7, id: "skip", bg: PANEL(), edge: "wolf_1", sfx: "page" });
 }
 
+// A conversation, the way a storybook stages one: Red steps in from the left, whoever she is talking to from the
+// right, large; the one speaking is lit, and their words are written out underneath.
+function portraitStage(g, key, cls, mood, other, redSpeaks) {
+  if (!S.talk || S.talk.key !== key) S.talk = { key, t0: S.time };
+  const age = calm() || fast() ? 9 : S.time - S.talk.t0, inL = easeOut(age / 0.45), inR = easeOut((age - 0.15) / 0.45), bob = calm() ? 0 : Math.sin(S.time * 1.6);
+  g.save(); g.beginPath(); g.rect(0, 28, W, 166); g.clip();
+  // Red, from the knees up
+  g.save(); g.globalAlpha *= inL; if (!redSpeaks) g.filter = "brightness(0.62)";
+  blit(g, redFigure(cls, mood, 3), -14 - (1 - inL) * 40, 78 + bob * 0.6, { w: 32 * 3.5, h: 32 * 3.5 });
+  g.restore();
+  // the other one
+  g.save(); g.globalAlpha *= inR; if (redSpeaks) g.filter = "brightness(0.62)";
+  other(96 + (1 - inR) * 40, 92 - bob * 0.8);
+  g.restore();
+  g.restore();
+  return age;
+}
+function nameTag(g, name, x, y, right) {
+  const tw = Math.max(34, textW(name, { size: 7.6 }) + 12), x0 = right ? x - tw : x;
+  blit(g, cached(`ntag|${name}|${right ? 1 : 0}`, tw, 13, 3, (q) => {
+    paper(q, [[0.6, 1.4], [tw - 1, 0], [tw, 11.4], [1.4, 13]], "folk_0", { tone: 0.1, jitter: 0.12 });
+    text(q, name, tw / 2, 1.6, "night_0", { align: "center", size: 7.6, maxW: tw - 6 });
+  }), x0, y);
+}
+// which picture of a friend to show: they warm to her as rapport grows
+function folkId(n) {
+  const base = hasSprite("folk_" + n.id) ? "folk_" + n.id : "folk_unknown", mood = n.rapport >= n.max_rapport ? "happy" : n.rapport > 0 ? "calm" : "worried";
+  const first = n.rapport === 0 && S.talk && S.time - S.talk.t0 < 1.4 && !calm() && !fast();       // a start, the first time she steps out of the trees
+  const id = base + "_" + (first ? "surprised" : mood);
+  return hasSprite(id) && (hasImage(id) || !hasImage(base)) ? id : base;
+}
 function drawClearing(g) {
   const st = S.view.state, c = st.clearing || { name: "A Clearing", text: "", folk: [] };
   heading(g, c.name, c.text);
-  // a small fire between friends
-  if (!calm()) glow(g, 90, 300, 60 + Math.sin(S.time * 6) * 3, "wolf_eye_0", 0.1);
-  let y = 32;
-  for (const n of c.folk) {
-    panel(g, 6, y, 168, 80);
-    drawSprite(g, hasSprite("folk_" + n.id) ? "folk_" + n.id : "folk_unknown", 10, y + 5);
-    text(g, cap(n.name), 46, y + 4, "wolf_eye_1", { size: 7.6, maxW: 124 });
-    text(g, n.title, 46, y + 13.4, "wolf_2", { ...TINY, maxW: 124 });
-    for (let i = 0; i < n.max_rapport; i++) { if (i < n.rapport) knot(g, 49 + i * 6, y + 25.6, 1.7, "wolf_eye_0"); else stitch(g, ell(49 + i * 6, y + 25.6, 1.7, 1.7), { color: "wolf_1", len: 0.7, gap: 0.6, width: 0.26, flat: true }); }
-    text(g, "rapport", 49 + n.max_rapport * 6, y + 22.4, "wolf_2", TINY);
-    paragraph(g, n.greeting, 11, y + 38, 158, "light_0", { maxLines: 3, ...SMALL });
-    paragraph(g, `${n.help.name}: ${n.help.text}`, 11, y + 59.6, 158, "folk_1", { maxLines: 3, size: 5.8, lineHeight: 6.3 });
-    y += 84;
-  }
-  let by = 296 - (legal().length - 1) * 21;
-  legal().forEach((a) => {
-    const n = c.folk.find((x) => x.id === a.npc);
-    button(g, `Visit ${n.name}${a.gift ? " + give" : ""}`, 8, by, 164, 18, () => S.act(a), { ap: 1, bg: "forest_1", edge: "wolf_eye_0", sfx: "page" });
+  if (!c.folk.length) return;
+  const who = Math.min(S.ui.speaker || 0, c.folk.length - 1), n = c.folk[who];
+  if (!calm()) glow(g, 90, 190, 70 + Math.sin(S.time * 6) * 3, "wolf_eye_0", 0.12);        // firelight between them
+  const age = portraitStage(g, "clear|" + st.round + "|" + n.id, st.class, n.rapport > 0 ? "happy" : "calm", (x, y) => drawSprite(g, folkId(n), x - 20, y - 12, { s: 3.2 }), false);
+  // who else is at the fire: tap to turn to them
+  c.folk.forEach((f, i) => {
+    if (c.folk.length < 2) return;
+    const x = 150 - (c.folk.length - 1 - i) * 22, hh = hit(x - 2, 30, 20, 20, () => { S.ui.speaker = i; }, { ap: 0, id: "speaker" + i, sfx: "click" });
+    g.save(); if (i !== who) g.globalAlpha *= 0.55;
+    disc(g, x + 8, 40 + (isPressed(hh) ? 0.6 : 0), 9, "night_0");
+    drawSprite(g, hasSprite("folk_" + f.id) ? "folk_" + f.id : "folk_unknown", x, 32, { s: 0.5 });
+    g.restore();
+  });
+  const acts = legal().filter((a) => a.npc === n.id), others = legal().filter((a) => a.npc !== n.id);
+  const by0 = 296 - (acts.length + others.length - 1) * 21, top = Math.min(196, by0 - 78);
+  panel(g, 6, top, 168, by0 - top - 4);
+  nameTag(g, cap(n.name), 168, top - 8, true);
+  text(g, n.title, 12, top + 4, "wolf_2", { ...TINY, maxW: 100 });
+  for (let i = 0; i < n.max_rapport; i++) { if (i < n.rapport) knot(g, 14 + i * 6, top + 15, 1.7, "wolf_eye_0"); else stitch(g, ell(14 + i * 6, top + 15, 1.7, 1.7), { color: "wolf_1", width: 0.3 }); }
+  text(g, "rapport", 14 + n.max_rapport * 6, top + 11.8, "wolf_2", TINY);
+  const said = calm() || fast() ? n.greeting : n.greeting.slice(0, Math.max(0, Math.floor((age - 0.5) * 48)));        // written out as it is said
+  paragraph(g, said, 12, top + 21, 156, "light_0", { maxLines: 4, ...SMALL });
+  paragraph(g, `${n.help.name}: ${n.help.text}`, 12, by0 - 26, 156, "folk_1", { maxLines: 3, size: 5.8, lineHeight: 6.3 });
+  let by = by0;
+  [...acts, ...others].forEach((a) => {
+    const f = c.folk.find((x) => x.id === a.npc);
+    button(g, `Visit ${f.name}${a.gift ? " + give" : ""}`, 8, by, 164, 18, () => S.act(a), { ap: 1, bg: a.npc === n.id ? "forest_1" : PANEL(), edge: "wolf_eye_0", sfx: "page" });
     by += 21;
   });
 }
 
-// ---------------------------------------------------------------------------
-// TITLE / CLASS / END / LOADING / SETTINGS
-// ---------------------------------------------------------------------------
 function drawLoading(g) {
   // the pop-up book (book.js) covers the canvas while Python loads; this is what shows if it could not load
   page(g);
@@ -792,6 +841,9 @@ function drawTitle(g) {
     paper(q, [[124, 68], ...zig([124, 66], [186, 48], 12, -8, rng(4)), [186, 120], [124, 120]], mix("forest_1", "night_0", 0.45), { lift: -0.6, blur: 2 });
     vignette(q, -40, -210, 260, 330, 0.6);
   }), 0, 210);
+  // the night garden crowds the foot of the page and hangs from its top corners
+  blit(g, getSprite("garden_band"), 0, 288);
+  for (const [fx, fy] of [[1, 1], [-1, 1]]) { g.save(); g.translate(fx < 0 ? W : 0, fy < 0 ? H : 0); g.scale(fx, fy); blit(g, getSprite("garden_corner"), -2, -2); g.restore(); }
   // the first page of the book: the gutter's shadow on the left, and a gold border sewn in as the cover opens
   const gut = g.createLinearGradient(0, 0, 14, 0);
   gut.addColorStop(0, rgba("night_0", 0.6)); gut.addColorStop(1, rgba("night_0", 0));

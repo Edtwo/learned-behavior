@@ -26,7 +26,7 @@ export const S = {
   eyesShown: 0, eyeAnim: {}, blink: {},
   end: null, runCount: 0, autoplay: null,
 };
-export const PANEL = () => mix("night_1", "wolf_0", 0.28);
+export const PANEL = () => mix("night_0", "night_1", 0.55);        // near black, like the page
 export const fast = () => !!S.autoplay;                 // autoplay: no waiting on animations
 export const calm = () => S.settings.reduced;           // reduced motion: no wobble, flashes or flying things
 
@@ -114,7 +114,7 @@ function cardFace(g, info, state, cd) {
   paint(g, cardArtId(info), 4.2, 4.4 - 7.85, 47.6 / 32);
   g.restore();
   // name and rules, handwritten on parchment
-  paper(g, rr(3.4, 26.8, 49.2, 35.8, 2), info.upgraded ? "folk_0" : mix("folk_0", "folk_1", 0.18), { lift: 0.4, blur: 0.9, tone: 0.12, jitter: 0.14 });
+  paper(g, rr(3.4, 26.8, 49.2, 35.8, 2), info.upgraded ? "folk_0" : mix("folk_0", "folk_1", 0.18), { lift: 0.4, blur: 0.9, tone: 0, jitter: 0.14 });
   if (info.upgraded) stitch(g, rr(4.5, 27.9, 47, 33.6, 1.4), { color: "wolf_eye_0", len: 1.1, gap: 0.9, width: 0.34 });
   if (info.rarity === "rare") for (const x of [5.6, 50.4]) cross(g, x, 60.4, 0.8, "wolf_eye_0", { flat: true });
   text(g, info.name, 28, 27.4, info.upgraded ? "red_0" : "night_0", { align: "center", size: 6.3, maxW: 46 });
