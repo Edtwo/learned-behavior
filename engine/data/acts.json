@@ -68,22 +68,22 @@
   "_night": "The night (A-032, Risk of Rain's timer on a node map). Every stop Red walks to adds per_stop; every fight adds 1 per turns_per_hour turns it lasted (rounded down). The stage is the last one whose 'from' the night has reached. Beasts and elites (never the Wolf) get +hp / +dmg (shares) and drop +thread more thread at that stage. After an act boss the night drops to carry_over x its value (0 = a fresh dusk every act).",
   "night": {
     "per_stop": 1,
-    "turns_per_hour": 3,
+    "turns_per_hour": 2,
     "carry_over": 0.0,
     "stages": [
       {"id": "dusk", "name": "Dusk", "from": 0, "hp": 0.0, "dmg": 0.0, "thread": 0.0,
        "text": "The light is going. The beasts are only waking."},
-      {"id": "dark", "name": "Dark", "from": 10, "hp": 0.10, "dmg": 0.05, "thread": 0.10,
+      {"id": "dark", "name": "Dark", "from": 12, "hp": 0.10, "dmg": 0.05, "thread": 0.10,
        "text": "Night has fallen. The beasts are bolder (+10% HP, +5% damage, +10% thread)."},
-      {"id": "deep_night", "name": "Deep Night", "from": 18, "hp": 0.20, "dmg": 0.10, "thread": 0.20,
-       "text": "Deep night. The beasts are hungry (+20% HP, +10% damage, +20% thread)."},
-      {"id": "witching_hour", "name": "Witching Hour", "from": 26, "hp": 0.35, "dmg": 0.20, "thread": 0.30,
-       "text": "The witching hour. Every beast in the wood is out (+35% HP, +20% damage, +30% thread)."}
+      {"id": "deep_night", "name": "Deep Night", "from": 18, "hp": 0.25, "dmg": 0.12, "thread": 0.25,
+       "text": "Deep night. The beasts are hungry (+25% HP, +12% damage, +25% thread)."},
+      {"id": "witching_hour", "name": "Witching Hour", "from": 24, "hp": 0.50, "dmg": 0.30, "thread": 0.50,
+       "text": "The witching hour. Every beast in the wood is out (+50% HP, +30% damage, +50% thread)."}
     ]
   },
 
   "_heal_offer_weight": "A-033: in act mode a heal-tagged card (Honey Cake, Grandmother's Wine) is offered this many times as often as another card of its rarity, in every card offer (opening draft, fight rewards, Draft stops, ? events, the Peddler). 1.0 = as before. Card numbers are unchanged.",
-  "heal_offer_weight": 0.35,
+  "heal_offer_weight": 0.15,
 
   "_study": "The Ghost studies Red after EVERY fight (A-019). After a beast, elite or rival fight it is the light study (fewer training steps, no screen); before every Wolf fight it is the full study plus the intel screen.",
   "study": {"light_steps": 3}
