@@ -7,7 +7,8 @@ node; each node links to 1-2 nodes of the next row, so lanes branch and merge bu
 Fixed rows (data file): row 1 is always beast fights, row 6 always a treasure (a keepsake chest), the row before
 the boss always a campfire. Elites only from row 5. The other rows are drawn from the node weights, with one rule
 from Slay the Spire: no two campfires and no two elites one after the other on any path. Once per act the Wolf
-STALKS Red: one node in rows 5-10 becomes a Wolf fight (optional, it sits on some lanes only).
+STALKS Red: one node in rows 5-10 becomes a Wolf fight (optional, it sits on some lanes only). Every act also has
+at least one Peddler (a shop, A-027) in rows 7-11.
 
 Seeding: an act's map comes from its own generator, random.Random(f"{seed}-act-{act}"). It never touches the Wolf's
 dice, the draft's or the deck shuffle, and it does not depend on what the player chose, so the same seed gives the
@@ -107,6 +108,21 @@ def generate_act(seed, act: int, *, folk_on: bool = False, rivals_on: bool = Fal
     if options:
         stalk = rng.choice(options)
         stalk.update(kind="wolf", boss=False, act=act, round=wolf["stalk_round"][act - 1])
+
+    # 4. The Peddler (A-027): every act has at least one, somewhere in rows 7-11 (like Slay the Spire's shop, it may
+    # sit on some lanes only). If the dice gave none there, one ordinary beast fight in those rows becomes the Peddler.
+    # Only a "fight" node is swapped, so the campfire/elite rules above still hold; never next to another Peddler.
+    lo, hi = cfg["peddler"]["guarantee_rows"]
+    if not any(n["kind"] == "peddler" for row in rows for n in row if lo <= n["row"] <= hi):
+        children: dict[str, list[str]] = {}
+        for a, b in edges:
+            children.setdefault(a, []).append(b)
+        kind_now = {n["id"]: n["kind"] for row in rows for n in row}
+        options = [n for row in rows for n in row
+                   if lo <= n["row"] <= hi and n["kind"] == "fight" and n["row"] not in fixed
+                   and all(kind_now.get(x) != "peddler" for x in parents.get(n["id"], []) + children.get(n["id"], []))]
+        if options:
+            rng.choice(options)["kind"] = "peddler"
 
     nodes = [start] + [n for row in rows for n in row] + [boss]
     return {"act": act, "nodes": nodes, "edges": edges, "from": start["id"], "boss": boss["id"]}

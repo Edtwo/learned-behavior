@@ -93,7 +93,7 @@ export function autoStep() {
   if (ph === "path") {
     const hpr = S.view.state.hp / S.view.state.max_hp;
     const opts = ["path_draft", "path_forge", "path_sanctum", "path_clearing", "path_hunt", "path_keepsake", "path_fight", "path_wolf",
-      "path_elite", "path_treasure", "path_campfire"].map(byId).filter(Boolean);       // act mode (A-019) adds the last three
+      "path_elite", "path_treasure", "path_campfire", "path_peddler"].map(byId).filter(Boolean);   // act mode (A-019, A-027) adds the last four
     const san = byId("path_sanctum") || byId("path_campfire");
     if (hpr < 0.5 && san) { tap(san, 4); return; }
     const rest = (h) => h.meta.id === "path_sanctum" || h.meta.id === "path_campfire";
@@ -118,6 +118,16 @@ export function autoStep() {
   if (ph === "relic") {
     if (S.ui.pick === null) { tap(pick(byKind("offer")), 2); return; }
     tap(byId("take"), 4); return;
+  }
+  if (ph === "peddler") {           // the Peddler (A-027): look at one affordable item and buy it, else leave
+    if (S.ui.replace === "remove") { const d = byKind("deck"); tap(d.length ? pick(d) : byId("back"), 4); return; }
+    if (S.ui.pick === null) {
+      const affordable = byKind("offer").filter((h) => h.meta.ap > 0);
+      if (affordable.length && S.autoplay.rng() < 0.6) { tap(pick(affordable), 2); return; }
+      if (byId("remove") && S.autoplay.rng() < 0.3) { tap(byId("remove"), 2); return; }
+      tap(byId("leave"), 4); return;
+    }
+    tap(byId("buy") || byId("leave"), 4); return;
   }
   if (ph === "clearing") { tap(S.hits.find((h) => h.meta.ap > 0), 4); return; }
 }

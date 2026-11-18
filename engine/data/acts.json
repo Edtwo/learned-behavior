@@ -7,9 +7,9 @@
   "max_links": 2,
   "fixed_rows": {"1": "fight", "6": "treasure", "12": "campfire"},
   "elite_from_row": 5,
-  "node_weights": {"fight": 50, "elite": 12, "campfire": 14, "clearing": 12, "hunt": 6, "draft": 6},
+  "node_weights": {"fight": 50, "elite": 12, "campfire": 14, "clearing": 12, "hunt": 6, "draft": 6, "peddler": 5},
   "_no_repeat": "No two of these kinds one after the other on any path.",
-  "no_repeat": ["campfire", "elite"],
+  "no_repeat": ["campfire", "elite", "peddler"],
   "max_hunts_per_act": 1,
 
   "_wolf": "The Wolf: the act boss of every act, and one optional 'stalk' node per act in rows stalk_rows. round = the round number its HP, damage and the network's inputs are built for (1-8, like the old 8-round run). hp_mult multiplies its HP on top of the tier. ages = the art's four wolf ages (web/src): act 1 young, act 2 grown, act 3 ancient.",
@@ -42,6 +42,23 @@
     "keepsake_tiers": {"common": 50, "uncommon": 33, "rare": 17},
     "boss_keepsake_choices": 3,
     "boss_card_rarity": "rare"
+  },
+
+  "_thread": "Thread is the run's money (A-026, Slay the Spire's gold): Red starts each run with `start`, every won fight drops a random amount in drops[kind] (inclusive range; 'wolf' is the mid-act stalk, 'boss' the act boss) and she spends it at the Peddler. Act mode only.",
+  "thread": {
+    "start": 99,
+    "drops": {"beast": [10, 20], "rival": [10, 20], "elite": [25, 35], "wolf": [25, 35], "boss": [95, 105]}
+  },
+
+  "_peddler": "The Peddler (A-027, Slay the Spire's shop): a map stop that sells cards, keepsakes and card removal for thread. ~5% of the drawn nodes (node_weights), and every act has at least one in guarantee_rows (on some lane). cards: how many are for sale (class + shared pool, rarity-weighted like a Draft), with a price range per rarity, and one of them on sale at sale_mult. keepsakes: how many, tier rolled like a chest, price range per tier. remove: the first removal costs base, every later one (whole run) step more; once per visit; never below min_deck cards.",
+  "peddler": {
+    "guarantee_rows": [7, 11],
+    "cards": 5,
+    "card_price": {"common": [45, 55], "uncommon": [68, 82], "rare": [135, 165]},
+    "sale_mult": 0.5,
+    "keepsakes": 3,
+    "keepsake_price": {"common": [143, 157], "uncommon": [238, 262], "rare": [285, 315]},
+    "remove": {"base": 75, "step": 25, "min_deck": 5}
   },
 
   "_study": "The Ghost studies Red after EVERY fight (A-019). After a beast, elite or rival fight it is the light study (fewer training steps, no screen); before every Wolf fight it is the full study plus the intel screen.",

@@ -1,5 +1,5 @@
 {
-  "_comment": "Keepsakes (design/RETHEME.md 2.6; A-019 Phase 1 stacking keepsakes, decision A-022). tier: common / uncommon / rare / boss. stacks: true = you can own several copies and the effect scales with the count (Isaac / Risk of Rain); false = it leaves the pool once owned. classic: true = one of the five original keepsakes, the only ones the old path and the old stretch map offer (so older seeds and tests are unchanged). The five classic ones are implemented by id in engine/combat.py; every other keepsake is data: a list of `effects`, each {hook, op, amount, ...}, run by engine/keepsakes.py. Hooks: turn_start, card_played, hit (an enemy attack lands on Red), hp_hit (a hit takes her HP), heal (a card heals her), fight_won, pickup, passive. Conditions: turn (only that turn of a fight), every (every Nth matching card this fight), card_type (strike / technique / ritual).",
+  "_comment": "Keepsakes (design/RETHEME.md 2.6; A-019 Phase 1 stacking keepsakes, decision A-022). tier: common / uncommon / rare / boss. stacks: true = you can own several copies and the effect scales with the count (Isaac / Risk of Rain); false = it leaves the pool once owned. classic: true = one of the five original keepsakes, the only ones the old path and the old stretch map offer (so older seeds and tests are unchanged). The five classic ones are implemented by id in engine/combat.py; every other keepsake is data: a list of `effects`, each {hook, op, amount, ...}, run by engine/keepsakes.py. Hooks: turn_start, card_played, hit (an enemy attack lands on Red), hp_hit (a hit takes her HP), heal (a card heals her), fight_won, pickup, passive. Thread keepsakes (A-028): passive thread_mult (won fights drop that share more thread), passive discount (the Peddler's prices are that share lower), pickup thread (gain that much thread). Conditions: turn (only that turn of a fight), every (every Nth matching card this fight), card_type (strike / technique / ritual).",
   "relics": [
     {
       "id": "cracked_hourglass",
@@ -72,6 +72,16 @@
       "text": "Turn 1 of every fight: draw 1 extra card.",
       "effects": [{"hook": "turn_start", "turn": 1, "op": "draw", "amount": 1}]
     },
+    {
+      "id": "magpie_feather", "name": "Magpie Feather", "tier": "common", "stacks": true,
+      "text": "Won fights drop 25% more thread.",
+      "effects": [{"hook": "passive", "op": "thread_mult", "amount": 0.25}]
+    },
+    {
+      "id": "spool_of_thread", "name": "Spool of Red Thread", "tier": "common", "stacks": true,
+      "text": "Gain 60 thread.",
+      "effects": [{"hook": "pickup", "op": "thread", "amount": 60}]
+    },
 
     {
       "id": "whetstone", "name": "Whetstone", "tier": "uncommon", "stacks": true,
@@ -97,6 +107,11 @@
       "id": "spindle", "name": "Spinning Spindle", "tier": "uncommon", "stacks": true,
       "text": "Every 3rd Strike you play in a fight: draw 1 card.",
       "effects": [{"hook": "card_played", "card_type": "strike", "every": 3, "op": "draw", "amount": 1}]
+    },
+    {
+      "id": "peddlers_favour", "name": "The Peddler's Favour", "tier": "uncommon", "stacks": false,
+      "text": "Everything the Peddler sells costs 25% less.",
+      "effects": [{"hook": "passive", "op": "discount", "amount": 0.25}]
     },
 
     {

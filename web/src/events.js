@@ -58,6 +58,9 @@ export function eventText(e) {
       const nm = e.picked && S.content.relics[e.picked] ? S.content.relics[e.picked].name : null;
       return `Keepsake: ${nm || "skipped"}.${e.healed ? ` You rest and heal ${e.healed}.` : ""}`;
     }
+    case "thread": return `+${e.gained} thread (you have ${e.thread}).`;                 // A-026
+    case "buy": return `You buy ${e.item === "card" ? cardName(e.id) : (S.content.relics[e.id] || {}).name || e.id} for ${e.price} thread.`;
+    case "remove": return `The Peddler takes ${e.name} off your hands (${e.price} thread).`;
     case "block": return null;
     case "visit": return `You spend the evening with ${e.name}. ${(e.lines || []).join(" ")}`;
     default: return null;

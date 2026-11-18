@@ -9,6 +9,8 @@ The Run is a small state machine. `phase` says what decision is pending:
     "forge"   -> {"type": "forge", "slot": i}
     "relic"   -> {"type": "relic", "pick": i} / {"type": "relic", "skip": True}
     "campfire"-> {"type": "campfire", "choice": "rest" | "forge"}      (act mode only)
+    "peddler" -> {"type": "buy", "item": "card" | "keepsake", "index": i} / {"type": "remove", "slot": i} /
+                 {"type": "leave"}   (act mode only: the shop, A-027; Red stays until she leaves)
     "won" / "lost" -> run is over
 In map mode the "path" phase is the map: {"type": "map", "node": id}. Run(map=True) is the ACT mode (A-019): three
 acts, each one map of 12 rows ending in the Wolf (engine/acts.py); Run(map="stretch") is the older A-016 map of short
@@ -95,6 +97,14 @@ class Run:
         self.wolf_node: dict | None = None           # act mode: the Wolf node being fought (stalk or act boss)
         self.keepsake_log: list[dict] = []           # act mode: every keepsake offer and what was taken
         self.rng_keepsake = random.Random(f"{seed}-keepsake")   # its own stream: never moves the draft's dice
+        # Thread, the run's money (A-026, Slay the Spire's gold). Act mode only; its own random stream for the drops.
+        self.thread = acts_cfg()["thread"]["start"] if self.acts_on else 0
+        self.thread_earned = 0
+        self.thread_spent = 0
+        self.rng_thread = random.Random(f"{seed}-thread")
+        self.removals = 0                            # cards removed at the Peddler this run (each one costs more)
+        self.peddler: dict | None = None             # the Peddler's stock while Red is at its stall
+        self.shop_log: list[dict] = []               # every Peddler visit: what was for sale, bought, removed
         self.stretch: dict | None = None             # the map between the last and the next Wolf (map mode only)
         self.pos: str | None = None                  # id of the node Red stands on
         self.visited: set[str] = set()
@@ -304,6 +314,7 @@ class Run:
         if won and self.acts_on:
             self.hp = f.player.hp                     # act mode: no catch-your-breath heal (A-020)
             self._keepsakes_fight_won()
+            self.fight_log[-1]["thread"] = self._gain_thread("rival")
             self._event("rival_result", won=True, rival=rv["rival_id"], name=name, finisher=finisher,
                         text=texts["victory"].format(name=name))
             self.offers = self._draft_offers(size=self._reward_size())
@@ -381,6 +392,7 @@ class Run:
             entry.update(row=self._node["row"], kind=self._node["kind"], node=self._node["id"])
             if self.acts_on:
                 entry["act"] = self.act
+                entry["thread"] = self.thread         # how much thread Red has as this entry is logged (A-026)
         self.path_log.append(entry)
 
     def _reachable(self) -> list[str]:
@@ -436,6 +448,8 @@ class Run:
             self._start_hunt()
         elif kind == "fight":
             self._start_beast()
+        elif kind == "peddler":
+            self._open_peddler()
         else:                                               # keepsake
             if self._relic_offers():
                 self.phase = "relic"
@@ -623,6 +637,7 @@ class Run:
                 self.phase = "won"
                 self._event("phase", phase="won")
                 return
+            self.fight_log[-1]["thread"] = self._gain_thread("boss")
             # After an act boss: heal (all missing HP at tiers 0-1, 75% at 2-3), a rare card, 1 of 3 boss keepsakes
             share = acts_cfg()["boss_heal"][str(self.tier)]
             healed = int(math.ceil((self.max_hp - self.hp) * share))
@@ -630,6 +645,7 @@ class Run:
             self._event("rest", healed=healed)
             self._pending = [("card", "boss"), ("keepsake", "boss"), ("act", None)]
         else:
+            self.fight_log[-1]["thread"] = self._gain_thread("wolf")
             self._pending = [("card", "wolf"), ("keepsake", "wolf")]   # the stalk pays like an elite
         self._next_step()
 
@@ -646,6 +662,7 @@ class Run:
             self._continue()
             return
         self._keepsakes_fight_won()
+        self.fight_log[-1]["thread"] = self._gain_thread(kind)
         self._pending = [("card", kind)] + ([("keepsake", "elite")] if kind == "elite" else [])
         self._next_step()
 
@@ -671,6 +688,8 @@ class Run:
             if e["op"] == "max_hp":          # Rosemary Sprig (+6, heals 6), Game Bag (-10)
                 self.max_hp = max(1, self.max_hp + e["amount"])
                 self.hp = max(1, min(self.max_hp, self.hp + max(0, e["amount"])))
+            elif e["op"] == "thread":        # Spool of Red Thread (A-028)
+                self._add_thread(e["amount"], "keepsake")
 
     def _offer_keepsakes(self, source: str) -> bool:
         """treasure / elite / wolf: one keepsake, tier rolled 50/33/17. boss: choose 1 of 3 boss keepsakes."""
@@ -709,6 +728,119 @@ class Run:
         self._event("relic", picked=rid, healed=0, source=self._relic_source)
         self._relic_source = None
         self._continue()
+
+    # ------------------------------------------------------------------
+    # Thread and the Peddler (A-026 to A-028). Act mode only.
+    # ------------------------------------------------------------------
+    def _add_thread(self, amount: int, source: str) -> None:
+        self.thread += amount
+        self.thread_earned += amount
+        self._event("thread", gained=amount, source=source, thread=self.thread)
+
+    def _gain_thread(self, kind: str) -> int:
+        """A won fight drops thread: a random amount from acts.json thread.drops[kind] (beast, rival, elite, wolf =
+        the stalk, boss), plus the Magpie Feather's share. Its own random stream, so it never moves other dice."""
+        lo, hi = acts_cfg()["thread"]["drops"][kind]
+        amount = self.rng_thread.randint(lo, hi)
+        amount = int(round(amount * (1 + ks.passive(ks.counts(self.relics), "thread_mult"))))
+        self._add_thread(amount, kind)
+        return amount
+
+    def _price(self, base: int) -> int:
+        """What the Peddler asks today: the stock price minus the Peddler's Favour discount (never below 1)."""
+        discount = min(0.9, ks.passive(ks.counts(self.relics), "discount"))
+        return max(1, int(round(base * (1 - discount))))
+
+    def _remove_price(self) -> int:
+        r = acts_cfg()["peddler"]["remove"]
+        return self._price(r["base"] + r["step"] * self.removals)
+
+    def _open_peddler(self) -> None:
+        """Red reaches the Peddler's stall. The stock comes from the node's own seeded generator (so it does not
+        depend on what she did before, and it never moves the draft's, chests' or Wolf's dice)."""
+        cfg = acts_cfg()["peddler"]
+        rng = random.Random(f"{self.seed}-peddler-{self._node['id']}")
+        # Cards: like a Draft (class + shared pool, rarity-weighted, no two the same), price by rarity
+        pool = list(draft_pool(self.class_id))
+        stock_cards: list[dict] = []
+        for _ in range(cfg["cards"]):
+            taken = {it["id"] for it in stock_cards}
+            by_rarity = {r: [c for c in pool if c.rarity == r and c.id not in taken] for r in RARITY_WEIGHTS}
+            rarities = [r for r in RARITY_WEIGHTS if by_rarity[r]]
+            if not rarities:
+                break
+            r = rng.choices(rarities, weights=[RARITY_WEIGHTS[x] for x in rarities])[0]
+            c = rng.choice(by_rarity[r])
+            stock_cards.append({"id": c.id, "price": rng.randint(*cfg["card_price"][r]), "sale": False, "sold": False})
+        if stock_cards:                                      # one card is on sale (half price)
+            it = stock_cards[rng.randrange(len(stock_cards))]
+            it.update(price=int(it["price"] * cfg["sale_mult"]), sale=True)
+        # Keepsakes: tier rolled like a chest's, no two the same
+        tiers = acts_cfg()["rewards"]["keepsake_tiers"]
+        names = sorted(tiers)
+        stock_keep: list[dict] = []
+        for _ in range(cfg["keepsakes"]):
+            tier = rng.choices(names, weights=[tiers[t] for t in names])[0]
+            taken = {it["id"] for it in stock_keep}
+            for t in [tier] + [x for x in ("common", "uncommon", "rare") if x != tier]:   # empty tier: try the others
+                options = [rid for rid in ks.pool(t, self.relics) if rid not in taken]
+                if options:
+                    rid = rng.choice(options)
+                    stock_keep.append({"id": rid, "tier": t, "price": rng.randint(*cfg["keepsake_price"][t]),
+                                       "sold": False})
+                    break
+        self.peddler = {"node": self._node["id"], "cards": stock_cards, "keepsakes": stock_keep, "removed": None,
+                        "bought": [], "thread_in": self.thread}
+        self.phase = "peddler"
+        self._event("phase", phase="peddler")
+
+    def _peddler_actions(self) -> list[dict]:
+        p, cfg = self.peddler, acts_cfg()["peddler"]
+        acts = [{"type": "leave"}]
+        for item in ("card", "keepsake"):
+            for i, it in enumerate(p[item + "s"]):
+                if not it["sold"] and self._price(it["price"]) <= self.thread:
+                    acts.append({"type": "buy", "item": item, "index": i})
+        if (p["removed"] is None and len(self.deck) > cfg["remove"]["min_deck"]
+                and self._remove_price() <= self.thread):
+            acts += [{"type": "remove", "slot": i} for i in range(len(self.deck))]
+        return acts
+
+    def _peddler_step(self, action: dict, hp_pct: float) -> None:
+        p = self.peddler
+        t = action["type"]
+        if t == "buy":
+            it = p[action["item"] + "s"][action["index"]]
+            price = self._price(it["price"])
+            self.thread -= price
+            self.thread_spent += price
+            it["sold"] = True
+            p["bought"].append({"item": action["item"], "id": it["id"], "price": price})
+            if action["item"] == "card":
+                self.deck.append(OwnedCard(it["id"]))
+            else:
+                self._gain_keepsake(it["id"])
+                self.keepsake_log.append({"round": self.round, "choice": "relic", "hp_pct": hp_pct,
+                                          "offers": [k["id"] for k in p["keepsakes"]], "picked": it["id"],
+                                          "source": "peddler", "act": self.act})
+            self._event("buy", item=action["item"], id=it["id"], price=price, thread=self.thread)
+        elif t == "remove":
+            price = self._remove_price()
+            card = self.deck.pop(action["slot"])
+            self.thread -= price
+            self.thread_spent += price
+            self.removals += 1
+            p["removed"] = card.card_id + ("+" if card.upgraded else "")
+            self._event("remove", card=card.card_id, name=card.stats.name, price=price, thread=self.thread)
+        else:                                                # leave: one path_log entry for the whole visit
+            entry = {"round": self.round, "choice": "peddler", "hp_pct": hp_pct, "thread_in": p["thread_in"],
+                     "spent": p["thread_in"] - self.thread, "bought": list(p["bought"]), "removed": p["removed"],
+                     "stock": {"cards": [c["id"] for c in p["cards"]], "keepsakes": [k["id"] for k in p["keepsakes"]]}}
+            self._plog(entry)
+            self.shop_log.append({**entry, "act": self.act})
+            self.peddler = None
+            self._event("leave")
+            self._continue()
 
     def _campfire_actions(self) -> list[dict]:
         acts = []
@@ -780,6 +912,8 @@ class Run:
             return [{"type": "relic", "skip": True}] + [{"type": "relic", "pick": i} for i in range(len(self.offers))]
         if self.phase == "campfire":
             return self._campfire_actions()
+        if self.phase == "peddler":
+            return self._peddler_actions()
         return []
 
     def step(self, action: dict) -> None:
@@ -794,6 +928,9 @@ class Run:
             return
 
         hp_pct = round(self.hp / self.max_hp, 4)
+        if self.phase == "peddler":
+            self._peddler_step(action, hp_pct)
+            return
         if t == "map":
             node = next(n for n in self.stretch["nodes"] if n["id"] == action["node"])
             self._visit_node(node)
@@ -930,7 +1067,8 @@ class Run:
         if self.acts_on:
             cfg = acts_cfg()
             out.update(act=self.act, acts=self.acts, act_name=cfg["act_names"][max(0, self.act - 1)],
-                       wolf_age=self._wolf_age(), wolf_age_index=max(0, self.act - 1), acts_cleared=self.acts_cleared)
+                       wolf_age=self._wolf_age(), wolf_age_index=max(0, self.act - 1), acts_cleared=self.acts_cleared,
+                       thread=self.thread)
         if self.phase == "fight":
             out["hp"] = self.fight.player.hp           # live HP during a fight (run HP is synced after it)
             out["fight"] = self.fight.public_state()
@@ -974,6 +1112,8 @@ class Run:
             can = {a["choice"] for a in self._campfire_actions()}
             out["campfire"] = {"rest_heal": min(self._campfire_heal(), self.max_hp - self.hp),
                                "can_rest": "rest" in can, "can_forge": "forge" in can}
+        if self.phase == "peddler":
+            out["peddler"] = self._public_peddler()
         if self.phase == "path" and self.map_on and self.stretch is not None:
             out["map"] = self._public_map()
         if self.phase == "path" and self.hunt is not None:
@@ -1002,6 +1142,30 @@ class Run:
             out.update(act=self.act, acts=self.acts, act_name=acts_cfg()["act_names"][self.act - 1],
                        boss=self.stretch["boss"])
         return out
+
+    def _public_peddler(self) -> dict:
+        """The Peddler's stall: every item with today's price, whether it is sold, and whether Red can afford it."""
+        p, owned = self.peddler, ks.counts(self.relics)
+        min_deck = acts_cfg()["peddler"]["remove"]["min_deck"]
+        cards_out = []
+        for i, it in enumerate(p["cards"]):
+            c = cards()[it["id"]]
+            price = self._price(it["price"])
+            cards_out.append({"index": i, "id": c.id, "name": c.name, "rarity": c.rarity, "type": c.type,
+                              "text": c.base.text, "cost": c.base.cost, "price": price, "sale": it["sale"],
+                              "sold": it["sold"], "can_buy": not it["sold"] and price <= self.thread})
+        keep_out = []
+        for i, it in enumerate(p["keepsakes"]):
+            d = relics()[it["id"]]
+            price = self._price(it["price"])
+            keep_out.append({"index": i, "id": it["id"], "name": d.name, "text": d.text, "tier": d.tier,
+                             "stacks": d.stacks, "owned": owned[it["id"]], "price": price, "sold": it["sold"],
+                             "can_buy": not it["sold"] and price <= self.thread})
+        rp = self._remove_price()
+        return {"thread": self.thread, "cards": cards_out, "keepsakes": keep_out,
+                "remove": {"price": rp, "used": p["removed"] is not None, "min_deck": min_deck,
+                           "can_remove": p["removed"] is None and len(self.deck) > min_deck and rp <= self.thread},
+                "bought": list(p["bought"])}
 
     def _public_npc(self, npc_id: str, top: int) -> dict:
         """Everything the screen needs to show one of the folk in the Clearing (text comes from the data file)."""
@@ -1042,7 +1206,10 @@ class Run:
         return {"act_reached": self.act, "acts_cleared": self.acts_cleared,
                 "fights": {k: {"n": len(v), "won": sum(v)} for k, v in by.items()},
                 "keepsakes": dict(ks.counts(self.relics)), "keepsake_log": list(self.keepsake_log),
-                "max_hp": self.max_hp}
+                "max_hp": self.max_hp,
+                "thread": {"end": self.thread, "earned": self.thread_earned, "spent": self.thread_spent,
+                           "removals": self.removals},
+                "shop_log": list(self.shop_log)}
 
     def rival_profile(self) -> dict | None:
         """The updated rival profile (a plain dict) to save after the run. None when rivals are off."""

@@ -769,6 +769,57 @@ function drawCampfire(g) {
   button(g, forge ? "Forge a card" : "Nothing to forge", 20, 206, 140, 22, () => forge && S.act(forge), { disabled: !forge, ap: 2, id: "forge", edge: "wolf_eye_0", sfx: "block" });
 }
 
+// The Peddler (act mode, A-027): a shop like Slay the Spire's. 5 cards, 3 keepsakes, removing a card, all paid in
+// thread. PLACEHOLDER layout built from the existing widgets; the stall, the Peddler and the thread icon are still to draw
+// (design/AUTONOMOUS_PROGRESS.md "Art to-do"). Tap an item to read it, then Buy. "Remove a card" switches the
+// lower half to your basket (S.ui.replace = "remove": applyView clears it after every action).
+function drawPeddler(g) {
+  const st = S.view.state, p = st.peddler;
+  heading(g, "The Peddler", `You have ${p.thread} thread`);
+  const removing = S.ui.replace === "remove";
+  if (removing) {
+    text(g, `Remove which card? (${p.remove.price} thread)`, 90, 33, "wolf_eye_0", { align: "center", ...SMALL });
+    const ok = (i) => !!findAct((q) => q.type === "remove" && q.slot === i);
+    scrollArea(g, 42, 262, (gg, y0) => deckGrid(gg, y0 + 2, { small: true, selectable: ok, onTap: (i) => { const a = findAct((q) => q.type === "remove" && q.slot === i); if (a) S.act(a); }, clip: [42, 262] }) - y0);
+    button(g, "Back to the wares", 8, 292, 164, 18, () => { S.ui.replace = null; }, { ap: 0, id: "back", bg: PANEL(), edge: "wolf_1", sfx: "page" });
+    return;
+  }
+  // the cards on the blanket, each with its price underneath
+  const cw = 32, chh = (cw * CARD_H) / CARD_W, gap = 2, x0 = (W - (p.cards.length * cw + (p.cards.length - 1) * gap)) / 2;
+  p.cards.forEach((o, i) => {
+    const x = x0 + i * (cw + gap), sel = S.ui.pick === "c" + i;
+    drawCard(g, cardInfo(o.id, {}), x, 31, { w: cw, state: o.sold || !o.can_buy ? "dim" : "", selected: sel, lift: sel ? 0.5 : 0 });
+    text(g, o.sold ? "sold" : `${o.price}${o.sale ? " sale" : ""}`, x + cw / 2, 33 + chh, o.sold ? "wolf_1" : o.sale ? "heal" : o.can_buy ? "wolf_eye_1" : "damage", { align: "center", ...TINY });
+    if (!o.sold) hit(x, 31, cw, chh, () => { S.ui.pick = "c" + i; }, { ap: o.can_buy ? 1 : 0, kind: "offer", slot: "c" + i, cid: o.id });
+  });
+  // the keepsakes hanging from the cart
+  let y = 44 + chh;
+  p.keepsakes.forEach((o, i) => {
+    const sel = S.ui.pick === "k" + i;
+    panel(g, 8, y, 164, 20, { sel });
+    icon(g, hasSprite("relic_" + o.id) ? "relic_" + o.id : "relic_unknown", 12, y + 2);
+    text(g, o.name + (o.owned ? `  (×${o.owned + 1})` : ""), 32, y + 6.4, o.sold ? "wolf_1" : "light_0", { size: 6.4, maxW: 100 });
+    text(g, o.sold ? "sold" : `${o.price}`, 166, y + 6.4, o.sold ? "wolf_1" : o.can_buy ? "wolf_eye_1" : "damage", { align: "right", size: 6.4 });
+    if (!o.sold) hit(8, y, 164, 20, () => { S.ui.pick = "k" + i; }, { ap: o.can_buy ? 1 : 0, kind: "offer", slot: "k" + i });
+    y += 22;
+  });
+  // what the selected item does
+  const top = y + 2;
+  panel(g, 6, top, 168, 238 - top);
+  const pk = S.ui.pick, item = pk ? p[pk[0] === "c" ? "cards" : "keepsakes"][+pk.slice(1)] : null;
+  if (!item) paragraph(g, "Tap a card or a keepsake to look at it. You can buy as much as your thread allows, or nothing at all.", 11, top + 5, 158, "light_1", { maxLines: 5, ...SMALL });
+  else {
+    text(g, item.name, 11, top + 4, "wolf_eye_1", { size: 7.4, maxW: 110 });
+    text(g, pk[0] === "c" ? `${item.rarity} · cost ${item.cost}` : `${item.tier} keepsake`, 169, top + 5, "wolf_2", { ...TINY, align: "right" });
+    paragraph(g, item.text, 11, top + 14, 158, "light_0", { maxLines: 5, ...SMALL });
+  }
+  const buy = item ? findAct((q) => q.type === "buy" && q.item === (pk[0] === "c" ? "card" : "keepsake") && q.index === +pk.slice(1)) : null;
+  button(g, !item ? "Pick something" : buy ? `Buy for ${item.price} thread` : "Not enough thread", 8, 242, 164, 18, () => buy && S.act(buy), { disabled: !buy, ap: 2, id: "buy", edge: "wolf_eye_0", sfx: "card" });
+  const r = p.remove;
+  button(g, r.used ? "A card was removed" : `Remove a card  (${r.price})`, 8, 265, 164, 18, () => { S.ui.replace = "remove"; S.ui.pick = null; }, { disabled: !r.can_remove, ap: 1, id: "remove", bg: PANEL(), edge: "damage", sfx: "page" });
+  button(g, "Leave the Peddler", 8, 292, 164, 18, () => { const a = findAct((q) => q.type === "leave"); if (a) S.act(a); }, { ap: 0.5, id: "leave", bg: PANEL(), edge: "wolf_1", sfx: "page" });
+}
+
 // A conversation, the way a storybook stages one: Red steps in from the left, whoever she is talking to from the
 // right, large; the one speaking is lit, and their words are written out underneath.
 function portraitStage(g, key, cls, mood, other, redSpeaks) {
@@ -1011,7 +1062,7 @@ export function drawScreen(g) {
   const name = screenName();
   if (S.screen === "run") {
     if (S.inter.length) { if (name === "study") drawStudy(g, S.inter[0]); else drawIntel(g, S.inter[0]); }
-    else ({ fight: drawFight, path: drawPath, draft: drawDraft, forge: drawForge, relic: drawRelic, clearing: drawClearing, campfire: drawCampfire }[name] || (() => {}))(g);
+    else ({ fight: drawFight, path: drawPath, draft: drawDraft, forge: drawForge, relic: drawRelic, clearing: drawClearing, campfire: drawCampfire, peddler: drawPeddler }[name] || (() => {}))(g);
     if (name !== "study" && name !== "intel") gear(g);
   } else if (S.screen === "loading") drawLoading(g);
   else if (S.screen === "title") { drawTitle(g); gear(g); }

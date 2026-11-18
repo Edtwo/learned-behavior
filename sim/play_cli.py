@@ -56,6 +56,12 @@ def render_event(e: dict) -> str | None:
         ENEMY.update(name="The Wolf", rival=False)
         extra = "  They have grown stronger (Ascendant)." if e.get("ascendant") else ""
         return f"\n  {e['text']}{extra}"
+    if t == "thread":                     # thread, the run's money (A-026)
+        return f"    +{e['gained']} thread (you have {e['thread']})."
+    if t == "buy":
+        return f"    You buy it for {e['price']} thread ({e['thread']} left)."
+    if t == "remove":
+        return f"    The Peddler takes {e['name']} off your hands for {e['price']} thread ({e['thread']} left)."
     if t == "toll":
         return f"    The toll: {e['amount']} of your Block is taken."
     if t == "rival_fury":
@@ -238,11 +244,26 @@ def render_choice(state: dict, legal: list[dict]) -> str:
              else f"after round {state['round']}")
     rows = ["", f"--- Between fights ({where}) | HP {state['hp']}/{state['max_hp']} ---",
             "Deck: " + ", ".join(c["name"] for c in state["deck"])]
+    if "thread" in state:
+        rows.append(f"Thread: {state['thread']}")
     if state.get("keepsakes"):
         rows.append("Keepsakes: " + ", ".join(k["name"] + (f" x{k['count']}" if k["count"] > 1 else "")
                                               for k in state["keepsakes"]))
     if ph == "path" and state.get("map"):
         rows.append("Choose where to walk next (the map):")
+    elif ph == "peddler":
+        p = state["peddler"]
+        rows.append(f"The Peddler spreads out a blanket of wares. You have {p['thread']} thread.")
+        for o in p["cards"]:
+            tag = "SOLD" if o["sold"] else f"{o['price']} thread" + (" (on sale!)" if o["sale"] else "")
+            rows.append(f"    card  {o['name']} ({o['rarity']}, cost {o['cost']}) - {tag}: {o['text']}")
+        for o in p["keepsakes"]:
+            tag = "SOLD" if o["sold"] else f"{o['price']} thread"
+            own = f" (you have {o['owned']})" if o.get("owned") else ""
+            rows.append(f"    keepsake  {o['name']} [{o['tier']}]{own} - {tag}: {o['text']}")
+        r = p["remove"]
+        rows.append("    Remove a card: " + ("done this visit" if r["used"] else f"{r['price']} thread"
+                                             + ("" if r["can_remove"] else " (not now)")))
     elif ph == "campfire":
         c = state["campfire"]
         rows.append(f"A campfire. Rest (heal {c['rest_heal']} HP) or forge (upgrade a card).")
@@ -314,9 +335,17 @@ def describe(a: dict, state: dict) -> str:
         return {"fight": "A beast (win: a card)", "elite": "An elite beast (win: a card and a keepsake)",
                 "treasure": "A chest (a keepsake)", "campfire": "A campfire (rest or forge)",
                 "clearing": "A clearing (friendly folk)", "hunt": "A rival hunter", "draft": "A Draft (uncommon+ cards)",
-                "forge": "Forge", "sanctum": "Sanctum", "keepsake": "A keepsake"}.get(kind, kind)
+                "forge": "Forge", "sanctum": "Sanctum", "keepsake": "A keepsake",
+                "peddler": "The Peddler (spend thread: cards, keepsakes, remove a card)"}.get(kind, kind)
     if t == "campfire":
         return {"rest": "Rest by the fire", "forge": "Forge - upgrade a card"}[a["choice"]]
+    if t == "buy":
+        o = state["peddler"][a["item"] + "s"][a["index"]]
+        return f"Buy {o['name']} ({o['price']} thread)"
+    if t == "remove":
+        return f"Remove {state['deck'][a['slot']]['name']} from your deck ({state['peddler']['remove']['price']} thread)"
+    if t == "leave":
+        return "Leave the Peddler"
     return json.dumps(a)
 
 
