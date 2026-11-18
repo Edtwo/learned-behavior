@@ -15,6 +15,9 @@ speak one language.
 condition: "adaptive" = the Ghost studies the player (since A-019 after EVERY fight: a light study after beasts,
 elites and rivals, the full study before each Wolf fight); "frozen" = it never does (the experiment's control
 condition, see ai/experiment_cp4.py). The wolf itself is identical in both.
+
+The Peddler (A-027) needs nothing special here: its phase is "peddler", its stock is state["peddler"], and its
+choices ({"type": "buy" | "remove" | "leave", ...}) come through legal_actions like every other decision.
 """
 from __future__ import annotations
 
@@ -29,7 +32,7 @@ from engine.run import Run
 CONDITIONS = ("adaptive", "frozen")
 BOSS_NPZ = "models/mnemos_draw.npz"      # the draw-pile wolf and Ghost (A-015); the cp4/cp3 ones need all cards
 GHOST_NPZ = "models/ghost_draw.npz"
-VERSION = "v0.5-acts"                    # A-019 Phase 1: three acts, elites, campfires, stacking keepsakes
+VERSION = "v0.6-peddler"                 # A-026..A-028: thread (money) and the Peddler; v0.5-acts: three acts (A-019)
 
 
 def _compact(turns: list[dict]) -> list[dict]:

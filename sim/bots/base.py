@@ -146,10 +146,40 @@ class Bot:
                 return reach["hunt"]
         if "clearing" in reach and hp >= 0.6 and self.rng.random() < self.clearing_rate:
             return reach["clearing"]
-        for k in ("fight", "draft", "campfire", "clearing", "hunt", "elite"):
+        if "peddler" in reach and run.thread >= self.peddler_min_thread:
+            return reach["peddler"]
+        for k in ("fight", "draft", "campfire", "clearing", "hunt", "elite", "peddler"):
             if k in reach:
                 return reach[k]
         return next(iter(reach.values()))
+
+    peddler_min_thread = 75    # act mode: walk to the Peddler when Red has at least this much thread (a removal)
+
+    def peddler_action(self, run) -> dict:
+        """The Peddler (A-027), a simple sensible shopper: first remove a basic card (the weakest shared starter card
+        in the deck) if a removal is affordable; else buy the affordable keepsake with the highest tier; else the best
+        affordable card if it beats the deck's average card (the same bar as a Draft); else leave."""
+        legal = run.legal_actions()
+        removes = [a for a in legal if a["type"] == "remove"]
+        if removes:
+            # the basics are the shared starter cards (Hazel Switch, Hold Fast), not the class's own core cards
+            basics = [a for a in removes if cards()[run.deck[a["slot"]].card_id].starter
+                      and cards()[run.deck[a["slot"]].card_id].owner == "shared"]
+            if basics:
+                return min(basics, key=lambda a: card_static_value(run.deck[a["slot"]].card_id, self.weights))
+        stock = run.peddler
+        keeps = [a for a in legal if a["type"] == "buy" and a["item"] == "keepsake"]
+        if keeps:
+            rank = {"common": 0, "uncommon": 1, "rare": 2}
+            return max(keeps, key=lambda a: rank.get(stock["keepsakes"][a["index"]]["tier"], 0))
+        buys = [a for a in legal if a["type"] == "buy" and a["item"] == "card"]
+        if buys:
+            val = lambda a: card_static_value(stock["cards"][a["index"]]["id"], self.weights)   # noqa: E731
+            best = max(buys, key=val)
+            deck_vals = [card_static_value(c.card_id, self.weights) for c in run.deck]
+            if val(best) >= self.draft_bar * sum(deck_vals) / len(deck_vals):
+                return best
+        return {"type": "leave"}
 
     def campfire_action(self, run) -> dict:
         legal = {a["choice"]: a for a in run.legal_actions()}

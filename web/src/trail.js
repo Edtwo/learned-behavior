@@ -32,6 +32,7 @@ const STOPS = {
   elite: ["intent_debuff", "Elite", "A fearsome beast. Win: a card and a keepsake."],
   treasure: ["path_keepsake", "A Chest", "A keepsake waits here."],
   campfire: ["path_sanctum", "Campfire", "Rest (heal 30%) or forge a card."],
+  peddler: ["path_keepsake", "The Peddler", "Spend thread: cards, keepsakes, or remove a card."],   // A-027, placeholder icon
   wolf: ["path_wolf", "The Wolf", "The Wolf stalks you here. You may walk around it. Win: a card and a keepsake."],
 };
 const ORDER = ["draft", "forge", "sanctum", "clearing", "hunt"];
