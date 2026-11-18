@@ -187,8 +187,8 @@ def test_rest_emitted_before_phase_event_and_matches_formula(tier, cls):
 
 
 def test_rest_rounds_down_not_up():
-    r = Run("trickster", tier=2, seed=1)                  # 76 * rest_heal is not a whole number: floor
-    exact = 76 * tier_cfg(2)["rest_heal"]
+    r = Run("trickster", tier=2, seed=1)                  # 84 * rest_heal is not a whole number: floor
+    exact = 84 * tier_cfg(2)["rest_heal"]
     assert exact != int(exact)
     r.fight.player.hp = 1
     win_fight(r)
@@ -290,10 +290,10 @@ def test_lost_fight_has_zero_hp_and_no_rest():
 
 # ----------------------------------------------------------------------------- A-003
 def test_class_hp_values():
-    assert (classes()["bastion"].hp, classes()["hexweaver"].hp, classes()["trickster"].hp) == (90, 80, 76)
+    assert (classes()["bastion"].hp, classes()["hexweaver"].hp, classes()["trickster"].hp) == (90, 80, 84)
 
 
-@pytest.mark.parametrize("cls,hp", [("bastion", 90), ("hexweaver", 80), ("trickster", 76)])
+@pytest.mark.parametrize("cls,hp", [("bastion", 90), ("hexweaver", 80), ("trickster", 84)])
 def test_runs_and_fights_start_at_the_class_hp(cls, hp):
     r = Run(cls, seed=0)
     assert r.max_hp == r.hp == hp == r.fight.player.max_hp == r.fight.player.hp
@@ -314,9 +314,9 @@ def test_training_between_fight_heal(tier, cls):
 
 
 def test_training_heal_is_never_below_30_percent_and_follows_rest_plus_10():
-    # rest 0.4/0.4/0.32/0.24 + 0.10, floored at 0.30: 0.5, 0.5, 0.42, 0.34
+    # rest 0.5/0.5/0.4/0.3 + 0.10, floored at 0.30: 0.6, 0.6, 0.5, 0.4
     got = [max(0.30, mnemos_cfg()["tiers"][str(t)]["rest_heal"] + 0.10) for t in range(4)]
-    assert got == pytest.approx([0.5, 0.5, 0.42, 0.34])
+    assert got == pytest.approx([0.6, 0.6, 0.5, 0.4])
 
 
 # ----------------------------------------------------------------------------- npcs=False

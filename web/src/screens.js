@@ -391,7 +391,7 @@ function drawFight(g) {
   const drawOne = (c, i, top) => {
     const { x, y, w, h } = cardPos(i, n), d = dealt(i);
     const a = playAct(i);
-    const hh = top ? null : hit(x, y, w, h, () => onCard(i), { ap: a ? 2 + c.cost * 2 : 0.05, kind: "card", slot: i, playable: !!a });
+    const hh = top ? null : hit(x, y, w, h, () => onCard(i), { ap: a ? 2 + c.cost * 2 : 0.05, kind: "card", slot: i, playable: !!a, cid: c.id });
     if (d <= 0 || (sel === i && !top)) return;
     const info = cardInfo(c.id, { name: c.name, cost: c.cost, text: c.text, upgraded: c.name.endsWith("+") });
     const state = c.used_up ? "used" : c.cooldown_left ? "cd" : !c.playable ? "dim" : "";
@@ -667,7 +667,7 @@ function deckGrid(g, y, o = {}) {
     const ok = o.selectable ? o.selectable(i) : false;
     drawCard(g, cardInfo(c.id, { upgraded: c.upgraded }), x, yy, { w: cw, state: o.dimOthers && !ok ? "dim" : "", selected: o.selected === i, lift: o.selected === i ? 0.5 : 0 });
     if (o.clip && (yy + ch < o.clip[0] || yy > o.clip[1])) return;          // scrolled out of sight
-    if (ok && (!o.clip || (yy + ch * 0.5 > o.clip[0] && yy + ch * 0.5 < o.clip[1]))) hit(x, yy, cw, ch, () => o.onTap(i), { ap: 1, kind: "deck", slot: i });
+    if (ok && (!o.clip || (yy + ch * 0.5 > o.clip[0] && yy + ch * 0.5 < o.clip[1]))) hit(x, yy, cw, ch, () => o.onTap(i), { ap: 1, kind: "deck", slot: i, cid: c.id });
   });
   return y + Math.ceil(n / cols) * (ch + 1.4);
 }
@@ -681,7 +681,7 @@ function drawDraft(g) {
   offers.forEach((o, i) => {
     const x = x0 + i * 53;
     drawCard(g, cardInfo(o.id, {}), x, 32, { selected: S.ui.pick === i, lift: S.ui.pick === i ? 0.6 : 0 });
-    hit(x, 32, 48, 57, () => { S.ui.pick = i; S.ui.replace = null; }, { ap: 1, kind: "offer", slot: i });
+    hit(x, 32, 48, 57, () => { S.ui.pick = i; S.ui.replace = null; }, { ap: 1, kind: "offer", slot: i, cid: o.id });
   });
   const full = false;
   const pick = S.ui.pick;

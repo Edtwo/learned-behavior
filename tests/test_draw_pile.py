@@ -96,7 +96,7 @@ def test_catch_your_breath_gains_energy_and_draws():
     before = len(f.player.hand)
     e = f.player.energy
     f.play(9)
-    assert f.player.energy == e + 1
+    assert f.player.energy == e - 1 + 1        # costs 1 (A-018), gains 1
     assert len(f.player.hand) == before        # played one, drew one
     piles_ok(f)
 
@@ -250,4 +250,4 @@ def test_two_catch_your_breaths_cannot_loop_for_endless_energy():
         e = f.player.energy
         f.play(playable[0])
         gained += f.player.energy - e
-    assert gained == 2                         # each copy once, then they are in the discard pile
+    assert gained == 0                         # each copy once (costs 1, gives 1: net 0, A-018), then they are in the discard pile

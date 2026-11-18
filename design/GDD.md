@@ -105,7 +105,7 @@ All three classes use the same Mnemos. Each is designed to stress a different pa
 
 ### 3.3 The Trickster — "be someone else every turn"
 
-- **HP:** 76 (CP4, 2026-11-11: was 80; decision A-003)
+- **HP:** 84 (A-018: was 76; CP4, 2026-11-11: 80 -> 76, decision A-003)
 - **Passive — Unreadable:** when Kairos misses you, Staggered lasts 2 turns instead of 1 and you gain 1 Energy next turn.
 - **Starting loadout:** Flicker, Hold Fast, Quick Cut, Feint, Echoing Blow
 - **Identity:** cheap, flexible cards plus tools that attack Mnemos's model directly.
@@ -129,7 +129,7 @@ Every card's data also stores features for the Ghost (damage, block, heal, cost,
 | Echoing Blow | 1 | Strike | Common | Echo | attack | Deal 4 | Deal 6 | dumping spare energy; very predictable if spammed |
 | Mend | 1 | Technique | Common | 3 | heal | Heal 9 | Heal 12 | sustain across a run |
 | Sharp Recall | 2 | Strike | Common | 1 | attack | Deal 12 | Deal 16 | big single hit, pairs with Exposed |
-| Steady Breath | 0 | Technique | Common | — | setup | Gain 1 Energy. **Draw 1 card** (v1.3) | Draw 2 | 4-energy turns for Rituals / bursts; digging for a card |
+| Steady Breath | 1 | Technique | Common | — | setup | Gain 1 Energy. **Draw 1 card** (v1.3). **Consume** (A-018: cost 0 -> 1, Consume added) | Draw 2 | 4-energy turns for Rituals / bursts; digging for a card |
 | Shield Bash | 2 | Strike | Uncommon | 2 | attack | Deal 7, gain 7 Block | 9 / 9 | hybrid turns that confuse Kairos |
 | Weak Point | 1 | Technique | Uncommon | 2 | setup | Apply Exposed 2 | Cost 0 | burst setup for any class |
 | Dull the Blade | 1 | Technique | Uncommon | 2 | setup | Apply Sapped 2, gain 3 Block | 6 Block | answers big Attack intents |
@@ -340,7 +340,7 @@ Trigger: Mnemos's prediction accuracy over the last 2 fights drops **≥20 point
 - **Draft:** 3 cards from your class + shared pool (copies of cards you own can appear), weighted Common 60% / Uncommon 30% / Rare 10%. The pick is **added** (no cap, no replacing, v1.3). **Skip** gives +5 max HP and your next draft shows 4 cards. Skipping keeps your deck thin (your best cards come up more often) and familiar to Mnemos, which is the trade-off.
 - **Forge:** upgrade one equipped card to Card+ (each card once).
 - **Sanctum:** heal 30% of max HP.
-- **Catch your breath (CP4, 2026-11-11, decision A-005):** after every **won** fight except the last, before the choice above, you recover a share of your max HP: **40% at tiers 0 and 1, 32% at tier 2, 24% at tier 3** (was 50/50/40/30 until the node map, A-016) (`tiers.N.rest_heal` in `engine/data/mnemos.json`). Reason: HP carries over, and a fight against the trained wolf costs most of an HP bar, so round 2 was a cliff (bots won 0.2% of runs). The rest changes no fight, only how hurt you are when the next one starts. Measured with it: bots win about 16% of tier-0 runs and about 5% at tier 1.
+- **Catch your breath (CP4, 2026-11-11, decision A-005):** after every **won** fight except the last, before the choice above, you recover a share of your max HP: **50% at tiers 0 and 1, 40% at tier 2, 30% at tier 3** (briefly 40/40/32/24 in A-017; back to 50/50/40/30 in A-018 because the beasts on the node map wear Red down between Wolves) (`tiers.N.rest_heal` in `engine/data/mnemos.json`). Reason: HP carries over, and a fight against the trained wolf costs most of an HP bar, so round 2 was a cliff (bots won 0.2% of runs). The rest changes no fight, only how hurt you are when the next one starts. Measured with it: bots win about 16% of tier-0 runs and about 5% at tier 1.
 4. Before each fight from round 2: **Study** ("Mnemos is studying you...") then **Intel** screen.
 5. Win round 8 → victory. Lose any fight → run over ("Mnemos remembers you.").
 

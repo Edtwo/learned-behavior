@@ -1,4 +1,5 @@
 """Lesser beasts: the `fight` stops. Scripted forest creatures, isolated from the Wolf's learning (A-016)."""
+import math
 import random
 
 import pytest
@@ -91,14 +92,14 @@ def test_summary_and_experiment_views_leave_beasts_out():
     assert all(t.get("round") for t in s["turns"])
 
 
-def test_winning_a_beast_pays_a_card_and_losing_ends_the_run():
+def test_winning_a_beast_pays_a_card_and_losing_is_an_escape():
     won = lost = False
     for seed in range(80):
         run, bot = make_map_run(seed)
         while not run.over:
             if run.phase == "path" and go_to_kind(run, bot, "fight"):
                 play_until(run, bot, lambda r: r.phase != "fight")
-                if run.phase == "lost":
+                if run.fight_log[-1]["result"] == "loss":
                     lost = True
                 else:
                     assert run.phase == "draft" and run.public_state()["draft_source"] == "beast"
@@ -115,7 +116,13 @@ def test_winning_a_beast_pays_a_card_and_losing_ends_the_run():
         if run.phase != "fight":
             break
         run.step({"type": "end_turn"})
-    assert run.phase == "lost" and run.fight_log[-1]["result"] == "loss"
+    from engine.rivals import rivals_cfg
+    assert run.fight_log[-1]["result"] == "loss"
+    # A-018: a lost beast fight is an escape, not game over
+    assert not run.over and run.phase != "lost"
+    assert run.hp >= math.ceil(rivals_cfg()["escape_hp_pct"] * run.max_hp)
+    assert any(e["type"] == "beast_escape" for e in run.events)
+    assert run.phase != "draft"   # no reward
 
 
 def test_thorns_hurt_the_attacker():

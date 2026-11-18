@@ -379,3 +379,18 @@ the Stray/Trickster lags). Next levers: the card's +1 energy, or Trickster HP. R
 **Fixed along the way:** `sim.run --set card.X.field` silently ignored card-level fields such as keywords; it now
 sets them, and raises on unknown fields.
 **Undo.** Remove "consume" from steady_breath in `engine/data/cards.json`; set rest_heal back to 0.5/0.5/0.4/0.3.
+
+## A-018 (2026-11-17): balance cycles 2-3 on the node map, beasts lose softly
+
+**Problem.** After A-017, the testers found Catch Your Breath still in 70% of winning runs, the Stray 14 points behind,
+and the lesser beasts a free win (99.5%).
+**Changes.** Catch Your Breath costs 1 (was 0; still Consume). Stray HP 76 -> 84. Rest after a Wolf fight back to
+50/50/40/30% (the beasts now wear Red down between Wolves). Beasts stronger: HP 53/46/50 with damage scaled to match.
+Losing to a beast is an **escape** like a lost Hunt (Red keeps max(hp, 25% max HP), no reward, walks on), because a
+small fight should threaten, not end the run before the Wolf has learned much.
+**Measured** (`reports/balance_v04/applied_v04d`, tiers 0-1, map+folk+rivals): run wins 10.9% at tier 0 / 2.2% at
+tier 1; no card in >60% of winning runs (dominant-card problem solved); classes 13.6 / 12.9 / 6.2; close games 31.7%;
+comebacks 42%. **Open:** tier-0 run wins under the 15-20% target, beasts still won 97.8% (target 60-85%), the Stray
+lags. The 3-cycle limit was reached; the student chose to ship v0.4 and rework progression next (roguelike direction).
+**Undo.** steady_breath cost 0; trickster hp 76; rest_heal 0.4/0.4/0.32/0.24; beasts.json from commit a68448a; remove
+the `beast_escape` branch in `engine/run.py` `_after_beast`-style handling (search "beast_escape").
