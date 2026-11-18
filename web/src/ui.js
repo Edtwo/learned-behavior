@@ -26,7 +26,7 @@ export const S = {
   eyesShown: 0, eyeAnim: {}, blink: {},
   end: null, runCount: 0, autoplay: null,
 };
-export const PANEL = () => mix("night_1", "wolf_0", 0.28);
+export const PANEL = () => mix("night_0", "night_1", 0.55);        // near black, like the page
 export const fast = () => !!S.autoplay;                 // autoplay: no waiting on animations
 export const calm = () => S.settings.reduced;           // reduced motion: no wobble, flashes or flying things
 
@@ -114,18 +114,19 @@ function cardFace(g, info, state, cd) {
   paint(g, cardArtId(info), 4.2, 4.4 - 7.85, 47.6 / 32);
   g.restore();
   // name and rules, handwritten on parchment
-  paper(g, rr(3.4, 26.8, 49.2, 35.8, 2), info.upgraded ? "folk_0" : mix("folk_0", "folk_1", 0.18), { lift: 0.4, blur: 0.9, tone: 0.12, jitter: 0.14 });
+  paper(g, rr(3.4, 26.8, 49.2, 35.8, 2), info.upgraded ? "folk_0" : mix("folk_0", "folk_1", 0.18), { lift: 0.4, blur: 0.9, tone: 0, jitter: 0.14 });
   if (info.upgraded) stitch(g, rr(4.5, 27.9, 47, 33.6, 1.4), { color: "wolf_eye_0", len: 1.1, gap: 0.9, width: 0.34 });
   if (info.rarity === "rare") for (const x of [5.6, 50.4]) cross(g, x, 60.4, 0.8, "wolf_eye_0", { flat: true });
   text(g, info.name, 28, 27.4, info.upgraded ? "red_0" : "night_0", { align: "center", size: 6.3, maxW: 46 });
   seam(g, 8, 35.4, 48, 35.4, "folk_2", { len: 1.2, gap: 1, width: 0.28, flat: true });
-  const body = String(info.text || "");
+  let body = String(info.text || "");
+  if (info.type === "ritual" && !/\bRitual\b/.test(body)) body = "Ritual. " + body;   // say the keyword on the card so it can be explained
   let size = 5.3, lines = [];
   for (const sz of [6.6, 6, 5.5, 5.1, 4.8, 4.5, 4.2]) { size = sz; lines = wrap(body, 45.6, { size }); if (lines.length * size * 1.1 <= 25.4) break; }
   const max = Math.floor(25.4 / (size * 1.1));
   if (lines.length > max) { lines = lines.slice(0, max); lines[max - 1] = lines[max - 1].replace(/[ ,.;:]*\S*$/, "") + "…"; }
   const y0 = 36.6 + Math.max(0, (25.4 - lines.length * size * 1.1) / 2 - 0.6);
-  lines.forEach((ln, i) => text(g, ln, 28, y0 + i * size * 1.1, "folk_3", { align: "center", size, maxW: 46.6 }));
+  lines.forEach((ln, i) => richLine(g, ln, 28, y0 + i * size * 1.1, "folk_3", size));
   // the cost, on an amber button
   felt(g, ell(7.4, 7.6, 5.8, 5.8), "wolf_eye_0", { lift: 0.6, blur: 1.2, tone: 0.25 });
   stitch(g, ell(7.4, 7.6, 4.5, 4.5), { color: "wolf_eye_1", len: 0.8, gap: 0.7, width: 0.28, flat: true });
@@ -138,6 +139,55 @@ function cardFace(g, info, state, cd) {
     if (state === "used") { hatch(g, [[11, 12, 45, 54], [45, 12, 11, 54]], "wolf_1", 0.9); tag(g, "used up", 28, 14.6, "light_1"); }
     else if (state === "cd") tag(g, `ready in ${cd}`, 28, 14.6, "wolf_eye_0");
   }
+}
+// Keywords: drawn in their own colour on cards, and explained in a tip when the card is hovered (mouse) or selected (touch).
+export const KEYWORDS = {
+  Echo: "Stays in your hand after you play it, so you can play it again by paying its cost again.",
+  Consume: "After you play it, it is gone for the rest of this fight.",
+  Ritual: "Play it once: its effect lasts for the rest of the fight.",
+};
+const KW_RE = /\b(Echo|Consume|Ritual)\b/g;
+const kwColor = () => shade("pounce", -0.35);
+// one centred line where keyword words get the keyword colour
+function richLine(g, ln, cx, y, color, size) {
+  const parts = ln.split(KW_RE).filter((s) => s !== "");
+  if (parts.length === 1 && !KEYWORDS[parts[0]]) return text(g, ln, cx, y, color, { align: "center", size, maxW: 46.6 });
+  const total = textW(ln, { size });
+  let x = cx - total / 2;
+  for (const s of parts) {
+    text(g, s, x, y, KEYWORDS[s] ? kwColor() : color, { size });
+    x += textW(s, { size });
+  }
+}
+function cardKeywords(cid) {
+  const c = S.content && S.content.cards[cid];
+  if (!c) return [];
+  const found = new Set((String(c.text) + " " + String(c.plus_text)).match(KW_RE) || []);
+  if (c.type === "ritual") found.add("Ritual");
+  return ["Ritual", "Echo", "Consume"].filter((k) => found.has(k));
+}
+// h: the card hit under the mouse, or null; falls back to the selected card in a fight or a draft
+export function drawKeywordTip(g, h) {
+  if (!h || !h.meta.cid) {
+    const sel = S.ui && (S.ui.sel ?? null), pick = S.ui && (S.ui.pick ?? null);
+    h = S.hits.find((q) => q.meta.cid && ((q.meta.kind === "card" && q.meta.slot === sel) || (q.meta.kind === "offer" && q.meta.slot === pick))) || null;
+  }
+  if (!h || !h.meta.cid) return;
+  const kws = cardKeywords(h.meta.cid);
+  if (!kws.length) return;
+  const size = 6, lh = size * 1.15, w = 112;
+  const blocks = kws.map((k) => wrap(KEYWORDS[k], w - 10, { size }));
+  const bh = 6 + blocks.reduce((s, b) => s + lh + b.length * lh + 2, 0);
+  const x = Math.max(4, Math.min(W - w - 4, h.x + h.w / 2 - w / 2));
+  const y = h.y - bh - 3 >= 4 ? h.y - bh - 3 : Math.min(H - bh - 4, h.y + h.h + 3);
+  paper(g, rr(x, y, w, bh, 2.4), "folk_0", { lift: 0.9, blur: 2, tone: 0.1, stitch: "pounce", inset: 1.2, st: { len: 1.2, gap: 1, width: 0.36 } });
+  let yy = y + 3.5;
+  kws.forEach((k, i) => {
+    text(g, k, x + 5, yy, kwColor(), { size });
+    yy += lh;
+    for (const ln of blocks[i]) { text(g, ln, x + 5, yy, "folk_3", { size }); yy += lh; }
+    yy += 2;
+  });
 }
 // a small paper label, centred on (cx, cy)
 export function tag(g, str, cx, cy, color = "damage", size = 6.4) {

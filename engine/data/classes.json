@@ -45,7 +45,7 @@
       "id": "trickster",
       "name": "Way of the Stray",
       "title": "raised on the Road by travelling players",
-      "hp": 76,
+      "hp": 84,
       "passive": {
         "id": "unreadable",
         "name": "Hard to Read",

@@ -24,21 +24,22 @@ The page is **180 x 320 units** (portrait) and is drawn at the phone's real reso
 
 | Ids | Size | Notes |
 |---|---|---|
-| `wolf_body`, `wolf_head` | 96x96 | Greymaw, layered like a paper puppet so the head can bob. Drawn at `anchors.wolf_origin`. The code versions grow with the run (`wolf_body_0/_2`, `wolf_head_0/_2` are the young and old wolf); **your `wolf_body` / `wolf_head` replace all stages**. If your `wolf_body` already includes the head, the code head is hidden. |
-| `wolf_eyes_open` / `_half` / `_closed` | 96x96 | The base eyes, one layer per blink step. Centres at `anchors.wolf_base_eyes`. |
+| `wolf_body`, `wolf_head` | 96x96 | Greymaw, layered so the head can bob. Drawn at `anchors.wolf_origin`. The code versions grow up over the run: `wolf_body_0..3`, `wolf_head_0..3` are the pup, the yearling, the grown wolf and the old wolf (the plain names are the grown wolf). **Your `wolf_body` / `wolf_head` replace all four ages**; to replace one age, use its numbered id. If your `wolf_body` already includes the head, the code head is hidden. |
+| `wolf_eyes_open` / `_half` / `_closed` | 96x96 | The base eyes, one layer per blink step, centres at `anchors.wolf_base_eyes`. Each age has its own: add `_0` .. `_3`. |
 | `wolf_jaws`, `wolf_gown` | 96x96 | Phase 2 (jaws open) and round 8 (Grandmother's nightcap and gown), drawn over the head. |
 | `wolf_prowl` | 44x24 | The Wolf from the side, facing right (study screen). |
 | `eyes_dark_open` / `_half` / `_closed` | 9x4 | One pair of eyes in the dark (a learned habit). Up to 8 pairs at `anchors.wolf_habit_eyes`. |
 | `red_bastion`, `red_hexweaver`, `red_trickster` | 32x32 | Red, one per upbringing. Drawn at `anchors.red_origin`. |
+| `red_<class>_surprised` / `_happy` / `_hurt` / `_angry` / `_worried` | 32x32 | Her reactions. If you replace `red_<class>` with your own image, add your own reaction images too, or she keeps one face. |
 | `bg_forest_0` .. `bg_forest_4` | 180x128 | Fight backdrops (rounds 1-2, 3-4, 5-6, 7, 8). `bg_forest` replaces all five. |
 | `scene_title`, `scene_page`, `scene_victory` | 180x320 / 180x320 / 180x150 | Title backdrop, the cloth behind menus, the victory picture. |
 | `intent_*`, `gaze_0..3`, `relic_*`, `path_*` | 16x16 | Intent icons, the Gaze, keepsakes, path stops. |
 | `status_*`, `icon_*`, `tag_*` | 8x8 | Status marks, small UI marks, the card-corner marks. |
 | `card_art_<card id>` | 32x24 | One picture per card (36). `card_art_attack/_defend/_heal/_setup/_ritual` are fall-backs. On a card the middle strip of the picture is shown, so keep the subject centred. |
-| `folk_<npc id>` | 32x32 | Portraits of the friendly folk. |
+| `folk_<npc id>` | 32x32 | The friendly folk, whole figures drawn like Red. Reactions: `folk_<npc id>_happy` / `_surprised` / `_worried`. |
 | `rival_<archetype>` | 96x96 | Rival hunters (drawn in the Wolf's place). |
 
-Card frames, buttons, panels, bars, tags and the pop-up book are drawn by code only (`web/src/ui.js`, `web/src/book.js`).
+Card frames, buttons, panels, bars, tags and the storybook cover on the loading screen are drawn by code only (`web/src/ui.js`, `web/src/book.js`).
 
 ## Want to change a pattern instead?
 

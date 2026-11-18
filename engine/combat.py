@@ -293,8 +293,8 @@ class Fight:
 
         # 6. Start this turn's decision record (what the player saw, then what they did)
         band = hp_band(p.hp_pct)
-        if m.enemy == "rival":
-            pred_cat, pred_conf = None, 0.0          # rivals do not read the player (no Gaze, no Pounce)
+        if m.enemy != "wolf":
+            pred_cat, pred_conf = None, 0.0          # rivals and beasts do not read the player (no Gaze, no Pounce)
         elif m.intent["kind"] == "kairos":
             pred_cat, pred_conf = m.intent["prediction"], m.intent["confidence"]
         else:
@@ -586,6 +586,7 @@ class Fight:
         if "eclipse" in p.rituals and st.has(m, "exposed"):
             self._apply_to_mnemos("venom", 1)
         self._after_mnemos_hp_loss()
+        self._beast_thorns()
 
     def _heal_player(self, amount: int) -> None:
         p = self.player
@@ -601,6 +602,15 @@ class Fight:
         st.add(self.mnemos, name, amount + bonus)
         added = st.get(self.mnemos, name) - before          # after the Exposed/Sapped cap
         self._event("status", target="mnemos", status=name, amount=added)
+
+    def _beast_thorns(self) -> None:
+        """The Thistle Stag's Thorns: every blow Red lands pricks her back (Block absorbs it first)."""
+        g = self.mnemos.gimmick
+        if g and g["op"] == "thorns" and not self.over:
+            self.last_blow_player = "thorns"
+            blocked, lost = self._take_damage(self.player, g["amount"])
+            self._event("thorns_back", amount=g["amount"], blocked=blocked, hp_lost=lost)
+            self._after_player_hp_loss()
 
     def _rival_block_check(self, block_before: int) -> None:
         """The Gamekeeper's Stubborn: each time his Block is broken he gains Fury (up to the gimmick's cap)."""

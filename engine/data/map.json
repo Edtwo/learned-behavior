@@ -1,0 +1,12 @@
+{
+  "_comment": "The roguelike node map (prompts/opus_roguelike_map.md, decision A-016). After each won Wolf fight a stretch of stops leads to the next Wolf. All numbers live here; engine/map.py builds the graph and engine/run.py plays it. Healing numbers are placeholders until the balance pass.",
+  "stops_per_stretch": [1, 1, 2, 2, 3, 3, 4],
+  "lanes": {"min": 2, "max": 3},
+  "max_links": 2,
+  "node_weights": {"draft": 26, "forge": 18, "sanctum": 18, "clearing": 14, "hunt": 14, "fight": 24},
+  "keepsake_rounds": [3, 6],
+  "draft_node": {"size": 4, "min_rarity": "uncommon"},
+  "reward": {"size": 3},
+  "beast_rest_heal": 0.0,
+  "beast_text": "A creature of the wood blocks the way. Beat it for a card."
+}

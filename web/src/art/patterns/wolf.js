@@ -17,9 +17,16 @@ function furArc(cx, cy, rx, ry, a0, a1, n, depth, seed) {
   return out;
 }
 
-// The Wolf grows as the run goes on (stage 0 young and lean, 1 grown, 2 old and fearsome). The hand-made
-// "wolf_body" / "wolf_head" images in the manifest replace all three stages.
-const body = (stage) => (g) => {
+// Greymaw grows up over the run, in four ages:
+//   wolf_*_0 the pup (a small body under a head too big for it, short fangs)   wolf_*_1 young and lean
+//   wolf_*_2 grown (also the plain wolf_body / wolf_head)                      wolf_*_3 old and fearsome
+// body(stage) / head(stage) draw the three grown shapes (stage 0 young, 1 grown, 2 old); the pup is the young
+// wolf redrawn smaller. Hand-made "wolf_body" / "wolf_head" images in the manifest replace every age.
+export const WOLF_AGES = 4;
+const PUP = 0.88;                                    // the pup's head, shrunk about the eye line so the eyes stay on their anchors
+const pupHead = (g, fn) => { g.save(); g.translate(48, 43.6); g.scale(PUP, PUP); g.translate(-48, -43.6); fn(g); g.restore(); };
+const body = (stage, pup = false) => (g) => {
+  if (pup) { g.save(); g.translate(48, 97); g.scale(0.72, 0.66); g.translate(-48, -97); }
   const big = [0.86, 1, 1.12][stage], dark = [0, 0.12, 0.3][stage];
   const humpC = mix("wolf_0", stage ? "night_0" : "wolf_1", stage ? dark : 0.25), maneC = mix("wolf_1", stage ? "wolf_0" : "wolf_2", stage ? dark : 0.2);
   // the hunched back: higher than the head, so the Wolf looms
@@ -46,10 +53,12 @@ const body = (stage) => (g) => {
     felt(g, smooth([[cx - 8, 93], [cx - 6, 88.5], [cx, 87.5], [cx + 6, 88.5], [cx + 8, 93], [cx + 6, 97], [cx - 6, 97]]), "wolf_2", { tone: 0.12 });
     hatch(g, [[cx - 3.5, 92, cx - 4, 96.5 + stage * 0.6], [cx, 92, cx, 97 + stage * 0.6], [cx + 3.5, 92, cx + 4, 96.5 + stage * 0.6]], "night_0", 0.5 + stage * 0.12);
   }
+  if (pup) g.restore();
 };
-def("wolf_body", 96, 96, body(1)); def("wolf_body_0", 96, 96, body(0)); def("wolf_body_2", 96, 96, body(2));
+def("wolf_body", 96, 96, body(1));
+def("wolf_body_0", 96, 96, body(0, true)); def("wolf_body_1", 96, 96, body(0)); def("wolf_body_2", 96, 96, body(1)); def("wolf_body_3", 96, 96, body(2));
 
-const head = (stage) => (g) => {
+const head = (stage, pup = false) => (g) => {
   const headC = stage === 0 ? mix("wolf_1", "wolf_2", 0.18) : stage === 2 ? mix("wolf_1", "wolf_0", 0.22) : "wolf_1";
   // ears: tall, wide apart, tipped outward. A grown wolf has an old notch in one; an old wolf in both.
   const earL = stage === 2 ? [[24, 37], [16.5, 4], [20.5, 14], [24, 15], [23, 20], [28, 13], [41, 27]] : [[24, 37], [16.5, 4], [28, 13], [41, 27]];
@@ -84,7 +93,7 @@ const head = (stage) => (g) => {
   backstitch(g, [[48, 76.5], [48, 79.5]], "night_0", 0.5);
   backstitch(g, smooth([[48, 79.5], [45, 81.3], [41.5, 80], [39.5, 76.5]], false), "night_0", 0.5);
   backstitch(g, smooth([[48, 79.5], [51, 81.3], [54.5, 80], [56.5, 76.5]], false), "night_0", 0.5);
-  const fang = [84, 86.5, 89.5][stage];
+  const fang = pup ? 83 : [84, 86.5, 89.5][stage];
   paper(g, [[42.2, 81], [45, 81.6], [43.4, fang]], "folk_0", { lift: 0.3, blur: 0.6, jitter: 0.06 });
   paper(g, [[51, 81.6], [53.8, 81], [52.6, fang]], "folk_0", { lift: 0.3, blur: 0.6, jitter: 0.06 });
   for (const [x, y] of [[41.5, 71], [43, 73.5], [54.5, 71], [53, 73.5]]) knot(g, x, y, 0.42, "wolf_0");
@@ -98,7 +107,8 @@ const head = (stage) => (g) => {
     hatch(g, [[40, 30, 39, 26], [44, 29, 44, 24.6], [52, 29, 52, 24.6], [56, 30, 57, 26]], "light_1", 0.4);      // grey in the fur
   }
 };
-def("wolf_head", 96, 96, head(1)); def("wolf_head_0", 96, 96, head(0)); def("wolf_head_2", 96, 96, head(2));
+def("wolf_head", 96, 96, head(1));
+def("wolf_head_0", 96, 96, (g) => pupHead(g, head(0, true))); def("wolf_head_1", 96, 96, head(0)); def("wolf_head_2", 96, 96, head(1)); def("wolf_head_3", 96, 96, head(2));
 
 // --- the base eyes ------------------------------------------------------------
 function wolfEyes(g, open) {            // open: 1 open, 0.45 half, 0 closed
@@ -119,8 +129,10 @@ function wolfEyes(g, open) {            // open: 1 open, 0.45 half, 0 closed
 def("wolf_eyes_open", 96, 96, (g) => wolfEyes(g, 1));
 def("wolf_eyes_half", 96, 96, (g) => wolfEyes(g, 0.45));
 def("wolf_eyes_closed", 96, 96, (g) => wolfEyes(g, 0));
+// the pup's eyes and jaws follow its smaller head
+def("wolf_eyes_open_0", 96, 96, (g) => pupHead(g, (q) => wolfEyes(q, 1))); def("wolf_eyes_half_0", 96, 96, (g) => pupHead(g, (q) => wolfEyes(q, 0.45))); def("wolf_eyes_closed_0", 96, 96, (g) => pupHead(g, (q) => wolfEyes(q, 0)));
 
-def("wolf_jaws", 96, 96, (g) => {
+const jawsDraw = (g) => {
   // "...all the better to eat you with": the lower jaw drops
   paper(g, smooth([[38.5, 78], [48, 80], [57.5, 78], [59.5, 88], [54, 96], [42, 96], [36.5, 88]]), "wolf_1", { tone: 0.2 });
   paper(g, smooth([[40, 79.5], [48, 81], [56, 79.5], [57, 87.5], [52.5, 93], [43.5, 93], [39, 87.5]]), "night_0", { shadow: false, tone: 0, jitter: 0.1 });
@@ -128,7 +140,8 @@ def("wolf_jaws", 96, 96, (g) => {
   backstitch(g, [[48, 87.5], [48, 92]], shade("red_0", -0.3), 0.4, { flat: true });
   paper(g, [[40.2, 80], ...zig([40.5, 80.6], [55.5, 80.6], 5, 5.2, rng(4), 0.1), [55.8, 80]], "folk_0", { lift: 0.3, blur: 0.6, jitter: 0.05 });
   paper(g, [[43, 93.4], ...zig([43, 93], [53, 93], 4, -3.6, rng(6), 0.1), [53, 93.4]], "folk_0", { lift: 0.2, blur: 0.5, jitter: 0.05 });
-});
+};
+def("wolf_jaws", 96, 96, jawsDraw); def("wolf_jaws_0", 96, 96, (g) => pupHead(g, jawsDraw));
 
 def("wolf_gown", 96, 96, (g) => {
   // Grandmother's nightcap, pulled down between the ears, with a drooping tip

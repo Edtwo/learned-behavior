@@ -255,3 +255,14 @@ Dated summaries of every test cycle: version, what changed, results, open issues
 - **Changed:** repo skeleton, CLAUDE.md, README, requirements, .gitignore, virtual environment.
 - **Tests:** none yet (no game code).
 - **Open issues:** none.
+
+## 2026-11-17 — v0.4: roguelike node map, beasts, balance A-016..A-018, keyword tips, ink-garden art
+
+- **Changed:** forest node map (default in the web game), lesser beasts (losing = escape), card reward after every
+  won fight, Catch Your Breath cost 1 + Consume, Stray HP 84, rest 50/50/40/30, Fable's ink-garden art, hover/tap
+  tips and violet colour for Echo / Consume / Ritual.
+- **Results:** pytest 1562 passed, 34 skipped. Sims (tiers 0-1, map+folk+rivals, `reports/balance_v04/applied_v04d`):
+  run wins 10.9% / 2.2%, no dominant card, close games 31.7%, comebacks 42%, classes 13.6 / 12.9 / 6.2.
+- **Open:** tier-0 run wins under the 15-20% target; beasts won 97.8% (target 60-85%); Stray lags. Next: the
+  roguelike progression rework (`design/PROGRESSION_ROGUELIKE.md`) and cards-in-scene layout (Fable).
+  `reports/baseline.json` not updated (needs the student's approval).
