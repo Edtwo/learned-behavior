@@ -693,6 +693,11 @@ class Run:
         self._relic_source = source
         if offers:
             self.phase = "relic"
+        elif source == "treasure":
+            # an empty chest is still a map stop the player chose: log it so the experiment's path_log is complete
+            self._plog({"round": self.round, "choice": "relic", "hp_pct": round(self.hp / self.max_hp, 4),
+                        "offers": [], "picked": None, "source": "treasure"})
+            self._relic_source = None
         return bool(offers)
 
     def _keepsake_done(self, hp_pct: float, rid) -> None:
