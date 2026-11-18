@@ -64,11 +64,15 @@ def pick_elite(rng: random.Random, act: int) -> str:
     return rng.choice(sorted(k for k, d in beast_defs().items() if d.get("elite") and d.get("act") == act))
 
 
-def begin_beast_fight(beast_id: str, seed, round_no: int, tier: int, salt: str = ""):
+def begin_beast_fight(beast_id: str, seed, round_no: int, tier: int, salt: str = "", hp_scale: float = 1.0,
+                      dmg_scale: float = 1.0):
     """Returns (fighter, policy, intro). The policy has its own seeded stream (never the Wolf's).
-    salt: act mode passes the node id, so two fights against the same beast at the same level differ."""
+    salt: act mode passes the node id, so two fights against the same beast at the same level differ.
+    hp_scale / dmg_scale: act mode's per-act multipliers (engine/data/acts.json "beasts" / "elites")."""
     d = beast_defs()[beast_id]
-    fighter = BeastFighter(beast_max_hp(beast_id, round_no, tier), beast_id=beast_id, start_block=d["start_block"])
+    fighter = BeastFighter(int(round(beast_max_hp(beast_id, round_no, tier) * hp_scale)), beast_id=beast_id,
+                           start_block=d["start_block"])
+    fighter.dmg_scale = dmg_scale
     policy = BeastPolicy(random.Random(f"{seed}-beast-fight-{round_no}-{beast_id}{salt}"), beast_id)
     intro = {"beast_id": beast_id, "name": d["name"], "blurb": d["blurb"], "gimmick": d["gimmick"]["text"],
              "hp": fighter.max_hp, "elite": fighter.elite}

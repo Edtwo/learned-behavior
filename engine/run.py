@@ -468,8 +468,12 @@ class Run:
         beast_id = pick_elite(pick_rng, self.act) if elite else pick_beast(pick_rng)
         if self.acts_on:
             self.round += 1                          # act mode: round counts every fight
-        fighter, policy, intro = begin_beast_fight(beast_id, self.seed, self._enemy_round(), self.tier,
-                                                   salt=f"-{self._node['id']}" if self.acts_on else "")
+        scale = {}
+        if self.acts_on:
+            sc = acts_cfg()["elites" if elite else "beasts"]
+            scale = {"salt": f"-{self._node['id']}", "hp_scale": sc["hp_mult"][self.act - 1],
+                     "dmg_scale": sc["dmg_mult"][self.act - 1]}
+        fighter, policy, intro = begin_beast_fight(beast_id, self.seed, self._enemy_round(), self.tier, **scale)
         self.enemy_kind = "elite" if elite else "beast"
         self.beast_now = beast_id
         self._hunt_entry = {"round": self.round, "choice": "elite" if elite else "fight",
