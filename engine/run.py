@@ -116,7 +116,7 @@ class Run:
         self.events_seen: list[str] = []             # events met this run (each one only once)
         self.event_log: list[dict] = []              # every event: the choice and what happened
         self.next_fight_debuffs: list[list] = []     # [status, amount] Red starts her next fight with (events)
-        # The night (A-032, Risk of Rain's timer). Act mode only: rises with every stop and every 3 fight turns.
+        # The night (A-032, Risk of Rain's timer). Act mode only: rises with every stop and every 2 fight turns.
         self.night = 0
         self.night_log: list[dict] = []              # per act: the night when Red reached the act boss
         self._fight_night: tuple = (0, 0)            # (night, stage) when the current fight began
@@ -213,7 +213,7 @@ class Run:
 
     def _end_fight(self) -> None:
         f = self.fight
-        if self.acts_on:                          # fighting takes time too: 1 hour per 3 turns (A-032)
+        if self.acts_on:                          # fighting takes time too: 1 hour per 2 turns (A-032)
             self._advance_night(f.turn // acts_cfg()["night"]["turns_per_hour"])
         if self.enemy_kind == "rival":
             self._end_rival_fight()
@@ -1493,7 +1493,11 @@ class Run:
                 "thread": {"end": self.thread, "earned": self.thread_earned, "spent": self.thread_spent,
                            "removals": self.removals},
                 "shop_log": list(self.shop_log),
-                "events": list(self.event_log), "night": self.night, "nights": list(self.night_log)}
+                "events": list(self.event_log), "night": self.night, "nights": list(self.night_log),
+                # beast and elite fights with the night they were fought at (A-032: route analysis)
+                "beast_fights": [{k: f.get(k) for k in ("act", "enemy", "beast", "result", "turns", "player_hp_pct",
+                                                        "night", "night_stage")}
+                                 for f in self.fight_log if f.get("enemy") in ("beast", "elite")]}
 
     def rival_profile(self) -> dict | None:
         """The updated rival profile (a plain dict) to save after the run. None when rivals are off."""

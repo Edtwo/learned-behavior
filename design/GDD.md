@@ -412,6 +412,71 @@ thread and no Peddler.
    Hold Fast) if they can, else buy the highest-tier affordable keepsake, else the best card that beats their deck's
    average card, else leave.
 
+### 9d. Mysteries: the ? stops (v1.6, decision A-031; act mode only)
+
+Like Slay the Spire's ? rooms (mechanics only; every event, name and word is ours). Text and choices in
+`engine/data/events.json`, odds in `engine/data/acts.json` (`node_weights.mystery`, `mystery`), code in
+`engine/mysteries.py` (content) and `engine/run.py` ("Mysteries").
+
+1. **The ? node** (`kind: "mystery"`) has weight 30 in the drawn rows (fight went 50 -> 40, campfire 14 -> 12), so
+   about **22% of all nodes** are ?s (Slay the Spire: ~22%). The fixed rows and the elite / campfire / treasure /
+   Peddler rules are unchanged.
+2. **What a ? turns out to be** (the node's own generator, `{seed}-mystery-{node}`): an **event 85%**, a **beast
+   fight 10%**, the **Peddler 3%**, a **chest 2%**. Fixed odds (Slay the Spire raises the fight chance each time it
+   does not happen; we keep it simple). An event comes from this act's pool + the shared pool and is met **at most
+   once per run**; when none is left, the ? is a beast fight.
+3. **12 events** (3 per act + 3 shared), each 2-4 sentences with 2-3 choices. Every event has a choice anyone can
+   take ("walk on"). A choice with `requires` (thread to pay, HP to lose, a card to remove/upgrade) is only
+   selectable when Red can pay; the screen shows it locked otherwise.
+4. **Outcomes are data** (ops done in order): heal (share of max HP), lose HP (never below 1), max HP up or down,
+   gain/pay thread, a random card of a rarity, a card reward (choose 1 of 3, optionally rare only), upgrade a card
+   (Red picks) or random cards, remove a card (Red picks, never below 5 cards), transform a card (Red picks; it becomes
+   a random other card of the class + shared pool), a keepsake (a tier, or rolled 50/33/17), a **debuff for the next
+   fight** (Torn or Weary 2, applied like an elite's Curse; there are no curse cards), a **fight** with a beast or an
+   elite (normal fight rewards), and a **gamble** (`chance`: p, pass ops, fail ops, rolled on the node's generator).
+5. **Logging (experiment):** one `path_log` entry per event: `choice: "event"`, `event` (id), `option` (the choice's
+   id), `outcome` (short strings such as `"hp:-6"`, `"removed:flicker"`, `"chance:pass"`). Every act-mode entry made on
+   a ? node also has `mystery` = what it turned into (`event` / `fight` / `peddler` / `treasure`). A fight started by an
+   event logs its own entry after the event's. `summary.acts.events` lists them all.
+6. **Interface:** phase `"mystery"`; `state.mystery = {id, title, text, choices: [{index, id, label, hint,
+   available}], card_op, card_slots}`; actions `{"type": "mystery", "choice": i}` then (for remove / upgrade /
+   transform) `{"type": "mystery", "slot": i}`. Events `mystery_roll`, `mystery_result` (the text), `mystery_card`,
+   `transform`. Pending debuffs: `state.next_fight_debuffs`.
+7. **Bots** (synthetic): take a ? instead of a beast about half the time (75% when hurt or at the witching hour);
+   in an event they score every offered choice by a rough value of its ops (keepsake > card/remove/upgrade > thread;
+   HP losses count double when hurt; fights only when healthy) and take the best.
+
+### 9e. The night (v1.6, decision A-032; act mode only)
+
+Risk of Rain's timer, fitted to a node map. In a Slay-the-Spire map every path is the same number of stops, so the
+"long way" to the Wolf is the **slow** way: many fights, long fights. The night counts that time.
+
+1. **The night counter** starts at 0 in each act. **+1 for every stop** Red walks to and **+1 for every 2 turns** of
+   every fight (rounded down per fight). Numbers in `acts.json` `night` (`per_stop`, `turns_per_hour`).
+2. **Stages** (`from` = the night value it starts at):
+
+   | Stage | from | Beast/elite HP | Beast/elite damage | Their thread drops |
+   |---|---|---|---|---|
+   | Dusk | 0 | +0% | +0% | +0% |
+   | Dark | 12 | +10% | +5% | +10% |
+   | Deep Night | 18 | +25% | +12% | +25% |
+   | Witching Hour | 24 | +50% | +30% | +50% |
+
+   The bonuses apply when a fight **starts** (on top of the act's multipliers). **The Wolf is never changed by the
+   night** (its numbers are tuned and the experiment compares Wolf fights). Rivals are not changed either.
+3. **Dawn:** after an act boss the night drops to `carry_over` x its value (**0**: every act starts at dusk). The
+   night at each act boss is logged (`summary.acts.nights`: `act`, `night`, `stage`).
+4. **Logging:** every act-mode `path_log` entry has `night`; beast/elite `fight_log` entries have `night` and
+   `night_stage`; a `night` event fires when a stage begins (`name`, `text`), a `dawn` event after a boss.
+5. **Interface:** `state.night = {value, stage, id, name, text, next_at, stages, hp_bonus, dmg_bonus, thread_bonus}` in
+   every act-mode state; the web map and fight headers show the stage name as text (art: Fable).
+6. **Bots:** no optional elite or stalk Wolf at the witching hour; ? stops more often then.
+
+**Heal cards are rarer in act mode (A-033).** Like Slay the Spire keeps healing scarce: in every act-mode card offer
+(opening draft, fight rewards, Draft stops, ? events, the Peddler) a heal-tagged card (Honey Cake, Grandmother's
+Wine) has weight `heal_offer_weight` = 0.15 inside its rarity (other cards 1.0). Card numbers are unchanged; the old
+path and the stretch map pick exactly as before.
+
 ### Difficulty tiers
 
 | Tier | Mnemos HP | Mnemos damage | Training budget (CP4) | Extra |
