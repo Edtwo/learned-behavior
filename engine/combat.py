@@ -643,7 +643,7 @@ class Fight:
     def _heal_player(self, amount: int) -> None:
         p = self.player
         if p.relic_counts:          # Drop of Honey (+N per heal), Cracked Hand-Mirror (half)
-            amount = int((amount + ks.passive(p.relic_counts, "heal_bonus")) * ks.heal_mult(p.relic_counts))
+            amount = int((amount + ks.heal_bonus(p.relic_counts)) * ks.heal_mult(p.relic_counts))
         healed = max(0, min(amount, p.max_hp - p.hp))
         p.hp += healed
         self.turn_rec["healed"] += healed

@@ -45,6 +45,11 @@ def passive(owned_counts: Counter, op: str) -> float:
     return sum(e["amount"] * n for _, e, n in effects_for(owned_counts, "passive") if e["op"] == op)
 
 
+def heal_bonus(owned_counts: Counter) -> int:
+    """Extra HP on every card heal ("heal" hook, Drop of Honey: +2 per copy)."""
+    return int(sum(e["amount"] * n for _, e, n in effects_for(owned_counts, "heal") if e["op"] == "heal_bonus"))
+
+
 def heal_mult(owned_counts: Counter) -> float:
     """Multipliers on card healing (Cracked Hand-Mirror: x0.5). 1.0 when none is owned."""
     m = 1.0
