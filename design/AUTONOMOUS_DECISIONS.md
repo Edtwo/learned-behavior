@@ -394,3 +394,13 @@ comebacks 42%. **Open:** tier-0 run wins under the 15-20% target, beasts still w
 lags. The 3-cycle limit was reached; the student chose to ship v0.4 and rework progression next (roguelike direction).
 **Undo.** steady_breath cost 0; trickster hp 76; rest_heal 0.4/0.4/0.32/0.24; beasts.json from commit a68448a; remove
 the `beast_escape` branch in `engine/run.py` `_after_beast`-style handling (search "beast_escape").
+
+## A-019 (2026-11-17): the game becomes a full roguelike (student's answers)
+
+Answers to `design/PROGRESSION_ROGUELIKE.md`: **3 acts** (Edge of the Village, Deep Wood, Grandmother's House);
+**the Wolf learns from every fight** (it watches from the trees during beast fights too); build **all** of: acts +
+elites + stacking keepsakes, gold ("thread") + the Peddler, ? events, unlocks between runs, and the **night timer**
+(the student likes that it hurries players who always take the longest route to the Wolf). Standing rule from the
+student: **for open progression questions, follow Slay the Spire's answer** (mechanics only, original content).
+Build order: (1) acts + elites + keepsakes, (2) gold + Peddler, (3) ? events, (4) night timer, (5) unlocks.
+**Undo.** Each phase lands behind its own PR; v0.4 (tag) is the pre-rework game.
