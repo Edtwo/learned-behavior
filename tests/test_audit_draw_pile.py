@@ -110,7 +110,7 @@ def test_catch_your_breath_with_nothing_to_draw_is_safe():
     f = started(["steady_breath"], seed=0)
     e = f.player.energy
     f.play(f.player.hand[0])
-    assert f.player.energy == e + 1
+    assert f.player.energy == e - 1 + 1   # costs 1 (A-018), gains 1
     piles_ok(f)
 
 

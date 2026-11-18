@@ -16,41 +16,29 @@
       -webkit-tap-highlight-color: transparent; display: block; outline: none;
       box-shadow: 0 0 60px rgba(0, 0, 0, 0.7);
     }
-    /* ---- the pop-up book shown while Python loads (built by book.js) ---- */
-    #book { position: fixed; inset: 0; z-index: 5; overflow: hidden; background: radial-gradient(ellipse at 50% 38%, #141A33 0%, #0B0A14 78%);
-            transition: opacity 0.7s ease, transform 0.9s ease; font-family: "Patrick Hand", "Segoe Print", cursive; color: #DDE3EA; }
-    #book.done { opacity: 0; transform: scale(1.12); pointer-events: none; }
-    #book h1 { position: absolute; left: 0; right: 0; top: 5vh; margin: 0; text-align: center; font: 400 clamp(26px, 8.4vw, 46px)/1 "IM Fell English SC", Georgia, serif;
-               letter-spacing: 0.02em; text-shadow: 0 2px 6px #000; }
-    #book h1 span { display: block; font-size: 0.62em; color: #F2B33D; margin-top: 0.25em; }
-    #book .stage { position: absolute; inset: 0; perspective: 1100px; perspective-origin: 50% 24%; }
-    #book .floor { position: absolute; transform-origin: 50% 0; transform: rotateX(58deg); transform-style: preserve-3d; }
-    #book .floor > * { position: absolute; left: 0; transform-origin: 50% 100%; backface-visibility: visible; }
-    #book canvas { display: block; width: 100%; height: 100%; }
-    #book .cover { background: #7A1E22; border-radius: 6px; box-shadow: 0 30px 50px rgba(0, 0, 0, 0.6); transform: translateZ(-3px); }
-    #book .ground { transform: none; }
-    #book .back, #book .pop { transition: transform 1.25s cubic-bezier(0.3, 1.25, 0.5, 1), opacity 0.35s ease; }
-    #book .back { transform: rotateX(-179deg); filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5)); }
-    #book .pop { transform: rotateX(-2deg); opacity: 0; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55)); }
-    #book.open .back { transform: rotateX(-48deg); }
-    #book.open .pop { transform: rotateX(var(--up, -50deg)); opacity: 1; transition-delay: var(--d, 0.5s); }
-    #book.static .back, #book.static .pop { transition: none; }
-    #book .cap { position: absolute; left: 0; right: 0; bottom: 6.5vh; text-align: center; font-size: clamp(15px, 4.4vw, 21px); padding: 0 8vw; }
-    #book .cap small { display: block; color: #8A8798; font-size: 0.8em; margin-top: 0.3em; }
-    #book .thread { margin: 0 auto 1.6vh; width: min(56vw, 250px); height: 8px;
-                    background: repeating-linear-gradient(90deg, #3A3D47 0 9px, transparent 9px 15px); border-radius: 4px; position: relative; }
-    #book .thread i { position: absolute; left: 0; top: 0; bottom: 0; width: 6%; border-radius: 4px; transition: width 0.8s ease;
-                      background: repeating-linear-gradient(90deg, #F2B33D 0 9px, transparent 9px 15px); filter: drop-shadow(0 1px 0 #000); }
-    @media (prefers-reduced-motion: reduce) { #book .back, #book .pop, #book { transition: none !important; } }
+    /* ---- the closed storybook shown while Python loads; its cover swings open onto the title page (book.js) ---- */
+    #book { position: fixed; inset: 0; z-index: 5; overflow: hidden; }
+    #book .table { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 42%, #141A33 0%, #0B0A14 78%); transition: opacity 0.9s ease 0.25s; }
+    #book .stage { position: absolute; inset: 0; perspective: 1500px; perspective-origin: 50% 46%; }
+    #book .tome { position: absolute; transform-style: preserve-3d; transition: opacity 0.45s ease 1.4s; }
+    #book .pages { position: absolute; inset: 0; border-radius: 0 5px 5px 0; transition: opacity 0.4s ease;
+                   box-shadow: 2px 2px 0 #E9DFC7, 4px 4px 0 #C9A27E, 6px 6px 0 #E9DFC7, 8px 8px 0 #7B5A3C, 0 26px 60px rgba(0, 0, 0, 0.75); }
+    #book .cover { position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d; transition: transform 1.55s cubic-bezier(0.55, 0.05, 0.25, 1); }
+    #book .front, #book .inside { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 2px 6px 6px 2px; overflow: hidden; }
+    #book .inside { transform: rotateY(180deg); }
+    #book canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #book.open { pointer-events: none; }
+    #book.open .table, #book.open .pages { opacity: 0; }
+    #book.open .cover { transform: rotateY(-168deg); }
+    #book.open .tome { opacity: 0; }
+    #book.static .cover { transition: none; transform: none; }
+    #book.static .tome { transition: opacity 0.3s ease; }
+    #book.static .table { transition: opacity 0.3s ease; }
   </style>
 </head>
 <body>
   <canvas id="game" width="180" height="320" aria-label="The Wolf That Remembers" role="application"></canvas>
-  <div id="book" aria-live="polite">
-    <h1>The Wolf<span>That Remembers</span></h1>
-    <div class="stage"></div>
-    <div class="cap"><div class="thread"><i></i></div><span id="bookmsg">Opening the storybook…</span><small>the first visit takes a little longer</small></div>
-  </div>
+  <div id="book" aria-live="polite"><div class="table"></div><div class="stage"></div></div>
   <script type="module" src="./main.js"></script>
 </body>
 </html>

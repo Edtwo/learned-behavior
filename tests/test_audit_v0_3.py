@@ -956,7 +956,7 @@ GDD_LOADOUTS = {
     # draw pile (A-015): the starting deck is the old 5 cards + flicker + hold_fast
     "bastion": (90, ("flicker", "hold_fast", "rampart", "answer_in_kind", "shield_bash", "flicker", "hold_fast")),
     "hexweaver": (80, ("flicker", "hold_fast", "seep", "hex_bolt", "echoing_blow", "flicker", "hold_fast")),
-    "trickster": (76, ("flicker", "hold_fast", "quick_cut", "feint", "echoing_blow", "flicker", "hold_fast")),
+    "trickster": (84, ("flicker", "hold_fast", "quick_cut", "feint", "echoing_blow", "flicker", "hold_fast")),
 }
 
 

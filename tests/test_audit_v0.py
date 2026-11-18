@@ -792,7 +792,7 @@ SPEC = {
     "echoing_blow": (1, 0, "attack", "strike", 1, 0),
     "mend": (1, 3, "heal", "technique", 1, 3),   # v1.1: heal 9
     "sharp_recall": (2, 1, "attack", "strike", 2, 1),
-    "steady_breath": (0, 3, "setup", "technique", 0, 2),
+    "steady_breath": (1, 3, "setup", "technique", 1, 2),
     "shield_bash": (2, 2, "attack", "strike", 2, 2),
     "weak_point": (1, 2, "setup", "technique", 0, 2),
     "dull_the_blade": (1, 2, "setup", "technique", 1, 2),
@@ -890,7 +890,7 @@ def test_card_effect_matches_gdd_numbers(cid, upgraded):
 def test_steady_breath_energy(upgraded):
     f = make_fight(["steady_breath"], intents=["gather"], upgraded=("steady_breath",) if upgraded else ())
     f.play(0)
-    assert f.player.energy == 4
+    assert f.player.energy == 3 - 1 + 1   # costs 1 (A-018), gains 1
 
 
 @pytest.mark.parametrize("cid", sorted(SPEC))

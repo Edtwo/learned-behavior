@@ -23,6 +23,14 @@ FORMAT = "wolf-playtest-1"
 EXPORT_KEYS = {"format", "player_id", "consent", "created", "runs"}
 RUN_KEYS = {"version", "class", "seed", "tier", "condition", "npcs", "over", "summary", "turn_log", "path_log",
             "fight_log", "npc_log", "survey", "started"}
+# path_log (one entry per node visited; A-016): which keys and node kinds a run may contain. Rejecting unknown ones
+# means a typo or a stray field in the pipeline is noticed instead of ending up in data/human/.
+NODE_KINDS = ("draft", "forge", "sanctum", "clearing", "hunt", "keepsake", "fight")
+PATH_CHOICES = ("draft", "forge", "sanctum", "clearing", "hunt", "relic", "fight")
+PATH_KEYS = {"round", "choice", "hp_pct", "row", "kind", "node",                       # where, on the map
+             "offers", "skipped", "picked", "replaced", "source",                      # draft / keepsake
+             "card", "healed", "present", "npc", "gift", "rapport",                    # forge / sanctum / clearing
+             "rival", "archetype", "beast", "result"}                                  # hunt / beast fight
 TURN_HAND_KEYS = ("hand", "available", "possible", "forced")      # A-015: the hand is logged every turn
 TAGS = ("attack", "defend", "heal", "setup")
 PLAYER_ID = re.compile(r"^[a-z0-9]{8,32}$")          # random, generated in the browser; never a name
@@ -70,6 +78,16 @@ def validate_export(d: dict) -> list[str]:
                         or t["forced"] is not (len(t["possible"]) == 1)):
                     errs.append(f"run {i} turn {k}: hand fields are inconsistent")
                     break
+        for k, e in enumerate(r.get("path_log") or []):
+            bad = set(e) - PATH_KEYS if isinstance(e, dict) else {"not an object"}
+            if bad:
+                errs.append(f"run {i} path_log {k}: unexpected keys {sorted(bad)}")
+            elif e.get("choice") not in PATH_CHOICES or not isinstance(e.get("hp_pct"), (int, float)):
+                errs.append(f"run {i} path_log {k}: needs a known choice and hp_pct")
+            elif ("kind" in e or "row" in e or "node" in e) and (
+                    e.get("kind") not in NODE_KINDS or not isinstance(e.get("row"), int)
+                    or not isinstance(e.get("node"), str)):
+                errs.append(f"run {i} path_log {k}: a map entry needs kind (one of {NODE_KINDS}), integer row, node id")
         s = r.get("survey")
         if s is not None:
             qs = {q["id"]: q for q in SURVEY}

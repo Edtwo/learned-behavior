@@ -1,130 +1,175 @@
-// book.js: the loading screen is a pop-up book. While Python loads, a storybook opens and paper layers stand up
-// from the page: the far forest, the trees with Greymaw's eyes among them, Grandmother's cottage, and Red on the path.
-// It is plain HTML/CSS 3D (rotateX at the fold); every layer is a canvas drawn with the same craft.js paper tools.
-// Reduced motion = the book is simply shown open.
-import { paper, felt, stitch, cross, glow, fabric, vignette, hatch, knot, smooth, ell, zig, rr, rng, mix, text } from "./craft.js";
-import { paint, silhouette } from "./sprites.js";
-import { eyePair } from "./art/patterns/wolf.js";
+// book.js: the loading screen is the closed storybook. Its cloth cover is embroidered while Python loads: a needle
+// sews the gold border and a wreath of fir sprigs around Greymaw's head, so the thread IS the progress bar. When the
+// game is ready his eyes open, and the cover swings open (CSS 3D, hinged at the spine) onto the title page.
+// Everything is drawn with the same craft.js tools as the game. Reduced motion = the cover simply fades away.
+import { paper, felt, stitch, cross, glow, fabric, vignette, hatch, knot, ell, rr, rng, mix, rgba, text, clearTextCache, clamp01 } from "./craft.js";
+import { paint } from "./sprites.js";
 
+const W = 180, H = 320, CX = 96, CY = 160, RING = 55;        // the cover is drawn in the game's own units
 const el = () => document.getElementById("book");
-function layer(cls, bw, hUnits, draw, style = {}) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2), s = (bw * dpr) / 180;
+let B = null;                                                // { base, thread, p, target, msg, wake, timer, ... }
+
+function canvasIn(parent, cls, w, h) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5), s = (w * dpr) / W;
   const c = document.createElement("canvas");
-  c.width = Math.ceil(180 * s); c.height = Math.ceil(hUnits * s);
+  c.className = cls; c.width = Math.ceil(W * s); c.height = Math.ceil(H * s);
   const g = c.getContext("2d");
   g.setTransform(s, 0, 0, s, 0, 0); g.kk = s;
-  try { draw(g, hUnits); } catch (e) { console.error("book layer", e); }
-  const d = document.createElement("div");
-  d.className = cls;
-  d.style.width = bw + "px"; d.style.height = (bw * hUnits) / 180 + "px";
-  for (const [k, v] of Object.entries(style)) d.style.setProperty(k, v);
-  d.appendChild(c);
-  return d;
+  parent.appendChild(c);
+  return g;
 }
-function pines(g, y, color, seed, hMin, hMax) {
-  const r = rng(seed), pts = [[-4, y + 30]];
-  for (let x = -4; x < 186;) { const w = 9 + r() * 10, h = hMin + r() * (hMax - hMin); pts.push([x, y], [x + w * 0.5, y - h], [x + w, y]); x += w; }
-  pts.push([186, y + 30]);
-  paper(g, pts, color, { lift: 0.6, blur: 2, tone: 0.14 });
+const BORDER = rr(21, 11, 150, 298, 6);
+function pointOn(pts, t) {            // a point (and direction) a fraction t around a closed outline
+  const n = pts.length, len = []; let total = 0;
+  for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); len.push(l); total += l; }
+  let want = clamp01(t) * total;
+  for (let i = 0; i < n; i++) {
+    if (want <= len[i] || i === n - 1) { const a = pts[i], b = pts[(i + 1) % n], f = len[i] ? Math.min(1, want / len[i]) : 0; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, Math.atan2(b[1] - a[1], b[0] - a[0])]; }
+    want -= len[i];
+  }
+  return [pts[0][0], pts[0][1], 0];
+}
+
+// The cloth, the binding, the pattern chalked on for the needle to follow, the title and the appliqué wolf.
+function drawBase(g) {
+  g.clearRect(0, 0, W, H);
+  fabric(g, 0, 0, W, H, mix("night_1", "night_0", 0.15), "linen");
+  vignette(g, 0, 0, W, H, 0.55);
+  // the spine: a darker cloth strip, sewn on
+  felt(g, [[0, 0], [15, 0], [15, H], [0, H]], mix("night_0", "wolf_0", 0.25), { shadow: 0.5, lift: 0.4, blur: 2, tone: 0.1, jitter: 0.02 });
+  stitch(g, [[12.4, 6], [12.4, H - 6]], { color: "wolf_1", closed: false, len: 2.2, gap: 1.6, width: 0.5 });
+  for (const y of [40, 96, 224, 280]) hatch(g, [[2.5, y, 9.5, y]], "wolf_0", 0.9);
+  // worn leather corners
+  for (const [x, y, sx, sy] of [[W, 0, -1, 1], [W, H, -1, -1]]) {
+    paper(g, [[x, y], [x + sx * 24, y], [x, y + sy * 24]], mix("folk_3", "night_0", 0.25), { lift: 0.5, blur: 1.4, tone: 0.2, jitter: 0.06 });
+    stitch(g, [[x + sx * 21, y + sy * 2.4], [x + sx * 2.4, y + sy * 21]], { color: "folk_1", closed: false, len: 1.5, gap: 1.2, width: 0.4 });
+    knot(g, x + sx * 5, y + sy * 5, 0.9, "wolf_eye_0");
+  }
+  // the pattern, chalked on the cloth: where the thread will go
+  stitch(g, BORDER, { color: rgba("light_1", 0.28), len: 1, gap: 1.8, width: 0.3, flat: true });
+  stitch(g, ell(CX, CY, RING, RING), { color: rgba("light_1", 0.26), len: 1, gap: 1.8, width: 0.3, flat: true });
+  // little cross-stitch stars
+  const r = rng(12);
+  for (let i = 0; i < 26; i++) { const x = 26 + r() * 140, y = 20 + r() * 284; if (Math.hypot(x - CX, y - CY) > RING + 9 && (y > 78 || y < 20) && y < 262) cross(g, x, y, 0.5 + r() * 0.7, r() < 0.75 ? "light_1" : "light_0", { flat: true }); }
+  // the title, sewn letter by letter
+  text(g, "The Wolf", CX, 26, "light_0", { align: "center", font: "title", size: 24, stitched: true, shadow: true });
+  text(g, "That Remembers", CX, 52, "wolf_eye_0", { align: "center", font: "title", size: 14.6, stitched: true, shadow: true });
+  hatch(g, [[CX - 40, 74, CX - 12, 74], [CX + 12, 74, CX + 40, 74]], "wolf_eye_0", 0.45); cross(g, CX, 74, 1.5, "wolf_eye_0");
+  // Greymaw, an appliqué in the middle of the wreath: a moon of pale cloth behind him, eyes shut
+  felt(g, ell(CX, CY, 42, 42), mix("night_1", "light_1", 0.16), { lift: 0.6, blur: 2.4, tone: 0.14, stitch: "wolf_1", inset: 1.6, st: { len: 1.4, gap: 1.2, width: 0.36 } });
+  paint(g, "wolf_head", CX - 48, CY - 45 - 2, 1);
+  paint(g, "wolf_eyes_closed", CX - 48, CY - 45 - 2, 1);
+  // a red ribbon marks the page: the only warm thing on the cover
+  paper(g, [[150, -2], [158, -2], [158, 44], [154, 39], [150, 44]], "red_1", { lift: 0.9, blur: 1.8, tone: 0.22, jitter: 0.05 });
+  stitch(g, [[154, 2], [154, 34]], { color: "red_2", closed: false, len: 1.4, gap: 1.4, width: 0.3 });
+  text(g, "a storybook that learns you", CX, 231, "light_1", { align: "center", size: 6.4 });
+}
+
+// Everything the needle adds: border, wreath, the needle itself, the wolf waking, the little sewn label.
+function drawThread(g, p, wake, msg, time) {
+  g.clearRect(0, 0, W, H);
+  stitch(g, BORDER, { color: "wolf_eye_0", len: 2.6, gap: 1.5, width: 0.62, progress: Math.max(0.001, p) });
+  // the wreath: fir sprigs, one after another around the ring
+  const N = 30, done = p * N, green = [], pale = [];
+  for (let i = 0; i < N && i < done; i++) {
+    const grow = clamp01(done - i), a = -Math.PI / 2 + (i / N) * Math.PI * 2, x = CX + Math.cos(a) * RING, y = CY + Math.sin(a) * RING;
+    const tx = -Math.sin(a), ty = Math.cos(a), nx = Math.cos(a), ny = Math.sin(a), L = 5.4 * grow;
+    (i % 2 ? pale : green).push([x - tx * L, y - ty * L, x + tx * L, y + ty * L]);
+    for (let k = -1; k <= 1; k++) for (const sd of [-1, 1]) {
+      const bx = x + tx * k * 3 * grow, by = y + ty * k * 3 * grow;
+      (i % 2 ? pale : green).push([bx, by, bx + (nx * sd * 3.4 + tx * 1.8) * grow, by + (ny * sd * 3.4 + ty * 1.8) * grow]);
+    }
+  }
+  hatch(g, green, "forest_2", 0.62); hatch(g, pale, mix("forest_2", "forest_1", 0.5), 0.62);
+  for (let i = 2; i < N && i < done - 0.5; i += 5) { const a = -Math.PI / 2 + (i / N) * Math.PI * 2; knot(g, CX + Math.cos(a) * (RING + 0.5), CY + Math.sin(a) * (RING + 0.5), 1, "red_1"); }
+  // the needle and its loose thread, at the end of the border seam
+  if (p < 0.995) {
+    const [x, y, a] = pointOn(BORDER, p), bob = Math.sin(time * 9) * 1.4;
+    g.save(); g.translate(x, y); g.rotate(a - 0.5);
+    g.strokeStyle = rgba("wolf_eye_0", 0.9); g.lineWidth = 0.5; g.lineCap = "round";
+    g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-6, 7 + bob, -15, 3 + bob * 0.5); g.stroke();
+    g.shadowColor = "rgba(0,0,0,0.6)"; g.shadowBlur = 1.5 * (g.kk || 2); g.shadowOffsetY = 1 * (g.kk || 2);
+    g.strokeStyle = "#DDE3EA"; g.lineWidth = 0.9; g.beginPath(); g.moveTo(-1, 0.4); g.lineTo(12 + bob * 0.4, -3.4); g.stroke();
+    g.restore();
+  }
+  // he wakes when the story is ready
+  if (wake > 0) {
+    const s = 1, ox = CX - 48 * s, oy = CY - 45 * s - 2;
+    g.save(); g.globalAlpha = clamp01(wake * 3);
+    for (const ex of [38, 58]) glow(g, ox + ex * s, oy + 43.6 * s, 11 * clamp01(wake), "wolf_eye_0", 0.5 * clamp01(wake));
+    paint(g, wake < 0.45 ? "wolf_eyes_half" : "wolf_eyes_open", ox, oy, s);
+    g.restore();
+  }
+  // a label sewn on at the bottom says what is happening
+  paper(g, rr(CX - 60, 262, 120, 30, 2.4), "folk_0", { lift: 0.8, blur: 1.8, tone: 0.14, jitter: 0.08, stitch: "folk_3", inset: 1.5, st: { len: 1.5, gap: 1.2, width: 0.36 } });
+  text(g, msg || "", CX, 266.6, "folk_3", { align: "center", size: 7.2, maxW: 110 });
+  text(g, wake > 0 ? "tap anywhere, or wait" : "the first visit takes a little longer", CX, 278.6, mix("folk_3", "folk_1", 0.5), { align: "center", size: 5.6, maxW: 110 });
 }
 
 export function openBook() {
   const root = el();
   if (!root) return;
-  const stage = root.querySelector(".stage");
+  const game = document.getElementById("game"), rect = game ? game.getBoundingClientRect() : null;
   const vw = window.innerWidth || 390, vh = window.innerHeight || 800;
-  const bw = Math.round(Math.min(vw * 0.86, vh * 0.52, 440)), fd = Math.round(bw * 0.74), bh = Math.round(bw * 0.8);
-  const floor = document.createElement("div");
-  floor.className = "floor";
-  Object.assign(floor.style, { width: bw + "px", height: fd + "px", left: (vw - bw) / 2 + "px", top: Math.round(vh * 0.47) + "px" });
-  const U = (px) => (px * 180) / bw;                 // CSS px -> drawing units
-  // the cover, a little bigger than the pages
-  const cover = document.createElement("div");
-  cover.className = "cover";
-  Object.assign(cover.style, { width: bw + 16 + "px", height: fd + bh + 16 + "px", left: "-8px", top: -bh - 8 + "px", transformOrigin: "50% 50%" });
-  floor.appendChild(cover);
-  // the page lying flat: the path through the grass, on parchment
-  const ground = layer("ground", bw, U(fd), (g, h) => {
-    fabric(g, 0, 0, 180, h, "folk_0", "grain"); vignette(g, 0, 0, 180, h, 0.25, "folk_2");
-    felt(g, smooth([[8, 4], [172, 4], [176, h * 0.62], [150, h - 12], [30, h - 12], [4, h * 0.62]], true, 8), mix("forest_1", "night_0", 0.2), { lift: 0.5, blur: 1.6, tone: 0.2, stitch: "forest_2", inset: 2.4 });
-    paper(g, smooth([[84, 4], [98, 4], [108, h * 0.3], [92, h * 0.55], [112, h - 12], [62, h - 12], [70, h * 0.55], [78, h * 0.3]], true, 6), "folk_2", { lift: 0.3, blur: 0.8, tone: 0.2 });
-    const r = rng(2), tuft = [];
-    for (let i = 0; i < 40; i++) { const x = 14 + r() * 152, y = 12 + r() * (h - 34); if (Math.abs(x - 90) > 22) tuft.push([x, y, x + (r() - 0.5) * 2, y - 3 - r() * 2]); }
-    hatch(g, tuft, "forest_2", 0.5);
-    text(g, "Once upon a time, a wolf learned to remember.", 90, h - 10, "folk_3", { align: "center", size: 5.6 });
-  });
-  ground.style.top = "0px";
-  floor.appendChild(ground);
-  // the page standing at the back: the night sky
-  const back = layer("back", bw, U(bh), (g, h) => {
-    fabric(g, 0, 0, 180, h, "folk_0", "grain"); vignette(g, 0, 0, 180, h, 0.25, "folk_2");
-    g.save(); g.beginPath(); const b = rr(8, 8, 164, h - 12, 4); g.moveTo(b[0][0], b[0][1]); for (const p of b) g.lineTo(p[0], p[1]); g.closePath(); g.clip();
-    fabric(g, 0, 0, 180, h, "night_1", "linen");
-    const r = rng(6);
-    for (let i = 0; i < 30; i++) cross(g, 12 + r() * 156, 12 + r() * (h * 0.6), 0.5 + r() * 0.7, r() < 0.7 ? "light_1" : "light_0", { flat: true });
-    glow(g, 132, 40, 30, "light_0", 0.2);
-    paper(g, ell(132, 40, 11, 11), "light_0", { lift: 0.3, blur: 1.6, tone: 0.2 });
-    paper(g, ell(137, 37, 9.6, 9.6), "night_1", { shadow: false, tone: 0, kind: "linen" });
-    pines(g, h - 4, mix("night_1", "forest_0", 0.45), 3, 20, 46);
-    g.restore();
-    stitch(g, rr(8, 8, 164, h - 12, 4), { color: "folk_3", len: 2, gap: 1.4, width: 0.5 });
-  });
-  back.style.top = -bh + "px";
-  floor.appendChild(back);
-  // the layers that stand up from the fold, nearest last
-  const pops = [
-    [0.07, 96, "-52deg", "0.55s", (g, h) => pines(g, h, mix("night_1", "forest_0", 0.85), 9, 40, 84)],
-    [0.2, 112, "-50deg", "0.75s", (g, h) => {
-      for (const [x, w, s] of [[6, 13, 1], [40, 8, 2], [128, 9, 3], [158, 15, 4]]) {
-        paper(g, [[x, 8], [x + w, 8], [x + w * 1.15, h], [x - w * 0.15, h]], mix("forest_0", "night_0", 0.35), { lift: 0.8, blur: 2, tone: 0.12, jitter: 0.3 });
-        felt(g, smooth([[x - 14, 22], [x + w / 2, 0], [x + w + 14, 22], [x + w + 8, 36], [x + w / 2, 42], [x - 8, 36]]), mix("forest_1", "night_0", 0.3 + s * 0.05), { lift: 0.8, blur: 2 });
-      }
-      // Greymaw, only a darker shape between the trunks, and his eyes
-      const sil = silhouette(["wolf_body", "wolf_head"], "#0B0A14", 1, g.kk);
-      g.drawImage(sil, 90 - 51, h - 96, 102, 102);
-      paint(g, "wolf_eyes_open", 42, h - 93, 1);
-      eyePair(g, 26, 60, 1, 1, 1.1); eyePair(g, 148, 52, 1, 1, 1.1); eyePair(g, 50, 84, 0.45, 1, 1);
-    }],
-    [0.4, 62, "-49deg", "0.95s", (g, h) => {          // Grandmother's cottage, far along the path
-      paper(g, rr(118, h - 30, 44, 30, 1), "folk_2", { lift: 0.8, blur: 2, tone: 0.2 });
-      paper(g, [[111, h - 28], [140, h - 54], [169, h - 28]], "folk_3", { lift: 0.7, blur: 1.6, tone: 0.2 });
-      paper(g, rr(152, h - 56, 6, 16, 1), "folk_3", { lift: 0.4, blur: 1 });
-      glow(g, 130, h - 16, 12, "wolf_eye_0", 0.5); paper(g, rr(125, h - 22, 10, 11, 1), "wolf_eye_1", { shadow: false }); hatch(g, [[130, h - 22, 130, h - 11], [125, h - 16.5, 135, h - 16.5]], "folk_3", 0.6);
-      paper(g, rr(144, h - 20, 9, 20, 1), "folk_3", { shadow: false, tone: 0.3 }); knot(g, 150.6, h - 10, 0.8, "wolf_eye_0");
-      stitch(g, [[113.4, h - 28.6], [140, h - 51.6], [166.6, h - 28.6]], { color: "folk_1", closed: false, len: 1.6, gap: 1.2, width: 0.45 });
-    }],
-    [0.6, 54, "-47deg", "1.15s", (g, h) => {          // Red, small, with the only warm color on the page
-      paint(g, "red_hexweaver", 58, h - 48, 1.5);
-      felt(g, [[10, h], ...zig([10, h - 1], [52, h - 1], 8, -7, rng(5)), [52, h]], mix("forest_2", "night_0", 0.2), { lift: 0.5, blur: 1.2 });
-    }],
-    [0.8, 20, "-44deg", "1.3s", (g, h) => {
-      felt(g, [[100, h], ...zig([100, h - 1], [176, h - 1], 13, -9, rng(7)), [176, h]], mix("forest_2", "night_0", 0.3), { lift: 0.5, blur: 1.2 });
-      for (const x of [112, 131, 158]) { hatch(g, [[x, h - 4, x, h - 13]], "forest_2", 0.5); knot(g, x, h - 14, 1.2, "light_0"); }
-    }],
-  ];
-  for (const [depth, hU, up, delay, draw] of pops) {
-    const d = layer("pop", bw, hU, draw, { "--up": up, "--d": delay });
-    const hpx = (bw * hU) / 180;
-    d.style.top = Math.round(fd * depth - hpx) + "px";
-    floor.appendChild(d);
-  }
-  stage.appendChild(floor);
-  const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (still) root.classList.add("static", "open");
-  else setTimeout(() => root.classList.add("open"), 80);        // (a timer, not rAF: it must also run in a background tab)
+  let w = rect && rect.width > 40 ? rect.width : Math.min(vw, (vh * W) / H), h = (w * H) / W;
+  const left = rect && rect.width > 40 ? rect.left : (vw - w) / 2, top = rect && rect.width > 40 ? rect.top : (vh - h) / 2;
+  const stage = root.querySelector(".stage");
+  stage.innerHTML = "";
+  const tome = document.createElement("div");
+  tome.className = "tome";
+  Object.assign(tome.style, { left: left + "px", top: top + "px", width: w + "px", height: h + "px" });
+  const pages = document.createElement("div"); pages.className = "pages";          // the block of pages under the cover
+  const cover = document.createElement("div"); cover.className = "cover";
+  const front = document.createElement("div"); front.className = "front";
+  const inside = document.createElement("div"); inside.className = "inside";
+  const base = canvasIn(front, "base", w, h), thread = canvasIn(front, "thread", w, h), lining = canvasIn(inside, "lining", w, h);
+  cover.append(front, inside); tome.append(pages, cover); stage.appendChild(tome);
+  // the inside of the cover: marbled-ish endpaper with a sewn bookplate
+  fabric(lining, 0, 0, W, H, "folk_1", "grain"); vignette(lining, 0, 0, W, H, 0.35, "folk_3");
+  const r = rng(5);
+  for (let i = 0; i < 46; i++) cross(lining, r() * W, r() * H, 1 + r() * 1.2, mix("folk_1", "folk_2", 0.6), { flat: true });
+  paper(lining, rr(40, 120, 100, 62, 3), "folk_0", { lift: 0.6, blur: 1.6, tone: 0.12, stitch: "folk_3", inset: 2 });
+  text(lining, "This book belongs to", 90, 132, "folk_3", { align: "center", size: 6.4 });
+  text(lining, "Red", 90, 142, "red_1", { align: "center", font: "title", size: 17 });
+  text(lining, "and to the Wolf who reads it", 90, 164, "folk_3", { align: "center", size: 5.8 });
+
+  const still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  B = { base, thread, p: still ? 1 : 0, target: 0.05, msg: "Threading the needle…", wake: 0, waking: false, t0: performance.now(), fonts: false, still, onOpen: null, opened: false };
+  drawBase(base);
+  const frame = () => {
+    if (!B) return;
+    const time = (performance.now() - B.t0) / 1000;
+    if (!B.fonts && document.fonts && document.fonts.check('16px "IM Fell English SC"') && document.fonts.check('16px "Patrick Hand"')) { B.fonts = true; clearTextCache(); drawBase(B.base); }
+    B.p += (B.target - B.p) * (B.still ? 1 : 0.07);                  // the needle never jumps, it sews toward the target
+    if (B.target >= 1 && B.p > 0.985) B.p = 1;
+    if (B.waking) B.wake = Math.min(1, B.wake + (B.still ? 1 : 0.045));
+    drawThread(B.thread, B.p, B.wake, B.msg, time);
+    if (B.waking && B.p >= 1 && B.wake >= 1 && !B.opened && time - B.wakeAt > (B.still ? 0 : 0.9)) swing();
+  };
+  B.timer = setInterval(frame, 33);            // (a timer, not rAF: it must also run in a background tab)
+  frame();
+  root.addEventListener("pointerdown", () => { if (B && B.waking && !B.opened) { B.p = 1; B.wake = 1; swing(); } });
 }
-// msg: what is loading; frac: 0..1 along the thread
+function swing() {
+  const root = el();
+  if (!B || !root) return;
+  B.opened = true;
+  if (B.onOpen) { try { B.onOpen(); } catch (e) { console.error(e); } }
+  root.classList.add(B.still ? "static" : "opening");
+  root.classList.add("open");
+  const timer = B.timer;
+  setTimeout(() => { clearInterval(timer); root.remove(); B = null; }, B.still ? 350 : 1900);
+}
+// msg: what is loading; frac: 0..1 of the embroidery
 export function bookProgress(msg, frac) {
-  const root = el();
-  if (!root) return;
-  const m = root.querySelector("#bookmsg"), bar = root.querySelector(".thread i");
-  if (m && msg) m.textContent = msg;
-  if (bar && frac !== undefined) bar.style.width = Math.round(Math.max(0.06, Math.min(1, frac)) * 100) + "%";
+  if (!B) return;
+  if (msg) B.msg = msg;
+  if (frac !== undefined) B.target = Math.max(B.target, Math.min(1, frac));
 }
-export function closeBook(instant = false) {
+// The game is ready: finish the embroidery, wake the wolf, open the cover. onOpen runs as the cover starts to swing.
+export function closeBook(instant = false, onOpen = null) {
   const root = el();
   if (!root) return;
-  if (instant) { root.remove(); return; }
-  root.classList.add("done");
-  setTimeout(() => root.remove(), 1000);
+  if (instant || !B) { if (B) clearInterval(B.timer); B = null; root.remove(); if (onOpen) onOpen(); return; }
+  B.target = 1; B.onOpen = onOpen; B.waking = true; B.wakeAt = (performance.now() - B.t0) / 1000;
 }

@@ -86,6 +86,27 @@ The student's direction: **"turn this into a roguelike"**, with a Slay-the-Spire
 - **Checked:** autoplay 3 runs, seeds 200 and 201, 0 errors, every screen reached (including a full win). **Not checked:** real phones, sound by ear, the forced-Pounce and reshuffle moments by eye (they are rare in autoplay), `pytest` (no Python changed).
 - Done from the "Art to-do" list above: Draft/Forge overflow, pile counts, reshuffle, forced Pounce. Still open: a nicer opening-draft screen.
 
+## Storybook cover and first page (2026-11-16)
+
+- **Loading screen** (`web/src/book.js`, replaces the pop-up spread): the closed cloth-bound storybook. While Python loads, a needle sews the gold border and a wreath of fir sprigs around Greymaw's head, so the thread is the progress bar. When the game is ready his eyes open and the cover swings open on its spine (inside: "This book belongs to Red, and to the Wolf who reads it"). Tap to open at once; reduced motion fades instead.
+- **Opening screen** (`drawTitle`): the title page is the first page of the book: a gutter shadow at the spine and a gold border that sews itself in as the cover opens.
+- **Checked:** opens in about 2 s on a warm load, title page shows, autoplay 0 errors. **Not checked:** the swing itself by eye at full size (only small pane screenshots), real phones.
+- Screenshots: `reports/screenshots/after/book_cover_loading.jpg`, `book_inside_cover.jpg`, `title_first_page.jpg`.
+
+## Inked night garden (2026-11-16), branch `ink-garden`
+
+**The student's direction (2026-11-16):** rework all the art toward a hand-inked, dark-garden storybook look, from reference images of another indie game. Decided together: an **original** redraw in that general style (ink outlines, flat color, black pages crowded with flowers), nothing copied from the reference game (no characters, logo, layouts or its Alice motifs); and **red roses are allowed**, so "Red's hood is the only warm color" no longer holds.
+
+- **The renderer changed, so every sprite changed at once** (`web/src/craft.js`): shapes are flat color with a hand-drawn ink outline and one band of cel shadow; stitches became drawn trim lines; satin became a glossy flat shape; knots are painted dots. The stitched look is in git history (before this branch).
+- **The night garden** (`web/src/art/patterns/garden.js`): wild roses, bramble leaves, thorny canes, toadstools and star-flowers, planted by `thicket()`. It grows on the menu page, the title page, the fight backdrops and the forest map.
+- **Red keeps her original small hooded sprites** (the student tried a taller, more realistic Red and rejected it). Each upbringing now has **reactions**: `red_<class>_<mood>` with calm, surprised, happy, hurt, angry, worried. In fights she reacts to being hit (hurt), healing (happy), blocking and striking (angry). Sheet: `reports/screenshots/after/red_reactions.jpg`.
+- **Conversations are staged like a visual novel** (the Clearing): Red steps in from the left, the person from the right, large; the speaker is lit, their name is on a paper tag, their words are written out. With two people at the fire you tap a face to turn to them.
+- **Checked:** browser autoplay, 12 runs, 0 errors (victory not reached: the autoplay bot did not win). **Not checked:** real phones; the loading cover and the folk portraits still carry their old designs (hoop frames, sewn border) redrawn in ink, not redesigned.
+- **Folk redrawn (2026-11-16):** the Lamplighter, Beekeeper, Crow and Apprentice are whole small figures in Red's style, each with happy / surprised / worried (`folk_<id>_<mood>`, `web/src/art/patterns/folk.js`). In the Clearing they start worried, startle when Red first appears, and smile at full rapport. Sheet: `reports/screenshots/after/folk_reactions.jpg`.
+- **Greymaw grows up (2026-11-16):** four ages instead of three, drawn in Red's style (`web/src/art/patterns/wolf.js`): the pup (rounds 1-2), the yearling (3-4), the grown wolf (5-6), the old wolf (7-8, and in Grandmother's nightgown in round 8). Each age has its own body, head, eyes (round at first, slits at the end) and jaws: `wolf_body_N`, `wolf_head_N`, `wolf_eyes_<state>_N`, `wolf_jaws_N`. The plain names are the grown wolf. `wolfStage()` in `screens.js` maps the round to the age. Sheet: `reports/screenshots/after/wolf_ages_and_rivals.jpg`.
+- **Rivals redrawn (2026-11-16):** the Gamekeeper, Hedge Witch and Toll Keeper are hooded figures with faces, built like Red at three times her size (`folk.js`).
+- **Still to do for this look:** restyle the book cover around the garden, give Greymaw a pass, surprised/worried reactions on the Pounce, `art/manifest.json` entries for the reaction sprites, and update the art notes once the student approves the look.
+
 ## Questions for the student (your playtest notes that change the RULES)
 
 I did everything in your notes that is presentation. Three things you asked for change the rules, so they need your decision and code/AI work. I did not do them silently, because they affect your experiment.

@@ -187,10 +187,12 @@ def test_rest_emitted_before_phase_event_and_matches_formula(tier, cls):
 
 
 def test_rest_rounds_down_not_up():
-    r = Run("trickster", tier=2, seed=1)                  # 76 * 0.4 = 30.4
+    r = Run("trickster", tier=2, seed=1)                  # 84 * rest_heal is not a whole number: floor
+    exact = 84 * tier_cfg(2)["rest_heal"]
+    assert exact != int(exact)
     r.fight.player.hp = 1
     win_fight(r)
-    assert r.hp == 1 + 30
+    assert r.hp == 1 + int(exact)
 
 
 def test_final_round_win_gives_no_rest():
@@ -246,7 +248,7 @@ def test_rest_then_sanctum_is_capped_at_max_hp():
     r = Run("bastion", seed=1)
     r.fight.player.hp = r.max_hp - 10
     win_fight(r)
-    assert r.hp == r.max_hp                                # 50% rest overflows, capped
+    assert r.hp == r.max_hp                                # the rest overflows, capped
     r.step({"type": "path", "choice": "sanctum"})
     assert events_of(r, "sanctum")[-1]["healed"] == 0
     assert r.fight.player.hp == r.max_hp
@@ -288,10 +290,10 @@ def test_lost_fight_has_zero_hp_and_no_rest():
 
 # ----------------------------------------------------------------------------- A-003
 def test_class_hp_values():
-    assert (classes()["bastion"].hp, classes()["hexweaver"].hp, classes()["trickster"].hp) == (90, 80, 76)
+    assert (classes()["bastion"].hp, classes()["hexweaver"].hp, classes()["trickster"].hp) == (90, 80, 84)
 
 
-@pytest.mark.parametrize("cls,hp", [("bastion", 90), ("hexweaver", 80), ("trickster", 76)])
+@pytest.mark.parametrize("cls,hp", [("bastion", 90), ("hexweaver", 80), ("trickster", 84)])
 def test_runs_and_fights_start_at_the_class_hp(cls, hp):
     r = Run(cls, seed=0)
     assert r.max_hp == r.hp == hp == r.fight.player.max_hp == r.fight.player.hp
@@ -312,7 +314,7 @@ def test_training_between_fight_heal(tier, cls):
 
 
 def test_training_heal_is_never_below_30_percent_and_follows_rest_plus_10():
-    # tier 0/1: 0.6, tier 2: 0.5, tier 3: max(0.30, 0.40) = 0.4
+    # rest 0.5/0.5/0.4/0.3 + 0.10, floored at 0.30: 0.6, 0.6, 0.5, 0.4
     got = [max(0.30, mnemos_cfg()["tiers"][str(t)]["rest_heal"] + 0.10) for t in range(4)]
     assert got == pytest.approx([0.6, 0.6, 0.5, 0.4])
 

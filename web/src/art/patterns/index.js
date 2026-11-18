@@ -5,3 +5,4 @@ import "./icons.js";
 import "./cards.js";
 import "./scenes.js";
 import "./folk.js";
+import "./garden.js";
