@@ -33,6 +33,7 @@ const STOPS = {
   treasure: ["path_keepsake", "A Chest", "A keepsake waits here."],
   campfire: ["path_sanctum", "Campfire", "Rest (heal 30%) or forge a card."],
   peddler: ["path_keepsake", "The Peddler", "Spend thread: cards, keepsakes, or remove a card."],   // A-027, placeholder icon
+  mystery: ["icon_eye", "A Mystery", "Something strange waits here. Usually a meeting; sometimes a beast, a chest or the Peddler."],   // A-031, placeholder icon
   wolf: ["path_wolf", "The Wolf", "The Wolf stalks you here. You may walk around it. Win: a card and a keepsake."],
 };
 const ORDER = ["draft", "forge", "sanctum", "clearing", "hunt"];
@@ -322,6 +323,8 @@ export function drawTrail(g, st, deps) {
   g.fillStyle = top; g.fillRect(0, 0, W, 44);
   text(g, "The Path", 90, 4, "wolf_eye_0", { align: "center", font: "title", size: 11.5, maxW: 150, shadow: true });
   const head = st.act ? `${st.act_name}  ·  act ${st.act} of ${st.acts}` : `after ${pathName(st.round)}  ·  next: ${pathName(st.round + 1)}`;
+  // the night (A-032): a text label until Fable's darkening sky; beasts and elites grow stronger as it deepens
+  if (st.night) text(g, `${st.night.name}  ·  night ${st.night.value}` + (st.night.next_at !== null ? ` / ${st.night.next_at}` : ""), 90, 25.4, st.night.stage >= 2 ? "wolf_eye_0" : "light_1", { align: "center", size: 5.6, maxW: 150 });
   text(g, head, 90, 17.6, "light_1", { align: "center", size: 6.2, maxW: 150 });
 
   drawPanel(g, st, by, walking);
