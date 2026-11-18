@@ -286,7 +286,7 @@ function drawFight(g) {
   g.save(); g.globalAlpha *= uiA;
   // header
   text(g, pathName(st.round), 4, 1.6, "light_0", { outline: true, size: 6.6, maxW: 150 });
-  text(g, `round ${st.round} of ${st.rounds}  ·  turn ${f.turn}`, 4, 8.6, "light_1", { outline: true, size: 5.6 });
+  text(g, `round ${st.round} of ${st.rounds}  ·  turn ${f.turn}` + (st.night ? `  ·  ${st.night.name}` : ""), 4, 8.6, "light_1", { outline: true, size: 5.6 });   // the night (A-032): text only until the sky
 
   // intent (left): tap it for an explanation
   let lbl = "";
@@ -820,6 +820,30 @@ function drawPeddler(g) {
   button(g, "Leave the Peddler", 8, 292, 164, 18, () => { const a = findAct((q) => q.type === "leave"); if (a) S.act(a); }, { ap: 0.5, id: "leave", bg: PANEL(), edge: "wolf_1", sfx: "page" });
 }
 
+// A ? event (act mode, A-031): the story text and one button per choice; a locked choice (Red cannot pay) is shown
+// greyed. If the choice asks for a card (remove / upgrade / transform) the lower half becomes her basket.
+// PLACEHOLDER layout from the existing widgets; the event vignettes are still to draw (AUTONOMOUS_PROGRESS.md).
+function drawMystery(g) {
+  const st = S.view.state, m = st.mystery;
+  heading(g, m.title, st.night ? `${st.night.name}  ·  ${st.thread} thread` : `${st.thread} thread`);
+  if (m.card_op) {
+    const verb = { remove: "remove", upgrade: "upgrade", transform: "transform" }[m.card_op];
+    paragraph(g, (m.so_far || "") + ` Choose a card to ${verb}.`, 11, 32, 158, "light_0", { maxLines: 4, ...SMALL });
+    const ok = (i) => !!findAct((q) => q.type === "mystery" && q.slot === i);
+    scrollArea(g, 62, 300, (gg, y0) => deckGrid(gg, y0 + 2, { small: true, selectable: ok, dimOthers: true, onTap: (i) => { const a = findAct((q) => q.type === "mystery" && q.slot === i); if (a) S.act(a); }, clip: [62, 300] }) - y0);
+    return;
+  }
+  panel(g, 8, 32, 164, 118);
+  paragraph(g, m.text, 14, 38, 152, "light_0", { maxLines: 12, ...SMALL });
+  let y = 160;
+  m.choices.forEach((c) => {
+    const a = c.available ? findAct((q) => q.type === "mystery" && q.choice === c.index) : null;
+    button(g, c.label, 8, y, 164, 18, () => a && S.act(a), { disabled: !a, ap: a ? 2 : 0, id: "choice_" + c.index, edge: a ? "wolf_eye_0" : "wolf_1", sfx: "page" });
+    text(g, c.available ? c.hint : `${c.hint} (you cannot pay)`, 90, y + 20, c.available ? "light_1" : "wolf_1", { align: "center", ...TINY, maxW: 160 });
+    y += 36;
+  });
+}
+
 // A conversation, the way a storybook stages one: Red steps in from the left, whoever she is talking to from the
 // right, large; the one speaking is lit, and their words are written out underneath.
 function portraitStage(g, key, cls, mood, other, redSpeaks) {
@@ -1062,7 +1086,7 @@ export function drawScreen(g) {
   const name = screenName();
   if (S.screen === "run") {
     if (S.inter.length) { if (name === "study") drawStudy(g, S.inter[0]); else drawIntel(g, S.inter[0]); }
-    else ({ fight: drawFight, path: drawPath, draft: drawDraft, forge: drawForge, relic: drawRelic, clearing: drawClearing, campfire: drawCampfire, peddler: drawPeddler }[name] || (() => {}))(g);
+    else ({ fight: drawFight, path: drawPath, draft: drawDraft, forge: drawForge, relic: drawRelic, clearing: drawClearing, campfire: drawCampfire, peddler: drawPeddler, mystery: drawMystery }[name] || (() => {}))(g);
     if (name !== "study" && name !== "intel") gear(g);
   } else if (S.screen === "loading") drawLoading(g);
   else if (S.screen === "title") { drawTitle(g); gear(g); }

@@ -93,7 +93,7 @@ export function autoStep() {
   if (ph === "path") {
     const hpr = S.view.state.hp / S.view.state.max_hp;
     const opts = ["path_draft", "path_forge", "path_sanctum", "path_clearing", "path_hunt", "path_keepsake", "path_fight", "path_wolf",
-      "path_elite", "path_treasure", "path_campfire", "path_peddler"].map(byId).filter(Boolean);   // act mode (A-019, A-027) adds the last four
+      "path_elite", "path_treasure", "path_campfire", "path_peddler", "path_mystery"].map(byId).filter(Boolean);   // act mode (A-019, A-027, A-031) adds the last five
     const san = byId("path_sanctum") || byId("path_campfire");
     if (hpr < 0.5 && san) { tap(san, 4); return; }
     const rest = (h) => h.meta.id === "path_sanctum" || h.meta.id === "path_campfire";
@@ -128,6 +128,10 @@ export function autoStep() {
       tap(byId("leave"), 4); return;
     }
     tap(byId("buy") || byId("leave"), 4); return;
+  }
+  if (ph === "mystery") {           // a ? event (A-031): a random open choice, or a random card when asked for one
+    if (S.view.state.mystery.card_op) { tap(pick(byKind("deck")), 3); return; }
+    tap(pick(S.hits.filter((h) => String(h.meta.id || "").startsWith("choice_"))), 4); return;
   }
   if (ph === "clearing") { tap(S.hits.find((h) => h.meta.ap > 0), 4); return; }
 }
