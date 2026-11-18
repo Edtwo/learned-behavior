@@ -28,6 +28,11 @@ const STOPS = {
   keepsake: ["path_keepsake", "Keepsake", "Something left for you on the path."],
   relic: ["path_keepsake", "Keepsake", "Something left for you on the path."],
   fight: ["intent_attack", "A Fight", "Something smaller than the Wolf."],
+  // Act mode (A-019). Placeholder icons reuse existing sprites until the art pass draws their own (AUTONOMOUS_PROGRESS.md).
+  elite: ["intent_debuff", "Elite", "A fearsome beast. Win: a card and a keepsake."],
+  treasure: ["path_keepsake", "A Chest", "A keepsake waits here."],
+  campfire: ["path_sanctum", "Campfire", "Rest (heal 30%) or forge a card."],
+  wolf: ["path_wolf", "The Wolf", "The Wolf stalks you here. You may walk around it. Win: a card and a keepsake."],
 };
 const ORDER = ["draft", "forge", "sanctum", "clearing", "hunt"];
 
@@ -315,7 +320,8 @@ export function drawTrail(g, st, deps) {
   top.addColorStop(0, rgba("night_0", 0.92)); top.addColorStop(0.55, rgba("night_0", 0.6)); top.addColorStop(1, rgba("night_0", 0));
   g.fillStyle = top; g.fillRect(0, 0, W, 44);
   text(g, "The Path", 90, 4, "wolf_eye_0", { align: "center", font: "title", size: 11.5, maxW: 150, shadow: true });
-  text(g, `after ${pathName(st.round)}  ·  next: ${pathName(st.round + 1)}`, 90, 17.6, "light_1", { align: "center", size: 6.2, maxW: 150 });
+  const head = st.act ? `${st.act_name}  ·  act ${st.act} of ${st.acts}` : `after ${pathName(st.round)}  ·  next: ${pathName(st.round + 1)}`;
+  text(g, head, 90, 17.6, "light_1", { align: "center", size: 6.2, maxW: 150 });
 
   drawPanel(g, st, by, walking);
 }
@@ -369,6 +375,7 @@ function drawPanel(g, st, by, walking) {
     q.fromX = (by[Object.keys(by).find((k) => by[k].state === "here")] || { x: 90 }).x;
     let [ic, name, desc] = STOPS[q.kind] || STOPS.fight;
     if (q.kind === "hunt" && st.hunt) desc = `${st.hunt.display}${st.hunt.new ? "" : ` (met ${st.hunt.encounters}×)`}. Win: a Draft.`;
+    if (q.kind === "wolf" && q.boss) [name, desc] = ["The Wolf", `The end of ${st.act_name || "the act"}. Beat it to go on: a rare card and a boss keepsake.`];
     if (!q.act) desc = q.kind === "forge" ? "Everything is already sharpened." : "You cannot reach this from here.";
     icon(g, ic, 11, y0 + 18);
     text(g, name, 30, y0 + 16, q.act ? "wolf_eye_1" : "wolf_2", { size: 8 });
@@ -380,6 +387,8 @@ function drawPanel(g, st, by, walking) {
     let y = y0 + 25;
     if (S.notes[0]) { paragraph(g, S.notes[0], 12, y, 156, "light_1", { maxLines: 1, size: 5.8, lineHeight: 6.4 }); y += 7; }
     paragraph(g, `Your basket (${st.deck.length}): ` + st.deck.map((c) => c.name).join(", "), 12, y, 156, "light_0", { maxLines: st.relics.length ? 2 : 3, size: 5.6, lineHeight: 6.1 });
-    if (st.relics.length) text(g, "Keepsakes: " + st.relics.map((r) => (S.content.relics[r] ? S.content.relics[r].name : r)).join(", "), 12, y0 + 50, "wolf_eye_0", { size: 5.6, maxW: 156 });
+    // stacking keepsakes (A-022): one name per keepsake with its count (art: icons with a number badge)
+    const keeps = st.keepsakes || st.relics.map((r) => ({ id: r, name: S.content.relics[r] ? S.content.relics[r].name : r, count: 1 }));
+    if (keeps.length) text(g, "Keepsakes: " + keeps.map((k) => k.name + (k.count > 1 ? ` ×${k.count}` : "")).join(", "), 12, y0 + 50, "wolf_eye_0", { size: 5.6, maxW: 156 });
   }
 }

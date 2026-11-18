@@ -731,14 +731,21 @@ function drawForge(g) {
 
 function drawRelic(g) {
   const st = S.view.state;
-  heading(g, "A Kindness on the Path", "A keepsake is offered. Then you rest.");
+  // act mode (A-019): where the keepsake comes from. The boss offers 3 to choose from.
+  const [title, sub] = {
+    treasure: ["A Chest by the Path", "A keepsake lies inside."],
+    elite: ["A Trophy", "The beast dropped something."],
+    wolf: ["The Wolf Retreats", "It left something behind."],
+    boss: ["Choose a Keepsake", "Strong, but each has a price."],
+  }[st.relic_source] || ["A Kindness on the Path", "A keepsake is offered. Then you rest."];
+  heading(g, title, sub);
   let y = 33;
   st.offers.forEach((o, i) => {
     const sel = S.ui.pick === i;
     panel(g, 8, y, 164, 64, { sel });
     disc(g, 26, y + 22, 14, sel ? mix("wolf_eye_0", "night_0", 0.7) : "night_0");
     icon(g, hasSprite("relic_" + o.id) ? "relic_" + o.id : "relic_unknown", 14, y + 10, 1.5);
-    text(g, o.name, 46, y + 5, "wolf_eye_1", { size: 7.6, maxW: 122 });
+    text(g, o.name + (o.owned ? `  (×${o.owned + 1})` : ""), 46, y + 5, "wolf_eye_1", { size: 7.6, maxW: 122 });
     paragraph(g, o.text, 46, y + 15, 122, "light_0", { maxLines: 6, ...SMALL });
     hit(8, y, 164, 64, () => { S.ui.pick = i; }, { ap: 1, kind: "offer", slot: i });
     y += 70;
@@ -747,6 +754,19 @@ function drawRelic(g) {
   button(g, take ? "Take it" : "Pick a keepsake", 8, 268, 164, 18, () => take && S.act(take), { disabled: !take, ap: 3, id: "take", edge: "wolf_eye_0", sfx: "heal" });
   const skip = findAct((q) => q.type === "relic" && q.skip);
   button(g, "Leave it", 8, 292, 164, 18, () => skip && S.act(skip), { ap: 0.7, id: "skip", bg: PANEL(), edge: "wolf_1", sfx: "page" });
+}
+
+// The campfire (act mode, A-019): rest OR forge, like Slay the Spire. Placeholder layout, the art is still to draw.
+function drawCampfire(g) {
+  const st = S.view.state, c = st.campfire || {};
+  heading(g, "A Campfire", "Rest a while, or sharpen a card.");
+  panel(g, 8, 40, 164, 120);
+  paragraph(g, "The fire crackles. The Wolf will not come near the light tonight. You have time for one thing.", 14, 48, 152, "light_0", { maxLines: 4, ...SMALL });
+  bar(g, 30, 84, 120, 9.4, st.hp, st.max_hp, st.hp / st.max_hp < 0.3 ? "damage" : "red_1", `Red  ${st.hp} / ${st.max_hp}`);
+  const rest = findAct((q) => q.type === "campfire" && q.choice === "rest");
+  const forge = findAct((q) => q.type === "campfire" && q.choice === "forge");
+  button(g, rest ? `Rest  (+${c.rest_heal} HP)` : "Rest  (not allowed)", 20, 176, 140, 22, () => rest && S.act(rest), { disabled: !rest, ap: 3, id: "rest", edge: "heal", sfx: "heal" });
+  button(g, forge ? "Forge a card" : "Nothing to forge", 20, 206, 140, 22, () => forge && S.act(forge), { disabled: !forge, ap: 2, id: "forge", edge: "wolf_eye_0", sfx: "block" });
 }
 
 // A conversation, the way a storybook stages one: Red steps in from the left, whoever she is talking to from the
@@ -991,7 +1011,7 @@ export function drawScreen(g) {
   const name = screenName();
   if (S.screen === "run") {
     if (S.inter.length) { if (name === "study") drawStudy(g, S.inter[0]); else drawIntel(g, S.inter[0]); }
-    else ({ fight: drawFight, path: drawPath, draft: drawDraft, forge: drawForge, relic: drawRelic, clearing: drawClearing }[name] || (() => {}))(g);
+    else ({ fight: drawFight, path: drawPath, draft: drawDraft, forge: drawForge, relic: drawRelic, clearing: drawClearing, campfire: drawCampfire }[name] || (() => {}))(g);
     if (name !== "study" && name !== "intel") gear(g);
   } else if (S.screen === "loading") drawLoading(g);
   else if (S.screen === "title") { drawTitle(g); gear(g); }
