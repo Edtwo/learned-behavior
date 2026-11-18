@@ -7,6 +7,29 @@ Brief: `prompts/fable_complete_game.md`. Decisions: `design/AUTONOMOUS_DECISIONS
 
 From now on **Opus 5.5** does code/backend (CP4 finish, NPC balance, rivals, the Pyodide engine bridge, playtest pipeline, CP6 analysis); **Fable** is used for art, music and visual design (polish bar §4b). Session 2 (Opus) picked up from here.
 
+## Roguelike Phase 2: thread and the Peddler (2026-11-17, Opus), branch `roguelike-acts`
+
+- Built: thread (money; start 99, drops per fight kind), the Peddler map node (5 cards with one on sale, 3 keepsakes,
+  card removal 75 +25, leave any time; at least one per act in rows 7-11), three thread keepsakes, bots that shop,
+  play_cli and web session support, a placeholder web screen. Rules: GDD 9c. Decisions A-026 to A-030.
+- Balance: act-3 Wolf HP x1.6 -> x2.6 fixes the backwards act difficulty (tier 0 boss wins 59 / 51 / 46% by act).
+  Honey Cake / Wine still dominant (81% / 61% of winning runs); a nerf what-if did not fix it (A-030). Run wins
+  12.2% at tier 0 (below the old 15-20% band). Reports: `reports/balance_shop/` (final_t0, final_t1).
+- Browser autoplay (seed 7, Bastion): 0 errors; reached the Peddler screen, bought/removed, finished the run.
+- **Next (A-019 order):** (3) ? events, (4) the night timer, (5) unlocks. Events can reuse `_add_thread` (gain/lose
+  thread) and the Peddler's stock code.
+
+### Needs from Fable (web UI for the Peddler; the placeholder reuses old widgets)
+1. **Map icon** for `kind: "peddler"` (now the keepsake icon, `trail.js` STOPS).
+2. **The Peddler's stall** (`phase == "peddler"`, `screens.js` `drawPeddler`): a character (original; a travelling
+   peddler of the woods), a blanket/cart for 5 cards and 3 keepsakes, price tags, a "sale" mark, "sold" state, the
+   removal service (`state.peddler.remove`: `price`, `used`, `can_remove`), and the leave button. Remove mode now
+   swaps the lower half for the basket grid.
+3. **Thread icon and counter**: `state.thread` is in every act-mode state but only the Peddler screen shows it; it
+   wants a small spool icon in the HUD/map and a "+N thread" pop after won fights (`thread` event: `gained`,
+   `source`, `thread`). `buy` / `remove` events carry `price` and the `thread` left.
+4. Sprites for the three new keepsakes (`magpie_feather`, `spool_of_thread`, `peddlers_favour`).
+
 ## Roguelike Phase 1: acts, elites, keepsakes (2026-11-17, Opus), branch `roguelike-acts`
 
 - Built from `design/PROGRESSION_ROGUELIKE.md` "Phase 1 spec" (A-019); decisions A-020 to A-024. `Run(map=True)` and

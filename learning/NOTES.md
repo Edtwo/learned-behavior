@@ -319,6 +319,21 @@ option of `GhostPredictor.adapt` in `ai/ghost.py`; `study.light_steps` in `engin
 
 ---
 
+## 42. Survivor bias (why act 3 looked easy)
+
+The simulations said players beat the Wolf boss 30% of the time in act 1 but 70% in act 3, as if the oldest Wolf
+were the weakest. It wasn't: only the runs that **survived** acts 1 and 2 ever fight the act-3 boss, and those are the
+runs with the best decks, the most keepsakes and the luckiest draws. A number measured only on survivors describes the
+survivors, not the game. This is **survivor bias** (a kind of **selection bias**: the data you get depends on a filter
+you didn't choose to apply). It matters for your experiment too: if you compare "round 8 win rate" between the adaptive
+and the frozen Wolf, the players who reach round 8 may be different people in the two groups. That is why the
+analysis compares fights with the same starting point (the first beast fight, A-025) and looks at whole runs, not
+just the late fights. For balance we simply made the act-3 Wolf much tougher (HP x1.6 -> x2.6, decision A-029) until
+even the strong survivors win only about half the time.
+
+**In the code:** `boss_win_rate_by_act` in `sim/metrics.py`; the probe in `reports/balance_shop/probe.py`;
+`wolf.boss_hp_mult` in `engine/data/acts.json`.
+
 ## Session log
 
 ### 2026-11-07 — Project setup, design, text prototype
@@ -363,3 +378,7 @@ option of `GhostPredictor.adapt` in `ai/ghost.py`; `study.light_steps` in `engin
 - Balance by simulation again (three tuning rounds, `reports/balance_acts/`): a reminder that bots are not people,
   the greedy bot that never blocks almost never wins.
 
+### 2026-11-17 — Roguelike Phase 2: thread and the Peddler (Opus session)
+- Thread (money) and the Peddler's shop: buy cards and keepsakes, pay to remove a card (design/GDD.md 9c). Not an AI
+  concept, but a big one for deckbuilders: removing weak cards makes your good cards come up more often.
+- The act difficulty was backwards because of **survivor bias** (concept 42).

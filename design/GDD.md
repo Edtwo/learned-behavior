@@ -362,7 +362,8 @@ All numbers are in `engine/data/acts.json`.
    Row 1 = beast fights, row 6 = a **treasure** (a keepsake), row 12 (before the boss) = a **campfire**.
    Other rows: fight 50 / elite 12 (from row 5) / campfire 14 / clearing 12 (folk on) / hunt 6 (rivals on, max 1 per
    act) / draft 6. No two campfires and no two elites one after the other on a path.
-2. **The Wolf** is the act boss (built as round 3 / 6 / 8 with HP x1.05 / x1.45 / x1.6 on top of the tier) and
+2. **The Wolf** is the act boss (built as round 3 / 6 / 8 with HP x1.05 / x1.45 / x2.6 on top of the tier; act 3
+   was x1.6 until A-029) and
    **stalks** Red once per act: one optional Wolf node in rows 5-10 (built as round 2 / 4 / 7, HP x0.9 / 1.0 / 1.1),
    which pays like an elite. Its age shows the act (young / grown / ancient; `wolf_age` in the public state).
 3. **Beasts and elites** scale with a level (1 + 3 per act + 1 per 4 rows) and per-act multipliers (beasts HP
@@ -381,6 +382,35 @@ All numbers are in `engine/data/acts.json`.
    screen); before each Wolf fight the **full study + intel** screen as before. In non-Wolf fights the Ghost also
    logs its guess each turn (a "shadow" prediction, never used by the beast) so the experiment can measure it in
    every fight. Wolf fights are numbered in order (`wolf_fight`) for the analysis.
+
+### 9c. Thread and the Peddler (v1.5, decisions A-026 to A-030; act mode only)
+
+Like Slay the Spire's gold and shop (mechanics only; names and content are ours). Numbers in `engine/data/acts.json`
+(`thread`, `peddler`); code in `engine/run.py` ("Thread and the Peddler"). The old path and the stretch map have no
+thread and no Peddler.
+
+1. **Thread** is the run's money. Red starts each run with **99**. Every **won** fight drops thread (a random amount,
+   inclusive): beast or rival **10-20**, elite or the stalking Wolf **25-35**, an act boss **95-105** (not after the
+   last one: the run is won). A lost fight drops nothing. The drops use their own random stream (`{seed}-thread`).
+   `state.thread`; each act-mode `path_log` entry has `thread`; `fight_log` entries of won fights have `thread`.
+2. **The Peddler** is a map stop (`kind: "peddler"`), weight 5 of the drawn rows (~5% of nodes), never two in a row,
+   and **every act has at least one in rows 7-11** (if the dice gave none there, one beast-fight node there becomes the
+   Peddler, on some lane only). Its stock comes from the node's own generator (`{seed}-peddler-{node}`):
+   - **5 cards** from the class + shared pool (rarity-weighted like a Draft, no two the same). Price: common 45-55,
+     uncommon 68-82, rare 135-165. **One card is on sale at half price.**
+   - **3 keepsakes** (tier rolled 50/33/17 like a chest; owned non-stacking ones are never offered). Price: common
+     143-157, uncommon 238-262, rare 285-315.
+   - **Remove a card:** 75 thread, +25 for every later removal in the run; once per visit; never below 5 cards.
+   - Red may buy as much as she can afford, in any order, then **leave** (leaving without buying is fine).
+   Actions: `{"type": "buy", "item": "card"|"keepsake", "index": i}`, `{"type": "remove", "slot": i}`,
+   `{"type": "leave"}`; `state.peddler` = the stall with today's prices, `sold`, `can_buy`, the removal price.
+   Leaving writes one `path_log` entry (`choice: "peddler"`, `thread_in`, `spent`, `bought`, `removed`, `stock`).
+3. **Thread keepsakes** (data hooks, A-028): **Magpie Feather** (common, stacks): won fights drop 25% more thread;
+   **Spool of Red Thread** (common, stacks): gain 60 thread; **The Peddler's Favour** (uncommon): everything the
+   Peddler sells (removal too) costs 25% less.
+4. **Bots** (synthetic only): walk to the Peddler with 75+ thread; remove the weakest basic card (Hazel Switch /
+   Hold Fast) if they can, else buy the highest-tier affordable keepsake, else the best card that beats their deck's
+   average card, else leave.
 
 ### Difficulty tiers
 
