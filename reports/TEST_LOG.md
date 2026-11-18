@@ -5,6 +5,29 @@ Dated summaries of every test cycle: version, what changed, results, open issues
 ---
 
 
+## 2026-11-17 — roguelike Phases 3-4: ? events and the night (Opus, branch `roguelike-acts`; A-031 to A-033)
+- **Changed:** act mode only. ? stops (~22% of nodes; event 85 / beast 10 / Peddler 3 / chest 2%) with 12 data-driven
+  storybook events (`engine/data/events.json`, `engine/mysteries.py`); the night timer (+1 per stop, +1 per 2 fight
+  turns; Dusk / Dark / Deep Night / Witching Hour at 0 / 12 / 18 / 24 give beasts and elites +0/10/25/50% HP,
+  +0/5/12/30% damage, +0/10/25/50% thread; reset after each act boss; the Wolf is never changed); heal cards offered at
+  weight 0.15 in act-mode card offers. Bots, play_cli, web session v0.7-mysteries, playtest schema keys, placeholder web
+  event screen and night labels.
+- **pytest:** 1,807 passed, 34 skipped, 0 failed. New: `test_mysteries.py` (24), `test_night.py` (14),
+  `test_heal_offer_weight.py` (4). Golden hashes for `map=False` and `map="stretch"` unchanged.
+- **Sims** (`reports/balance_events/`, neural Wolf + Ghost, folk on, 7 bots x 3 classes x 60 seeds = 1,260 runs per
+  probe, invariant checks on; plus scripted-Wolf invariant sims tiers 0-1): 0 crashes, 0 invariant failures, 0 stalls,
+  0 errors. Tier 0 final (`final_t0` = `r3_t0`): run wins 15.0% (17.5% without Random), Wolf boss by act 55 / 53 /
+  61%, class spread 18 points (Stray 6.9%), 4.1 ? stops and 3.3 events per run. Night at the act boss: 25 on average
+  (short routes 20, long routes 29). Beasts beaten by stage 97 / 76 / 63 / 50% (night-off control: 97 / 81 / 75 /
+  72%). Long routes reach the boss with 57% HP vs short 71%, but the night's own share is small: long-route HP at the
+  boss 57.1% vs 58.3% with the night off, run wins 15.0% vs 15.2%. Tier 1: run wins 6.6% (night off 7.1%), boss
+  35 / 40 / 58%. Heal cards in tier-0 winning runs: Honey Cake 74% -> 56%, Wine 61% -> 48% (A-033).
+- **Browser:** autoplay (seed 7) reached the ? event screen, an upgrade card choice and the night labels; 0 JS errors.
+- **Open:** the night bites late beast fights but hardly changes whole-route outcomes (the campfire before the boss
+  and the beast escape soak it up); act-3 boss win (61%) is again above acts 1-2 at tier 0; Stray far behind; tier-0
+  run wins 15%. `reports/baseline.json` not updated.
+
+
 ## 2026-11-17 — roguelike Phase 2: thread and the Peddler (Opus, branch `roguelike-acts`; A-026 to A-030)
 - **Changed:** act mode only. Thread (start 99; won fights drop 10-20 / 25-35 / 95-105), the Peddler node (~5% of
   nodes + one guaranteed per act in rows 7-11; 5 cards with one at half price, 3 keepsakes, card removal 75 +25,

@@ -334,6 +334,21 @@ even the strong survivors win only about half the time.
 **In the code:** `boss_win_rate_by_act` in `sim/metrics.py`; the probe in `reports/balance_shop/probe.py`;
 `wolf.boss_hp_mult` in `engine/data/acts.json`.
 
+## 43. A control condition (is it really the night?)
+
+The night timer makes late beasts stronger. Long routes (many fights) reach the Wolf with less HP than short ones,
+so it is tempting to say "the night costs the long routes HP". But long routes cost HP even WITHOUT the night (more
+fights = more damage). To see the night's own effect, the probe runs the same seeds twice: once with the night on and
+once with every stage's bonus set to 0 (`night_off`). Only the **difference** between the two runs is the night's
+effect; everything else (the seeds, the bots, the Wolf) is the same. That second run is a **control condition**, and
+it is exactly what your experiment does with the adaptive vs the frozen Wolf: same game, one thing changed. Result
+(tier 0): at the witching hour, bots beat 50% of beasts with the night on vs 72% with it off (a big effect), but the
+long routes' HP at the act boss only drops from 58% to 57% (a small one), because the campfire before the boss and
+the escape rule soak most of it up.
+
+**In the code:** `reports/balance_events/probe.py` (`night_off`), `r3_t0.json` vs `r3_t0_nightoff.json`; the night
+in `engine/run.py` ("The night") and `engine/data/acts.json` `night`.
+
 ## Session log
 
 ### 2026-11-07 — Project setup, design, text prototype
@@ -382,3 +397,8 @@ even the strong survivors win only about half the time.
 - Thread (money) and the Peddler's shop: buy cards and keepsakes, pay to remove a card (design/GDD.md 9c). Not an AI
   concept, but a big one for deckbuilders: removing weak cards makes your good cards come up more often.
 - The act difficulty was backwards because of **survivor bias** (concept 42).
+
+### 2026-11-17 — Roguelike Phases 3-4: ? events and the night (Opus session)
+- ? stops with 12 storybook events whose choices are pure data (design/GDD.md 9d), and the night timer that makes
+  slow routes riskier (9e). Heal cards are offered less often in act mode (A-033).
+- Measuring an effect needs a **control condition** (concept 43): the night was compared with itself switched off.
