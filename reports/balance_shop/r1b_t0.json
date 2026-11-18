@@ -1,0 +1,228 @@
+{
+ "tier": 0,
+ "games_per_combo": 40,
+ "overrides": {
+  "acts.wolf.boss_hp_mult": [
+   1.05,
+   1.5,
+   2.0
+  ],
+  "cardheal.mend": [
+   7,
+   10
+  ],
+  "cardheal.last_light": [
+   16,
+   22
+  ]
+ },
+ "errors": 0,
+ "boss": "neural",
+ "player_model": "ghost",
+ "npcs": true,
+ "synthetic": true,
+ "by_bot": {
+  "random": {
+   "run_win_rate": 0.0,
+   "boss_win_rate_by_act": {
+    "1": 0.0526,
+    "2": 0.0
+   },
+   "act_cleared_rate": {
+    "1": 0.0417,
+    "2": 0.0,
+    "3": 0.0
+   }
+  },
+  "greedy": {
+   "run_win_rate": 0.0083,
+   "boss_win_rate_by_act": {
+    "1": 0.4757,
+    "2": 0.1489,
+    "3": 0.1429
+   },
+   "act_cleared_rate": {
+    "1": 0.4083,
+    "2": 0.0583,
+    "3": 0.0083
+   }
+  },
+  "turtle": {
+   "run_win_rate": 0.0833,
+   "boss_win_rate_by_act": {
+    "1": 0.2095,
+    "2": 0.5,
+    "3": 0.9091
+   },
+   "act_cleared_rate": {
+    "1": 0.1833,
+    "2": 0.0917,
+    "3": 0.0833
+   }
+  },
+  "healer": {
+   "run_win_rate": 0.275,
+   "boss_win_rate_by_act": {
+    "1": 0.7966,
+    "2": 0.4731,
+    "3": 0.75
+   },
+   "act_cleared_rate": {
+    "1": 0.7833,
+    "2": 0.3667,
+    "3": 0.275
+   }
+  },
+  "combo": {
+   "run_win_rate": 0.125,
+   "boss_win_rate_by_act": {
+    "1": 0.6635,
+    "2": 0.3636,
+    "3": 0.6522
+   },
+   "act_cleared_rate": {
+    "1": 0.575,
+    "2": 0.2,
+    "3": 0.125
+   }
+  },
+  "adaptive": {
+   "run_win_rate": 0.1167,
+   "boss_win_rate_by_act": {
+    "1": 0.7909,
+    "2": 0.3529,
+    "3": 0.4828
+   },
+   "act_cleared_rate": {
+    "1": 0.725,
+    "2": 0.25,
+    "3": 0.1167
+   }
+  },
+  "noisy": {
+   "run_win_rate": 0.0333,
+   "boss_win_rate_by_act": {
+    "1": 0.5045,
+    "2": 0.1667,
+    "3": 0.4444
+   },
+   "act_cleared_rate": {
+    "1": 0.4667,
+    "2": 0.075,
+    "3": 0.0333
+   }
+  }
+ },
+ "by_class": {
+  "bastion": 0.1357,
+  "hexweaver": 0.1036,
+  "trickster": 0.0357
+ },
+ "overall": {
+  "run_win_rate": 0.0917,
+  "run_win_rate_sensible_bots": 0.1069,
+  "boss_win_rate_by_act": {
+   "1": 0.5121,
+   "2": 0.336,
+   "3": 0.626
+  },
+  "boss_win_rate_by_act_sensible_bots": {
+   "1": 0.5791,
+   "2": 0.3406,
+   "3": 0.626
+  },
+  "acts": {
+   "act_cleared_rate": {
+    "1": 0.4548,
+    "2": 0.1488,
+    "3": 0.0917
+   },
+   "fight_win_rate_by_kind": {
+    "beast": 0.9109,
+    "elite": 0.4728,
+    "wolf": 0.4745
+   },
+   "fights_per_run_by_kind": {
+    "beast": 9.92,
+    "elite": 0.75,
+    "wolf": 1.73
+   },
+   "boss_win_rate_by_act": {
+    "1": 0.5121,
+    "2": 0.336,
+    "3": 0.626
+   },
+   "avg_keepsakes": 2.71,
+   "keepsake_share_in_wins": {
+    "iron_kettle": 0.4416,
+    "acorn_charm": 0.4026,
+    "moonlit_lantern": 0.3896,
+    "spinning_wheel": 0.3766,
+    "whetstone": 0.3766,
+    "milk_tooth": 0.3766,
+    "game_bag": 0.3117,
+    "cracked_hourglass": 0.2727,
+    "river_pebble": 0.2727,
+    "copper_button": 0.2597,
+    "silver_needle": 0.2597,
+    "rosemary_sprig": 0.2468,
+    "drop_of_honey": 0.2468,
+    "tin_thimble": 0.2208,
+    "mourning_veil": 0.2078,
+    "magpie_feather": 0.2078,
+    "bramble_pin": 0.1948,
+    "glass_of_lethe": 0.1948,
+    "ember_jar": 0.1818,
+    "ink_of_ruin": 0.1688,
+    "wren_feather": 0.1688,
+    "rowan_berries": 0.1558,
+    "spool_of_thread": 0.1429,
+    "torn_ribbon": 0.1299,
+    "spindle": 0.1169,
+    "peddlers_favour": 0.1169,
+    "seventh_slot": 0.1039,
+    "cracked_mirror": 0.0909,
+    "nightshade_vial": 0.0909,
+    "heel_of_bread": 0.0779
+   }
+  },
+  "crashes": 0,
+  "invariant_failures": 0,
+  "fun": {
+   "close_game_rate": 0.4112,
+   "comeback_rate": 0.5269,
+   "avg_fight_turns": 7.17,
+   "dominant_strategies": [
+    {
+     "kind": "npc",
+     "id": "crow",
+     "share": 0.7662
+    },
+    {
+     "kind": "card",
+     "id": "mend",
+     "share": 0.7143
+    },
+    {
+     "kind": "npc",
+     "id": "apprentice",
+     "share": 0.7013
+    }
+   ],
+   "dead_cards": [],
+   "run_variety": 0.653
+  },
+  "peddler": {
+   "visits_per_run": 0.93,
+   "removals_per_run": 0.8,
+   "bought_per_run": {
+    "card": 0.62,
+    "keepsake": 0.21
+   },
+   "thread_earned_avg": 218.1,
+   "thread_spent_avg": 134.2,
+   "visits_buying_nothing": 0.069
+  }
+ },
+ "class_spread": 0.1
+}

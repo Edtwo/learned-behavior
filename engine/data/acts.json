@@ -17,7 +17,7 @@
     "stalk_rows": [5, 10],
     "boss_round": [3, 6, 8],
     "stalk_round": [2, 4, 7],
-    "boss_hp_mult": [1.05, 1.45, 1.6],
+    "boss_hp_mult": [1.05, 1.45, 2.6],
     "stalk_hp_mult": [0.9, 1.0, 1.1],
     "ages": ["young", "grown", "ancient"]
   },
