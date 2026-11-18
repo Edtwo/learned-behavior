@@ -90,16 +90,26 @@ def load_runs(data_dir: Path, allow_synthetic: bool) -> tuple[list[dict], dict]:
 
 def _run_accuracy(turns: list[dict], min_round: int) -> float | None:
     # forced turns (her hand allowed one kind of turn only, A-015) are not predictions of a choice: left out
-    ts = [t for t in turns if t["round"] >= min_round and t.get("prediction") is not None and t.get("category")
+    ts = [t for t in turns if _rd(t) >= min_round and t.get("prediction") is not None and t.get("category")
           and not t.get("forced")]
     return sum(t["prediction"] == t["category"] for t in ts) / len(ts) if len(ts) >= 3 else None
+
+
+NOT_WOLF = ("rival", "beast", "elite")       # engine.run.NOT_WOLF: fights and turns that are not the Wolf
+
+
+def _rd(x: dict) -> int:
+    """The Wolf fight's number in the run. Old runs: the round (one Wolf fight per round). Act mode (A-019): the
+    Wolf fights in order ("wolf_fight"), since a run has many beast fights in between. Note: in act mode the Ghost
+    has already studied the beast fights before Wolf fight 1, so round 1 is no longer identical by construction."""
+    return x.get("wolf_fight", x["round"])
 
 
 def analyze(runs: list[dict]) -> dict:
     # Rival fights (design/RIVALS.md) are logged with "enemy": "rival". The experiment is about the WOLF, so drop
     # them here once: every number below is about wolf fights only.
-    runs = [{**r, "turn_log": [t for t in r["turn_log"] if t.get("enemy") not in ("rival", "beast")],
-             "fight_log": [f for f in r["fight_log"] if f.get("enemy") not in ("rival", "beast")]} for r in runs]
+    runs = [{**r, "turn_log": [t for t in r["turn_log"] if t.get("enemy") not in NOT_WOLF],
+             "fight_log": [f for f in r["fight_log"] if f.get("enemy") not in NOT_WOLF]} for r in runs]
     by_cond = {c: [r for r in runs if r["condition"] == c] for c in CONDITIONS}
     out: dict = {"runs": {c: len(v) for c, v in by_cond.items()},
                  "players": {c: len({r["_player"] for r in v}) for c, v in by_cond.items()}}
@@ -110,7 +120,7 @@ def analyze(runs: list[dict]) -> dict:
         for r in rs:
             for t in r["turn_log"]:
                 if t.get("prediction") is not None and t.get("category") and not t.get("forced"):
-                    a = acc[c][t["round"]]
+                    a = acc[c][_rd(t)]
                     a[0] += t["prediction"] == t["category"]
                     a[1] += 1
     rounds = sorted({rd for c in CONDITIONS for rd in acc[c]})
@@ -123,7 +133,7 @@ def analyze(runs: list[dict]) -> dict:
     out["headline_run_level"] = compare_means(per_run["adaptive"], per_run["frozen"])
     tl = {c: [sum(acc[c][rd][i] for rd in rounds if rd >= 2) for i in (0, 1)] for c in CONDITIONS}
     out["naive_turn_level"] = compare_props(tl["adaptive"][0], tl["adaptive"][1], tl["frozen"][0], tl["frozen"][1])
-    r1 = {c: [x for x in (_run_accuracy([t for t in r["turn_log"] if t["round"] == 1], 1) for r in rs)
+    r1 = {c: [x for x in (_run_accuracy([t for t in r["turn_log"] if _rd(t) == 1], 1) for r in rs)
               if x is not None] for c, rs in by_cond.items()}
     out["round1_sanity_check"] = compare_means(r1["adaptive"], r1["frozen"])
 
@@ -131,8 +141,8 @@ def analyze(runs: list[dict]) -> dict:
     wolf = {c: defaultdict(lambda: [0, 0, 0, 0]) for c in CONDITIONS}     # wolf wins, fights, pounces, landed
     for c, rs in by_cond.items():
         for r in rs:
-            for f in (x for x in r["fight_log"] if x.get("enemy") not in ("rival", "beast")):     # rival fights are not the Wolf
-                w = wolf[c][f["round"]]
+            for f in (x for x in r["fight_log"] if x.get("enemy") not in NOT_WOLF):     # rival fights are not the Wolf
+                w = wolf[c][_rd(f)]
                 w[0] += f["result"] != "win"
                 w[1] += 1
                 w[2] += f.get("kairos_attempts", 0)
@@ -153,7 +163,7 @@ def analyze(runs: list[dict]) -> dict:
 
     # --- diversity ---
     out["move_entropy_bits"] = {
-        c: mean_se([entropy(Counter(t["category"] for t in r["turn_log"] if t.get("category") and t.get("enemy") not in ("rival", "beast"))) for r in rs])[0]
+        c: mean_se([entropy(Counter(t["category"] for t in r["turn_log"] if t.get("category") and t.get("enemy") not in NOT_WOLF)) for r in rs])[0]
         for c, rs in by_cond.items()}
     decks = Counter(tuple(sorted(r["summary"]["final_deck"])) for r in runs if r.get("summary"))
     out["distinct_final_decks"] = {"distinct": len(decks), "runs": sum(decks.values())}

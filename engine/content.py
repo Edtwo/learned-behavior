@@ -74,6 +74,10 @@ class RelicDef:
     id: str
     name: str
     text: str
+    tier: str = "common"        # common / uncommon / rare / boss (A-022)
+    stacks: bool = False        # True = copies allowed, the effect scales with the count
+    classic: bool = False       # one of the five original keepsakes (the old path and stretch map offer only these)
+    effects: tuple = ()         # data-driven effects run by engine/keepsakes.py (the classic five are coded by id)
 
 
 def _load(name: str) -> dict:
@@ -124,7 +128,10 @@ def relics() -> dict[str, RelicDef]:
     path = DATA_DIR / "relics.json"
     if not path.exists():
         return {}
-    return {r["id"]: RelicDef(r["id"], r["name"], r["text"]) for r in _load("relics.json")["relics"]}
+    return {r["id"]: RelicDef(r["id"], r["name"], r["text"], tier=r.get("tier", "common"),
+                              stacks=bool(r.get("stacks", False)), classic=bool(r.get("classic", False)),
+                              effects=tuple(r.get("effects", ())))
+            for r in _load("relics.json")["relics"]}
 
 
 @lru_cache(maxsize=None)

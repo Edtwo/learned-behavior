@@ -8,7 +8,7 @@ from sim.bots import BOTS
 
 
 def make_map_run(seed=0, cls="bastion", bot="greedy", npcs=False, rivals=False, tier=0, **kw):
-    r = Run(cls, tier=tier, seed=seed, npcs=npcs, rivals=new_profile() if rivals else None, map=True, **kw)
+    r = Run(cls, tier=tier, seed=seed, npcs=npcs, rivals=new_profile() if rivals else None, map="stretch", **kw)
     return r, BOTS[bot](random.Random(f"{seed}-bot"))
 
 

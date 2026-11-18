@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import random
 
+from engine import keepsakes as ks
 from engine import statuses as st
 from engine.content import TAGS, classes, mnemos_cfg, relics
 from engine.memory import Memory, hp_band
@@ -46,9 +47,13 @@ class Fight:
     def __init__(self, player: PlayerFighter, mnemos: Mnemos, policy, *, memory: Memory | None = None,
                  tier: int = 0, round_no: int = 1, fight_index: int = 0, habits: tuple = (),
                  turn_limit: int | None = None, predictor=None, helps: dict | None = None,
-                 rng: random.Random | None = None):
+                 rng: random.Random | None = None, shadow_predict: bool = False):
         """rng: the seeded generator that shuffles the draw pile (the Run passes its own deck stream).
-        None = a fixed seed, so a fight is still reproducible."""
+        None = a fixed seed, so a fight is still reproducible.
+        shadow_predict: act mode (A-019): in a fight against a beast, elite or rival the Wolf's player model still
+        makes (and logs) its guess every turn, watching from the trees. It changes nothing in the fight (no Gaze, no
+        Pounce); it only lets the experiment measure the Ghost in every fight."""
+        self.shadow_predict = shadow_predict
         self.player = player
         self.rng = rng if rng is not None else random.Random(f"deck-{round_no}-{fight_index}")
         # Signature helps from friendly folk (design/NPCS.md): {npc_id: uses left this fight}. Empty = none.
@@ -93,6 +98,7 @@ class Fight:
         self.eye_confidence = 0.0                  # Mnemos's prediction confidence this turn
         self.prepared_habits: list[str] = []       # intel lines (text) that shaped this turn's intent
         self._hp_lost_this_enemy_turn = 0
+        self._keepsake_counters: dict = {}         # "every Nth card" counters of data keepsakes, this fight
 
     # ------------------------------------------------------------------
     # Factory for tests and quick experiments
@@ -121,6 +127,10 @@ class Fight:
         p.draw_pile = list(range(len(p.slots)))
         self.rng.shuffle(p.draw_pile)
         p.hand, p.discard, p.spent = [], [], []
+        g = self.mnemos.gimmick
+        if g and g["op"] == "curse":               # an elite's Curse: Red starts the fight with a debuff
+            st.add(p, g["status"], g["amount"], fresh=True)
+            self._event("status", target="player", status=g["status"], amount=g["amount"])
         self._begin_player_turn()
 
     def legal_actions(self) -> list[dict]:
@@ -184,7 +194,8 @@ class Fight:
     # The draw pile (A-015)
     # ------------------------------------------------------------------
     def hand_size(self) -> int:
-        return HAND_SIZE + (1 if "seventh_slot" in self.player.relics else 0)   # A Bigger Basket: +1 card
+        extra = int(ks.passive(self.player.relic_counts, "hand_size")) if self.player.relic_counts else 0
+        return HAND_SIZE + (1 if "seventh_slot" in self.player.relics else 0) + extra   # A Bigger Basket: +1 card
 
     def draw(self, n: int, reshuffle: bool = True) -> int:
         """Draw up to n cards (the hand never holds more than HAND_MAX). Returns how many were drawn.
@@ -261,7 +272,13 @@ class Fight:
         p.bonus_energy_next = 0
         if self.turn == 1 and "cracked_hourglass" in p.relics:
             p.energy += 1
+        if p.relic_counts:
+            p.energy += int(ks.passive(p.relic_counts, "energy_per_turn"))
         self.draw(self.hand_size())
+        if p.relic_counts:
+            self._keepsakes("turn_start")
+            if self.over:
+                return
 
         # 4. Start-of-turn Rituals
         if "iron_memory" in p.rituals:
@@ -293,14 +310,17 @@ class Fight:
 
         # 6. Start this turn's decision record (what the player saw, then what they did)
         band = hp_band(p.hp_pct)
-        if m.enemy != "wolf":
+        if m.enemy != "wolf" and self.shadow_predict:
+            pred = self.predict_next(m.intent["cat"])  # act mode: logged only, the fight itself ignores it
+            pred_cat, pred_conf = pred.best, pred.confidence
+        elif m.enemy != "wolf":
             pred_cat, pred_conf = None, 0.0          # rivals and beasts do not read the player (no Gaze, no Pounce)
         elif m.intent["kind"] == "kairos":
             pred_cat, pred_conf = m.intent["prediction"], m.intent["confidence"]
         else:
             pred = self.predict_next(m.intent["cat"])
             pred_cat, pred_conf = pred.best, pred.confidence
-        self.eye_confidence = pred_conf          # what "The Eye" UI glows with
+        self.eye_confidence = pred_conf if m.enemy == "wolf" else 0.0    # what "The Eye" UI glows with
         self.turn_rec = {
             "fight": self.fight_index, "round": self.round_no, "turn": self.turn,
             "enemy": m.enemy, "class": p.class_id,
@@ -356,6 +376,8 @@ class Fight:
         if to_discard:
             # After the effects: a card that draws (Catch Your Breath) can never reshuffle and draw itself.
             p.discard.append(slot_idx)
+        if p.relic_counts and not self.over:
+            self._keepsakes("card_played", card=card)
 
     def _close_turn_record(self) -> None:
         """Finish this turn's decision record and hand it to Mnemos's memory (exactly once per turn)."""
@@ -423,6 +445,7 @@ class Fight:
             if self.over:
                 return
 
+        self._gimmick_turn_start()
         # Enrage (FUN_REPORT F2): long fights get dangerous, so stalling never works.
         enrage = mnemos_cfg()["enrage"]
         if self.turn >= enrage["from_turn"]:
@@ -438,6 +461,26 @@ class Fight:
 
         self._end_of_turn_ticks("mnemos")
         self._begin_player_turn()
+
+    def _gimmick_turn_start(self) -> None:
+        """Elite traits that act at the start of the enemy's turn (engine/data/beasts.json, A-021):
+        regen = heal N, hide = gain N Block (it lasts through Red's next turn), frenzy = +N Fury (up to max)."""
+        m = self.mnemos
+        g = m.gimmick
+        if not g:
+            return
+        op = g["op"]
+        if op == "regen" and m.hp < m.max_hp:
+            healed = min(g["amount"], m.max_hp - m.hp)
+            m.hp += healed
+            self._event("enemy_heal", amount=healed)
+        elif op == "hide":
+            m.block += g["amount"]
+            self._event("block", who="mnemos", amount=g["amount"])
+        elif op == "frenzy" and m.fury_gained < g["max"]:
+            m.fury_gained += g["amount"]
+            st.add(m, "might", g["amount"])
+            self._event("rival_fury", might=st.get(m, "might"))
 
     def _resolve_intent(self) -> None:
         m, p = self.mnemos, self.player
@@ -563,6 +606,15 @@ class Fight:
         self._after_player_hp_loss()
         if self.over:
             return
+        if lost and m.gimmick and m.gimmick["op"] == "venom_bite":     # an elite's Poisoned Bite
+            st.add(p, "venom", m.gimmick["amount"])
+            self._event("status", target="player", status="venom", amount=m.gimmick["amount"])
+        if p.relic_counts:
+            self._keepsakes("hit")
+            if lost and not self.over:
+                self._keepsakes("hp_hit")
+            if self.over:
+                return
         if "thornwall" in p.rituals:   # Thornwall: every hit deals damage back (Block still absorbs it)
             before = m.block
             b, l = self._take_damage(m, p.rituals["thornwall"])
@@ -590,6 +642,8 @@ class Fight:
 
     def _heal_player(self, amount: int) -> None:
         p = self.player
+        if p.relic_counts:          # Drop of Honey (+N per heal), Cracked Hand-Mirror (half)
+            amount = int((amount + ks.passive(p.relic_counts, "heal_bonus")) * ks.heal_mult(p.relic_counts))
         healed = max(0, min(amount, p.max_hp - p.hp))
         p.hp += healed
         self.turn_rec["healed"] += healed
@@ -602,6 +656,51 @@ class Fight:
         st.add(self.mnemos, name, amount + bonus)
         added = st.get(self.mnemos, name) - before          # after the Exposed/Sapped cap
         self._event("status", target="mnemos", status=name, amount=added)
+
+    # ------------------------------------------------------------------
+    # Data keepsakes (engine/keepsakes.py, A-022): every effect's amount is multiplied by the copies owned
+    # ------------------------------------------------------------------
+    def _keepsakes(self, hook: str, card=None) -> None:
+        p, m = self.player, self.mnemos
+        for i, (rid, e, n) in enumerate(ks.effects_for(p.relic_counts, hook)):
+            if self.over:
+                return
+            if "turn" in e and e["turn"] != self.turn:
+                continue
+            if hook == "card_played":
+                if e.get("card_type") and card.type != e["card_type"]:
+                    continue
+                if e.get("every"):
+                    key = (rid, i)
+                    self._keepsake_counters[key] = self._keepsake_counters.get(key, 0) + 1
+                    if self._keepsake_counters[key] % e["every"]:
+                        continue
+            amt = e["amount"] * n
+            op = e["op"]
+            if op == "block":
+                p.block += amt
+            elif op == "energy":
+                p.energy += amt
+            elif op == "draw":
+                self.draw(amt, reshuffle=hook == "turn_start")
+            elif op == "might":
+                st.add(p, "might", amt)
+            elif op == "apply":
+                self._apply_to_mnemos(e["status"], amt)
+            elif op == "self_status":
+                st.add(p, e["status"], amt)
+            elif op == "enemy_block":
+                m.block += amt
+            elif op == "damage":            # a keepsake's own damage: no Fury, Block still absorbs it
+                before = m.block
+                blocked, lost = self._take_damage(m, amt)
+                self.last_blow_enemy = f"keepsake:{rid}"
+                self._rival_block_check(before)
+                self._event("damage", target="mnemos", amount=amt, blocked=blocked, hp_lost=lost)
+                self._after_mnemos_hp_loss()
+            else:
+                raise ValueError(f"unknown keepsake op {op!r} ({rid})")
+            self._event("keepsake", relic=rid, op=op, amount=amt)
 
     def _beast_thorns(self) -> None:
         """The Thistle Stag's Thorns: every blow Red lands pricks her back (Block absorbs it first)."""
