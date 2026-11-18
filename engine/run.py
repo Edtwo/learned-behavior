@@ -404,8 +404,12 @@ class Run:
         self.enemy_kind = "wolf"
         self.beast_now = None
         if not won:
-            self.phase = "lost"
-            self._event("phase", phase="lost")
+            # Like a lost Hunt (A-018): Red escapes with 25% of max HP (or what she has), no reward, and walks on.
+            # A small fight should threaten, not end the run before the Wolf has learned much (the experiment).
+            from engine.rivals import rivals_cfg
+            self.hp = max(self.hp, math.ceil(rivals_cfg()["escape_hp_pct"] * self.max_hp))
+            self._event("beast_escape", hp=self.hp)
+            self._continue()
             return
         rest = int(self.max_hp * map_cfg()["beast_rest_heal"])
         if rest and self.hp < self.max_hp:

@@ -137,7 +137,7 @@
       "owner": "shared",
       "type": "technique",
       "rarity": "common",
-      "cost": 0,
+      "cost": 1,
       "tag": "setup",
       "effects": [
         {
