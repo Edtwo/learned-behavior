@@ -465,3 +465,51 @@ Keep the **escape** when losing to a beast, elite or rival (only the Wolf ends t
 Wolf gets more data. **Accept Phase 1 balance** for now (tier 0: combo 24%, healer 37%, turtle 16%, greedy 2.5%);
 retune after gold, the shop and events land. **Experiment:** the first beast fight is the matched starting point
 for adaptive vs frozen (the Wolf studies Red from the first fight on).
+
+
+## A-026 (2026-11-17): thread, the run's money (Phase 2, Slay the Spire's gold)
+
+Act mode only. Start with 99; won fights drop beast/rival 10-20, elite/stalk 25-35, act boss 95-105 (own random
+stream, so no other dice move). In `state.thread`, every act-mode `path_log` entry and won `fight_log` entries; the
+run summary has `acts.thread` (end, earned, spent, removals). GDD 9c.
+**Undo.** Remove `thread` from acts.json and the "Thread and the Peddler" block in `engine/run.py` (with the
+`_gain_thread` calls in `_end_act_wolf`, `_end_act_beast`, `_end_rival_fight`).
+
+## A-027 (2026-11-17): the Peddler, a shop node
+
+Node weight 5 (~5% of nodes, never two in a row) plus at least one per act in rows 7-11 (a beast-fight node there is
+swapped if needed). Sells 5 cards (class + shared, one at half price; 45-55 / 68-82 / 135-165 by rarity), 3 keepsakes
+(143-157 / 238-262 / 285-315 by tier) and one card removal per visit (75, +25 per later removal, min deck 5). Leave
+any time. Playable in play_cli, the web session (v0.6-peddler) and a placeholder web screen (`drawPeddler`); the
+playtest schema accepts the new path_log keys. Small open points answered the Slay the Spire way: removal works on
+any card; the stock is fixed per node (no reroll); sold items stay on the stall marked "sold".
+**Undo.** Remove "peddler" from `node_weights`/`no_repeat` and the `peddler` block in acts.json, step 4 of
+`generate_act` (engine/acts.py), `drawPeddler` + the trail/autoplay entries in web/src.
+
+## A-028 (2026-11-17): three thread keepsakes
+
+Magpie Feather (common, stacks, +25% thread from fights: passive `thread_mult`), Spool of Red Thread (common, stacks,
++60 thread: pickup `thread`), The Peddler's Favour (uncommon, single, 25% off at the Peddler: passive `discount`).
+Act-mode pools only (the old modes still offer the five classic keepsakes). 30 keepsakes now.
+**Undo.** Delete the three entries from `engine/data/relics.json` (the ops are ignored when no keepsake uses them).
+
+## A-029 (2026-11-17): the act-3 Wolf is much tougher (backwards act difficulty fixed)
+
+The sim-tester found players beat the act boss 30% / 45% / 70% by act (act 1 hardest), mostly because the runs that
+reach act 3 are the strong ones. Probes (`reports/balance_shop/`, neural Wolf + Ghost, folk on, 7 bots x 3 classes x
+40-60 seeds): with the shop and HP x1.05 / 1.45 / 1.6, tier 0 = 57 / 47 / 81%; x2.0 in act 3 = 57 / 42 / 66%;
+**x2.6 = 59 / 51 / 46%** (target ~55-65 / 45-55 / 40-50). Tier 1: 38 / 38 / 41% (flat). Applied
+`wolf.boss_hp_mult` = [1.05, 1.45, 2.6]. Cost: tier-0 run wins 18.8% -> 12.2% (all bots; 14.3% without Random),
+tier 1 4.8%.
+**Undo.** `acts.json` `wolf.boss_hp_mult` back to [1.05, 1.45, 1.6].
+
+## A-030 (2026-11-17): no nerf for Honey Cake / Grandmother's Wine (the what-if did not fix it)
+
+Honey Cake (mend) is in ~81% and Grandmother's Wine (last_light) in ~61% of tier-0 winning runs (limit 60%).
+What-if (`r1b_t0.json`): Honey Cake heal 9/12 -> 7/10 and Wine 20/28 -> 16/22 only moved Honey Cake to 71% while
+act-2 boss wins fell to 34% and run wins to 9%. Not applied: it breaks the targets without fixing the share, and these
+are shared cards, so changing them would also change the old path and the stretch map (their golden hashes). The
+share is mostly a bot effect (the Healer bot wins most and always drafts heals; every bot values heals). For the
+student: an act-mode-only answer (heal cards rarer in act-mode rewards, or Honey Cake made Consume) or smarter bots;
+decide after human playtests.
+**Undo.** Nothing was changed.

@@ -60,6 +60,7 @@ copy another game's layout, frames or positions.
 
 Student's answers: 3 acts, the Wolf learns from every fight, build everything; open questions follow Slay the
 Spire. Build order: (1) acts + elites + keepsakes, (2) gold + Peddler, (3) ? events, (4) night timer, (5) unlocks.
+(1) built 2026-11-17 (GDD 9b, A-020..A-025); (2) built 2026-11-17 (GDD 9c, A-026..A-030).
 
 **Act map (StS shape).** Each act is one map of **12 rows** + the boss, 3-4 lanes, paths that branch and merge
 (reuse `engine/map.py`'s linking; a whole act is visible at once, like StS). Row 1 is always beast fights. Row 6

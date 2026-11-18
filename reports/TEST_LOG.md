@@ -5,6 +5,24 @@ Dated summaries of every test cycle: version, what changed, results, open issues
 ---
 
 
+## 2026-11-17 — roguelike Phase 2: thread and the Peddler (branch `roguelike-acts`; A-026 to A-030)
+- **Changed:** act mode only. Thread (start 99; won fights drop 10-20 / 25-35 / 95-105), the Peddler node (~5% of
+  nodes + one guaranteed per act in rows 7-11; 5 cards with one at half price, 3 keepsakes, card removal 75 +25,
+  leave any time), 3 thread keepsakes (Magpie Feather, Spool of Red Thread, The Peddler's Favour), bots that shop,
+  play_cli and web session v0.6-peddler, placeholder `drawPeddler` web screen, playtest schema keys. Act-3 Wolf boss
+  HP x1.6 -> x2.6 (A-029). No card nerfs (A-030).
+- **pytest:** 1,766 passed, 34 skipped, 0 failed. New: `test_thread.py` (14), `test_peddler.py` (21). Golden hashes
+  for `map=False` and `map="stretch"` unchanged.
+- **Sims** (`reports/balance_shop/`, neural Wolf + Ghost, folk on, 7 bots x 3 classes x 60 seeds, invariant checks on):
+  0 crashes, 0 invariant failures, 0 errors. Tier 0: Wolf-boss win rate by act 59 / 51 / 46% (target 55-65 / 45-55 /
+  40-50; was 57 / 47 / 81% before A-029), run wins 12.2% (14.3% without the Random bot), class spread 12.9 points
+  (Stray 4.8%), close games 34%, comebacks 48%, fights 8.0 turns. Tier 1: 38 / 38 / 41%, run wins 4.8%. Peddler:
+  1.2 visits, 1.0 removals, 0.8 cards and 0.3 keepsakes bought per run; 266 thread earned, 181 spent.
+- **Browser:** autoplay (seed 7) reached the Peddler, 0 JS errors, finished the run.
+- **Open:** Honey Cake 81% / Wine 61% of winning runs (nerf what-if failed, A-030); the Crow 75% and the Apprentice
+  68% of folk-on wins; tier-0 run wins under 15%; Stray far behind. `reports/baseline.json` not updated.
+
+
 ## 2026-11-17 — roguelike Phase 1: acts, elites, stacking keepsakes (branch `roguelike-acts`; A-020 to A-024)
 - **Changed:** `Run(map=True)` = act mode (3 acts x 12 rows + Wolf boss, row 1 fights, row 6 treasure, campfire
   before the boss, elites from row 5, one optional Wolf stalk per act); campfire rest 30% or forge; no per-fight heal,
