@@ -458,3 +458,10 @@ more than 60% of winning runs (top: Black Iron Kettle 51%). Close games 39%, com
 the 15-20% band; Stray behind (12% vs 20/28%); Honey Cake (mend) in 62% and the Crow in 64% of tier-0 winning runs.
 **Undo.** Multipliers in acts.json (`wolf`, `beasts`, `elites`).
 
+
+## A-025 (2026-11-17): Phase 1 answers (student)
+
+Keep the **escape** when losing to a beast, elite or rival (only the Wolf ends the run), so runs last longer and the
+Wolf gets more data. **Accept Phase 1 balance** for now (tier 0: combo 24%, healer 37%, turtle 16%, greedy 2.5%);
+retune after gold, the shop and events land. **Experiment:** the first beast fight is the matched starting point
+for adaptive vs frozen (the Wolf studies Red from the first fight on).
