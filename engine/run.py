@@ -11,6 +11,8 @@ The Run is a small state machine. `phase` says what decision is pending:
     "campfire"-> {"type": "campfire", "choice": "rest" | "forge"}      (act mode only)
     "peddler" -> {"type": "buy", "item": "card" | "keepsake", "index": i} / {"type": "remove", "slot": i} /
                  {"type": "leave"}   (act mode only: the shop, A-027; Red stays until she leaves)
+    "mystery" -> {"type": "mystery", "choice": i} (an event's choice), then, if that choice asks Red to pick one of
+                 her cards, {"type": "mystery", "slot": i}   (act mode only: the ? stops, A-031)
     "won" / "lost" -> run is over
 In map mode the "path" phase is the map: {"type": "map", "node": id}. Run(map=True) is the ACT mode (A-019): three
 acts, each one map of 12 rows ending in the Wolf (engine/acts.py); Run(map="stretch") is the older A-016 map of short
@@ -26,6 +28,8 @@ import math
 import random
 
 from engine import keepsakes as ks
+from engine import mysteries as mys
+from engine import statuses as st
 from engine.acts import act_level, acts_cfg, generate_act
 from engine.beasts import beast_defs, begin_beast_fight, pick_beast, pick_elite
 from engine.combat import Fight, tier_cfg
@@ -105,6 +109,17 @@ class Run:
         self.removals = 0                            # cards removed at the Peddler this run (each one costs more)
         self.peddler: dict | None = None             # the Peddler's stock while Red is at its stall
         self.shop_log: list[dict] = []               # every Peddler visit: what was for sale, bought, removed
+        # Mysteries, the ? stops (A-031). Act mode only.
+        self.mystery: dict | None = None             # the event being resolved right now
+        self._mystery_as: str | None = None          # what the current ? stop turned out to be (event/fight/...)
+        self._event_card_rarity: str | None = None   # rarity of a pending card reward from an event
+        self.events_seen: list[str] = []             # events met this run (each one only once)
+        self.event_log: list[dict] = []              # every event: the choice and what happened
+        self.next_fight_debuffs: list[list] = []     # [status, amount] Red starts her next fight with (events)
+        # The night (A-032, Risk of Rain's timer). Act mode only: rises with every stop and every 3 fight turns.
+        self.night = 0
+        self.night_log: list[dict] = []              # per act: the night when Red reached the act boss
+        self._fight_night: tuple = (0, 0)            # (night, stage) when the current fight began
         self.stretch: dict | None = None             # the map between the last and the next Wolf (map mode only)
         self.pos: str | None = None                  # id of the node Red stands on
         self.visited: set[str] = set()
@@ -192,11 +207,14 @@ class Run:
                            habits=self.intel.active_habits(), predictor=self.predictor,
                            helps=self.folk.fight_helps() if self.folk is not None else None, rng=self.rng_deck)
         self.phase = "fight"
+        self._apply_fight_debuffs()
         self.fight.start()
         self._drain_fight_events()
 
     def _end_fight(self) -> None:
         f = self.fight
+        if self.acts_on:                          # fighting takes time too: 1 hour per 3 turns (A-032)
+            self._advance_night(f.turn // acts_cfg()["night"]["turns_per_hour"])
         if self.enemy_kind == "rival":
             self._end_rival_fight()
             return
@@ -287,6 +305,7 @@ class Run:
                            round_no=self._enemy_round(), fight_index=self.round - 1, rng=self.rng_deck)
         self.phase = "fight"
         self._event("rival_intro", **intro)
+        self._apply_fight_debuffs()
         self.fight.start()
         self._drain_fight_events()
 
@@ -369,6 +388,8 @@ class Run:
         Act mode: an act boss pays RARE cards only (Slay the Spire)."""
         if self.acts_on:
             rare = acts_cfg()["rewards"]["boss_card_rarity"] if source == "boss" else None
+            if source == "event":                   # a card reward from a ? event (A-031)
+                rare, self._event_card_rarity = self._event_card_rarity, None
             self.offers = self._draft_offers(size=self._reward_size(), min_rarity=rare)
         else:
             self.offers = self._draft_offers()
@@ -393,6 +414,9 @@ class Run:
             if self.acts_on:
                 entry["act"] = self.act
                 entry["thread"] = self.thread         # how much thread Red has as this entry is logged (A-026)
+                entry["night"] = self.night           # the night when this entry is logged (A-032)
+                if self._node["kind"] == "mystery":
+                    entry["mystery"] = self._mystery_as   # what this ? stop turned out to be (A-031)
         self.path_log.append(entry)
 
     def _reachable(self) -> list[str]:
@@ -405,6 +429,9 @@ class Run:
         kind = node["kind"]
         hp_pct = round(self.hp / self.max_hp, 4)
         mcfg = map_cfg()
+        self._mystery_as = None
+        if self.acts_on:
+            self._advance_night(acts_cfg()["night"]["per_stop"])     # walking to a stop takes time (A-032)
         if kind == "wolf":
             if self.acts_on:
                 self._start_act_wolf(node)
@@ -450,6 +477,8 @@ class Run:
             self._start_beast()
         elif kind == "peddler":
             self._open_peddler()
+        elif kind == "mystery":
+            self._open_mystery()
         else:                                               # keepsake
             if self._relic_offers():
                 self.phase = "relic"
@@ -485,8 +514,11 @@ class Run:
         scale = {}
         if self.acts_on:
             sc = acts_cfg()["elites" if elite else "beasts"]
-            scale = {"salt": f"-{self._node['id']}", "hp_scale": sc["hp_mult"][self.act - 1],
-                     "dmg_scale": sc["dmg_mult"][self.act - 1]}
+            # the night makes beasts and elites stronger (A-032), on top of the act's own multipliers
+            scale = {"salt": f"-{self._node['id']}",
+                     "hp_scale": sc["hp_mult"][self.act - 1] * (1 + self._night_bonus("hp")),
+                     "dmg_scale": sc["dmg_mult"][self.act - 1] * (1 + self._night_bonus("dmg"))}
+            self._fight_night = (self.night, self._night_stage())
         fighter, policy, intro = begin_beast_fight(beast_id, self.seed, self._enemy_round(), self.tier, **scale)
         self.enemy_kind = "elite" if elite else "beast"
         self.beast_now = beast_id
@@ -498,7 +530,11 @@ class Run:
         self.fight = Fight(player, fighter, policy, **self._watch(), tier=self.tier,
                            round_no=self._enemy_round(), fight_index=self.round - 1, rng=self.rng_deck)
         self.phase = "fight"
+        if self.acts_on:
+            intro.update(night=self.night, night_stage=self._night_stage(),
+                         night_name=acts_cfg()["night"]["stages"][self._night_stage()]["name"])
         self._event("beast_intro", **intro)
+        self._apply_fight_debuffs()
         self.fight.start()
         self._drain_fight_events()
 
@@ -515,6 +551,7 @@ class Run:
         })
         if self.acts_on:                          # the Ghost watched this fight too: how well did it read her?
             self.fight_log[-1]["prediction_accuracy"] = _accuracy(f.turn_log)
+            self.fight_log[-1].update(night=self._fight_night[0], night_stage=self._fight_night[1])
         self._hunt_entry["result"] = "win" if won else "loss"
         self.hp = f.player.hp
         self.enemy_kind = "wolf"
@@ -611,6 +648,8 @@ class Run:
         self._hunt_entry = {"round": self.round, "choice": "wolf", "hp_pct": round(self.hp / self.max_hp, 4),
                             "boss": bool(node.get("boss"))}
         self._plog(self._hunt_entry)
+        if node.get("boss"):                     # how dark it got on the way to this act's boss (A-032)
+            self.night_log.append({"act": self.act, "night": self.night, "stage": self._night_stage()})
         if self.memory.records:
             self._study_and_intel()
         w = acts_cfg()["wolf"]
@@ -638,6 +677,7 @@ class Run:
                 self._event("phase", phase="won")
                 return
             self.fight_log[-1]["thread"] = self._gain_thread("boss")
+            self._dawn()
             # After an act boss: heal (all missing HP at tiers 0-1, 75% at 2-3), a rare card, 1 of 3 boss keepsakes
             share = acts_cfg()["boss_heal"][str(self.tier)]
             healed = int(math.ceil((self.max_hp - self.hp) * share))
@@ -742,7 +782,10 @@ class Run:
         the stalk, boss), plus the Magpie Feather's share. Its own random stream, so it never moves other dice."""
         lo, hi = acts_cfg()["thread"]["drops"][kind]
         amount = self.rng_thread.randint(lo, hi)
-        amount = int(round(amount * (1 + ks.passive(ks.counts(self.relics), "thread_mult"))))
+        bonus = ks.passive(ks.counts(self.relics), "thread_mult")
+        if kind in ("beast", "elite"):
+            bonus += self._night_bonus("thread")     # the night: beasts drop more thread (A-032)
+        amount = int(round(amount * (1 + bonus)))
         self._add_thread(amount, kind)
         return amount
 
@@ -770,7 +813,7 @@ class Run:
             if not rarities:
                 break
             r = rng.choices(rarities, weights=[RARITY_WEIGHTS[x] for x in rarities])[0]
-            c = rng.choice(by_rarity[r])
+            c = self._pick_card(rng, by_rarity[r])
             stock_cards.append({"id": c.id, "price": rng.randint(*cfg["card_price"][r]), "sale": False, "sold": False})
         if stock_cards:                                      # one card is on sale (half price)
             it = stock_cards[rng.randrange(len(stock_cards))]
@@ -842,6 +885,237 @@ class Run:
             self._event("leave")
             self._continue()
 
+    # ------------------------------------------------------------------
+    # Mysteries, the ? stops (A-031; content in engine/data/events.json, helpers in engine/mysteries.py).
+    # Act mode only. A ? turns out to be an event (usually), a beast fight, the Peddler or a chest.
+    # ------------------------------------------------------------------
+    def _open_mystery(self) -> None:
+        """Red reaches a ? stop. Its own seeded generator decides what it is, picks the event and rolls every
+        gamble in it, so it never moves the draft's, chests' or Wolf's dice."""
+        rng = random.Random(f"{self.seed}-mystery-{self._node['id']}")
+        odds = acts_cfg()["mystery"]["turns_into"]
+        kinds = sorted(odds)
+        kind = rng.choices(kinds, weights=[odds[k] for k in kinds])[0]
+        ev_id = mys.pick_event(rng, self.act, self.events_seen) if kind == "event" else None
+        if kind == "event" and ev_id is None:          # every event already met this run: a beast instead
+            kind = "fight"
+        self._mystery_as = kind
+        self._event("mystery_roll", became=kind)
+        if kind == "fight":
+            self._start_beast()
+        elif kind == "peddler":
+            self._open_peddler()
+        elif kind == "treasure":
+            self._pending = [("keepsake", "treasure")]
+            self._next_step()
+        else:
+            self._begin_event(ev_id, rng)
+
+    def _begin_event(self, ev_id: str, rng: random.Random) -> None:
+        """Show an event (tests call this directly to pick one)."""
+        self.events_seen.append(ev_id)
+        self.mystery = {"id": ev_id, "rng": rng, "hp_pct": round(self.hp / self.max_hp, 4), "choice": None,
+                        "ops": [], "card_op": None, "fight": None, "outcome": [], "texts": [], "rewards": []}
+        self.phase = "mystery"
+        self._event("phase", phase="mystery", event=ev_id)
+
+    def _mystery_actions(self) -> list[dict]:
+        m = self.mystery
+        if m["card_op"]:
+            return [{"type": "mystery", "slot": i} for i in mys.card_slots(m["card_op"], self)]
+        choices = mys.event_defs()[m["id"]]["choices"]
+        return [{"type": "mystery", "choice": i} for i, c in enumerate(choices) if mys.choice_ok(c, self)]
+
+    def _mystery_step(self, action: dict) -> None:
+        m = self.mystery
+        if "choice" in action:
+            ch = mys.event_defs()[m["id"]]["choices"][action["choice"]]
+            m["choice"] = ch["id"]
+            m["texts"].append(ch["result"])
+            self._run_event_ops(list(ch["outcome"]))
+            return
+        op, m["card_op"] = m["card_op"], None              # Red picked the card for remove / upgrade / transform
+        card = self.deck[action["slot"]]
+        if op == "remove":
+            self.deck.pop(action["slot"])
+            m["outcome"].append(f"removed:{card.card_id}")
+        elif op == "upgrade":
+            card.upgraded = True
+            m["outcome"].append(f"upgraded:{card.card_id}")
+        else:                                               # transform: a random other card of the pool
+            options = [c for c in draft_pool(self.class_id) if c.id != card.card_id]
+            r = m["rng"].choices(list(RARITY_WEIGHTS), weights=list(RARITY_WEIGHTS.values()))[0]
+            new = self._pick_card(m["rng"], [c for c in options if c.rarity == r] or options)
+            self.deck[action["slot"]] = OwnedCard(new.id)
+            m["outcome"].append(f"transformed:{card.card_id}>{new.id}")
+            self._event("transform", old=card.stats.name, new=new.name)
+        self._run_event_ops(m.pop("ops"))
+
+    def _run_event_ops(self, ops: list[dict]) -> None:
+        """Do an event choice's ops in order. A card op (remove/upgrade/transform) pauses until Red picks the card."""
+        m = self.mystery
+        rng = m["rng"]
+        while ops:
+            e = ops.pop(0)
+            op = e["op"]
+            if op in mys.CARD_OPS:
+                if mys.card_slots(op, self):
+                    m["card_op"], m["ops"] = op, ops
+                    self._event("phase", phase="mystery", card_op=op)
+                    return
+                m["outcome"].append(f"{op}:none")
+            elif op == "chance":
+                won = rng.random() < e["p"]
+                m["outcome"].append("chance:" + ("pass" if won else "fail"))
+                m["texts"].append(e["pass_text"] if won else e["fail_text"])
+                ops = list(e["pass"] if won else e["fail"]) + ops
+            elif op == "heal":
+                amt = int(self.max_hp * e["pct"]) if "pct" in e else e["amount"]
+                before = self.hp
+                self.hp = min(self.max_hp, self.hp + amt)
+                m["outcome"].append(f"heal:{self.hp - before}")
+            elif op == "lose_hp":                           # an event never kills: at least 1 HP is left
+                before = self.hp
+                self.hp = max(1, self.hp - e["amount"])
+                m["outcome"].append(f"hp:-{before - self.hp}")
+            elif op == "max_hp":
+                self.max_hp = max(1, self.max_hp + e["amount"])
+                self.hp = max(1, min(self.max_hp, self.hp + max(0, e["amount"])))
+                m["outcome"].append(f"max_hp:{e['amount']:+d}")
+            elif op == "thread":
+                if e["amount"] >= 0:
+                    self._add_thread(e["amount"], "event")
+                else:
+                    self.thread -= -e["amount"]
+                    self.thread_spent += -e["amount"]
+                    self._event("thread", gained=e["amount"], source="event", thread=self.thread)
+                m["outcome"].append(f"thread:{e['amount']:+d}")
+            elif op == "card":                              # a random card of this rarity, straight into the basket
+                pool = [c for c in draft_pool(self.class_id) if c.rarity == e["rarity"]]
+                c = self._pick_card(rng, pool)
+                self.deck.append(OwnedCard(c.id))
+                m["outcome"].append(f"card:{c.id}")
+                self._event("mystery_card", id=c.id, name=c.name)
+            elif op == "card_reward":                       # choose 1 of 3, shown after the event
+                self._event_card_rarity = e.get("rarity")
+                m["rewards"].append(("card", "event"))
+                m["outcome"].append("card_reward")
+            elif op == "upgrade_random":
+                options = [c for c in self.deck if not c.upgraded]
+                for c in rng.sample(options, k=min(e["count"], len(options))):
+                    c.upgraded = True
+                    m["outcome"].append(f"upgraded:{c.card_id}")
+            elif op == "keepsake":
+                rid = self._event_keepsake(rng, e.get("tier"))
+                m["outcome"].append(f"keepsake:{rid}")
+            elif op == "debuff":                            # Red starts her NEXT fight with it
+                self.next_fight_debuffs.append([e["status"], e["amount"]])
+                m["outcome"].append(f"debuff:{e['status']}:{e['amount']}")
+            elif op == "fight":                             # always the last op: the fight starts after the log
+                m["fight"] = e["kind"]
+                m["outcome"].append(f"fight:{e['kind']}")
+            else:
+                raise ValueError(f"unknown event op {op!r}")
+        self._finish_mystery()
+
+    def _event_keepsake(self, rng: random.Random, tier: str | None) -> str | None:
+        """A keepsake straight from an event: this tier (or rolled 50/33/17 like a chest), any tier if it is empty."""
+        tiers = acts_cfg()["rewards"]["keepsake_tiers"]
+        if tier is None:
+            names = sorted(tiers)
+            tier = rng.choices(names, weights=[tiers[t] for t in names])[0]
+        for t in [tier] + [x for x in ("common", "uncommon", "rare") if x != tier]:
+            pool = ks.pool(t, self.relics)
+            if pool:
+                rid = rng.choice(pool)
+                self._gain_keepsake(rid)
+                self.keepsake_log.append({"round": self.round, "choice": "relic", "hp_pct": round(self.hp / self.max_hp, 4),
+                                          "offers": [rid], "picked": rid, "source": "event", "act": self.act})
+                self._event("relic", picked=rid, healed=0, source="event")
+                return rid
+        return None
+
+    def _finish_mystery(self) -> None:
+        """The event is over: one path_log entry (event id, choice, outcome), then a fight or rewards or the map."""
+        m = self.mystery
+        entry = {"round": self.round, "choice": "event", "hp_pct": m["hp_pct"], "event": m["id"],
+                 "option": m["choice"], "outcome": list(m["outcome"])}
+        self._plog(entry)
+        self.event_log.append({**entry, "act": self.act})
+        self._event("mystery_result", event=m["id"], option=m["choice"], text=" ".join(m["texts"]),
+                    outcome=list(m["outcome"]))
+        self.mystery = None
+        if m["fight"]:
+            self._start_beast(elite=m["fight"] == "elite")
+            return
+        self._pending = list(m["rewards"]) + self._pending
+        self._continue()
+
+    def _public_mystery(self) -> dict:
+        m = self.mystery
+        d = mys.event_defs()[m["id"]]
+        out = {"id": m["id"], "title": d["title"], "text": d["text"], "card_op": m["card_op"],
+               "choices": [{"index": i, "id": c["id"], "label": c["label"], "hint": c.get("hint", ""),
+                            "available": mys.choice_ok(c, self)} for i, c in enumerate(d["choices"])]}
+        if m["card_op"]:
+            out["card_slots"] = mys.card_slots(m["card_op"], self)
+            out["so_far"] = " ".join(m["texts"])
+        return out
+
+    # ------------------------------------------------------------------
+    # The night (A-032; numbers in acts.json "night"). Act mode only.
+    # ------------------------------------------------------------------
+    def _night_stage(self) -> int:
+        """0 dusk, 1 dark, 2 deep night, 3 witching hour: the last stage whose 'from' the night has reached."""
+        stages = acts_cfg()["night"]["stages"]
+        return max(i for i, s in enumerate(stages) if self.night >= s["from"])
+
+    def _night_bonus(self, key: str) -> float:
+        """hp / dmg / thread bonus (a share) of the current night stage. 0 outside act mode."""
+        if not self.acts_on:
+            return 0.0
+        return acts_cfg()["night"]["stages"][self._night_stage()][key]
+
+    def _advance_night(self, hours: int) -> None:
+        if hours <= 0:
+            return
+        before = self._night_stage()
+        self.night += hours
+        after = self._night_stage()
+        if after != before:
+            s = acts_cfg()["night"]["stages"][after]
+            self._event("night", night=self.night, stage=after, name=s["name"], text=s["text"])
+
+    def _dawn(self) -> None:
+        """After an act boss: the night (mostly) lifts. carry_over 0 = a fresh dusk for the next act."""
+        before = self.night
+        self.night = int(self.night * acts_cfg()["night"]["carry_over"])
+        self._event("dawn", night_before=before, night=self.night)
+
+    def _public_night(self) -> dict:
+        cfg = acts_cfg()["night"]
+        i = self._night_stage()
+        s = cfg["stages"][i]
+        nxt = cfg["stages"][i + 1]["from"] if i + 1 < len(cfg["stages"]) else None
+        return {"value": self.night, "stage": i, "id": s["id"], "name": s["name"], "text": s["text"],
+                "next_at": nxt, "stages": len(cfg["stages"]), "hp_bonus": s["hp"], "dmg_bonus": s["dmg"],
+                "thread_bonus": s["thread"]}
+
+    def _apply_fight_debuffs(self) -> None:
+        """An event's debuff (Torn, Weary, ...): Red starts this fight with it, like an elite's Curse."""
+        for status, amount in self.next_fight_debuffs:
+            st.add(self.fight.player, status, amount, fresh=True)
+            self._event("status", target="player", status=status, amount=amount, source="event")
+        self.next_fight_debuffs = []
+
+    def _pick_card(self, rng: random.Random, options: list):
+        """One card from options (all the same rarity). Act mode (A-033): heal cards are offered less often, like
+        Slay the Spire keeps healing rare. Other modes: a plain uniform pick, exactly as before."""
+        if not self.acts_on:
+            return rng.choice(options)
+        w = acts_cfg()["heal_offer_weight"]
+        return rng.choices(options, weights=[w if c.tag == "heal" else 1.0 for c in options])[0]
+
     def _campfire_actions(self) -> list[dict]:
         acts = []
         if not ks.passive(ks.counts(self.relics), "no_rest"):
@@ -875,7 +1149,7 @@ class Run:
             if not rarities:
                 break
             r = self.rng_draft.choices(rarities, weights=[RARITY_WEIGHTS[x] for x in rarities])[0]
-            offers.append(self.rng_draft.choice(by_rarity[r]).id)
+            offers.append(self._pick_card(self.rng_draft, by_rarity[r]).id)
         self.next_draft_size = 3
         return offers
 
@@ -914,6 +1188,8 @@ class Run:
             return self._campfire_actions()
         if self.phase == "peddler":
             return self._peddler_actions()
+        if self.phase == "mystery":
+            return self._mystery_actions()
         return []
 
     def step(self, action: dict) -> None:
@@ -930,6 +1206,9 @@ class Run:
         hp_pct = round(self.hp / self.max_hp, 4)
         if self.phase == "peddler":
             self._peddler_step(action, hp_pct)
+            return
+        if self.phase == "mystery":
+            self._mystery_step(action)
             return
         if t == "map":
             node = next(n for n in self.stretch["nodes"] if n["id"] == action["node"])
@@ -985,7 +1264,7 @@ class Run:
             source, self._draft_source = self._draft_source, None
             if hunt_prize:
                 entry["source"] = "hunt"        # the prize for a won Hunt: not one of the player's path choices
-            elif source in ("reward", "beast", "elite", "wolf", "boss"):
+            elif source in ("reward", "beast", "elite", "wolf", "boss", "event"):
                 entry["source"] = source        # the prize for a won fight on the map: not a path choice either
                 hunt_prize = True
             if action.get("skip"):
@@ -1068,7 +1347,9 @@ class Run:
             cfg = acts_cfg()
             out.update(act=self.act, acts=self.acts, act_name=cfg["act_names"][max(0, self.act - 1)],
                        wolf_age=self._wolf_age(), wolf_age_index=max(0, self.act - 1), acts_cleared=self.acts_cleared,
-                       thread=self.thread)
+                       thread=self.thread, night=self._public_night())
+            if self.next_fight_debuffs:                   # an event's debuff waiting for the next fight (A-031)
+                out["next_fight_debuffs"] = [{"status": s, "amount": a} for s, a in self.next_fight_debuffs]
         if self.phase == "fight":
             out["hp"] = self.fight.player.hp           # live HP during a fight (run HP is synced after it)
             out["fight"] = self.fight.public_state()
@@ -1114,6 +1395,8 @@ class Run:
                                "can_rest": "rest" in can, "can_forge": "forge" in can}
         if self.phase == "peddler":
             out["peddler"] = self._public_peddler()
+        if self.phase == "mystery":
+            out["mystery"] = self._public_mystery()
         if self.phase == "path" and self.map_on and self.stretch is not None:
             out["map"] = self._public_map()
         if self.phase == "path" and self.hunt is not None:
@@ -1209,7 +1492,8 @@ class Run:
                 "max_hp": self.max_hp,
                 "thread": {"end": self.thread, "earned": self.thread_earned, "spent": self.thread_spent,
                            "removals": self.removals},
-                "shop_log": list(self.shop_log)}
+                "shop_log": list(self.shop_log),
+                "events": list(self.event_log), "night": self.night, "nights": list(self.night_log)}
 
     def rival_profile(self) -> dict | None:
         """The updated rival profile (a plain dict) to save after the run. None when rivals are off."""

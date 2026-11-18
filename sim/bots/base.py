@@ -137,7 +137,8 @@ class Bot:
             for k in ("campfire", "clearing", "draft", "fight"):
                 if k in reach:
                     return reach[k]
-        if hp >= self.elite_min_hp:
+        late = run._night_stage() >= self.night_wary_stage    # the night (A-032): no optional elites this late
+        if hp >= self.elite_min_hp and not late:
             if "elite" in reach and self.rng.random() < self.hunt_rate:
                 return reach["elite"]
             if "wolf" in reach and hp >= 0.8 and self.rng.random() < self.hunt_rate / 2:
@@ -148,12 +149,70 @@ class Bot:
             return reach["clearing"]
         if "peddler" in reach and run.thread >= self.peddler_min_thread:
             return reach["peddler"]
-        for k in ("fight", "draft", "campfire", "clearing", "hunt", "elite", "peddler"):
+        # a ? stop (A-031) instead of a beast about half the time (more often when hurt or late at night)
+        if "mystery" in reach and self.rng.random() < (0.75 if hp < 0.5 or late else self.mystery_rate):
+            return reach["mystery"]
+        for k in ("fight", "mystery", "draft", "campfire", "clearing", "hunt", "elite", "peddler"):
             if k in reach:
                 return reach[k]
         return next(iter(reach.values()))
 
     peddler_min_thread = 75    # act mode: walk to the Peddler when Red has at least this much thread (a removal)
+    mystery_rate = 0.5         # act mode: chance to take a ? stop over a beast fight (A-031)
+    night_wary_stage = 3       # act mode: from this night stage (witching hour) no optional elites/stalk (A-032)
+
+    def mystery_action(self, run) -> dict:
+        """A ? event (A-031): score every offered choice by a rough value of its ops and take the best. When the
+        choice asks for a card: remove the weakest basic (else weakest card), upgrade the best card, transform the
+        weakest card."""
+        legal = run.legal_actions()
+        if "slot" in legal[0]:
+            op = run.mystery["card_op"]
+            val = lambda a: card_static_value(run.deck[a["slot"]].card_id, self.weights)   # noqa: E731
+            if op == "upgrade":
+                return max(legal, key=val)
+            if op == "remove":
+                basics = [a for a in legal if cards()[run.deck[a["slot"]].card_id].starter
+                          and cards()[run.deck[a["slot"]].card_id].owner == "shared"]
+                return min(basics or legal, key=val)
+            return min(legal, key=val)
+        from engine.mysteries import event_defs
+        choices = event_defs()[run.mystery["id"]]["choices"]
+        return max(legal, key=lambda a: (self._ops_value(choices[a["choice"]]["outcome"], run), -a["choice"]))
+
+    def _ops_value(self, ops: list, run) -> float:
+        hp = run.hp / run.max_hp
+        hurt = 2.0 if hp < 0.5 else 1.0
+        v = 0.0
+        for e in ops:
+            op = e["op"]
+            if op == "heal":
+                gain = int(run.max_hp * e["pct"]) if "pct" in e else e["amount"]
+                v += min(gain, run.max_hp - run.hp) * 0.6 * hurt
+            elif op == "lose_hp":
+                v -= e["amount"] * 0.8 * hurt
+            elif op == "max_hp":
+                v += e["amount"] * 1.2
+            elif op == "thread":
+                v += e["amount"] * 0.12
+            elif op in ("card", "card_reward"):
+                v += 6 if len(run.deck) < self.big_deck else 2
+            elif op in ("upgrade", "upgrade_random"):
+                v += 5 * e.get("count", 1)
+            elif op == "remove":
+                v += 6
+            elif op == "transform":
+                v += 1
+            elif op == "keepsake":
+                v += 14
+            elif op == "debuff":
+                v -= 4 * e["amount"]
+            elif op == "fight":
+                ok = hp >= (self.elite_min_hp if e["kind"] == "elite" else self.hunt_min_hp)
+                v += (12 if e["kind"] == "elite" else 6) if ok else -25
+            elif op == "chance":
+                v += e["p"] * self._ops_value(e["pass"], run) + (1 - e["p"]) * self._ops_value(e["fail"], run)
+        return v
 
     def peddler_action(self, run) -> dict:
         """The Peddler (A-027), a simple sensible shopper: first remove a basic card (the weakest shared starter card

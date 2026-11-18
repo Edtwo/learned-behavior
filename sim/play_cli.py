@@ -57,7 +57,17 @@ def render_event(e: dict) -> str | None:
         extra = "  They have grown stronger (Ascendant)." if e.get("ascendant") else ""
         return f"\n  {e['text']}{extra}"
     if t == "thread":                     # thread, the run's money (A-026)
-        return f"    +{e['gained']} thread (you have {e['thread']})."
+        return f"    {e['gained']:+d} thread (you have {e['thread']})."
+    if t == "mystery_result":             # a ? event is over (A-031)
+        return f"    {e['text']}"
+    if t == "mystery_card":
+        return f"    {e['name']} goes into your basket."
+    if t == "transform":
+        return f"    {e['old']} becomes {e['new']}."
+    if t == "night":                      # the night deepens (A-032)
+        return f"\n  ** {e['name'].upper()} ** {e['text']}"
+    if t == "dawn":
+        return "\n  Dawn. The night lifts, and the beasts slink back to their dens."
     if t == "buy":
         return f"    You buy it for {e['price']} thread ({e['thread']} left)."
     if t == "remove":
@@ -246,6 +256,12 @@ def render_choice(state: dict, legal: list[dict]) -> str:
             "Deck: " + ", ".join(c["name"] for c in state["deck"])]
     if "thread" in state:
         rows.append(f"Thread: {state['thread']}")
+    if state.get("night"):                # the night timer (A-032)
+        n = state["night"]
+        nxt = f", next stage at {n['next_at']}" if n["next_at"] is not None else ""
+        rows.append(f"Night: {n['name']} ({n['value']}{nxt}). {n['text']}")
+    for d in state.get("next_fight_debuffs", []):
+        rows.append(f"Next fight you start {STATUS_NAMES.get(d['status'], d['status'])} {d['amount']}.")
     if state.get("keepsakes"):
         rows.append("Keepsakes: " + ", ".join(k["name"] + (f" x{k['count']}" if k["count"] > 1 else "")
                                               for k in state["keepsakes"]))
@@ -264,6 +280,18 @@ def render_choice(state: dict, legal: list[dict]) -> str:
         r = p["remove"]
         rows.append("    Remove a card: " + ("done this visit" if r["used"] else f"{r['price']} thread"
                                              + ("" if r["can_remove"] else " (not now)")))
+    elif ph == "mystery":                 # a ? event (A-031)
+        m = state["mystery"]
+        rows.append(f"? {m['title']}")
+        rows.append(f"    {m['text']}")
+        if m["card_op"]:
+            rows.append(f"    {m.get('so_far', '')}")
+            rows.append({"remove": "Choose a card to REMOVE:", "upgrade": "Choose a card to UPGRADE:",
+                         "transform": "Choose a card to TRANSFORM (it becomes a random other card):"}[m["card_op"]])
+        else:
+            for c in m["choices"]:
+                if not c["available"]:
+                    rows.append(f"    (locked) {c['label']} - {c['hint']}")
     elif ph == "campfire":
         c = state["campfire"]
         rows.append(f"A campfire. Rest (heal {c['rest_heal']} HP) or forge (upgrade a card).")
@@ -336,7 +364,9 @@ def describe(a: dict, state: dict) -> str:
                 "treasure": "A chest (a keepsake)", "campfire": "A campfire (rest or forge)",
                 "clearing": "A clearing (friendly folk)", "hunt": "A rival hunter", "draft": "A Draft (uncommon+ cards)",
                 "forge": "Forge", "sanctum": "Sanctum", "keepsake": "A keepsake",
-                "peddler": "The Peddler (spend thread: cards, keepsakes, remove a card)"}.get(kind, kind)
+                "peddler": "The Peddler (spend thread: cards, keepsakes, remove a card)",
+                "mystery": "? A mystery (usually a strange meeting; sometimes a beast, a chest or the Peddler)",
+                }.get(kind, kind)
     if t == "campfire":
         return {"rest": "Rest by the fire", "forge": "Forge - upgrade a card"}[a["choice"]]
     if t == "buy":
@@ -346,6 +376,11 @@ def describe(a: dict, state: dict) -> str:
         return f"Remove {state['deck'][a['slot']]['name']} from your deck ({state['peddler']['remove']['price']} thread)"
     if t == "leave":
         return "Leave the Peddler"
+    if t == "mystery":
+        if "slot" in a:
+            return state["deck"][a["slot"]]["name"]
+        c = state["mystery"]["choices"][a["choice"]]
+        return f"{c['label']} ({c['hint']})" if c.get("hint") else c["label"]
     return json.dumps(a)
 
 
