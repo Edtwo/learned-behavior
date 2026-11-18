@@ -5,6 +5,26 @@ Dated summaries of every test cycle: version, what changed, results, open issues
 ---
 
 
+## 2026-11-17 — roguelike Phase 1: acts, elites, stacking keepsakes (branch `roguelike-acts`; A-020 to A-024)
+- **Changed:** `Run(map=True)` = act mode (3 acts x 12 rows + Wolf boss, row 1 fights, row 6 treasure, campfire
+  before the boss, elites from row 5, one optional Wolf stalk per act); campfire rest 30% or forge; no per-fight heal,
+  act-boss heal full (t0-1) / 75% of missing (t2-3); 9 elites; 27 keepsakes with tiers and stacking (data hooks);
+  rewards after every fight, elite/stalk + keepsake, boss rare card + 1 of 3 boss keepsakes; the Ghost studies every
+  fight (light study after non-Wolf fights, full study + intel before Wolf fights) and logs shadow guesses in beast
+  fights. Web session v0.5-acts; minimal campfire/new-stop UI; play_cli/sim.run `--map [acts|stretch]`.
+- **pytest:** 1,691 passed, 34 skipped, 0 failed. New: `test_acts_map.py` (79), `test_campfire.py` (10),
+  `test_elites.py` (14), `test_keepsake_stacking.py` (20), `test_study_every_fight.py` (6). Older map tests now run
+  the stretch map explicitly; retheme audit allows keepsakes added after the original five.
+- **Sims:** 0 crashes, 0 invariant failures, 0 stalls (`invariants_all_bots.json`: neural, map+folk+rivals, all 7 bots,
+  3 classes, tiers 0-1, 20 seeds; `invariants_scripted.json`). Balance after 3 tuning rounds (`final_t0/t1.json`):
+  tier-0 run wins combo 24.2%, greedy 2.5%, turtle 15.8%, healer 36.7%; tier 1 combo 18.3%, greedy 0.8%. Act 1
+  cleared (t0): combo 62%, greedy 40%, turtle 28%, healer 93%. Top keepsake in wins 51% (limit 60%).
+- **Browser:** autoplay seed 100: 0 errors, campfire/relic/study/intel screens reached.
+- **Not run:** the six independent testers (rules-auditor, sim-tester, ai-evaluator, balance-analyst,
+  persona-playtester, fun-critic) on this branch; adaptive-vs-frozen experiment in act mode.
+- **Open:** greedy bot near 0%, combo above band, Stray lags (12% vs 20-28%), Honey Cake and the Crow over 60% of
+  winning runs; balance numbers wait on the student.
+
 ## 2026-11-15 — draw-pile web display + forest map (branch `draw-pile`)
 
 - **Changed (web only, no rules):** `web/src/trail.js` (new forest node map for the Path), fight pile counts and discard animation, scrolling deck grids, forced-Pounce and reshuffle feedback, and a fix for card taps (hand position was used as the deck slot, so taps played the wrong card).

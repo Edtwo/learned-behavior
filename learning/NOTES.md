@@ -300,6 +300,23 @@ Until now every card was in Red's hand every turn, so whatever she did was a pur
 
 **In the code:** the hand in each turn record and `possible_categories` in `engine/combat.py`; `_can` in `engine/habits.py`; `hide_hand` / `with_hidden_copies` in `ai/ghost.py`; `deck_features` in `ai/features.py`; `transplant` in `ai/train_boss.py`; challenge 06 (`learning/challenges/challenge_06_choice_rate.py`).
 
+## 41. More data, but from a different situation (the Wolf watches every fight)
+
+You decided the Wolf should learn from **every** fight, not only its own. For the Ghost (the network that copies
+Red's choices, behavior cloning) that is a trade. **More data:** a run now has 10-30 beast fights, so the Ghost sees
+many more of her turns, and more examples usually means a better model and less **overfitting** (memorising a few
+turns). **But noisier for the job it does:** the Ghost is used to predict her turns *against the Wolf*, and against a
+beast she may play differently (no Pounce to fear, other intents). Training on one situation and using the model in
+another is the **distribution shift** of concept 32. The network gets a hint (the intent it sees is an input), so it
+can learn "against a Pounce-less enemy she attacks more", but the hint is only partial. Two small design choices
+handle the cost: after a beast fight the Ghost does a **light study** (3 gradient steps instead of 10, so beast data
+nudges it less), and before every Wolf fight the **full study** runs on everything. And because it also makes a
+logged "shadow" guess in beast fights, we can now MEASURE whether learning from beasts helps: Ghost accuracy per fight,
+adaptive vs frozen, starting from the very first beast fight (where both are still identical).
+
+**In the code:** `_light_study` and `_watch` in `engine/run.py`; `shadow_predict` in `engine/combat.py`; the `steps`
+option of `GhostPredictor.adapt` in `ai/ghost.py`; `study.light_steps` in `engine/data/acts.json`.
+
 ---
 
 ## Session log
@@ -339,3 +356,10 @@ Until now every card was in Red's hand every turn, so whatever she did was a pur
 - You chose a real draw pile (combat felt like one repeated combo). The cost you were warned about is real: random hands add noise to the Ghost's data. Fixed by measuring the hand (concept 40): logged every turn, an input to the Ghost, and honest intel denominators. The Wolf never sees the hand.
 - New models: `models/ghost_draw.pt` and `models/mnemos_draw.zip` (the old cp3/cp4 ones need the old 223-number observation).
 - Challenge 06 offered: `learning/challenges/challenge_06_choice_rate.py`.
+
+### 2026-11-17 — The game becomes a roguelike, Phase 1
+- Three acts with elites, campfires and 27 keepsakes that stack (design/GDD.md 9b). The Wolf now learns from every
+  fight (concept 41): more data, from a slightly different situation, so beast fights get a lighter study.
+- Balance by simulation again (three tuning rounds, `reports/balance_acts/`): a reminder that bots are not people,
+  the greedy bot that never blocks almost never wins.
+
