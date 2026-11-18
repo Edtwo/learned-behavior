@@ -12,8 +12,9 @@ sends back the player's choice:
 The same JSON shapes as `python -m sim.play_cli --json`, so the terminal player, the bots and the browser all
 speak one language.
 
-condition: "adaptive" = the Ghost studies the player between rounds; "frozen" = it never does (the
-experiment's control condition, see ai/experiment_cp4.py). The wolf itself is identical in both.
+condition: "adaptive" = the Ghost studies the player (since A-019 after EVERY fight: a light study after beasts,
+elites and rivals, the full study before each Wolf fight); "frozen" = it never does (the experiment's control
+condition, see ai/experiment_cp4.py). The wolf itself is identical in both.
 """
 from __future__ import annotations
 
@@ -28,7 +29,7 @@ from engine.run import Run
 CONDITIONS = ("adaptive", "frozen")
 BOSS_NPZ = "models/mnemos_draw.npz"      # the draw-pile wolf and Ghost (A-015); the cp4/cp3 ones need all cards
 GHOST_NPZ = "models/ghost_draw.npz"
-VERSION = "v0.4-draw"
+VERSION = "v0.5-acts"                    # A-019 Phase 1: three acts, elites, campfires, stacking keepsakes
 
 
 def _compact(turns: list[dict]) -> list[dict]:
@@ -40,7 +41,8 @@ class GameSession:
     def __init__(self, class_id: str, seed: int, tier: int = 0, condition: str = "adaptive",
                  npcs: bool = True, models_dir: str = "models", sample: bool = True,
                  rival_profile: str | None = None, node_map: bool = True):
-        """node_map: the roguelike node map between Wolf fights (A-016); ON for the web game.
+        """node_map: True = the act mode (A-019: three acts, elites, campfires, keepsakes), the web game's default;
+        "stretch" = the older A-016 map; False = the original one-choice path.
         rival_profile: None = rivals OFF (the default); a JSON string (use "{}" for a fresh profile, or the
         string rival_profile_json() returned after an earlier run) = rivals ON (design/RIVALS.md)."""
         if class_id not in classes():

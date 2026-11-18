@@ -92,10 +92,16 @@ export function autoStep() {
   }
   if (ph === "path") {
     const hpr = S.view.state.hp / S.view.state.max_hp;
-    const opts = ["path_draft", "path_forge", "path_sanctum", "path_clearing", "path_hunt", "path_keepsake", "path_fight", "path_wolf"].map(byId).filter(Boolean);
-    const san = byId("path_sanctum");
+    const opts = ["path_draft", "path_forge", "path_sanctum", "path_clearing", "path_hunt", "path_keepsake", "path_fight", "path_wolf",
+      "path_elite", "path_treasure", "path_campfire"].map(byId).filter(Boolean);       // act mode (A-019) adds the last three
+    const san = byId("path_sanctum") || byId("path_campfire");
     if (hpr < 0.5 && san) { tap(san, 4); return; }
-    tap(pick(opts.filter((h) => h.meta.id !== "path_sanctum").length ? opts.filter((h) => h.meta.id !== "path_sanctum") : opts), 4); return;
+    const rest = (h) => h.meta.id === "path_sanctum" || h.meta.id === "path_campfire";
+    tap(pick(opts.filter((h) => !rest(h)).length ? opts.filter((h) => !rest(h)) : opts), 4); return;
+  }
+  if (ph === "campfire") {
+    const hpr = S.view.state.hp / S.view.state.max_hp;
+    tap((hpr < 0.6 && byId("rest")) || byId("forge") || byId("rest"), 4); return;
   }
   if (ph === "draft") {
     if (S.ui.pick === null) { tap(pick(byKind("offer")), 2); return; }
