@@ -100,7 +100,7 @@ def test_keepsake_waits_on_the_path_after_rounds_3_and_6_only():
 def test_the_map_does_not_use_the_runs_other_random_streams():
     # The stretch is built only from (seed, k): nothing about the player or the other generators can change it.
     from engine.run import Run
-    a, b = Run("bastion", seed=9, map=True), Run("hexweaver", seed=9, map=True, tier=2)
+    a, b = Run("bastion", seed=9, map="stretch"), Run("hexweaver", seed=9, map="stretch", tier=2)
     a.round = b.round = 1
     a._begin_stretch()
     b._begin_stretch()

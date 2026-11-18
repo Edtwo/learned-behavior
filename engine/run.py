@@ -8,7 +8,11 @@ The Run is a small state machine. `phase` says what decision is pending:
                   A run starts with an OPENING draft of 3 picks, no skip, before the first fight.)
     "forge"   -> {"type": "forge", "slot": i}
     "relic"   -> {"type": "relic", "pick": i} / {"type": "relic", "skip": True}
+    "campfire"-> {"type": "campfire", "choice": "rest" | "forge"}      (act mode only)
     "won" / "lost" -> run is over
+In map mode the "path" phase is the map: {"type": "map", "node": id}. Run(map=True) is the ACT mode (A-019): three
+acts, each one map of 12 rows ending in the Wolf (engine/acts.py); Run(map="stretch") is the older A-016 map of short
+stretches between 8 Wolf fights; Run(map=False) is the original one-choice path.
 Bots, the CLI and (later) the AI all drive it the same way: look at legal_actions(), call step().
 
 Seeding: one seed makes the whole run reproducible. Mnemos and the draft each get their own
@@ -19,7 +23,9 @@ from __future__ import annotations
 import math
 import random
 
-from engine.beasts import beast_defs, begin_beast_fight, pick_beast
+from engine import keepsakes as ks
+from engine.acts import act_level, acts_cfg, generate_act
+from engine.beasts import beast_defs, begin_beast_fight, pick_beast, pick_elite
 from engine.combat import Fight, tier_cfg
 from engine.content import cards, classes, draft_pool, mnemos_cfg, relics
 from engine.habits import IntelTracker
@@ -37,12 +43,13 @@ OPENING_PICKS = 3              # the opening draft: core 5 + 2 basics + 3 picks 
 # Default for Run(opening_draft=None). The game, sims and training use True. tests/conftest.py sets it to False so
 # the many tests written before the draw pile still start at the first fight; new tests pass opening_draft=True.
 OPENING_DRAFT_DEFAULT = True
+NOT_WOLF = ("rival", "beast", "elite")     # fight/turn log labels that are not the Wolf (analysis leaves them out)
 
 
 class Run:
     def __init__(self, class_id: str, tier: int = 0, seed: int = 0, policy_factory=None, predictor=None,
                  npcs: bool = False, rivals: dict | None = None, opening_draft: bool | None = None,
-                 map: bool = False):
+                 map: bool | str = False):
         """predictor: optional player model (e.g. ai.ghost.GhostPredictor). None = frequency counter.
         If it has adapt(records), it is called between rounds: 'Mnemos is studying you...'
         npcs: True = friendly folk can be met in a Clearing (design/NPCS.md). Off by default, so every
@@ -54,7 +61,8 @@ class Run:
         the 7-card starting deck (tests and quick experiments).
         map: True = the roguelike node map (engine/map.py, A-016): after every won Wolf fight a stretch of stops
         (draft, forge, sanctum, clearing, hunt, beast fight, keepsake) leads to the next Wolf, and every won fight
-        pays a card reward. False (default) = the old one-choice path, so older seeds, tests and sims are unchanged."""
+        pays a card reward. False (default) = the old one-choice path, so older seeds, tests and sims are unchanged.
+        Since A-019 map=True means the ACT mode (three acts, engine/acts.py); map="stretch" keeps the A-016 map."""
         cdef = classes()[class_id]
         self.class_id = class_id
         self.tier = tier
@@ -78,6 +86,15 @@ class Run:
         self.hunt: dict | None = None                # the rival waiting at the current path choice
         self.enemy_kind = "wolf"                     # who the current fight is against: "wolf" | "rival" | "beast"
         self.map_on = bool(map)
+        self.acts_on = map is True or map == "acts"     # the three acts (A-019); map="stretch" = the A-016 map
+        self.act = 0                                 # act mode: 1-3 (0 before the first act starts)
+        self.acts = acts_cfg()["acts"] if self.acts_on else 0
+        self.acts_cleared = 0
+        self._pending: list[tuple] = []              # act mode: reward steps still to show after a fight
+        self._relic_source: str | None = None        # act mode: "treasure" | "elite" | "wolf" | "boss"
+        self.wolf_node: dict | None = None           # act mode: the Wolf node being fought (stalk or act boss)
+        self.keepsake_log: list[dict] = []           # act mode: every keepsake offer and what was taken
+        self.rng_keepsake = random.Random(f"{seed}-keepsake")   # its own stream: never moves the draft's dice
         self.stretch: dict | None = None             # the map between the last and the next Wolf (map mode only)
         self.pos: str | None = None                  # id of the node Red stands on
         self.visited: set[str] = set()
@@ -112,6 +129,13 @@ class Run:
             self.phase = "draft"
             self._event("phase", phase="draft", opening=True)
         else:
+            self._first_stop()
+
+    def _first_stop(self) -> None:
+        """After the opening draft: the first Wolf fight (old path, stretch map) or act 1's map (act mode)."""
+        if self.acts_on:
+            self._begin_act(1)
+        else:
             self._start_next_fight()
 
     # ------------------------------------------------------------------
@@ -130,24 +154,31 @@ class Run:
         self.enemy_kind = "wolf"
         self.rival_now = None
         self.hunt = None                  # a hunt not taken is gone (rules audit v0.3: no stale rival on the Run)
-        if self.round > 1 and self.predictor is not None and hasattr(self.predictor, "adapt"):
+        if self.round > 1:
+            self._study_and_intel()
+        self._begin_wolf_fight(self.round, mnemos_max_hp(self.round, self.tier))
+
+    def _study_and_intel(self) -> None:
+        """Before a Wolf fight: the full STUDY (the Ghost learns from this player's turns so far) and the intel."""
+        if self.predictor is not None and hasattr(self.predictor, "adapt"):
             # The STUDY step of the core loop: the player model learns from this player's turns so far.
             # It reads memory.records, so turns erased by Forget are never studied (Trickster hook).
             study = self.predictor.adapt(self.memory.records)
             self._event("study", **(study or {}))
-        if self.round > 1:
-            self.last_intel = self.intel.update(self.memory.records, self.path_log, self.fight_accuracies)
-            # F5: show the player how Mnemos labelled their most recent turns
-            self.last_intel["recent_turns"] = [r["category"] for r in self.memory.records[-3:]]
-            if self.folk is not None:
-                # "The Wolf notices" lines and what your friends tell you: all measured from this run's logs
-                self.last_intel["notices"] = self.folk.notices()
-                self.last_intel["tells"] = self.folk.tells(self)
-            self._event("intel", **self.last_intel)
+        self.last_intel = self.intel.update(self.memory.records, self.path_log, self.fight_accuracies)
+        # F5: show the player how Mnemos labelled their most recent turns
+        self.last_intel["recent_turns"] = [r["category"] for r in self.memory.records[-3:]]
+        if self.folk is not None:
+            # "The Wolf notices" lines and what your friends tell you: all measured from this run's logs
+            self.last_intel["notices"] = self.folk.notices()
+            self.last_intel["tells"] = self.folk.tells(self)
+        self._event("intel", **self.last_intel)
+
+    def _begin_wolf_fight(self, round_no: int, hp: int) -> None:
         player = PlayerFighter(self.class_id, self.max_hp, self.hp, self.deck, tuple(self.relics))
-        boss = Mnemos(mnemos_max_hp(self.round, self.tier))
+        boss = Mnemos(hp)
         self.fight = Fight(player, boss, self.policy, memory=self.memory, tier=self.tier,
-                           round_no=self.round, fight_index=self.round - 1,
+                           round_no=round_no, fight_index=self.round - 1,
                            habits=self.intel.active_habits(), predictor=self.predictor,
                            helps=self.folk.fight_helps() if self.folk is not None else None, rng=self.rng_deck)
         self.phase = "fight"
@@ -159,8 +190,11 @@ class Run:
         if self.enemy_kind == "rival":
             self._end_rival_fight()
             return
-        if self.enemy_kind == "beast":
+        if self.enemy_kind in ("beast", "elite"):
             self._end_beast_fight()
+            return
+        if self.acts_on:
+            self._end_act_wolf()
             return
         self.hp = f.player.hp
         # Catching your breath: after a WON fight Red recovers a share of her max HP (tiers.N.rest_heal in
@@ -172,26 +206,7 @@ class Run:
             rested = min(self.max_hp, self.hp + int(self.max_hp * rest)) - self.hp
             self.hp += rested
             self._event("rest", healed=rested)
-        recs = f.turn_log
-        # forced turns (one possible category) are left out: reading them proves nothing (A-015)
-        predicted = [r for r in recs if r["prediction"] is not None and not r.get("forced")]
-        acc = sum(r["prediction"] == r["category"] for r in predicted) / len(predicted) if predicted else None
-        if acc is not None:
-            self.fight_accuracies.append(acc)
-        self.turn_log.extend(recs)
-        self.fight_log.append({
-            "enemy": "wolf", "round": self.round, "result": f.result, "turns": f.turn,
-            "player_hp_pct": round(f.player.hp_pct, 4), "player_min_hp_pct": round(f.player_min_hp_pct, 4),
-            "mnemos_hp_pct": round(f.mnemos.hp_pct, 4), "mnemos_min_hp_pct": round(f.mnemos_min_hp_pct, 4),
-            "kairos_attempts": f.kairos_attempts, "kairos_hits": f.kairos_hits,
-            "prediction_accuracy": acc, "damage_by_card": dict(f.damage_by_card),
-            "plays_by_card": _plays_by_card(f), "kairos_forced": f.kairos_forced,
-            "eyes": self.last_intel["eyes"] if self.last_intel else 0,
-        })
-        if self.folk is not None:
-            for npc_id, turn in f.helps_used:
-                self.folk.record_help(npc_id, self.round, turn)
-            self.fight_log[-1]["helps_used"] = [n for n, _ in f.helps_used]
+        self._log_wolf_fight(f)
         self.clearing = []
         self.hunt = None
         if f.result != "win":
@@ -211,12 +226,44 @@ class Run:
                 self.hunt = self.rivals.draw_hunt(self.round)       # a rival waits by the path
         self._event("phase", phase=self.phase)
 
+    def _log_wolf_fight(self, f) -> None:
+        """Accuracy, turn log and one fight_log entry for a Wolf fight (all modes)."""
+        recs = f.turn_log
+        # forced turns (one possible category) are left out: reading them proves nothing (A-015)
+        predicted = [r for r in recs if r["prediction"] is not None and not r.get("forced")]
+        acc = sum(r["prediction"] == r["category"] for r in predicted) / len(predicted) if predicted else None
+        if acc is not None:
+            self.fight_accuracies.append(acc)
+        self.turn_log.extend(recs)
+        self.fight_log.append({
+            "enemy": "wolf", "round": self.round, "result": f.result, "turns": f.turn,
+            "player_hp_pct": round(f.player.hp_pct, 4), "player_min_hp_pct": round(f.player_min_hp_pct, 4),
+            "mnemos_hp_pct": round(f.mnemos.hp_pct, 4), "mnemos_min_hp_pct": round(f.mnemos_min_hp_pct, 4),
+            "kairos_attempts": f.kairos_attempts, "kairos_hits": f.kairos_hits,
+            "prediction_accuracy": acc, "damage_by_card": dict(f.damage_by_card),
+            "plays_by_card": _plays_by_card(f), "kairos_forced": f.kairos_forced,
+            "eyes": self.last_intel["eyes"] if self.last_intel else 0,
+        })
+        if self.acts_on and self.wolf_node is not None:
+            # wolf_fight = 1, 2, 3 ... the Wolf fights in order (the analysis plots by this, analysis/cp6_report.py)
+            n = sum(1 for x in self.fight_log if x.get("enemy") == "wolf")
+            self.fight_log[-1].update(act=self.act, boss=bool(self.wolf_node.get("boss")),
+                                      wolf_round=self.wolf_node["round"], wolf_fight=n)
+            for r in recs:
+                r["wolf_fight"] = n
+        if self.folk is not None:
+            for npc_id, turn in f.helps_used:
+                self.folk.record_help(npc_id, self.round, turn)
+            self.fight_log[-1]["helps_used"] = [n for n, _ in f.helps_used]
+
     # ------------------------------------------------------------------
     # Rivals: a Hunt is one fight against a rival, then the run goes on to the next Wolf fight
     # ------------------------------------------------------------------
     def _start_hunt(self) -> None:
         rv = self.hunt
-        fighter, policy, intro = self.rivals.begin_fight(rv, self.round, self.tier, self.class_id)
+        if self.acts_on:
+            self.round += 1                          # act mode: round counts every fight
+        fighter, policy, intro = self.rivals.begin_fight(rv, self._enemy_round(), self.tier, self.class_id)
         self.rival_now = rv
         self.enemy_kind = "rival"
         self.hunt = None
@@ -224,10 +271,10 @@ class Run:
                             "rival": rv["rival_id"], "archetype": rv["archetype"]}
         self._plog(self._hunt_entry)
         player = PlayerFighter(self.class_id, self.max_hp, self.hp, self.deck, tuple(self.relics))
-        # A throw-away Memory and NO Ghost: nothing a rival sees or does ever reaches the Wolf's memory, the
-        # Ghost's study or the intel habits (the experiment measures the Wolf only).
-        self.fight = Fight(player, fighter, policy, memory=Memory(), tier=self.tier,
-                           round_no=self.round, fight_index=self.round - 1, rng=self.rng_deck)
+        # Old modes: a throw-away Memory and NO Ghost: nothing a rival sees or does reaches the Wolf's memory, the
+        # Ghost's study or the intel habits. Act mode (A-019): the Wolf watches every fight, so the run's own.
+        self.fight = Fight(player, fighter, policy, **self._watch(), tier=self.tier,
+                           round_no=self._enemy_round(), fight_index=self.round - 1, rng=self.rng_deck)
         self.phase = "fight"
         self._event("rival_intro", **intro)
         self.fight.start()
@@ -252,7 +299,17 @@ class Run:
         self._hunt_entry["result"] = "win" if won else "loss"
         texts = rivals_cfg()["texts"]
         name = self.rivals.display_name(rv)
-        if won:
+        if self.acts_on:
+            self._light_study()
+        if won and self.acts_on:
+            self.hp = f.player.hp                     # act mode: no catch-your-breath heal (A-020)
+            self._keepsakes_fight_won()
+            self._event("rival_result", won=True, rival=rv["rival_id"], name=name, finisher=finisher,
+                        text=texts["victory"].format(name=name))
+            self.offers = self._draft_offers(size=self._reward_size())
+            self._hunt_draft = True
+            self.phase = "draft"
+        elif won:
             # Catch your breath after a won hunt too (decision A-011): without it every hunt was pure attrition and
             # rivals ON cut bot run wins from 11.8% to 3.6%.
             rest = int(self.max_hp * tier_cfg(self.tier).get("rest_heal", 0))
@@ -270,7 +327,16 @@ class Run:
             self.hp = max(floor, f.player.hp)
             self._event("rival_result", won=False, rival=rv["rival_id"], name=name, finisher=finisher,
                         ascendant="ascendant" in rv["traits"], text=texts["defeat"].format(name=name))
-            self._start_next_fight()
+            if self.acts_on:
+                self.enemy_kind = "wolf"
+                if acts_cfg()["lose_ends_run"]["rival"]:
+                    self.hp = f.player.hp
+                    self.phase = "lost"
+                    self._event("phase", phase="lost")
+                    return
+                self._continue()
+            else:
+                self._start_next_fight()
             return
         self._event("phase", phase=self.phase)
 
@@ -288,14 +354,22 @@ class Run:
         self.hunt = None
 
     def _offer_reward(self, source: str) -> None:
-        """A card reward after a won fight: pick 1 of the offers, or Skip for +max HP (the normal Draft)."""
-        self.offers = self._draft_offers()
+        """A card reward after a won fight: pick 1 of the offers, or Skip for +max HP (the normal Draft).
+        Act mode: an act boss pays RARE cards only (Slay the Spire)."""
+        if self.acts_on:
+            rare = acts_cfg()["rewards"]["boss_card_rarity"] if source == "boss" else None
+            self.offers = self._draft_offers(size=self._reward_size(), min_rarity=rare)
+        else:
+            self.offers = self._draft_offers()
         self._draft_source = source
         self.phase = "draft"
 
     def _continue(self) -> None:
-        """A stop is finished: back to the map (map mode), or straight to the next Wolf fight (old path)."""
-        if self.map_on:
+        """A stop is finished: back to the map (map mode), or straight to the next Wolf fight (old path).
+        Act mode first shows any rewards still waiting (card, keepsake, next act)."""
+        if self.acts_on:
+            self._next_step()
+        elif self.map_on:
             self.phase = "path"
             self._event("phase", phase="path")
         else:
@@ -305,6 +379,8 @@ class Run:
         """One path_log entry per node visited. In map mode it also says where on the map it happened."""
         if self.map_on and self._node is not None:
             entry.update(row=self._node["row"], kind=self._node["kind"], node=self._node["id"])
+            if self.acts_on:
+                entry["act"] = self.act
         self.path_log.append(entry)
 
     def _reachable(self) -> list[str]:
@@ -318,7 +394,22 @@ class Run:
         hp_pct = round(self.hp / self.max_hp, 4)
         mcfg = map_cfg()
         if kind == "wolf":
-            self._start_next_fight()
+            if self.acts_on:
+                self._start_act_wolf(node)
+            else:
+                self._start_next_fight()
+        elif kind == "elite":
+            self._start_beast(elite=True)
+        elif kind == "treasure":
+            self._pending = [("keepsake", "treasure")]
+            self._next_step()
+        elif kind == "campfire":
+            if self._campfire_actions():
+                self.phase = "campfire"
+                self._event("phase", phase="campfire")
+            else:                                           # no rest allowed and nothing to upgrade
+                self._plog({"round": self.round, "choice": "rest", "hp_pct": hp_pct, "healed": 0})
+                self._continue()
         elif kind == "draft":
             dn = mcfg["draft_node"]
             self.offers = self._draft_offers(size=max(dn["size"], self.next_draft_size), min_rarity=dn["min_rarity"])
@@ -341,7 +432,7 @@ class Run:
                             "gift": False, "rapport": None})
                 self._continue()
         elif kind == "hunt":
-            self.hunt = self.rivals.draw_hunt(self.round)
+            self.hunt = self.rivals.draw_hunt(self.round + (1 if self.acts_on else 0))
             self._start_hunt()
         elif kind == "fight":
             self._start_beast()
@@ -372,18 +463,22 @@ class Run:
         self._continue()
 
     # Lesser beasts: one fight, a card for the win. Like a Hunt, but a loss ends the run.
-    def _start_beast(self) -> None:
-        beast_id = pick_beast(random.Random(f"{self.seed}-beast-pick-{self._node['id']}"))
-        fighter, policy, intro = begin_beast_fight(beast_id, self.seed, self.round, self.tier)
-        self.enemy_kind = "beast"
+    def _start_beast(self, elite: bool = False) -> None:
+        pick_rng = random.Random(f"{self.seed}-beast-pick-{self._node['id']}")
+        beast_id = pick_elite(pick_rng, self.act) if elite else pick_beast(pick_rng)
+        if self.acts_on:
+            self.round += 1                          # act mode: round counts every fight
+        fighter, policy, intro = begin_beast_fight(beast_id, self.seed, self._enemy_round(), self.tier,
+                                                   salt=f"-{self._node['id']}" if self.acts_on else "")
+        self.enemy_kind = "elite" if elite else "beast"
         self.beast_now = beast_id
-        self._hunt_entry = {"round": self.round, "choice": "fight", "hp_pct": round(self.hp / self.max_hp, 4),
-                            "beast": beast_id}
+        self._hunt_entry = {"round": self.round, "choice": "elite" if elite else "fight",
+                            "hp_pct": round(self.hp / self.max_hp, 4), "beast": beast_id}
         self._plog(self._hunt_entry)
         player = PlayerFighter(self.class_id, self.max_hp, self.hp, self.deck, tuple(self.relics))
-        # Same isolation as a Hunt: a throw-away Memory and NO Ghost.
-        self.fight = Fight(player, fighter, policy, memory=Memory(), tier=self.tier,
-                           round_no=self.round, fight_index=self.round - 1, rng=self.rng_deck)
+        # Stretch map: same isolation as a Hunt (a throw-away Memory and NO Ghost). Act mode: the Wolf watches.
+        self.fight = Fight(player, fighter, policy, **self._watch(), tier=self.tier,
+                           round_no=self._enemy_round(), fight_index=self.round - 1, rng=self.rng_deck)
         self.phase = "fight"
         self._event("beast_intro", **intro)
         self.fight.start()
@@ -392,17 +487,23 @@ class Run:
     def _end_beast_fight(self) -> None:
         f = self.fight
         won = f.result == "win"
-        self.turn_log.extend(f.turn_log)          # logged, but marked "enemy": "beast" (analysis leaves them out)
+        kind = self.enemy_kind                    # "beast" | "elite"
+        self.turn_log.extend(f.turn_log)          # logged, but marked "enemy": "beast"/"elite" (analysis leaves them out)
         self.fight_log.append({
-            "enemy": "beast", "round": self.round, "beast": self.beast_now, "result": f.result, "turns": f.turn,
+            "enemy": kind, "round": self.round, **({"act": self.act} if self.acts_on else {}), "beast": self.beast_now, "result": f.result, "turns": f.turn,
             "player_hp_pct": round(f.player.hp_pct, 4), "player_min_hp_pct": round(f.player_min_hp_pct, 4),
             "beast_hp_pct": round(f.mnemos.hp_pct, 4), "damage_by_card": dict(f.damage_by_card),
             "plays_by_card": _plays_by_card(f),
         })
+        if self.acts_on:                          # the Ghost watched this fight too: how well did it read her?
+            self.fight_log[-1]["prediction_accuracy"] = _accuracy(f.turn_log)
         self._hunt_entry["result"] = "win" if won else "loss"
         self.hp = f.player.hp
         self.enemy_kind = "wolf"
         self.beast_now = None
+        if self.acts_on:
+            self._end_act_beast(kind, won)
+            return
         if not won:
             # Like a lost Hunt (A-018): Red escapes with 25% of max HP (or what she has), no reward, and walks on.
             # A small fight should threaten, not end the run before the Wolf has learned much (the experiment).
@@ -419,8 +520,203 @@ class Run:
         self._offer_reward("beast")
         self._event("phase", phase="draft")
 
+    # ------------------------------------------------------------------
+    # The three acts (A-019). Everything below only runs when Run(map=True) (act mode).
+    # ------------------------------------------------------------------
+    def _watch(self) -> dict:
+        """Memory and player model for a non-Wolf fight. Act mode: the Wolf watches every fight from the trees, so
+        the run's own Memory and the Ghost (it snapshots each turn; beasts never PREDICT, they have no Pounce).
+        Old modes: a throw-away Memory and no Ghost, as before."""
+        if self.acts_on:
+            return {"memory": self.memory, "predictor": self.predictor, "shadow_predict": True}
+        return {"memory": Memory()}
+
+    def _enemy_round(self) -> int:
+        """The round number a beast, elite or rival is built for. Act mode: from the act and the row."""
+        if self.acts_on and self._node is not None:
+            return act_level(self.act, self._node["row"])
+        return self.round
+
+    def _begin_act(self, act: int) -> None:
+        """A new act: its whole map (all of it visible), Red at the start node."""
+        self.act = act
+        self.stretch = generate_act(self.seed, act, folk_on=self.folk is not None, rivals_on=self.rivals is not None)
+        self.pos = self.stretch["from"]
+        self.visited = {self.pos}
+        self._node = None
+        self.clearing = []
+        self.hunt = None
+        self.phase = "path"
+        self._event("act", act=act, name=acts_cfg()["act_names"][act - 1], age=self._wolf_age())
+        self._event("phase", phase="path")
+
+    def _wolf_age(self) -> str:
+        return acts_cfg()["wolf"]["ages"][max(0, self.act - 1)]
+
+    def _next_step(self) -> None:
+        """Show the next waiting reward (card, keepsake, next act); with nothing waiting, back to the map."""
+        while self._pending:
+            kind, arg = self._pending.pop(0)
+            if kind == "card":
+                self._offer_reward(arg)
+                if self.offers:
+                    self._event("phase", phase="draft")
+                    return
+                self._draft_source = None
+            elif kind == "keepsake":
+                if self._offer_keepsakes(arg):
+                    self._event("phase", phase="relic")
+                    return
+            elif kind == "act":
+                self._begin_act(self.act + 1)
+                return
+        self.phase = "path"
+        self._event("phase", phase="path")
+
+    def _light_study(self) -> None:
+        """After a beast, elite or rival fight: the Ghost's light study (a few training steps, no screen)."""
+        if self.predictor is None or not hasattr(self.predictor, "adapt"):
+            return
+        steps = acts_cfg()["study"]["light_steps"]
+        try:
+            study = self.predictor.adapt(self.memory.records, steps=steps)
+        except TypeError:                      # a player model without the steps option: its normal study
+            study = self.predictor.adapt(self.memory.records)
+        self._event("watched", light=True, **(study or {}))
+
+    def _start_act_wolf(self, node: dict) -> None:
+        """The Wolf: the act boss, or the stalk node mid-act. Full study + intel first (if Red has fought before)."""
+        self.round += 1
+        self.enemy_kind = "wolf"
+        self.wolf_node = node
+        self.hunt = None
+        self._hunt_entry = {"round": self.round, "choice": "wolf", "hp_pct": round(self.hp / self.max_hp, 4),
+                            "boss": bool(node.get("boss"))}
+        self._plog(self._hunt_entry)
+        if self.memory.records:
+            self._study_and_intel()
+        w = acts_cfg()["wolf"]
+        mult = (w["boss_hp_mult"] if node.get("boss") else w["stalk_hp_mult"])[self.act - 1]
+        self._begin_wolf_fight(node["round"], int(round(mnemos_max_hp(node["round"], self.tier) * mult)))
+
+    def _end_act_wolf(self) -> None:
+        f = self.fight
+        node = self.wolf_node
+        self.hp = f.player.hp                    # no catch-your-breath heal in act mode (A-020)
+        self._log_wolf_fight(f)
+        self._hunt_entry["result"] = "win" if f.result == "win" else "loss"
+        self.clearing = []
+        self.hunt = None
+        self.wolf_node = None
+        if f.result != "win":
+            self.phase = "lost"
+            self._event("phase", phase="lost")
+            return
+        self._keepsakes_fight_won()
+        if node.get("boss"):
+            self.acts_cleared += 1
+            if self.act >= self.acts:
+                self.phase = "won"
+                self._event("phase", phase="won")
+                return
+            # After an act boss: heal (all missing HP at tiers 0-1, 75% at 2-3), a rare card, 1 of 3 boss keepsakes
+            share = acts_cfg()["boss_heal"][str(self.tier)]
+            healed = int(math.ceil((self.max_hp - self.hp) * share))
+            self.hp += healed
+            self._event("rest", healed=healed)
+            self._pending = [("card", "boss"), ("keepsake", "boss"), ("act", None)]
+        else:
+            self._pending = [("card", "wolf"), ("keepsake", "wolf")]   # the stalk pays like an elite
+        self._next_step()
+
+    def _end_act_beast(self, kind: str, won: bool) -> None:
+        """Act mode: after a beast or elite fight. The Ghost studies it (light), then rewards or an escape."""
+        self._light_study()
+        if not won:
+            if acts_cfg()["lose_ends_run"][kind]:
+                self.phase = "lost"
+                self._event("phase", phase="lost")
+                return
+            self.hp = max(self.hp, math.ceil(acts_cfg()["escape_hp_pct"] * self.max_hp))
+            self._event("beast_escape", hp=self.hp)
+            self._continue()
+            return
+        self._keepsakes_fight_won()
+        self._pending = [("card", kind)] + ([("keepsake", "elite")] if kind == "elite" else [])
+        self._next_step()
+
+    def _reward_size(self) -> int:
+        """Cards in a card reward: 3 (4 after a Skip), minus the Spinning Wheel's 1."""
+        size = max(self.next_draft_size, acts_cfg()["rewards"]["card_size"])
+        return max(1, size + int(ks.passive(ks.counts(self.relics), "reward_size")))
+
+    def _keepsakes_fight_won(self) -> None:
+        """'After each won fight' keepsakes (Heel of Bread, Rowan Berries)."""
+        healed = 0
+        for _, e, n in ks.effects_for(ks.counts(self.relics), "fight_won"):
+            amt = e["amount"] * n if e["op"] == "heal" else int(self.max_hp * e["amount"] * n)
+            before = self.hp
+            self.hp = min(self.max_hp, self.hp + amt)
+            healed += self.hp - before
+        if healed:
+            self._event("rest", healed=healed)
+
+    def _gain_keepsake(self, rid: str) -> None:
+        self.relics.append(rid)
+        for _, e, _n in ks.effects_for(ks.counts([rid]), "pickup"):
+            if e["op"] == "max_hp":          # Rosemary Sprig (+6, heals 6), Game Bag (-10)
+                self.max_hp = max(1, self.max_hp + e["amount"])
+                self.hp = max(1, min(self.max_hp, self.hp + max(0, e["amount"])))
+
+    def _offer_keepsakes(self, source: str) -> bool:
+        """treasure / elite / wolf: one keepsake, tier rolled 50/33/17. boss: choose 1 of 3 boss keepsakes."""
+        r = acts_cfg()["rewards"]
+        if source == "boss":
+            pool = ks.pool("boss", self.relics)
+            offers = self.rng_keepsake.sample(pool, k=min(r["boss_keepsake_choices"], len(pool)))
+        else:
+            tiers = r["keepsake_tiers"]
+            names = sorted(tiers)
+            tier = self.rng_keepsake.choices(names, weights=[tiers[t] for t in names])[0]
+            order = [tier] + [t for t in ("common", "uncommon", "rare") if t != tier]   # empty tier: try the others
+            offers = []
+            for t in order:
+                pool = ks.pool(t, self.relics)
+                if pool:
+                    offers = [self.rng_keepsake.choice(pool)]
+                    break
+        self.offers = offers
+        self._relic_source = source
+        if offers:
+            self.phase = "relic"
+        return bool(offers)
+
+    def _keepsake_done(self, hp_pct: float, rid) -> None:
+        entry = {"round": self.round, "choice": "relic", "hp_pct": hp_pct, "offers": list(self.offers),
+                 "picked": rid, "source": self._relic_source}
+        self.keepsake_log.append({**entry, "act": self.act})
+        if self._relic_source == "treasure":
+            self._plog(entry)                     # a treasure is a map stop; elite/boss keepsakes are rewards
+        self._event("relic", picked=rid, healed=0, source=self._relic_source)
+        self._relic_source = None
+        self._continue()
+
+    def _campfire_actions(self) -> list[dict]:
+        acts = []
+        if not ks.passive(ks.counts(self.relics), "no_rest"):
+            acts.append({"type": "campfire", "choice": "rest"})
+        if any(not c.upgraded for c in self.deck):
+            acts.append({"type": "campfire", "choice": "forge"})
+        return acts
+
+    def _campfire_heal(self) -> int:
+        heal = int(self.max_hp * acts_cfg()["campfire"]["rest"])
+        if self.folk is not None:
+            heal += self.folk.sanctum_bonus()      # the Beekeeper's jar works at the fire too
+        return heal
+
     def _relic_offers(self) -> bool:
-        available = [r for r in sorted(relics()) if r not in self.relics]
+        available = [r for r in sorted(relics()) if r not in self.relics and relics()[r].classic]
         self.offers = self.rng_draft.sample(available, k=min(2, len(available)))
         return bool(self.offers)
 
@@ -473,6 +769,8 @@ class Run:
             return [{"type": "forge", "slot": i} for i, c in enumerate(self.deck) if not c.upgraded]
         if self.phase == "relic":
             return [{"type": "relic", "skip": True}] + [{"type": "relic", "pick": i} for i in range(len(self.offers))]
+        if self.phase == "campfire":
+            return self._campfire_actions()
         return []
 
     def step(self, action: dict) -> None:
@@ -531,7 +829,7 @@ class Run:
                 self.offers = self._draft_offers()
                 self._event("phase", phase="draft", opening=True)
             else:
-                self._start_next_fight()
+                self._first_stop()
             return
 
         if t == "draft":
@@ -541,7 +839,7 @@ class Run:
             source, self._draft_source = self._draft_source, None
             if hunt_prize:
                 entry["source"] = "hunt"        # the prize for a won Hunt: not one of the player's path choices
-            elif source in ("reward", "beast"):
+            elif source in ("reward", "beast", "elite", "wolf", "boss"):
                 entry["source"] = source        # the prize for a won fight on the map: not a path choice either
                 hunt_prize = True
             if action.get("skip"):
@@ -573,8 +871,27 @@ class Run:
                 rid = None
             else:
                 rid = self.offers[action["pick"]]
-                self.relics.append(rid)
-            self._relic_done(hp_pct, rid)
+                if self.acts_on:
+                    self._gain_keepsake(rid)
+                else:
+                    self.relics.append(rid)
+            if self.acts_on:
+                self._keepsake_done(hp_pct, rid)
+            else:
+                self._relic_done(hp_pct, rid)
+            return
+
+        if t == "campfire":
+            if action["choice"] == "forge":
+                self.phase = "forge"
+                self._event("phase", phase="forge")
+            else:
+                heal = self._campfire_heal()
+                before = self.hp
+                self.hp = min(self.max_hp, self.hp + heal)
+                self._plog({"round": self.round, "choice": "rest", "hp_pct": hp_pct, "healed": self.hp - before})
+                self._event("sanctum", healed=self.hp - before)
+                self._continue()
             return
 
     # ------------------------------------------------------------------
@@ -596,9 +913,15 @@ class Run:
             "deck": [{"id": c.card_id, "name": c.stats.name, "upgraded": c.upgraded, "text": c.stats.text}
                      for c in self.deck],
             "relics": list(self.relics), "max_slots": self.max_slots,
+            # one entry per keepsake with its count (stacking keepsakes: the number on the icon)
+            "keepsakes": ks.public(self.relics),
         }
         if self.rivals is not None or self.map_on:
             out["enemy"] = self.enemy_kind
+        if self.acts_on:
+            cfg = acts_cfg()
+            out.update(act=self.act, acts=self.acts, act_name=cfg["act_names"][max(0, self.act - 1)],
+                       wolf_age=self._wolf_age(), wolf_age_index=max(0, self.act - 1), acts_cleared=self.acts_cleared)
         if self.phase == "fight":
             out["hp"] = self.fight.player.hp           # live HP during a fight (run HP is synced after it)
             out["fight"] = self.fight.public_state()
@@ -606,26 +929,42 @@ class Run:
                 # no Gaze and no Pounce against a rival; the Wolf's intel does not apply
                 out["fight"]["mnemos"].update(certainty=0, kairos_ready_in=99)
                 out["rival"] = self.rivals.describe(self.rival_now) | {"hp": self.fight.mnemos.hp}
-            elif self.enemy_kind == "beast":
+            elif self.enemy_kind in ("beast", "elite"):
                 d = beast_defs()[self.beast_now]
                 out["fight"]["mnemos"].update(certainty=0, kairos_ready_in=99)
                 out["beast"] = {"id": self.beast_now, "name": d["name"], "blurb": d["blurb"],
-                                "gimmick": d["gimmick"]["text"], "hp": self.fight.mnemos.hp}
-            elif self.last_intel:
-                out["intel"] = {"lines": [l["text"] for l in self.last_intel["lines"]],
-                                "eyes": self.last_intel["eyes"], "relearn": self.last_intel["relearn"]}
+                                "gimmick": d["gimmick"]["text"], "hp": self.fight.mnemos.hp,
+                                "elite": bool(d.get("elite"))}
+            else:
+                if self.last_intel:
+                    out["intel"] = {"lines": [l["text"] for l in self.last_intel["lines"]],
+                                    "eyes": self.last_intel["eyes"], "relearn": self.last_intel["relearn"]}
+                if self.acts_on and self.wolf_node is not None:
+                    # which Wolf this is: the act boss or the stalk, and its age (the art draws act 1 young ...)
+                    out["wolf"] = {"boss": bool(self.wolf_node.get("boss")), "act": self.act,
+                                   "age": self._wolf_age(), "age_index": self.act - 1,
+                                   "round": self.wolf_node["round"]}
         if self.phase == "draft":
             out["opening_picks_left"] = self.opening_left       # > 0 = the opening draft (no Skip)
             if self.map_on:
                 # where this offer comes from: "opening" | "reward" (won Wolf fight) | "beast" | "hunt" | "node"
+                # act mode adds "elite", "wolf" (the stalk) and "boss" (rare cards after an act boss)
                 out["draft_source"] = ("opening" if self.opening_left else "hunt" if self._hunt_draft
                                        else self._draft_source or "node")
             out["offers"] = [{"index": i, "id": cid, "name": cards()[cid].name, "rarity": cards()[cid].rarity,
                               "text": cards()[cid].base.text, "cost": cards()[cid].base.cost}
                              for i, cid in enumerate(self.offers)]
         if self.phase == "relic":
-            out["offers"] = [{"index": i, "id": r, "name": relics()[r].name, "text": relics()[r].text}
+            owned = ks.counts(self.relics)
+            out["offers"] = [{"index": i, "id": r, "name": relics()[r].name, "text": relics()[r].text,
+                              "tier": relics()[r].tier, "stacks": relics()[r].stacks, "owned": owned[r]}
                              for i, r in enumerate(self.offers)]
+            if self.acts_on:
+                out["relic_source"] = self._relic_source      # "treasure" | "elite" | "wolf" | "boss"
+        if self.phase == "campfire":
+            can = {a["choice"] for a in self._campfire_actions()}
+            out["campfire"] = {"rest_heal": min(self._campfire_heal(), self.max_hp - self.hp),
+                               "can_rest": "rest" in can, "can_forge": "forge" in can}
         if self.phase == "path" and self.map_on and self.stretch is not None:
             out["map"] = self._public_map()
         if self.phase == "path" and self.hunt is not None:
@@ -643,11 +982,17 @@ class Run:
         nodes = []
         for n in self.stretch["nodes"]:
             q = {k: n[k] for k in ("id", "row", "col", "kind") if k in n}
-            if "round" in n:
-                q["round"] = n["round"]
+            for k in ("round", "boss", "act"):
+                if k in n:
+                    q[k] = n[k]
             q["state"] = "done" if n["id"] in self.visited else "future"
             nodes.append(q)
-        return {"rounds": self.rounds, "here": self.pos, "nodes": nodes, "edges": [list(e) for e in self.stretch["edges"]]}
+        out = {"rounds": self.rounds, "here": self.pos, "nodes": nodes,
+               "edges": [list(e) for e in self.stretch["edges"]]}
+        if self.acts_on:
+            out.update(act=self.act, acts=self.acts, act_name=acts_cfg()["act_names"][self.act - 1],
+                       boss=self.stretch["boss"])
+        return out
 
     def _public_npc(self, npc_id: str, top: int) -> dict:
         """Everything the screen needs to show one of the folk in the Clearing (text comes from the data file)."""
@@ -663,7 +1008,7 @@ class Run:
 
     def summary(self) -> dict:
         """Everything metrics need about this finished (or abandoned) run."""
-        wolf_fights = [f for f in self.fight_log if f.get("enemy") not in ("rival", "beast")]
+        wolf_fights = [f for f in self.fight_log if f.get("enemy") not in NOT_WOLF]
         return {
             "class": self.class_id, "tier": self.tier, "seed": self.seed,
             "won": self.phase == "won", "rounds_cleared": sum(1 for f in wolf_fights if f["result"] == "win"),
@@ -672,12 +1017,23 @@ class Run:
             "relics": list(self.relics),
             "turns": [{k: r.get(k) for k in ("round", "turn", "category", "meaningful", "intent_kind", "prediction",
                                              "possible", "forced")}
-                      for r in self.turn_log if r.get("enemy") not in ("rival", "beast")],
+                      for r in self.turn_log if r.get("enemy") not in NOT_WOLF],
             "eyes": self.last_intel["eyes"] if self.last_intel else 0,
             "intel_lines": [l["id"] for l in self.last_intel["lines"]] if self.last_intel else [],
+            **({"acts": self._acts_summary()} if self.acts_on else {}),
             **({"folk": self.folk.summary()} if self.folk is not None else {}),
             **({"rivals": self._rivals_summary()} if self.rivals is not None else {}),
         }
+
+    def _acts_summary(self) -> dict:
+        """Act mode: how far the run got, fights by kind, keepsakes with counts (for sim/metrics.py)."""
+        by: dict[str, list] = {}
+        for f in self.fight_log:
+            by.setdefault(f.get("enemy", "wolf"), []).append(f["result"] == "win")
+        return {"act_reached": self.act, "acts_cleared": self.acts_cleared,
+                "fights": {k: {"n": len(v), "won": sum(v)} for k, v in by.items()},
+                "keepsakes": dict(ks.counts(self.relics)), "keepsake_log": list(self.keepsake_log),
+                "max_hp": self.max_hp}
 
     def rival_profile(self) -> dict | None:
         """The updated rival profile (a plain dict) to save after the run. None when rivals are off."""
@@ -688,6 +1044,12 @@ class Run:
         return {"hunts_offered": sum(1 for e in self.rivals.log if e["event"] == "offered"),
                 "hunts_taken": len(fights), "fights": fights, "log": list(self.rivals.log),
                 "profile": self.rivals.export()}
+
+
+def _accuracy(recs: list[dict]) -> float | None:
+    """Share of turns the player model read right (forced turns left out, A-015)."""
+    predicted = [r for r in recs if r.get("prediction") is not None and not r.get("forced")]
+    return sum(r["prediction"] == r["category"] for r in predicted) / len(predicted) if predicted else None
 
 
 def _plays_by_card(f) -> dict[str, int]:

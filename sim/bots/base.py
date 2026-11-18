@@ -118,6 +118,45 @@ class Bot:
         return best or {"type": "end_turn"}
 
     # ---------------- between fights ----------------
+    elite_min_hp = 0.65        # act mode: only takes an elite (or the stalking Wolf) above this HP%
+    campfire_rest_below = 0.55 # act mode: rest at a campfire below this HP%, else forge
+
+    def act_map_action(self, run) -> dict:
+        """Act mode (A-019): rest at campfires when hurt; elites and the stalking Wolf only when healthy (they pay
+        a keepsake); treasure always; otherwise a beast fight (a card) or a Draft; never the Wolf when avoidable."""
+        kinds = {n["id"]: n["kind"] for n in run.stretch["nodes"]}
+        reach = {}
+        for a in run.legal_actions():
+            reach.setdefault(kinds[a["node"]], a)
+        if len(reach) == 1:
+            return next(iter(reach.values()))
+        hp = run.hp / run.max_hp
+        if "treasure" in reach:
+            return reach["treasure"]
+        if hp < self.sanctum_below:
+            for k in ("campfire", "clearing", "draft", "fight"):
+                if k in reach:
+                    return reach[k]
+        if hp >= self.elite_min_hp:
+            if "elite" in reach and self.rng.random() < self.hunt_rate:
+                return reach["elite"]
+            if "wolf" in reach and hp >= 0.8 and self.rng.random() < self.hunt_rate / 2:
+                return reach["wolf"]
+            if "hunt" in reach and self.rng.random() < self.hunt_rate:
+                return reach["hunt"]
+        if "clearing" in reach and hp >= 0.6 and self.rng.random() < self.clearing_rate:
+            return reach["clearing"]
+        for k in ("fight", "draft", "campfire", "clearing", "hunt", "elite"):
+            if k in reach:
+                return reach[k]
+        return next(iter(reach.values()))
+
+    def campfire_action(self, run) -> dict:
+        legal = {a["choice"]: a for a in run.legal_actions()}
+        if "rest" in legal and (run.hp / run.max_hp < self.campfire_rest_below or "forge" not in legal):
+            return legal["rest"]
+        return legal["forge"]
+
     def map_action(self, run) -> dict:
         """The node map (A-016): walk toward what this bot needs. Sanctum when hurt; a fight or a hunt when healthy
         (they pay a card); otherwise a Draft while the deck is small, then Forge or a friend."""
@@ -143,6 +182,8 @@ class Bot:
         return next(iter(reach.values()))
 
     def path_action(self, run) -> dict:
+        if getattr(run, "acts_on", False):
+            return self.act_map_action(run)
         if run.map_on:
             return self.map_action(run)
         legal = {a["choice"] for a in run.legal_actions()}

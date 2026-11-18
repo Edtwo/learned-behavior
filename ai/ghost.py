@@ -214,8 +214,11 @@ class GhostPredictor:
         return numpy_forward(self._np_layers, np.asarray(X, dtype=np.float32))
 
     # --- run hook: the STUDY step between rounds ---
-    def adapt(self, records: list[dict]) -> dict:
-        """Fine-tune a fresh copy of the pretrained Ghost on this player's turns so far."""
+    def adapt(self, records: list[dict], steps: int | None = None) -> dict:
+        """Fine-tune a fresh copy of the pretrained Ghost on this player's turns so far.
+        steps: None = the full study (adapt_steps). Act mode passes a few steps for the LIGHT study after every beast,
+        elite or rival fight (A-019: the Wolf watches every fight, the full study stays before Wolf fights)."""
+        n_steps = self.adapt_steps if steps is None else steps
         if self.record_only or not self.adapt_enabled:
             return {"turns_studied": 0, "seconds": 0.0}
         recs = [r for r in records if "ghost_x" in r and r.get("category") in TAGS and not r.get("forced")]
@@ -228,10 +231,10 @@ class GhostPredictor:
         t0 = time.perf_counter()
         if isinstance(self.base, list):          # NumPy Ghost: backprop + Adam by hand (ai/ghost_numpy.py)
             from ai.ghost_numpy import fine_tune_numpy
-            self.net = fine_tune_numpy(self.base, X, y, steps=self.adapt_steps, lr=self.adapt_lr,
+            self.net = fine_tune_numpy(self.base, X, y, steps=n_steps, lr=self.adapt_lr,
                                        seed=self.seed + len(recs), dropout=self.dropout)
         else:
-            self.net = fine_tune(self.base, X, y, steps=self.adapt_steps, lr=self.adapt_lr,
+            self.net = fine_tune(self.base, X, y, steps=n_steps, lr=self.adapt_lr,
                                  seed=self.seed + len(recs))
         half = len(recs)                          # accuracy on the hand-hidden copies = what the Wolf will use
         acc = float((self.predict_proba(X[half:]).argmax(1) == y[half:]).mean())

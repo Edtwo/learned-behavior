@@ -25,9 +25,12 @@ RUN_KEYS = {"version", "class", "seed", "tier", "condition", "npcs", "over", "su
             "fight_log", "npc_log", "survey", "started"}
 # path_log (one entry per node visited; A-016): which keys and node kinds a run may contain. Rejecting unknown ones
 # means a typo or a stray field in the pipeline is noticed instead of ending up in data/human/.
-NODE_KINDS = ("draft", "forge", "sanctum", "clearing", "hunt", "keepsake", "fight")
-PATH_CHOICES = ("draft", "forge", "sanctum", "clearing", "hunt", "relic", "fight")
-PATH_KEYS = {"round", "choice", "hp_pct", "row", "kind", "node",                       # where, on the map
+# Act mode (A-019) adds the elite, treasure, campfire and wolf (stalk / act boss) nodes, the "rest" and "elite"/"wolf"
+# choices, and "act" / "boss" keys.
+NODE_KINDS = ("draft", "forge", "sanctum", "clearing", "hunt", "keepsake", "fight",
+              "elite", "treasure", "campfire", "wolf")
+PATH_CHOICES = ("draft", "forge", "sanctum", "clearing", "hunt", "relic", "fight", "rest", "elite", "wolf")
+PATH_KEYS = {"round", "choice", "hp_pct", "row", "kind", "node", "act", "boss",        # where, on the map
              "offers", "skipped", "picked", "replaced", "source",                      # draft / keepsake
              "card", "healed", "present", "npc", "gift", "rapport",                    # forge / sanctum / clearing
              "rival", "archetype", "beast", "result"}                                  # hunt / beast fight

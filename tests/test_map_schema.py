@@ -46,4 +46,4 @@ def test_the_report_ignores_beast_turns_and_fights():
     from analysis import cp6_report
     import inspect
     src = inspect.getsource(cp6_report)
-    assert src.count('("rival", "beast")') >= 3
+    assert src.count("not in NOT_WOLF") >= 3 and set(cp6_report.NOT_WOLF) == {"rival", "beast", "elite"}

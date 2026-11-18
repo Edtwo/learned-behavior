@@ -1,0 +1,45 @@
+{
+  "_comment": "The three acts (decision A-019, design/PROGRESSION_ROGUELIKE.md 'Phase 1 spec'). Each act is one map of `rows` rows plus the act boss (the Wolf). engine/acts.py builds the map, engine/run.py plays it when Run(map=True). Numbers follow Slay the Spire's shape; balance numbers were tuned by sim (reports/balance_acts/).",
+  "acts": 3,
+  "act_names": ["The Edge of the Village", "The Deep Wood", "Grandmother's House"],
+  "rows": 12,
+  "lanes": {"min": 3, "max": 4},
+  "max_links": 2,
+  "fixed_rows": {"1": "fight", "6": "treasure", "12": "campfire"},
+  "elite_from_row": 5,
+  "node_weights": {"fight": 50, "elite": 12, "campfire": 14, "clearing": 12, "hunt": 6, "draft": 6},
+  "_no_repeat": "No two of these kinds one after the other on any path.",
+  "no_repeat": ["campfire", "elite"],
+  "max_hunts_per_act": 1,
+
+  "_wolf": "The Wolf: the act boss of every act, and one optional 'stalk' node per act in rows stalk_rows. round = the round number its HP, damage and the network's inputs are built for (1-8, like the old 8-round run). hp_mult multiplies its HP on top of the tier. ages = the art's four wolf ages (web/src): act 1 young, act 2 grown, act 3 ancient.",
+  "wolf": {
+    "stalk_rows": [5, 10],
+    "boss_round": [3, 6, 8],
+    "stalk_round": [2, 4, 7],
+    "boss_hp_mult": [1.6, 1.75, 1.9],
+    "stalk_hp_mult": [1.15, 1.25, 1.35],
+    "ages": ["young", "grown", "ancient"]
+  },
+
+  "_level": "Beasts, elites and rivals scale with a 'level' (the round number their HP and damage are built for): level = 1 + per_act * (act - 1) + (row - 1) // rows_per_step.",
+  "level": {"per_act": 3, "rows_per_step": 4},
+
+  "campfire": {"rest": 0.30},
+  "_boss_heal": "After an act boss: heal this share of MISSING HP (tier 0-1: all of it, tier 2-3: 75%). It replaces the per-fight 'catch your breath' heal (rest_heal) in act mode.",
+  "boss_heal": {"0": 1.0, "1": 1.0, "2": 0.75, "3": 0.75},
+
+  "_lose": "true = losing this kind of fight ends the run (Slay the Spire). false = an escape like A-018: Red walks on with max(hp, escape share of max HP), no reward.",
+  "lose_ends_run": {"beast": false, "elite": false, "rival": false, "wolf": true},
+  "escape_hp_pct": 0.25,
+
+  "rewards": {
+    "card_size": 3,
+    "keepsake_tiers": {"common": 50, "uncommon": 33, "rare": 17},
+    "boss_keepsake_choices": 3,
+    "boss_card_rarity": "rare"
+  },
+
+  "_study": "The Ghost studies Red after EVERY fight (A-019). After a beast, elite or rival fight it is the light study (fewer training steps, no screen); before every Wolf fight it is the full study plus the intel screen.",
+  "study": {"light_steps": 3}
+}

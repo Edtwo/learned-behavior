@@ -184,8 +184,9 @@ def main(argv=None):
                     help="friendly folk can be met in the Clearing (design/NPCS.md); off = the game without them")
     ap.add_argument("--rivals", action="store_true",
                     help="rivals can be hunted after rounds 2, 4, 5 and 7 (design/RIVALS.md); fresh profile per run")
-    ap.add_argument("--map", action="store_true",
-                    help="the roguelike node map between Wolf fights (A-016): stops, beasts, a card after every won fight")
+    ap.add_argument("--map", nargs="?", const="acts", choices=("acts", "stretch"), default=None,
+                    help="the roguelike map: 'acts' (default when the flag is given: 3 acts, elites, campfires, "
+                         "keepsakes, A-019) or 'stretch' (the older A-016 stretches between 8 Wolf fights)")
     ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
                     help="what-if rule change in memory only, e.g. tiers.0.hp_mult=0.85 or class.bastion.hp=84")
     args = ap.parse_args(argv)
@@ -214,7 +215,7 @@ def main(argv=None):
                             check=not args.no_checks, save_logs=args.save_logs,
                             boss=args.boss, model_path=args.model, player_model=args.player_model,
                             executor=pool, npcs=args.npcs, overrides=overrides, rivals=args.rivals,
-                            node_map=args.map)
+                            node_map=True if args.map == "acts" else (args.map or False))
         key = f"{c}/t{t}/{b}"
         report["results"][key] = m
         all_summaries.extend(sums)

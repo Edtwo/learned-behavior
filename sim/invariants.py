@@ -85,7 +85,7 @@ def check_fight(fight, events) -> None:
 def check_run(run) -> None:
     if not (0 <= run.hp <= run.max_hp):
         _fail(f"run HP out of range {run.hp}/{run.max_hp}")
-    if run.round > run.rounds:
+    if not getattr(run, "acts_on", False) and run.round > run.rounds:   # act mode: round counts every fight
         _fail(f"round {run.round} > {run.rounds}")
     if run.phase == "fight":
         check_fight(run.fight, [])
