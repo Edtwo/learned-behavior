@@ -67,7 +67,7 @@ function drawHabitEyes(g, n, ox, oy) {
 // ---------------------------------------------------------------------------
 // Greymaw grows up over the run: pup, yearling, grown wolf, old wolf (two rounds each in an 8-round run)
 export const wolfStage = (round, rounds = 8) => Math.max(0, Math.min(3, Math.floor(((round - 1) * 4) / Math.max(1, rounds))));
-const STAGE_SIZE = [0.8, 0.9, 1, 1.07];
+const STAGE_SIZE = [0.84, 0.86, 0.95, 1.04];
 // o: {stage (0 young .. 2 old), gown, jaws, eyes, dizzy, crouch (about to Pounce), lean, calm, alpha, grow}
 function drawWolf(g, st, ox, oy, o = {}) {
   const t = S.time, still = calm(), stage = o.stage ?? 2, size = (o.grow ?? 1) * STAGE_SIZE[stage] * (1 + (o.lean || 0) * 0.012);

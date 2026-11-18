@@ -327,7 +327,7 @@ function drawWolfNode(g, q, x, y, G, st, wolfStage, still, t) {
     cross(g, x, y, 3.4, "red_1");
     return;
   }
-  const next = q.state === "next", stage = wolfStage(q.round, G.rounds), sc = (next ? 0.5 : 0.36) * [0.8, 0.9, 1, 1.08][stage];
+  const next = q.state === "next", stage = wolfStage(q.round, G.rounds), sc = (next ? 0.5 : 0.36) * [0.84, 0.86, 0.96, 1.06][stage];
   g.save(); if (!next) g.globalAlpha *= 0.6;
   if (last) blit(g, cottage(true), x - 17, y - 34);
   else {
