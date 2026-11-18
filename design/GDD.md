@@ -178,7 +178,15 @@ Every card's data also stores features for the Ghost (damage, block, heal, cost,
 
 ---
 
-## 5. Relics (5)
+## 5. Relics (5) — keepsakes
+
+**Act mode (v1.4, A-022):** the five below are the "classic" keepsakes; the act mode has 27 in
+`engine/data/relics.json` in four tiers (common / uncommon / rare / boss). Keepsakes marked `stacks` can be owned
+more than once and their effect is multiplied by the number of copies (two Acorn Charms = +2 Block a turn); the
+others leave the pool once owned. Boss keepsakes are strong with a drawback (four give +1 Energy every turn and take
+something away: no resting at campfires, Weary on turn 1, smaller card rewards, enemies start with Block). Effects
+are data: `{hook, op, amount}` run by `engine/keepsakes.py` (hooks: turn_start, card_played, hit, hp_hit, heal,
+fight_won, pickup, passive). The old path and the stretch map still offer only the five classic keepsakes.
 
 Offered after rounds 3 and 6: pick 1 of 2 random relics (or skip).
 
@@ -343,6 +351,36 @@ Trigger: Mnemos's prediction accuracy over the last 2 fights drops **≥20 point
 - **Catch your breath (CP4, 2026-11-11, decision A-005):** after every **won** fight except the last, before the choice above, you recover a share of your max HP: **50% at tiers 0 and 1, 40% at tier 2, 30% at tier 3** (briefly 40/40/32/24 in A-017; back to 50/50/40/30 in A-018 because the beasts on the node map wear Red down between Wolves) (`tiers.N.rest_heal` in `engine/data/mnemos.json`). Reason: HP carries over, and a fight against the trained wolf costs most of an HP bar, so round 2 was a cliff (bots won 0.2% of runs). The rest changes no fight, only how hurt you are when the next one starts. Measured with it: bots win about 16% of tier-0 runs and about 5% at tier 1.
 4. Before each fight from round 2: **Study** ("Mnemos is studying you...") then **Intel** screen.
 5. Win round 8 → victory. Lose any fight → run over ("Mnemos remembers you.").
+
+### 9b. Act mode (v1.4, decisions A-019 to A-023; the web game's default)
+
+`Run(map=True)`. The 8-round run above is still `Run(map=False)`; the A-016 stretch map is `Run(map="stretch")`.
+All numbers are in `engine/data/acts.json`.
+
+1. **Three acts** (The Edge of the Village, The Deep Wood, Grandmother's House). Each act is ONE map, all visible:
+   a start node, **12 rows** of 3-4 nodes (paths branch and merge, no dead ends), then the **act boss: the Wolf**.
+   Row 1 = beast fights, row 6 = a **treasure** (a keepsake), row 12 (before the boss) = a **campfire**.
+   Other rows: fight 50 / elite 12 (from row 5) / campfire 14 / clearing 12 (folk on) / hunt 6 (rivals on, max 1 per
+   act) / draft 6. No two campfires and no two elites one after the other on a path.
+2. **The Wolf** is the act boss (built as round 3 / 6 / 8 with HP x1.05 / x1.45 / x1.6 on top of the tier) and
+   **stalks** Red once per act: one optional Wolf node in rows 5-10 (built as round 2 / 4 / 7, HP x0.9 / 1.0 / 1.1),
+   which pays like an elite. Its age shows the act (young / grown / ancient; `wolf_age` in the public state).
+3. **Beasts and elites** scale with a level (1 + 3 per act + 1 per 4 rows) and per-act multipliers (beasts HP
+   x0.75 / 0.9 / 1.05, damage x0.75 / 0.9 / 1.0; elites HP x0.85 / 0.95 / 1.0, damage x0.85 / 1.0 / 1.0).
+   **Elites**: 3 per act, about 1.6x a beast's HP, one trait each (Frenzy, Thick Hide, Filthy Beaks, Marsh Breath,
+   Stubborn, Mending Dust, Thorn Coat, Thief of the Night, Evil Eye).
+4. **Rewards:** every won fight = a card reward (3 cards or Skip for +5 max HP, as before). Elite or stalk Wolf =
+   + one keepsake (tier rolled common 50 / uncommon 33 / rare 17). Act boss = a **rare** card reward + choose 1 of 3
+   **boss keepsakes**.
+5. **Healing:** no "catch your breath" after fights. **Campfire:** rest (heal 30% of max HP) **or** forge (upgrade a
+   card). **After an act boss:** heal all missing HP at tiers 0-1, 75% of it at tiers 2-3. Keepsakes heal too.
+6. **Losing:** to the Wolf (stalk or boss) ends the run. To a beast, elite or rival: an escape (A-018): Red walks on
+   with max(HP, 25% of max HP) and no reward (`lose_ends_run` in acts.json).
+7. **The Wolf watches every fight (A-019, A-023):** beast, elite and rival fights use the run's memory, so their
+   turns feed the Ghost and the intel. After each of them the Ghost does a **light study** (3 training steps, no
+   screen); before each Wolf fight the **full study + intel** screen as before. In non-Wolf fights the Ghost also
+   logs its guess each turn (a "shadow" prediction, never used by the beast) so the experiment can measure it in
+   every fight. Wolf fights are numbered in order (`wolf_fight`) for the analysis.
 
 ### Difficulty tiers
 

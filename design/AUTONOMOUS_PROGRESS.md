@@ -7,6 +7,36 @@ Brief: `prompts/fable_complete_game.md`. Decisions: `design/AUTONOMOUS_DECISIONS
 
 From now on **Opus 5.5** does code/backend (CP4 finish, NPC balance, rivals, the Pyodide engine bridge, playtest pipeline, CP6 analysis); **Fable** is used for art, music and visual design (polish bar §4b). Session 2 (Opus) picked up from here.
 
+## Roguelike Phase 1: acts, elites, keepsakes (2026-11-17, Opus), branch `roguelike-acts`
+
+- Built from `design/PROGRESSION_ROGUELIKE.md` "Phase 1 spec" (A-019); decisions A-020 to A-024. `Run(map=True)` and
+  the web game are now the **act mode**: 3 acts x 12 rows + the Wolf, elites, treasure, campfires, 27 stacking
+  keepsakes, rewards after every fight, the Ghost studying every fight. Rules: GDD section 9b. Numbers:
+  `engine/data/acts.json`. Balance: `reports/balance_acts/` (A-024). The old path and the stretch map are untouched.
+- Browser autoplay (seed 100, Bastion): 0 errors; campfire, relic, study, intel, draft, fight screens reached.
+- **Next (build order of A-019):** (2) gold ("thread") + the Peddler, (3) ? events, (4) the night timer, (5) unlocks.
+  Clean hooks left for them: `Run._pending` reward queue (a gold reward step slots in), node kinds in `acts.json`
+  `node_weights` (add "peddler" / "event"), `ks.passive()` for keepsakes that change shop prices, `act_level()` for the
+  night timer (add a night term to the level).
+
+### Needs from Fable (web UI for the act mode; the current drawing is a placeholder that reuses old widgets)
+1. **Map stops:** icons for **elite** (now the debuff skull), **treasure** (the keepsake icon), **campfire** (the
+   Sanctum candle). Wolf nodes: `round` 2-8 and `boss` true/false are in each node; the act-3 boss draws the cottage
+   because its round is 8. The map is 14 rows tall (start + 12 + boss): check scrolling on a phone.
+2. **Wolf's ages by act:** `state.act`, `state.wolf_age` ("young" / "grown" / "ancient") and `state.wolf_age_index`
+   (0-2), plus `state.wolf` during a Wolf fight (`boss`, `act`, `age`). The fight still uses `bandOfRound` / round.
+3. **Campfire screen** (`phase == "campfire"`, `state.campfire = {rest_heal, can_rest, can_forge}`): now a panel and two
+   buttons in `screens.js` `drawCampfire`. Wants a real fire scene.
+4. **Keepsakes:** `state.keepsakes` = one entry per keepsake with `count`, `tier`, `stacks` (show the count on the
+   icon). 22 new keepsakes have no sprite (`relic_unknown` is used). Relic offers carry `tier`, `stacks`, `owned`.
+   The relic screen title follows `state.relic_source` (treasure / elite / wolf / boss); the boss offers 3 to choose.
+5. **Act transitions:** an `act` event (`act`, `name`, `age`) fires when a new act starts; there is no act title card
+   yet. The `watched` event (light study after beasts) is deliberately silent.
+6. **Elite fights:** `state.enemy == "elite"`, `state.beast.elite == true`; elites need their own look (9 creatures in
+   `engine/data/beasts.json`: Grey Gander, Old Brock, Crow Court, Mire Toad, Stone Ram, Moth Queen, Briar Bear, Barn
+   Owl, Hag's Cat).
+7. The run-end screen still says "rounds cleared"; act mode would read better as "acts cleared" (`summary.acts`).
+
 ## Where things stand (2026-11-14, Fable): art pass built on branch `art-pass`, PR open for the student
 
 - **`main` = v0.3** (code side, Opus). **Branch `art-pass`** = the handcrafted stitched-storybook art pass (this section). The student merges the PR.

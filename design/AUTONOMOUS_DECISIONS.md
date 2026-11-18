@@ -405,3 +405,57 @@ elites + stacking keepsakes, gold ("thread") + the Peddler, ? events, unlocks be
 student: **for open progression questions, follow Slay the Spire's answer** (mechanics only, original content).
 Build order: (1) acts + elites + keepsakes, (2) gold + Peddler, (3) ? events, (4) night timer, (5) unlocks.
 **Undo.** Each phase lands behind its own PR; v0.4 (tag) is the pre-rework game.
+
+## A-020 (2026-11-17): act mode is the map mode; healing follows Slay the Spire
+
+**What.** `Run(map=True)` now means the act mode (3 acts of 12 rows + the Wolf, `engine/acts.py`,
+`engine/data/acts.json`); the A-016 stretch map stays as `Run(map="stretch")` and `Run(map=False)` is unchanged (all
+golden hashes and older tests pass). The web game, `sim.run --map` and `play_cli --map` use the act mode. Per-fight
+"catch your breath" is off in act mode; campfires (rest 30% or forge) and the act-boss heal (full at tiers 0-1, 75%
+of missing at 2-3) replace it. Spec gaps filled the Slay the Spire way: the treasure row gives one keepsake (no
+choice but Leave it), the act boss heals before its rewards, the boss pays rare cards only, the final boss ends the
+run at once. Losing to a beast, elite or rival stays an escape (A-018); losing to the Wolf ends the run.
+**Undo.** `Run(map=...)`: make `acts_on` require `map == "acts"`; set `lose_ends_run` flags in acts.json.
+
+## A-021 (2026-11-17): nine elites with one trait each, beasts scaled per act
+
+**What.** 3 elites per act in `engine/data/beasts.json` (`"elite": true`, `"act"`), about 1.6x a beast's HP.
+New trait ops in `engine/combat.py`: frenzy (+Fury each turn, capped), hide (Block each turn), venom_bite (a hit that
+takes HP gives Poison), curse (Red starts Weary/Torn), regen (heals each turn). Beasts and elites scale by a level
+(act and row) and per-act HP/damage multipliers (acts.json `beasts` / `elites`, tuned by sim).
+**Undo.** Remove the elite entries; set the multipliers to 1.0.
+
+## A-022 (2026-11-17): 27 stacking keepsakes as data
+
+**What.** relics.json grows from 5 to 27 (the five originals first, unchanged, marked `classic`): 8 common, 5
+uncommon (+2 classic), 3 rare (+2 classic), 6 boss. Fields `tier`, `stacks`, `effects`; effects run through small
+engine hooks (`engine/keepsakes.py`). Stackable keepsakes can be offered again and scale with the count; the counts
+are in `public_state()["keepsakes"]`. The old path and stretch map only offer the 5 classic ones. Names are original
+(Acorn Charm, Tin Thimble, Heel of Bread, Rosemary Sprig, Bramble Pin, Copper Button, Drop of Honey, River Pebble,
+Whetstone, Nightshade Vial, Torn Ribbon, Wren Feather, Spinning Spindle, Ember in a Jar, Rowan Berries, Silver
+Needle; boss: Moonlit Lantern, Black Iron Kettle, Grandmother's Spinning Wheel, The Wolf's Milk Tooth, The
+Huntsman's Game Bag, Cracked Hand-Mirror).
+**Undo.** Delete the entries after the fifth; the code then has nothing to run.
+
+## A-023 (2026-11-17): the Ghost watches every fight (light study + shadow guesses)
+
+**What.** Per the student's A-019 answer, in act mode beast, elite and rival fights write into the run's Memory and
+the Ghost snapshots them. After each non-Wolf fight the Ghost does a **light study** (`study.light_steps` = 3 steps,
+event `watched`, no screen); before each Wolf fight the full study + intel, as before. In non-Wolf fights the Ghost
+also makes a **shadow prediction** each turn that is only logged (no Gaze, no Pounce, not in `fight_accuracies`), so
+Ghost accuracy can be measured per fight in every fight (`prediction_accuracy` on beast/elite/rival fight logs).
+Wolf fights get `wolf_fight` = 1, 2, 3 ... and `analysis/cp6_report.py` plots by it. **Consequence for the
+experiment:** the first Wolf fight now comes after several studies, so "round 1 is identical in both conditions by
+construction" no longer holds for Wolf fights; the first BEAST fight (before any study) is the new matched baseline.
+**Undo.** `Run._watch()` return `{"memory": Memory()}` in act mode too; drop `shadow_predict`.
+
+## A-024 (2026-11-17): act-mode balance after 3 tuning rounds (limit reached)
+
+**Measured** (`reports/balance_acts/final_t0.json`, `final_t1.json`; neural Wolf + Ghost, folk on, 3 classes x 40
+seeds per bot): tier 0 run wins combo 24.2%, greedy 2.5%, turtle 15.8%, healer 36.7% (all bots 19.8%); tier 1:
+18.3 / 0.8 / 8.3 / 15.0%. Act 1 cleared at tier 0: combo 62%, greedy 40%, turtle 28%, healer 93%. No keepsake in
+more than 60% of winning runs (top: Black Iron Kettle 51%). Close games 39%, comebacks 53%, fight length 8.0 turns.
+**Open:** greedy (no blocking) almost never wins; turtle loses the act-1 boss (the Wolf reads it); combo above
+the 15-20% band; Stray behind (12% vs 20/28%); Honey Cake (mend) in 62% and the Crow in 64% of tier-0 winning runs.
+**Undo.** Multipliers in acts.json (`wolf`, `beasts`, `elites`).
+
