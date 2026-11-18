@@ -1,4 +1,4 @@
-"""The night timer (A-032): it rises with every stop and every 3 fight turns, has named stages, makes beasts and
+"""The night timer (A-032): it rises with every stop and every 2 fight turns, has named stages, makes beasts and
 elites (never the Wolf) stronger and richer, and lifts at dawn after each act boss. Act mode only."""
 import random
 
@@ -25,7 +25,7 @@ def test_night_starts_at_dusk_and_rises_with_every_stop():
     assert run.night == acts_cfg()["night"]["per_stop"]
 
 
-def test_a_fight_adds_one_hour_per_three_turns():
+def test_a_fight_adds_one_hour_per_turns_per_hour_turns():
     run, bot = make_act_run(seed=2)
     run.step(run.legal_actions()[0])
     before = run.night

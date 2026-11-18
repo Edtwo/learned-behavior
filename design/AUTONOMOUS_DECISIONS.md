@@ -513,3 +513,41 @@ share is mostly a bot effect (the Healer bot wins most and always drafts heals; 
 student: an act-mode-only answer (heal cards rarer in act-mode rewards, or Honey Cake made Consume) or smarter bots;
 decide after human playtests.
 **Undo.** Nothing was changed.
+
+## A-031 (2026-11-17): ? stops ("Mysteries") with 12 storybook events
+
+Slay the Spire's ? room (mechanics only, all text ours). Node weight 30 (fight 50 -> 40, campfire 14 -> 12) = ~22%
+of act nodes. A ? becomes an event 85 / beast 10 / Peddler 3 / chest 2% (fixed odds, no Slay-the-Spire escalation:
+simpler to explain). 12 events (3 per act + 3 shared), each met once per run; choices are data ops in
+`engine/data/events.json` (heal, lose HP, max HP, thread, card, card reward, upgrade, remove, transform, keepsake,
+next-fight debuff, beast/elite fight, gamble). No curse cards exist, so the "bad card" option is a debuff for the next
+fight (Torn or Weary 2, like an elite's Curse). Choices Red cannot pay for are shown locked. Logged in `path_log`
+(`choice: "event"`, `event`, `option`, `outcome`; `mystery` = what the ? became) and `summary.acts.events`. Bots score
+choices by a rough op value and take a ? over a beast about half the time. Web: placeholder `drawMystery` screen.
+**Undo.** Remove "mystery" from `node_weights` (fight back to 50, campfire to 14) and the `mystery` block in acts.json;
+the rest is then dead code (`engine/mysteries.py`, `events.json`, the "Mysteries" section of run.py).
+
+## A-032 (2026-11-17): the night timer
+
+Risk of Rain's timer on a node map. Every path has the same number of stops, so the "long way" is the slow way: the
+night rises +1 per stop and +1 per 2 fight turns. Stages Dusk 0 / Dark 12 / Deep Night 18 / Witching Hour 24 give
+beasts and elites +0 / 10 / 25 / 50% HP, +0 / 5 / 12 / 30% damage and +0 / 10 / 25 / 50% thread (risk and reward).
+**The Wolf and rivals are never changed** (the Wolf's numbers are tuned and the experiment compares Wolf fights).
+Dawn: the night resets to 0 after each act boss (`carry_over` 0), logged per act in `summary.acts.nights`. Bots skip
+optional elites/stalk at the witching hour. Tuned in 3 rounds (`reports/balance_events/r1-r3`): round 1 (1 hour per 3
+turns, stages 10/18/26, max +35%) barely mattered; rounds 2-3 made late fights bite. Final tier 0: beasts at the
+witching hour are beaten 50% of the time vs 72% with the night switched off; on whole runs the night costs about 1
+HP point at the boss on long routes and ~0.2 run-win points (open problem).
+**Undo.** Set every stage's hp/dmg/thread to 0 in acts.json `night` (the counter stays as a harmless log), or remove
+the `night` block and the "The night" section of run.py.
+
+## A-033 (2026-11-17): heal cards are rarer in act mode (student request via the coordinator, follow-up to A-030)
+
+Slay the Spire's way: in every act-mode card offer (opening draft, fight rewards, Draft stops, ? events, Peddler) a
+heal-tagged card (Honey Cake, Grandmother's Wine) has weight `heal_offer_weight` inside its rarity; card numbers are
+unchanged, so the old path, the stretch map and their golden hashes are untouched. Measured (tier 0, share of winning
+runs with the card): weight 1.0 = Honey Cake 74% / Wine 61%; 0.35 = 69 / 57%; 0.2 = 66 / 53%; **0.15 = 56 / 48%**
+(both under 60%; run wins 15.0%); 0.1 = 44 / 34% but run wins fell to 12.5%. Applied 0.15. The act-mode Consume on
+Honey Cake (the next lever) was not needed. Tier 1 at 0.15: 55 / 42%.
+**Undo.** `acts.json` `heal_offer_weight` = 1.0 (the act-mode pick then equals a uniform pick, though it goes through
+`rng.choices`, so act-mode seeds do not replay older act-mode runs exactly).

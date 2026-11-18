@@ -7,6 +7,33 @@ Decisions: `design/AUTONOMOUS_DECISIONS.md`.
 
 From now on the work splits into code/backend (CP4 finish, NPC balance, rivals, the Pyodide engine bridge, playtest pipeline, CP6 analysis); then art, music and visual design (polish bar §4b). Session 2 picked up from here.
 
+## Roguelike Phases 3-4: ? events and the night (2026-11-17), branch `roguelike-acts`
+
+- Built: ? stops ("Mysteries", ~22% of act nodes) with 12 storybook events whose choices are data
+  (`engine/data/events.json`), the night timer (Dusk / Dark / Deep Night / Witching Hour; beasts and elites stronger
+  and richer as the night deepens; dawn after each act boss), heal cards rarer in act-mode offers (weight 0.15).
+  Rules: GDD 9d / 9e. Decisions A-031 to A-033. Bots, play_cli, web session (v0.7-mysteries), placeholder web screen.
+- Balance (`reports/balance_events/`): 3 tuning rounds, 0 crashes. Tier 0 run wins 15.0%, boss 55 / 53 / 61% by
+  act; Honey Cake 56% / Wine 48% of winning runs (was 74 / 61%). The night bites late beast fights hard (50% vs 72%
+  win at the witching hour) but costs whole long routes only ~1 HP point at the boss.
+- **Questions for the student:** (1) should the night reach the Wolf (e.g. act boss +10% HP at the witching hour) or
+  carry partly into the next act, so slow routes cost more? (2) keep the beast escape at night, or let a
+  witching-hour loss end the run? (3) heal weight 0.15 OK, or prefer Honey Cake = Consume in act mode?
+- **Next (A-019 order):** (5) unlocks.
+
+### Art to-do (? events and the night; the placeholders reuse old widgets)
+1. **Map icon** for `kind: "mystery"` (now `icon_eye`, `trail.js` STOPS): a "?" in the storybook style.
+2. **Event screen** (`phase == "mystery"`, `screens.js` `drawMystery`): `state.mystery = {id, title, text, choices:
+   [{index, label, hint, available}], card_op, card_slots, so_far}`. Wants a vignette per event (12 ids in
+   `events.json`: wishing well, baker's door, scarecrow, mushroom ring, hunter's snare, hollow oak, lantern by the
+   gate, den of bones, mirror pond, stuck tinker, counting owl, dice at the crossroads), locked-choice styling, and a
+   card-picking layout for remove / upgrade / transform. The result text comes as a `mystery_result` event (now a
+   note on the map panel).
+3. **The night:** `state.night` (`value`, `stage` 0-3, `name`, `text`, `next_at`) in every act-mode state. Now only
+   text in the map and fight headers plus a banner on a `night` event. Wants a sky that darkens by stage on the map
+   and in beast fights, a small moon/clock HUD, and a `dawn` moment after the act boss.
+4. **Next-fight debuffs** from events: `state.next_fight_debuffs` ([{status, amount}]) should show on the map HUD.
+
 ## Roguelike Phase 2: thread and the Peddler (2026-11-17), branch `roguelike-acts`
 
 - Built: thread (money; start 99, drops per fight kind), the Peddler map node (5 cards with one on sale, 3 keepsakes,
