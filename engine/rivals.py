@@ -80,7 +80,8 @@ def make_rival_intent(spec: dict, fight) -> dict:
     if "damage" in spec:
         hits = spec.get("hits", 1)
         bonus = (fight.round_no - 1) // 2 if hits == 1 else (fight.round_no - 1) // 4
-        it["damage"] = int(spec["damage"] * mult) + bonus
+        # dmg_scale: act mode scales beasts and elites by act (engine/data/acts.json); rivals have none (1.0)
+        it["damage"] = int(spec["damage"] * mult * getattr(fight.mnemos, "dmg_scale", 1.0)) + bonus
         it["hits"] = hits
     if "block" in spec:
         it["block"] = spec["block"]

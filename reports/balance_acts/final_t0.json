@@ -1,0 +1,293 @@
+{
+ "tier": 0,
+ "games_per_combo": 40,
+ "overrides": {},
+ "by_bot": {
+  "greedy": {
+   "run_win_rate": 0.025,
+   "acts": {
+    "act_cleared_rate": {
+     "1": 0.4,
+     "2": 0.075,
+     "3": 0.025
+    },
+    "fight_win_rate_by_kind": {
+     "beast": 0.8525,
+     "elite": 0.3377,
+     "wolf": 0.3464
+    },
+    "fights_per_run_by_kind": {
+     "beast": 9.27,
+     "elite": 0.64,
+     "wolf": 1.49
+    },
+    "boss_win_rate_by_act": {
+     "1": 0.4615,
+     "2": 0.2045,
+     "3": 0.375
+    },
+    "avg_keepsakes": 2.12,
+    "keepsake_share_in_wins": {
+     "mourning_veil": 1.0,
+     "cracked_mirror": 1.0,
+     "copper_button": 0.6667,
+     "ink_of_ruin": 0.3333,
+     "iron_kettle": 0.3333,
+     "ember_jar": 0.3333,
+     "acorn_charm": 0.3333,
+     "spinning_wheel": 0.3333,
+     "wren_feather": 0.3333,
+     "rosemary_sprig": 0.3333,
+     "glass_of_lethe": 0.3333,
+     "tin_thimble": 0.3333,
+     "milk_tooth": 0.3333
+    }
+   },
+   "close": 0.6313,
+   "turns": 4.55
+  },
+  "combo": {
+   "run_win_rate": 0.2417,
+   "acts": {
+    "act_cleared_rate": {
+     "1": 0.6167,
+     "2": 0.275,
+     "3": 0.2417
+    },
+    "fight_win_rate_by_kind": {
+     "beast": 0.9097,
+     "elite": 0.5049,
+     "wolf": 0.6375
+    },
+    "fights_per_run_by_kind": {
+     "beast": 12.28,
+     "elite": 0.86,
+     "wolf": 2.09
+    },
+    "boss_win_rate_by_act": {
+     "1": 0.6667,
+     "2": 0.4783,
+     "3": 0.8788
+    },
+    "avg_keepsakes": 3.38,
+    "keepsake_share_in_wins": {
+     "iron_kettle": 0.6552,
+     "cracked_mirror": 0.4483,
+     "spinning_wheel": 0.4138,
+     "copper_button": 0.3448,
+     "heel_of_bread": 0.3448,
+     "mourning_veil": 0.3103,
+     "bramble_pin": 0.3103,
+     "acorn_charm": 0.2759,
+     "milk_tooth": 0.2759,
+     "spindle": 0.2759,
+     "rosemary_sprig": 0.2759,
+     "silver_needle": 0.2414,
+     "nightshade_vial": 0.2414,
+     "tin_thimble": 0.2069,
+     "wren_feather": 0.2069,
+     "drop_of_honey": 0.2069,
+     "ink_of_ruin": 0.1724,
+     "rowan_berries": 0.1724,
+     "torn_ribbon": 0.1724,
+     "whetstone": 0.1379,
+     "cracked_hourglass": 0.1379,
+     "river_pebble": 0.1379,
+     "moonlit_lantern": 0.1034,
+     "glass_of_lethe": 0.1034,
+     "game_bag": 0.1034,
+     "ember_jar": 0.069,
+     "seventh_slot": 0.0345
+    }
+   },
+   "close": 0.494,
+   "turns": 6.15
+  },
+  "turtle": {
+   "run_win_rate": 0.1583,
+   "acts": {
+    "act_cleared_rate": {
+     "1": 0.275,
+     "2": 0.1667,
+     "3": 0.1583
+    },
+    "fight_win_rate_by_kind": {
+     "beast": 0.9575,
+     "elite": 0.7949,
+     "wolf": 0.4712
+    },
+    "fights_per_run_by_kind": {
+     "beast": 9.81,
+     "elite": 0.65,
+     "wolf": 1.59
+    },
+    "boss_win_rate_by_act": {
+     "1": 0.2973,
+     "2": 0.625,
+     "3": 0.95
+    },
+    "avg_keepsakes": 2.52,
+    "keepsake_share_in_wins": {
+     "bramble_pin": 0.5789,
+     "cracked_mirror": 0.4737,
+     "tin_thimble": 0.4211,
+     "iron_kettle": 0.4211,
+     "river_pebble": 0.3684,
+     "spinning_wheel": 0.3684,
+     "cracked_hourglass": 0.3684,
+     "game_bag": 0.3158,
+     "rosemary_sprig": 0.3158,
+     "spindle": 0.3158,
+     "heel_of_bread": 0.2632,
+     "milk_tooth": 0.2632,
+     "nightshade_vial": 0.2632,
+     "silver_needle": 0.2632,
+     "copper_button": 0.2105,
+     "mourning_veil": 0.1579,
+     "acorn_charm": 0.1579,
+     "ink_of_ruin": 0.1579,
+     "moonlit_lantern": 0.1579,
+     "wren_feather": 0.1579,
+     "whetstone": 0.1579,
+     "seventh_slot": 0.1053,
+     "torn_ribbon": 0.1053,
+     "ember_jar": 0.1053,
+     "glass_of_lethe": 0.1053,
+     "rowan_berries": 0.1053,
+     "drop_of_honey": 0.0526
+    }
+   },
+   "close": 0.2356,
+   "turns": 11.25
+  },
+  "healer": {
+   "run_win_rate": 0.3,
+   "acts": {
+    "act_cleared_rate": {
+     "1": 0.925,
+     "2": 0.4167,
+     "3": 0.3
+    },
+    "fight_win_rate_by_kind": {
+     "beast": 0.9979,
+     "elite": 0.872,
+     "wolf": 0.7358
+    },
+    "fights_per_run_by_kind": {
+     "beast": 15.84,
+     "elite": 1.04,
+     "wolf": 2.65
+    },
+    "boss_win_rate_by_act": {
+     "1": 0.9407,
+     "2": 0.4673,
+     "3": 0.75
+    },
+    "avg_keepsakes": 4.88,
+    "keepsake_share_in_wins": {
+     "milk_tooth": 0.5,
+     "bramble_pin": 0.5,
+     "acorn_charm": 0.4722,
+     "iron_kettle": 0.4722,
+     "spinning_wheel": 0.3889,
+     "spindle": 0.3056,
+     "tin_thimble": 0.2778,
+     "nightshade_vial": 0.2778,
+     "cracked_mirror": 0.25,
+     "game_bag": 0.25,
+     "river_pebble": 0.2222,
+     "torn_ribbon": 0.2222,
+     "copper_button": 0.2222,
+     "whetstone": 0.2222,
+     "silver_needle": 0.2222,
+     "ink_of_ruin": 0.2222,
+     "cracked_hourglass": 0.1944,
+     "drop_of_honey": 0.1944,
+     "glass_of_lethe": 0.1944,
+     "moonlit_lantern": 0.1389,
+     "seventh_slot": 0.1389,
+     "rowan_berries": 0.1389,
+     "ember_jar": 0.1389,
+     "mourning_veil": 0.1111,
+     "heel_of_bread": 0.1111,
+     "wren_feather": 0.0833,
+     "rosemary_sprig": 0.0556
+    }
+   },
+   "close": 0.2673,
+   "turns": 9.09
+  }
+ },
+ "by_class": {
+  "bastion": 0.2,
+  "hexweaver": 0.2625,
+  "trickster": 0.0813
+ },
+ "overall": {
+  "run_win_rate": 0.1812,
+  "acts": {
+   "act_cleared_rate": {
+    "1": 0.5542,
+    "2": 0.2333,
+    "3": 0.1812
+   },
+   "fight_win_rate_by_kind": {
+    "beast": 0.938,
+    "elite": 0.6501,
+    "wolf": 0.5815
+   },
+   "fights_per_run_by_kind": {
+    "beast": 11.8,
+    "elite": 0.8,
+    "wolf": 1.96
+   },
+   "boss_win_rate_by_act": {
+    "1": 0.5991,
+    "2": 0.4444,
+    "3": 0.7982
+   },
+   "avg_keepsakes": 3.23,
+   "keepsake_share_in_wins": {
+    "iron_kettle": 0.5172,
+    "bramble_pin": 0.4368,
+    "cracked_mirror": 0.3908,
+    "spinning_wheel": 0.3908,
+    "milk_tooth": 0.3678,
+    "acorn_charm": 0.3333,
+    "tin_thimble": 0.2874,
+    "spindle": 0.2874,
+    "copper_button": 0.2759,
+    "nightshade_vial": 0.2529,
+    "silver_needle": 0.2299,
+    "mourning_veil": 0.2184,
+    "heel_of_bread": 0.2184,
+    "river_pebble": 0.2184,
+    "cracked_hourglass": 0.2069,
+    "game_bag": 0.2069,
+    "ink_of_ruin": 0.1954,
+    "rosemary_sprig": 0.1954,
+    "whetstone": 0.1724,
+    "torn_ribbon": 0.1724,
+    "drop_of_honey": 0.1609,
+    "wren_feather": 0.1494,
+    "glass_of_lethe": 0.1494,
+    "rowan_berries": 0.1379,
+    "moonlit_lantern": 0.1264,
+    "ember_jar": 0.1149,
+    "seventh_slot": 0.092
+   }
+  },
+  "fun": {
+   "close_game_rate": 0.3908,
+   "comeback_rate": 0.5261,
+   "avg_fight_turns": 7.88,
+   "dominant_strategies": [
+    {
+     "kind": "npc",
+     "id": "crow",
+     "share": 0.6322
+    }
+   ]
+  }
+ }
+}

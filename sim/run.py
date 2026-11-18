@@ -110,6 +110,11 @@ def apply_overrides(overrides: dict | None) -> None:
             continue
         node = mnemos_cfg()
         *path, last = key.split(".")
+        if path and path[0] in ("acts", "beasts"):     # e.g. acts.campfire.rest=0.35, beasts.briar_boar.hp=50
+            from engine.acts import acts_cfg
+            from engine.beasts import beast_defs
+            node = acts_cfg() if path[0] == "acts" else beast_defs()
+            path = path[1:]
         for part in path:
             node = node[part]
         node[last] = val

@@ -17,13 +17,17 @@
     "stalk_rows": [5, 10],
     "boss_round": [3, 6, 8],
     "stalk_round": [2, 4, 7],
-    "boss_hp_mult": [1.6, 1.75, 1.9],
-    "stalk_hp_mult": [1.15, 1.25, 1.35],
+    "boss_hp_mult": [1.05, 1.45, 1.6],
+    "stalk_hp_mult": [0.9, 1.0, 1.1],
     "ages": ["young", "grown", "ancient"]
   },
 
   "_level": "Beasts, elites and rivals scale with a 'level' (the round number their HP and damage are built for): level = 1 + per_act * (act - 1) + (row - 1) // rows_per_step.",
   "level": {"per_act": 3, "rows_per_step": 4},
+
+  "_beasts": "Per-act multipliers on beast and elite HP and damage (on top of the level and the tier), tuned by sim.",
+  "beasts": {"hp_mult": [0.75, 0.9, 1.05], "dmg_mult": [0.75, 0.9, 1.0]},
+  "elites": {"hp_mult": [0.85, 0.95, 1.0], "dmg_mult": [0.85, 1.0, 1.0]},
 
   "campfire": {"rest": 0.30},
   "_boss_heal": "After an act boss: heal this share of MISSING HP (tier 0-1: all of it, tier 2-3: 75%). It replaces the per-fight 'catch your breath' heal (rest_heal) in act mode.",
