@@ -85,7 +85,8 @@ def test_node_kinds_follow_what_is_switched_on():
     kinds = {n["kind"] for s in SEEDS for a in (1, 2, 3) for n in generate_act(s, a)["nodes"]}
     assert "clearing" not in kinds and "hunt" not in kinds
     on = {n["kind"] for s in SEEDS for a in (1, 2, 3) for n in generate_act(s, a, folk_on=True, rivals_on=True)["nodes"]}
-    assert {"fight", "elite", "campfire", "treasure", "clearing", "hunt", "draft", "wolf", "start", "peddler"} == on
+    assert {"fight", "elite", "campfire", "treasure", "clearing", "hunt", "draft", "wolf", "start", "peddler",
+            "mystery"} == on        # mystery: the ? stops (A-031)
     hunts = [sum(n["kind"] == "hunt" for n in generate_act(s, a, rivals_on=True)["nodes"]) for s in SEEDS for a in (1, 2, 3)]
     assert max(hunts) <= acts_cfg()["max_hunts_per_act"]
 

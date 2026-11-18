@@ -28,14 +28,18 @@ RUN_KEYS = {"version", "class", "seed", "tier", "condition", "npcs", "over", "su
 # Act mode (A-019) adds the elite, treasure, campfire and wolf (stalk / act boss) nodes, the "rest" and "elite"/"wolf"
 # choices, and "act" / "boss" keys.
 # The Peddler (A-027) adds the "peddler" node and choice, and every act-mode entry carries "thread" (A-026).
+# The ? stops (A-031) add the "mystery" node, the "event" choice and its keys (event, option, outcome, and
+# "mystery" = what the ? turned out to be); every act-mode entry carries "night" (A-032).
 NODE_KINDS = ("draft", "forge", "sanctum", "clearing", "hunt", "keepsake", "fight",
-              "elite", "treasure", "campfire", "wolf", "peddler")
-PATH_CHOICES = ("draft", "forge", "sanctum", "clearing", "hunt", "relic", "fight", "rest", "elite", "wolf", "peddler")
+              "elite", "treasure", "campfire", "wolf", "peddler", "mystery")
+PATH_CHOICES = ("draft", "forge", "sanctum", "clearing", "hunt", "relic", "fight", "rest", "elite", "wolf", "peddler",
+                "event")
 PATH_KEYS = {"round", "choice", "hp_pct", "row", "kind", "node", "act", "boss",        # where, on the map
              "offers", "skipped", "picked", "replaced", "source",                      # draft / keepsake
              "card", "healed", "present", "npc", "gift", "rapport",                    # forge / sanctum / clearing
              "rival", "archetype", "beast", "result",                                  # hunt / beast fight
-             "thread", "thread_in", "spent", "bought", "removed", "stock"}             # thread and the Peddler
+             "thread", "thread_in", "spent", "bought", "removed", "stock",             # thread and the Peddler
+             "event", "option", "outcome", "mystery", "night"}                         # ? events and the night
 TURN_HAND_KEYS = ("hand", "available", "possible", "forced")      # A-015: the hand is logged every turn
 TAGS = ("attack", "defend", "heal", "setup")
 PLAYER_ID = re.compile(r"^[a-z0-9]{8,32}$")          # random, generated in the browser; never a name
