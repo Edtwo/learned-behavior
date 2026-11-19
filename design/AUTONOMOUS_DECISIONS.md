@@ -559,6 +559,11 @@ free gifts, a trade (lose 6-8 max HP for something better), a gamble (lose 15% m
 `Run(blessing=True)`, act mode only; the web session turns it on, sims and tests do not (old seeds unchanged). Own
 random stream `{seed}-blessing`. Logged as `summary.blessing` (offers, picked, what it gave). Bots pick at random.
 **Undo:** `blessing=node_map is True` -> `False` in `webgame/session.py`.
+**Staged as a scene (student's request, same day):** Mother (pixel sprite `npc_mother` in the creatures sheet) stands
+in the lit cottage doorway with Red on the step; she talks in a speech bubble (a greeting, then a line about the
+gift you look at: `say` and `greeting` in blessings.json); the gifts lie below as wrapped parcels whose string
+colour shows the kind (green small, amber trade, red gamble). Only the idea of a character presenting items in a
+scene comes from the student's Night of the Full Moon reference; the layout and art are original.
 
 ## A-040 (2026-11-18): swipe cards up to play them (the student's request)
 
