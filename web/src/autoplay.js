@@ -86,6 +86,8 @@ export function autoStep() {
       const c = cards.find((h) => h.meta.slot === S.ui.sel);
       if (c && c.meta.playable) { tap(c, 3); return; }
     }
+    const rems = byKind("remedy").filter((h) => h.meta.ap > 0);           // A-042: now and then, use a remedy
+    if (rems.length && S.autoplay.rng() < 0.15) { const h = pick(rems); tap(h, 1); tap(h, 1); return; }
     const playable = cards.filter((h) => h.meta.playable).sort((a, b) => b.meta.ap - a.meta.ap);
     if (playable.length) { tap(playable[0], 2); return; }
     tap(byId("end"), 12); return;

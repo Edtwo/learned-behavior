@@ -426,6 +426,20 @@ function drawFight(g) {
   g.save(); g.globalAlpha *= uiA;
   bar(g, 38, 153, 88, 9.4, tween("php", p.hp), p.max_hp, p.hp / p.max_hp < 0.3 ? "damage" : "red_1", `${p.hp} / ${p.max_hp}`);
   icon(g, "icon_block", 130, 153.6); text(g, String(p.block), 139.6, 153.4, p.block ? "block" : "wolf_1", { size: 7 });
+  if (st.remedy_slots) {                // Red's pocket (A-042): tap a remedy to read it, tap again to use it
+    for (let i = 0; i < st.remedy_slots; i++) {
+      const r = (st.remedies || [])[i], x = 150 + i * 14, y = 150, on = S.ui.rem === i;
+      g.fillStyle = rgba(on ? "wolf_eye_0" : "night_0", on ? 0.5 : 0.55); g.fillRect(x - 1, y - 1, 13, 15);
+      g.strokeStyle = rgba(on ? "wolf_eye_1" : "wolf_1", 0.9); g.lineWidth = 0.5; g.strokeRect(x - 1, y - 1, 13, 15);
+      if (!r) continue;
+      bottle(g, x + 0.5, y + 0.5 + (on ? -1 : 0), r.id, 1);
+      const act = findAct((q) => q.type === "remedy" && q.index === i);
+      hit(x - 1, y - 1, 13, 15, () => {
+        if (S.ui.rem === i && act) { S.ui.rem = null; audio.sfx("heal"); S.act(act); }
+        else { S.ui.rem = i; S.ui.sel = null; audio.sfx("click"); }
+      }, { ap: act ? 1 : 0, kind: "remedy", slot: i });
+    }
+  }
   const maxE = Math.max(3, p.energy);
   for (let i = 0; i < maxE; i++) icon(g, i < p.energy ? "icon_energy" : "icon_energy_off", 38 + i * 9.6, 164.6);
   text(g, `${p.energy} energy`, 38 + maxE * 9.6 + 2, 165, p.energy ? "wolf_eye_1" : "wolf_1", SMALL);
@@ -434,7 +448,9 @@ function drawFight(g) {
   const sel = S.ui.sel;
   {
     const y = 175.4, rit = Object.entries(p.rituals || {});
-    if (sel !== null && p.cards[sel] && (p.cards[sel].used_up || p.cards[sel].cooldown_left || !p.cards[sel].playable)) {
+    const rs = S.ui.rem !== null && S.ui.rem !== undefined ? (st.remedies || [])[S.ui.rem] : null;
+    if (rs) text(g, `${rs.name}: ${rs.text} Tap again to use.`, 38, y, "wolf_eye_1", { ...SMALL, maxW: 138 });
+    else if (sel !== null && p.cards[sel] && (p.cards[sel].used_up || p.cards[sel].cooldown_left || !p.cards[sel].playable)) {
       const c = p.cards[sel];
       text(g, c.used_up ? "Used up for this fight." : c.cooldown_left ? `Ready again in ${c.cooldown_left} turn${c.cooldown_left > 1 ? "s" : ""}.` : "Not enough energy for this one.", 38, y, "wolf_eye_0", SMALL);
     } else if (chips(g, p.statuses, 38, y, 138)) { /* drawn */ }
@@ -560,7 +576,7 @@ function onCard(slot) {
     S.ui.sel = null; S.act(a);
   } else if (!a && S.ui.sel === slot) S.ui.sel = null;
   else {
-    S.ui.sel = slot; S.ui.selT = S.time;
+    S.ui.sel = slot; S.ui.selT = S.time; S.ui.rem = null;
     if (!a) { S.ui.nope = { slot, t0: S.time }; audio.sfx("nope"); } else audio.sfx("click");
   }
 }
@@ -957,6 +973,16 @@ function drawCampfire(g) {
 // thread. PLACEHOLDER layout built from the existing widgets; the stall, the Peddler and the thread icon are still to draw
 // (design/AUTONOMOUS_PROGRESS.md "Art to-do"). Tap an item to read it, then Buy. "Remove a card" switches the
 // lower half to your basket (S.ui.replace = "remove": applyView clears it after every action).
+// A remedy (A-042): a little pixel bottle, its liquid coloured by what it does.
+const REMEDY_COL = { elderberry_tonic: "heal", bramble_oil: "damage", bark_poultice: "block", nettle_tea: "wolf_eye_0",
+  smelling_salts: "light_0", wolfsbane_drops: "poison", ash_powder: "wolf_2", clear_water: "light_1", moon_water: "pounce" };
+export function bottle(g, x, y, id, s = 1) {
+  const R = (bx, by, w, h, c, a = 1) => { g.fillStyle = rgba(c, a); g.fillRect(x + bx * s, y + by * s, w * s, h * s); };
+  R(3, 0, 4, 2, "folk_2"); R(3, 2, 4, 2, "night_0");             // cork, neck
+  R(1, 4, 8, 8, "night_0"); R(2, 5, 6, 6, "light_1", 0.5);       // glass
+  R(2, 7, 6, 4, REMEDY_COL[id] || "heal"); R(2, 5, 1, 2, "light_0");   // the liquid, a glint
+}
+
 function drawPeddler(g) {
   const st = S.view.state, p = st.peddler;
   heading(g, "The Peddler", `You have ${p.thread} thread`);
@@ -988,18 +1014,30 @@ function drawPeddler(g) {
     if (!o.sold) hit(8, y, 164, 20, () => { S.ui.pick = "k" + i; }, { ap: o.can_buy ? 1 : 0, kind: "offer", slot: "k" + i });
     y += 22;
   });
+  // remedies on a little shelf (A-042)
+  (p.remedies || []).forEach((o, i) => {
+    const sel = S.ui.pick === "r" + i, x = 8 + i * 83;
+    panel(g, x, y, 81, 20, { sel });
+    bottle(g, x + 4, y + 4, o.id);
+    text(g, o.name, x + 17, y + 3, o.sold ? "wolf_1" : "light_0", { size: 5.6, maxW: 62 });
+    text(g, o.sold ? "sold" : `${o.price}`, x + 17, y + 11, o.sold ? "wolf_1" : o.can_buy ? "wolf_eye_1" : "damage", { size: 5.6 });
+    if (!o.sold) hit(x, y, 81, 20, () => { S.ui.pick = "r" + i; }, { ap: o.can_buy ? 1 : 0, kind: "offer", slot: "r" + i });
+  });
+  if ((p.remedies || []).length) y += 22;
   // what the selected item does
   const top = y + 2;
   panel(g, 6, top, 168, 238 - top);
-  const pk = S.ui.pick, item = pk ? p[pk[0] === "c" ? "cards" : "keepsakes"][+pk.slice(1)] : null;
+  const LIST = { c: "cards", k: "keepsakes", r: "remedies" }, ITEM = { c: "card", k: "keepsake", r: "remedy" };
+  const pk = S.ui.pick, item = pk ? (p[LIST[pk[0]]] || [])[+pk.slice(1)] : null;
   if (!item) paragraph(g, "Tap a card or a keepsake to look at it. You can buy as much as your thread allows, or nothing at all.", 11, top + 5, 158, "light_1", { maxLines: 5, ...SMALL });
   else {
     text(g, item.name, 11, top + 4, "wolf_eye_1", { size: 7.4, maxW: 110 });
-    text(g, pk[0] === "c" ? `${item.rarity} · cost ${item.cost}` : `${item.tier} keepsake`, 169, top + 5, "wolf_2", { ...TINY, align: "right" });
+    text(g, pk[0] === "c" ? `${item.rarity} · cost ${item.cost}` : pk[0] === "r" ? "remedy (one use)" : `${item.tier} keepsake`, 169, top + 5, "wolf_2", { ...TINY, align: "right" });
     paragraph(g, item.text, 11, top + 14, 158, "light_0", { maxLines: 5, ...SMALL });
   }
-  const buy = item ? findAct((q) => q.type === "buy" && q.item === (pk[0] === "c" ? "card" : "keepsake") && q.index === +pk.slice(1)) : null;
-  button(g, !item ? "Pick something" : buy ? `Buy for ${item.price} thread` : "Not enough thread", 8, 242, 164, 18, () => buy && S.act(buy), { disabled: !buy, ap: 2, id: "buy", edge: "wolf_eye_0", sfx: "card" });
+  const buy = item ? findAct((q) => q.type === "buy" && q.item === ITEM[pk[0]] && q.index === +pk.slice(1)) : null;
+  const full = item && pk[0] === "r" && (st.remedies || []).length >= (st.remedy_slots || 2);
+  button(g, !item ? "Pick something" : buy ? `Buy for ${item.price} thread` : full ? "Your pockets are full" : "Not enough thread", 8, 242, 164, 18, () => buy && S.act(buy), { disabled: !buy, ap: 2, id: "buy", edge: "wolf_eye_0", sfx: "card" });
   const r = p.remove;
   button(g, r.used ? "A card was removed" : `Remove a card  (${r.price})`, 8, 265, 164, 18, () => { S.ui.replace = "remove"; S.ui.pick = null; }, { disabled: !r.can_remove, ap: 1, id: "remove", bg: PANEL(), edge: "damage", sfx: "page" });
   button(g, "Leave the Peddler", 8, 292, 164, 18, () => { const a = findAct((q) => q.type === "leave"); if (a) S.act(a); }, { ap: 0.5, id: "leave", bg: PANEL(), edge: "wolf_1", sfx: "page" });

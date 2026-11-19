@@ -32,7 +32,7 @@ below are from an interview with Giovannetti himself.
 | 1 Risk vs reward | ✅ | Routes, elites, the night timer (long routes face a stronger Wolf), boss keepsakes with a price, ? events, the Peddler |
 | 2 Open information | ✅ | Intents. The Pounce hides only *which* counter, on purpose (it is the game's core idea) |
 | 3 Opening choice | ✅ **new** | **Mother's Parting Gift** (A-041), below |
-| 4 Potions | ❌ | The biggest missing piece. Proposed next |
+| 4 Potions | ✅ **new** | **Remedies** (A-042): 2 pocket slots, drop after fights, sold by the Peddler |
 | 5 Lean deck | ✅ | Skip pays +max HP; the Peddler removes cards. The new "Travel Light" gift removes a basic card |
 | 6 Synergies | ✅ | ≥2 build directions per class (GDD); Rituals |
 | 7 Metrics balance | ⚠️ | Pick/win numbers exist in the sims. Last check: Catch Your Breath in 91% of winning runs (too central); Forge rarely chosen |
@@ -52,7 +52,7 @@ Web game only (sims and the experiment's old modes are unchanged); the pick is l
 
 ## Proposed next, in order
 
-1. **Potions** ("remedies" in Grandmother's basket): up to 2 held, dropped sometimes after fights and sold by the
+1. ~~**Potions**~~ built as remedies (A-042). Was: ("remedies" in Grandmother's basket): up to 2 held, dropped sometimes after fights and sold by the
    Peddler, used at no energy cost. Needs: engine actions, the Ghost must ignore remedy use (it is not a turn
    category), UI slots. Biggest fun gain left.
 2. **A metrics pass on cards** with the two Spire numbers (pick rate, share of winning decks), then trim the

@@ -44,7 +44,7 @@ audio.init(S.settings);
 // ---------------------------------------------------------------------------
 function applyView(v) {
   S.view = v;
-  S.ui.sel = null; S.ui.pick = null; S.ui.replace = null; S.ui.scroll = 0;
+  S.ui.sel = null; S.ui.pick = null; S.ui.replace = null; S.ui.scroll = 0; S.ui.rem = null;
   if (v.state.phase !== "fight") { S.bubbles = null; S.barkKey = null; S.fx = []; S.sparks = []; S.queue = []; S.stamp = null; S.banner = null; S.intentKey = null; S.disp = {}; }
   handleEvents(v.events || []);
   if (v.done) {
