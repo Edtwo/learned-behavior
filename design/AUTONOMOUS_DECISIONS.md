@@ -553,6 +553,14 @@ Honey Cake (the next lever) was not needed. Tier 1 at 0.15: 55 / 42%.
 **Undo.** `acts.json` `heal_offer_weight` = 1.0 (the act-mode pick then equals a uniform pick, though it goes through
 `rng.choices`, so act-mode seeds do not replay older act-mode runs exactly).
 
+## A-038 (2026-11-18): playstyle names (the student's request)
+
+The three classes are named for how they play instead of where Red grew up: **Defender** ("Blocks hard and hits
+back"), **Poisoner** ("Weakens and poisons the Wolf"), **Trickster** ("Fools the Wolf's guesses"); were the Ways of
+the Axe, Basket and Stray. Class screen: "How Will Red Fight? / Choose a playstyle". Only `engine/data/classes.json`
+names/titles and that heading changed; ids, cards and passives are the same. "Trickster" left the retheme test's
+banned-old-words list. **Undo:** restore the names and titles in classes.json.
+
 ## A-037 (2026-11-18): Red is pixel art (the student's request)
 
 **What:** the student is redoing the art and asked for Red as a compact, Pokemon-like pixel sprite. `art/pixel/red_pixel.py`
