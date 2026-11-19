@@ -567,6 +567,11 @@ Only Red changed: the Wolf, folk, scenes and cards keep the stitched-storybook l
 `web/src/pixelwolf.js`; drawWolf() uses it in fights, the intel page and the defeat screen. Growth stages still
 scale him. Not changed yet: the title and map silhouettes, the side-on `wolf_prowl` on the study screen, rivals and
 beasts. **Undo:** `PIXEL_WOLF = false` in `web/src/pixelwolf.js`.
+**Then the beasts and rivals:** `art/pixel/creatures_pixel.py` (toolkit `art/pixel/pix.py`) draws all 12 beasts and
+elites (until now beast fights showed the Wolf's picture) and the 3 rivals, 64x64 with a breathing frame, into
+`art/pixel/creatures_sheet.png` + `.json` (id -> row). drawWolf() draws them in the Wolf's place in fights
+(`drawPixelCreature` in pixelwolf.js); a new beast with no row falls back to the old drawing. Dark fur gets a
+moonlit rim so crows and the Hag's Cat read against the night. Same undo flag.
 
 ## A-036 (2026-11-18): Stray balance pass
 
