@@ -560,9 +560,10 @@ Mother hands Red the basket ("Take her this basket. And stay on the path!"), Gra
 (2) Red walks the only road, through the Wolf's forest, eyes in the trees, "CREAK..."; (3) Greymaw's face on a
 red burst, more eyes opening, "GRRRR!", "Greymaw has hunted this road for a hundred years... and he remembers
 everyone." Comic style: ink borders on slanted gutters, halftone dots, yellow caption boxes, speech bubble, tilted
-sound effects, speed lines; each panel slams in on a tap (white flash, shake). Skip button; shown once
-(`wolf_comic` in localStorage; autoplay skips it); "The story" on the title page replays it. Pixel art from the
-existing sheets. Code: `web/src/comic.js`. **Undo:** in drawTitle's Begin handler set comicSeen = true.
+sound effects, speed lines; each panel slams in (white flash, shake). **It plays by itself after every Begin**
+(student's tweak, same day): a panel every 3 s, the last held 3.6 s, then the game goes on; a progress line along
+the bottom; Skip is always there and a tap jumps ahead. Autoplay skips it. Pixel art from the existing sheets.
+Code: `web/src/comic.js`. **Undo:** in drawTitle's Begin handler go straight to `after`.
 
 ## A-044 (2026-11-19): no opening draft, Slay the Spire 2 flow (the student's request)
 

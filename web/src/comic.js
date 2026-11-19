@@ -1,7 +1,7 @@
 // comic.js: the opening comic (A-045). Three panels on one page, in the style of a superhero comic: thick ink
 // borders on slanted gutters, halftone dots, yellow caption boxes, speech bubbles and big sound-effect lettering.
-// Tap to slam in the next panel. Shown once, the first time someone presses Begin; the title's "The story" button
-// plays it again. The story: Grandmother is ill, Mother sends Red through the forest with a basket, and Greymaw,
+// It plays by itself after every Begin: a panel slams in every PANEL_GAP seconds, the last one holds for END_HOLD,
+// then the game goes on. Skip is always there, and a tap jumps to the next panel. The story: Grandmother is ill, Mother sends Red through the forest with a basket, and Greymaw,
 // who has hunted that road for a hundred years, remembers everyone who walks it.
 import { S, W, H, hit, button, calm, fast } from "./ui.js";
 import { text, wrap, rgba, cached, blit, glow } from "./craft.js";
@@ -101,6 +101,7 @@ function panelWolf(g, t0) {
 }
 
 const DRAW = [panelHome, panelRoad, panelWolf];
+const PANEL_GAP = 3.0, END_HOLD = 3.6;          // seconds: time to read each panel, and to take in the last one
 
 export function drawComic(g, onDone) {
   const C = (S.comic = S.comic || { step: 0, shown: [] });
@@ -122,13 +123,19 @@ export function drawComic(g, onDone) {
     poly(g, pts); g.strokeStyle = rgba("night_0", 1); g.lineWidth = 2.4; g.lineJoin = "miter"; g.stroke();
     g.restore();
   });
+  const finish = () => { S.comic = null; onDone(); };
   const next = () => {
     if (C.step < PANELS.length) { C.shown[C.step] = S.time; C.step++; audio.sfx(C.step === 3 ? "jaws" : "page"); }
-    else { S.comic = null; onDone(); }
+    else finish();
   };
-  hit(0, 0, W, H, next, { ap: 1, id: "comic_next" });                                    // tap anywhere
-  if (C.step < PANELS.length) {
-    text(g, "Tap to turn the page", 8, 298, "folk_2", { size: 6 });
-    button(g, "Skip", 132, 294, 42, 16, () => { S.comic = null; onDone(); }, { ap: 0, id: "comic_skip", bg: "folk_1", edge: "night_0", size: 6.4 });
-  } else button(g, "Into the woods", 30, 294, 120, 18, () => { S.comic = null; onDone(); }, { ap: 3, id: "comic_go", edge: "wolf_eye_0", sfx: "begin" });
+  // it plays by itself: the next panel after PANEL_GAP, then the game after END_HOLD
+  const since = S.time - C.shown[C.step - 1];
+  if (C.step < PANELS.length ? since >= PANEL_GAP : since >= END_HOLD) { next(); if (!S.comic) return; }
+  hit(0, 0, W, H, next, { ap: 1, id: "comic_next" });                                    // a tap jumps ahead
+  // how far along the page is: a thin ink line filling up along the bottom
+  const total = PANEL_GAP * (PANELS.length - 1) + END_HOLD, done = Math.min(1, ((C.step - 1) * PANEL_GAP + Math.min(since, C.step < PANELS.length ? PANEL_GAP : END_HOLD)) / total);
+  g.fillStyle = rgba("folk_1", 1); g.fillRect(8, 314, 164, 2);
+  g.fillStyle = rgba("night_0", 1); g.fillRect(8, 314, 164 * done, 2);
+  text(g, C.step < PANELS.length ? "Tap to go faster" : "Into the woods...", 8, 298, "folk_2", { size: 6 });
+  button(g, "Skip", 132, 294, 42, 16, finish, { ap: 0, id: "comic_skip", bg: "folk_1", edge: "night_0", size: 6.4 });
 }
