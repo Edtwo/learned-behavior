@@ -13,5 +13,6 @@
  "hag_cat": 11,
  "rival_gamekeeper": 12,
  "rival_hedge_witch": 13,
- "rival_toll_keeper": 14
+ "rival_toll_keeper": 14,
+ "npc_mother": 15
 }

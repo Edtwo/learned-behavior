@@ -1440,8 +1440,9 @@ class Run:
             "keepsakes": ks.public(self.relics),
         }
         if self.phase == "blessing":
-            out["gifts"] = [{"index": i, **{k: self._gift(gid)[k] for k in ("id", "name", "text")}, "row": r}
+            out["gifts"] = [{"index": i, **{k: self._gift(gid).get(k, "") for k in ("id", "name", "text", "say")}, "row": r}
                             for i, (r, gid) in enumerate(zip(range(4), self.offers))]
+            out["greeting"] = blessings_cfg().get("greeting", "")
         if self.rivals is not None or self.map_on:
             out["enemy"] = self.enemy_kind
         if self.acts_on:

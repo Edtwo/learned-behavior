@@ -88,6 +88,11 @@ function bubble(g, b, x, y, w, tail) {
   return false;
 }
 
+// A bubble that stays up (scenes outside fights, like Mother at the door). t0: when it appeared (it pops and types).
+export function speech(g, str, x, y, w, tail, t0, name = null) {
+  bubble(g, { text: str, name, t0, ttl: 1e9 }, x, y, w, tail);
+}
+
 export function drawBubbles(g, foeAt, redAt) {
   if (!S.bubbles) return;
   for (const who of Object.keys(S.bubbles)) {

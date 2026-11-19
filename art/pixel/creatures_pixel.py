@@ -288,9 +288,28 @@ def rival_toll_keeper(p: Pix):
     p.ell(10, 40, 3, 3, "folk_0")
 
 
+def npc_mother(p: Pix):
+    """Red's mother at the cottage door: a brown dress, a white apron, a kerchief, a warm smile."""
+    person(p, "folk_2", "folk_3", face_y=21)
+    for y in range(36, 60):                                                     # the apron
+        w = 6 + (y - 36) // 5
+        for x in range(32 - w, 32 + w):
+            p.set(x, y, "light_0" if x < 34 else "light_1")
+    p.line(24, 36, 40, 36, "light_1")                                           # apron strings
+    p.ell(32, 13, 12.5, 7.5, shade("forest_2", "forest_1", "forest_0"))         # the kerchief (green)
+    for x in range(21, 44, 2):
+        p.set(x, 19, "light_0")                                                 # its frill
+    p.rect(20, 18, 22, 27, "folk_3"); p.rect(42, 18, 44, 27, "folk_3")         # hair at the sides
+    p.line(26, 22, 28, 21, "night_0"); p.line(28, 21, 29, 22, "night_0")       # kind, smiling eyes
+    p.line(35, 22, 36, 21, "night_0"); p.line(36, 21, 38, 22, "night_0")
+    p.set(25, 25, "red_2"); p.set(39, 25, "red_2")                             # rosy cheeks
+    p.line(30, 27, 34, 27, "folk_2"); p.set(29, 26, "folk_2"); p.set(35, 26, "folk_2")    # the smile
+    p.ell(22, 44, 3, 3, "folk_0"); p.ell(42, 44, 3, 3, "folk_0")               # hands folded at the apron
+
+
 CREATURES = {f.__name__: f for f in (briar_boar, lantern_magpie, thistle_stag, grey_gander, old_badger, crow_court,
                                      mire_toad, stone_ram, moth_queen, briar_bear, barn_owl, hag_cat,
-                                     rival_gamekeeper, rival_hedge_witch, rival_toll_keeper)}
+                                     rival_gamekeeper, rival_hedge_witch, rival_toll_keeper, npc_mother)}
 
 
 def main():
