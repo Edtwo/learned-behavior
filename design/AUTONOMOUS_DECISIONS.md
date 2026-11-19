@@ -553,6 +553,18 @@ Honey Cake (the next lever) was not needed. Tier 1 at 0.15: 55 / 42%.
 **Undo.** `acts.json` `heal_offer_weight` = 1.0 (the act-mode pick then equals a uniform pick, though it goes through
 `rng.choices`, so act-mode seeds do not replay older act-mode runs exactly).
 
+## A-044 (2026-11-19): no opening draft, Slay the Spire 2 flow (the student's request)
+
+Act mode (the web game) has no 3-pick draft before the first fight. Red starts with her 7 starting cards plus 3 more
+basics from `acts.json starter_extra` (10 cards: 3 Hazel Switch, 4 Pull the Hood Tight, 3 of her own), and Mother's
+Parting Gift is the only choice before the map. Every other card is earned on the way. `Run(map=True)` ignores
+`opening_draft`; the old modes keep it (golden hashes unchanged).
+**Measured** (`reports/balance_cards/probe.py`, 1,260 runs, tier 0): bots without the web extras fall from 13.1% to
+8.4% run wins, but with Mother's gift and remedies (new `play_game(web=True)`, probe flag `WEB=true`; bots now drink
+heal remedies below half HP and spend the others in elite/boss fights or when in danger) the web game's setup lands
+at **13.8%** (Defender 18.6 / Poisoner 11.7 / Trickster 11.2), inside the 13-18% goal. Balance probes for the web
+game should use WEB=true from now on. **Undo:** delete the A-044 block in `Run.__init__` and `starter_extra`.
+
 ## A-043 (2026-11-18): card balance pass, Slay the Spire style (design/STS_LESSONS.md lesson 7)
 
 **Method** (`reports/balance_cards/probe.py`, act mode, neural Wolf + Ghost, folk on, tier 0, 1,260 runs per probe):

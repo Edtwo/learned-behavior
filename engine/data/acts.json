@@ -5,6 +5,8 @@
   "rows": 12,
   "lanes": {"min": 3, "max": 4},
   "max_links": 2,
+  "_comment_starter": "A-044 (Slay the Spire 2 flow): act mode has NO opening draft. Red starts with her class's 7 starting cards plus these basics (10 cards: 3 Hazel Switch, 4 Pull the Hood Tight, 3 of her own); Mother's Parting Gift is the only choice before the first fight.",
+  "starter_extra": ["flicker", "hold_fast", "hold_fast"],
   "fixed_rows": {"1": "fight", "6": "treasure", "12": "campfire"},
   "elite_from_row": 5,
   "_node_weights": "Weights for the drawn rows (rows not in fixed_rows). Since A-031 a ? (mystery) is ~22% of all nodes, like Slay the Spire (fight was 50, campfire 14 before).",

@@ -65,8 +65,8 @@ class Run:
         rivals: None = no rivals (default). A profile dict (engine.rivals.new_profile(), or one saved from an
         earlier run) = rivals on: a "Hunt" is offered after rounds 2, 4, 5 and 7 (design/RIVALS.md). After the
         run, `rival_profile()` returns the updated profile to save.
-        opening_draft: True (the game) = pick 3 cards before the first fight. False = start fighting at once with
-        the 7-card starting deck (tests and quick experiments).
+        opening_draft: True = pick 3 cards before the first fight. False = start fighting at once with the 7-card
+        starting deck (tests and quick experiments). Act mode ignores it (A-044): no draft, a 10-card basic deck.
         map: True = the roguelike node map (engine/map.py, A-016): after every won Wolf fight a stretch of stops
         (draft, forge, sanctum, clearing, hunt, beast fight, keepsake) leads to the next Wolf, and every won fight
         pays a card reward. False (default) = the old one-choice path, so older seeds, tests and sims are unchanged.
@@ -158,6 +158,11 @@ class Run:
 
         if opening_draft is None:
             opening_draft = OPENING_DRAFT_DEFAULT
+        if self.acts_on:
+            # A-044 (Slay the Spire 2 flow): act mode never drafts before the first fight. Red starts with a plain
+            # 10-card deck (starting cards + acts.json starter_extra basics) and every later card is earned.
+            opening_draft = False
+            self.deck += [OwnedCard(cid) for cid in acts_cfg().get("starter_extra", [])]
         self.blessing_log: dict | None = None
         # Remedies (A-042): Red's pocket (ids), their own random stream, and a log of every one found and used
         self.remedies_on = bool(remedies) and self.acts_on

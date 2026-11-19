@@ -107,6 +107,8 @@ class Bot:
         for a in fight.legal_actions():
             if a["type"] == "help" and self.wants_help(fight, a["npc"]):
                 return a
+            if a["type"] == "remedy" and self.wants_remedy(run, fight, a["index"]):
+                return a
         w = self.style_weights(run, fight)
         best, best_s = None, 0.0
         for a in fight.legal_actions():
@@ -292,6 +294,18 @@ class Bot:
         if "forge" in legal and self.rng.random() < 0.5:
             return {"type": "path", "choice": "forge"}
         return {"type": "path", "choice": "draft"}
+
+    def wants_remedy(self, run, fight, i: int) -> bool:
+        """Remedies (A-042): heal or cleanse when below half HP; spend the rest early in elite and boss fights, or
+        when in danger (below 35% HP). A sensible player, not a perfect one."""
+        from engine.content import remedy_defs
+        ops = {e["op"] for e in remedy_defs()[fight.remedies[i]]["effects"]}
+        p = fight.player
+        low = p.hp < p.max_hp * 0.5
+        if ops & {"heal", "cleanse"}:
+            return low
+        big = run.enemy_kind == "elite" or bool(getattr(run, "wolf_node", None) and run.wolf_node.get("boss"))
+        return (big and fight.turn <= 2) or p.hp < p.max_hp * 0.35
 
     def blessing_action(self, run) -> dict:
         """Mother's Parting Gift (A-041): any of the four, at random (the bots have no taste for gambles)."""
