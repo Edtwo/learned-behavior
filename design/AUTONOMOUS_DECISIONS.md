@@ -553,6 +553,23 @@ Honey Cake (the next lever) was not needed. Tier 1 at 0.15: 55 / 42%.
 **Undo.** `acts.json` `heal_offer_weight` = 1.0 (the act-mode pick then equals a uniform pick, though it goes through
 `rng.choices`, so act-mode seeds do not replay older act-mode runs exactly).
 
+## A-046 (2026-11-19): clearer cards and Slay the Spire card rewards (the student's request)
+
+**Clearer cards:** (1) texts say "your foe" instead of "the Wolf" (beasts are most fights); the 4 Pounce cards keep
+"the Wolf". (2) In fights a card shows the damage it would really deal now (Fury, Weary, Torn, Startled), green
+when higher, red when lower (`Fight.live_text`, markers «N» ‹N›). (3) Status words on cards are tinted (Torn red,
+Weary grey, Poison green, Fury red, Startled violet, Block blue) and explained in the hover/selection tip.
+**Card rewards (act mode, `acts.json card_rewards`):** rarity odds by fight (normal 60/32/8, elite and boss
+45/40/15), a rare pity offset (starts -3, +1 per common shown, resets on a rare, max +25), and fight rewards may
+come already upgraded (act 2: 15%, act 3: 30%), shown "upgraded!" on the draft screen.
+**Balance** (`reports/balance_cards/`, WEB=true, 1,260 runs, tier 0): rewards alone gave 14.9% run wins but the
+Defender 21.9% (gap 11 points; upgrades help its block cards most; Heartwood 20 and HP 84 did not move it). Fix:
+Bulwark keeps **15%** of unused Block (was 25%). Result: 14.2% run wins; Defender 19.8 / Poisoner 11.0 /
+Trickster 11.9 (gap 8.7). Old-mode Defender golden hashes regenerated (the passive is a class rule).
+`sim/invariants.py` now reads the engine's BULWARK_KEEP instead of its own 0.25. **Proposed, not built:**
+12 new cards for more build variety (`design/NEW_CARDS_PROPOSAL.md`). **Undo:** card_rewards block in acts.json,
+BULWARK_KEEP 0.25, the texts in cards.json.
+
 ## A-045 (2026-11-19): the opening comic (the student's request)
 
 The first time someone presses Begin, a one-page, three-panel comic tells why Red is in the forest: (1) at home,
