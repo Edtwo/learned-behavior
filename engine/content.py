@@ -151,6 +151,16 @@ def blessings_cfg() -> dict:
     return _load("blessings.json")
 
 
+@lru_cache(maxsize=None)
+def remedies_cfg() -> dict:
+    """Remedies (A-042): one-use pocket items, their drops and prices."""
+    return _load("remedies.json")
+
+
+def remedy_defs() -> dict:
+    return {r["id"]: r for r in remedies_cfg()["remedies"]}
+
+
 def draft_pool(class_id: str) -> list[CardDef]:
     """Cards a class can be offered in a Draft: its own class cards + the shared pool (starters excluded)."""
     return [c for c in cards().values() if c.owner in ("shared", class_id) and not c.starter]

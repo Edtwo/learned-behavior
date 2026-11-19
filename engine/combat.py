@@ -50,7 +50,7 @@ class Fight:
     def __init__(self, player: PlayerFighter, mnemos: Mnemos, policy, *, memory: Memory | None = None,
                  tier: int = 0, round_no: int = 1, fight_index: int = 0, habits: tuple = (),
                  turn_limit: int | None = None, predictor=None, helps: dict | None = None,
-                 rng: random.Random | None = None, shadow_predict: bool = False):
+                 rng: random.Random | None = None, shadow_predict: bool = False, remedies: list | None = None):
         """rng: the seeded generator that shuffles the draw pile (the Run passes its own deck stream).
         None = a fixed seed, so a fight is still reproducible.
         shadow_predict: act mode (A-019): in a fight against a beast, elite or rival the Wolf's player model still
@@ -62,6 +62,9 @@ class Fight:
         # Signature helps from friendly folk (design/NPCS.md): {npc_id: uses left this fight}. Empty = none.
         self.helps: dict[str, int] = dict(helps or {})
         self.helps_used: list[tuple[str, int]] = []    # (npc_id, turn) in the order they were used
+        # Remedies (A-042): Red's pocket, the Run's own list (a used one is gone for the run). None = off.
+        self.remedies: list[str] = remedies if remedies is not None else []
+        self.remedies_used: list[tuple[str, int]] = []
         self.mnemos = mnemos
         self.policy = policy
         self.memory = memory if memory is not None else Memory()
@@ -141,6 +144,7 @@ class Fight:
             return []
         acts = [{"type": "play", "slot": i} for i in self.player.hand if self.can_play(i)]
         acts += [{"type": "help", "npc": n} for n in self.helps if self.can_help(n)]
+        acts += [{"type": "remedy", "index": i} for i in range(len(self.remedies)) if self.can_use_remedy(i)]
         acts.append({"type": "end_turn"})
         return acts
 
@@ -186,6 +190,57 @@ class Fight:
             self.damage_by_card[key] = self.damage_by_card.get(key, 0) + lost
             self._event("damage", target="mnemos", amount=h["amount"], blocked=blocked, hp_lost=lost)
             self._after_mnemos_hp_loss()
+
+    # ------------------------------------------------------------------
+    # Remedies (A-042): free actions like the folk's helps, so they never change the turn's category
+    # ------------------------------------------------------------------
+    def can_use_remedy(self, i: int) -> bool:
+        if self.over or self.awaiting_intent or not 0 <= i < len(self.remedies):
+            return False
+        from engine.content import remedy_defs
+        for e in remedy_defs()[self.remedies[i]]["effects"]:
+            if e["op"] == "obscure" and self.memory.peek_scale() < 1.0:
+                return False                               # already dazzled: Moon Water would do nothing
+        return True
+
+    def use_remedy(self, i: int) -> None:
+        if not self.can_use_remedy(i):
+            raise ValueError(f"illegal remedy: {i}")
+        from engine.content import remedy_defs
+        rid = self.remedies.pop(i)
+        r = remedy_defs()[rid]
+        p, m = self.player, self.mnemos
+        self.remedies_used.append((rid, self.turn))
+        self.turn_rec.setdefault("remedies", []).append(rid)
+        self._event("remedy", id=rid, name=r["name"])
+        for e in r["effects"]:
+            op = e["op"]
+            if op == "heal":
+                self._heal_player(e["amount"])
+            elif op == "damage":                   # a plain hit (like the apprentice's): Block absorbs it, no Fury
+                blocked, lost = self._take_damage(m, e["amount"])
+                self.last_blow_enemy = f"remedy:{rid}"
+                self.damage_by_card[f"remedy:{rid}"] = self.damage_by_card.get(f"remedy:{rid}", 0) + lost
+                self._event("damage", target="mnemos", amount=e["amount"], blocked=blocked, hp_lost=lost)
+                self._after_mnemos_hp_loss()
+            elif op == "block":
+                p.block += e["amount"]
+                self._event("block", who="player", amount=e["amount"])
+            elif op == "energy":
+                p.energy += e["amount"]
+            elif op == "draw":
+                self.draw(e["amount"], reshuffle=False)
+            elif op == "apply":
+                self._apply_to_mnemos(e["status"], e["amount"])
+            elif op == "cleanse":
+                for name in ("exposed", "sapped", "venom"):
+                    st.remove(p, name)
+            elif op == "obscure":                  # the SAME hook as Fog in the Hollow (CLAUDE.md: AI hooks only)
+                self.memory.scale_next(e["factor"])
+            else:
+                raise ValueError(f"unknown remedy op {op!r}")
+            if self.over:
+                return
 
     def can_play(self, slot_idx: int) -> bool:
         if self.over or slot_idx not in self.player.hand:
@@ -238,6 +293,8 @@ class Fight:
             self.end_turn()
         elif kind == "help":
             self.use_help(action["npc"])
+        elif kind == "remedy":
+            self.use_remedy(action["index"])
         else:
             raise ValueError(f"unknown action {action!r}")
 

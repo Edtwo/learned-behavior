@@ -34,7 +34,7 @@ from engine.acts import act_level, acts_cfg, generate_act
 from engine.beasts import beast_defs, begin_beast_fight, pick_beast, pick_elite
 from engine.combat import Fight, tier_cfg
 from engine import unlocks as unl
-from engine.content import blessings_cfg, cards, classes, draft_pool, mnemos_cfg, relics
+from engine.content import blessings_cfg, remedies_cfg, remedy_defs, cards, classes, draft_pool, mnemos_cfg, relics
 from engine.habits import IntelTracker
 from engine.map import generate_stretch, map_cfg, wolf_id
 from engine.memory import Memory
@@ -56,7 +56,8 @@ NOT_WOLF = ("rival", "beast", "elite")     # fight/turn log labels that are not 
 class Run:
     def __init__(self, class_id: str, tier: int = 0, seed: int = 0, policy_factory=None, predictor=None,
                  npcs: bool = False, rivals: dict | None = None, opening_draft: bool | None = None,
-                 map: bool | str = False, unlocks: dict | None = None, blessing: bool = False):
+                 map: bool | str = False, unlocks: dict | None = None, blessing: bool = False,
+                 remedies: bool = False):
         """predictor: optional player model (e.g. ai.ghost.GhostPredictor). None = frequency counter.
         If it has adapt(records), it is called between rounds: 'Mnemos is studying you...'
         npcs: True = friendly folk can be met in a Clearing (design/NPCS.md). Off by default, so every
@@ -73,7 +74,9 @@ class Run:
         unlocks: None (default) = every card and keepsake can be offered (sims, tests, the experiment). A profile
         (engine.unlocks, kept on the player's device) = the items of milestones not reached yet are held back (A-035).
         blessing: True (the web game, act mode only) = Mother's Parting Gift before anything else: pick 1 of 4 gifts
-        (A-041, like Slay the Spire's Neow). False (default) = no gift, so sims and older seeds are unchanged."""
+        (A-041, like Slay the Spire's Neow). False (default) = no gift, so sims and older seeds are unchanged.
+        remedies: True (the web game, act mode only) = one-use pocket items that drop after won fights and are sold
+        by the Peddler (A-042, like Slay the Spire's potions). False (default) = none, older seeds unchanged."""
         cdef = classes()[class_id]
         self.class_id = class_id
         self.tier = tier
@@ -156,6 +159,12 @@ class Run:
         if opening_draft is None:
             opening_draft = OPENING_DRAFT_DEFAULT
         self.blessing_log: dict | None = None
+        # Remedies (A-042): Red's pocket (ids), their own random stream, and a log of every one found and used
+        self.remedies_on = bool(remedies) and self.acts_on
+        self.remedies: list[str] = []
+        self.rng_remedy = random.Random(f"{seed}-remedy")
+        self.remedy_chance = remedies_cfg()["drop_chance"]
+        self.remedy_log: list[dict] = []
         if blessing and self.acts_on:
             # Mother's Parting Gift (A-041): its own random stream, so no other dice move
             self.rng_blessing = random.Random(f"{seed}-blessing")
@@ -269,7 +278,7 @@ class Run:
         self.fight = Fight(player, boss, self.policy, memory=self.memory, tier=self.tier,
                            round_no=round_no, fight_index=self.round - 1,
                            habits=self.intel.active_habits(), predictor=self.predictor,
-                           helps=self.folk.fight_helps() if self.folk is not None else None, rng=self.rng_deck)
+                           helps=self.folk.fight_helps() if self.folk is not None else None, rng=self.rng_deck, remedies=self._remedy_pocket())
         self.phase = "fight"
         self._apply_fight_debuffs()
         self.fight.start()
@@ -370,7 +379,7 @@ class Run:
         # Old modes: a throw-away Memory and NO Ghost: nothing a rival sees or does reaches the Wolf's memory, the
         # Ghost's study or the intel habits. Act mode (A-019): the Wolf watches every fight, so the run's own.
         self.fight = Fight(player, fighter, policy, **self._watch(), tier=self.tier,
-                           round_no=self._enemy_round(), fight_index=self.round - 1, rng=self.rng_deck)
+                           round_no=self._enemy_round(), fight_index=self.round - 1, rng=self.rng_deck, remedies=self._remedy_pocket())
         self.phase = "fight"
         self._event("rival_intro", **intro)
         self._apply_fight_debuffs()
@@ -596,7 +605,7 @@ class Run:
         player = PlayerFighter(self.class_id, self.max_hp, self.hp, self.deck, tuple(self.relics))
         # Stretch map: same isolation as a Hunt (a throw-away Memory and NO Ghost). Act mode: the Wolf watches.
         self.fight = Fight(player, fighter, policy, **self._watch(), tier=self.tier,
-                           round_no=self._enemy_round(), fight_index=self.round - 1, rng=self.rng_deck)
+                           round_no=self._enemy_round(), fight_index=self.round - 1, rng=self.rng_deck, remedies=self._remedy_pocket())
         self.phase = "fight"
         if self.acts_on:
             intro.update(night=self.night, night_stage=self._night_stage(),
@@ -860,7 +869,37 @@ class Run:
             bonus += self._night_bonus("thread")     # the night: beasts drop more thread (A-032)
         amount = int(round(amount * (1 + bonus)))
         self._add_thread(amount, kind)
+        self._roll_remedy(kind)
         return amount
+
+    # ------------------------------------------------------------------
+    # Remedies (A-042, Slay the Spire's potions). Act mode with remedies=True only.
+    # ------------------------------------------------------------------
+    def _remedy_pocket(self) -> list | None:
+        return self.remedies if self.remedies_on else None
+
+    def _random_remedy(self, rng: random.Random) -> str:
+        w = remedies_cfg()["rarity_weights"]
+        rarity = rng.choices(sorted(w), weights=[w[r] for r in sorted(w)])[0]
+        return rng.choice([r["id"] for r in remedies_cfg()["remedies"] if r["rarity"] == rarity])
+
+    def _roll_remedy(self, kind: str) -> None:
+        """After a won fight: maybe a remedy. Each miss makes the next one likelier, each find less (like the Spire)."""
+        if not self.remedies_on:
+            return
+        cfg = remedies_cfg()
+        hit = self.rng_remedy.random() < self.remedy_chance
+        self.remedy_chance = min(1.0, max(0.0, self.remedy_chance + (-cfg["drop_step"] if hit else cfg["drop_step"])))
+        if not hit:
+            return
+        rid = self._random_remedy(self.rng_remedy)
+        if len(self.remedies) >= cfg["slots"]:
+            self.remedy_log.append({"act": self.act, "round": self.round, "event": "full", "id": rid, "source": kind})
+            self._event("remedy_full", id=rid, name=remedy_defs()[rid]["name"])
+            return
+        self.remedies.append(rid)
+        self.remedy_log.append({"act": self.act, "round": self.round, "event": "found", "id": rid, "source": kind})
+        self._event("remedy_found", id=rid, name=remedy_defs()[rid]["name"])
 
     def _price(self, base: int) -> int:
         """What the Peddler asks today: the stock price minus the Peddler's Favour discount (never below 1)."""
@@ -905,16 +944,25 @@ class Run:
                     stock_keep.append({"id": rid, "tier": t, "price": rng.randint(*cfg["keepsake_price"][t]),
                                        "sold": False})
                     break
+        stock_rem: list[dict] = []
+        if self.remedies_on:                                 # remedies: their own generator, so card/keepsake stock is unchanged
+            rrng = random.Random(f"{self.seed}-peddler-remedy-{self._node['id']}")
+            for _ in range(remedies_cfg()["peddler"]):
+                rid = self._random_remedy(rrng)
+                stock_rem.append({"id": rid, "price": rrng.randint(*remedies_cfg()["price"][remedy_defs()[rid]["rarity"]]),
+                                  "sold": False})
         self.peddler = {"node": self._node["id"], "cards": stock_cards, "keepsakes": stock_keep, "removed": None,
-                        "bought": [], "thread_in": self.thread}
+                        "bought": [], "thread_in": self.thread, "remedys": stock_rem}
         self.phase = "peddler"
         self._event("phase", phase="peddler")
 
     def _peddler_actions(self) -> list[dict]:
         p, cfg = self.peddler, acts_cfg()["peddler"]
         acts = [{"type": "leave"}]
-        for item in ("card", "keepsake"):
-            for i, it in enumerate(p[item + "s"]):
+        for item in ("card", "keepsake", "remedy"):
+            for i, it in enumerate(p.get(item + "s", [])):
+                if item == "remedy" and len(self.remedies) >= remedies_cfg()["slots"]:
+                    break                                    # pockets full
                 if not it["sold"] and self._price(it["price"]) <= self.thread:
                     acts.append({"type": "buy", "item": item, "index": i})
         if (p["removed"] is None and len(self.deck) > cfg["remove"]["min_deck"]
@@ -934,6 +982,10 @@ class Run:
             p["bought"].append({"item": action["item"], "id": it["id"], "price": price})
             if action["item"] == "card":
                 self.deck.append(OwnedCard(it["id"]))
+            elif action["item"] == "remedy":
+                self.remedies.append(it["id"])
+                self.remedy_log.append({"act": self.act, "round": self.round, "event": "bought", "id": it["id"],
+                                        "source": "peddler", "price": price})
             else:
                 self._gain_keepsake(it["id"])
                 self.keepsake_log.append({"round": self.round, "choice": "relic", "hp_pct": hp_pct,
@@ -1292,6 +1344,9 @@ class Run:
             raise ValueError(f"illegal action in phase {self.phase}: {action!r}")
         t = action["type"]
         if self.phase == "fight":
+            if action.get("type") == "remedy":           # log it before it leaves the pocket
+                self.remedy_log.append({"act": self.act, "round": self.round, "event": "used", "turn": self.fight.turn,
+                                        "id": self.remedies[action["index"]], "enemy": self.enemy_kind})
             self.fight.step(action)
             self._drain_fight_events()
             if self.fight.over:
@@ -1439,6 +1494,10 @@ class Run:
             # one entry per keepsake with its count (stacking keepsakes: the number on the icon)
             "keepsakes": ks.public(self.relics),
         }
+        if self.remedies_on:                              # A-042: the pocket, with what each remedy does
+            out["remedies"] = [{"index": i, "id": rid, "name": remedy_defs()[rid]["name"], "text": remedy_defs()[rid]["text"]}
+                               for i, rid in enumerate(self.remedies)]
+            out["remedy_slots"] = remedies_cfg()["slots"]
         if self.phase == "blessing":
             out["gifts"] = [{"index": i, **{k: self._gift(gid).get(k, "") for k in ("id", "name", "text", "say")}, "row": r}
                             for i, (r, gid) in enumerate(zip(range(4), self.offers))]
@@ -1553,8 +1612,13 @@ class Run:
             keep_out.append({"index": i, "id": it["id"], "name": d.name, "text": d.text, "tier": d.tier,
                              "stacks": d.stacks, "owned": owned[it["id"]], "price": price, "sold": it["sold"],
                              "can_buy": not it["sold"] and price <= self.thread})
+        rem_out, full = [], len(self.remedies) >= remedies_cfg()["slots"]
+        for i, it in enumerate(p.get("remedys", [])):
+            d, price = remedy_defs()[it["id"]], self._price(it["price"])
+            rem_out.append({"index": i, "id": it["id"], "name": d["name"], "text": d["text"], "price": price,
+                            "sold": it["sold"], "can_buy": not it["sold"] and not full and price <= self.thread})
         rp = self._remove_price()
-        return {"thread": self.thread, "cards": cards_out, "keepsakes": keep_out,
+        return {"thread": self.thread, "cards": cards_out, "keepsakes": keep_out, "remedies": rem_out,
                 "remove": {"price": rp, "used": p["removed"] is not None, "min_deck": min_deck,
                            "can_remove": p["removed"] is None and len(self.deck) > min_deck and rp <= self.thread},
                 "bought": list(p["bought"])}
@@ -1589,6 +1653,7 @@ class Run:
             **({"folk": self.folk.summary()} if self.folk is not None else {}),
             **({"rivals": self._rivals_summary()} if self.rivals is not None else {}),
             **({"blessing": dict(self.blessing_log)} if self.blessing_log else {}),     # A-041: Mother's gift
+            **({"remedies": {"log": list(self.remedy_log), "held": list(self.remedies)}} if self.remedies_on else {}),
             # A-035: which items were still held back this run (absent = everything unlocked)
             **({"unlocks": {"milestones": list(self.unlocks["unlocked"]), "locked_cards": sorted(self.locked_cards),
                             "locked_keepsakes": sorted(self.locked_keeps)}} if self.unlocks is not None else {}),

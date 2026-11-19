@@ -66,7 +66,7 @@ class GameSession:
                        policy_factory=lambda rng: NeuralPolicy(rng, numpy_path=boss, deterministic=not sample),
                        predictor=GhostPredictor(path=ghost, seed=seed, adapt=(condition == "adaptive")),
                        npcs=npcs, rivals=json.loads(rival_profile) if rival_profile is not None else None,
-                       map=node_map, blessing=node_map is True, unlocks=json.loads(unlock_profile) if unlock_profile is not None else None)
+                       map=node_map, blessing=node_map is True, remedies=node_map is True, unlocks=json.loads(unlock_profile) if unlock_profile is not None else None)
         self.actions_taken = 0
         self._unlock_result: dict | None = None
 

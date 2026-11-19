@@ -553,6 +553,19 @@ Honey Cake (the next lever) was not needed. Tier 1 at 0.15: 55 / 42%.
 **Undo.** `acts.json` `heal_offer_weight` = 1.0 (the act-mode pick then equals a uniform pick, though it goes through
 `rng.choices`, so act-mode seeds do not replay older act-mode runs exactly).
 
+## A-042 (2026-11-18): remedies (Slay the Spire's potions; design/STS_LESSONS.md lesson 4)
+
+Red has a pocket with 2 slots. After every won fight a remedy may drop: 40% at first, +10% after each miss and -10%
+after each find, like the Spire; if her pockets are full it is lost (a note says so). The Peddler sells 2 (40-80
+thread). Using one costs no energy and is NOT a card: it never changes what the turn counts as, so the Ghost's data
+and the intel stay clean (same rule as the folk's helps). 9 remedies in `engine/data/remedies.json` (heal 12, 12
+damage, 14 Block, +2 energy, draw 2, 6 Poison, 2 Torn + 2 Weary, cleanse + heal 5, Moon Water = no Pounce next turn
+through the same hook as Fog in the Hollow). `Run(remedies=True)`, act mode only; the web session turns it on,
+sims and tests do not (old seeds unchanged). Logged as `summary.remedies` (found, full, bought, used with turn and
+enemy). UI: two pocket slots beside Red's Block (tap to read, tap again to use), a shelf at the Peddler.
+**Not measured yet:** the balance effect (bots never use remedies). **Undo:** `remedies=node_map is True` -> False
+in `webgame/session.py`.
+
 ## A-041 (2026-11-18): Mother's Parting Gift (Slay the Spire's Neow; research in design/STS_LESSONS.md)
 
 Before the opening draft Red picks 1 of 4 gifts, one rolled from each row of `engine/data/blessings.json`: two small
