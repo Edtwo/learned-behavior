@@ -34,7 +34,7 @@ from engine.acts import act_level, acts_cfg, generate_act
 from engine.beasts import beast_defs, begin_beast_fight, pick_beast, pick_elite
 from engine.combat import Fight, tier_cfg
 from engine import unlocks as unl
-from engine.content import cards, classes, draft_pool, mnemos_cfg, relics
+from engine.content import blessings_cfg, cards, classes, draft_pool, mnemos_cfg, relics
 from engine.habits import IntelTracker
 from engine.map import generate_stretch, map_cfg, wolf_id
 from engine.memory import Memory
@@ -56,7 +56,7 @@ NOT_WOLF = ("rival", "beast", "elite")     # fight/turn log labels that are not 
 class Run:
     def __init__(self, class_id: str, tier: int = 0, seed: int = 0, policy_factory=None, predictor=None,
                  npcs: bool = False, rivals: dict | None = None, opening_draft: bool | None = None,
-                 map: bool | str = False, unlocks: dict | None = None):
+                 map: bool | str = False, unlocks: dict | None = None, blessing: bool = False):
         """predictor: optional player model (e.g. ai.ghost.GhostPredictor). None = frequency counter.
         If it has adapt(records), it is called between rounds: 'Mnemos is studying you...'
         npcs: True = friendly folk can be met in a Clearing (design/NPCS.md). Off by default, so every
@@ -71,7 +71,9 @@ class Run:
         pays a card reward. False (default) = the old one-choice path, so older seeds, tests and sims are unchanged.
         Since A-019 map=True means the ACT mode (three acts, engine/acts.py); map="stretch" keeps the A-016 map.
         unlocks: None (default) = every card and keepsake can be offered (sims, tests, the experiment). A profile
-        (engine.unlocks, kept on the player's device) = the items of milestones not reached yet are held back (A-035)."""
+        (engine.unlocks, kept on the player's device) = the items of milestones not reached yet are held back (A-035).
+        blessing: True (the web game, act mode only) = Mother's Parting Gift before anything else: pick 1 of 4 gifts
+        (A-041, like Slay the Spire's Neow). False (default) = no gift, so sims and older seeds are unchanged."""
         cdef = classes()[class_id]
         self.class_id = class_id
         self.tier = tier
@@ -153,6 +155,19 @@ class Run:
 
         if opening_draft is None:
             opening_draft = OPENING_DRAFT_DEFAULT
+        self.blessing_log: dict | None = None
+        if blessing and self.acts_on:
+            # Mother's Parting Gift (A-041): its own random stream, so no other dice move
+            self.rng_blessing = random.Random(f"{seed}-blessing")
+            self._opening_after_gift = bool(opening_draft)
+            self.opening_left = 0
+            self.offers = [self.rng_blessing.choice(row)["id"] for row in blessings_cfg()["rows"]]
+            self.phase = "blessing"
+            self._event("phase", phase="blessing")
+            return
+        self._begin_opening(bool(opening_draft))
+
+    def _begin_opening(self, opening_draft: bool) -> None:
         self.opening_left = OPENING_PICKS if opening_draft else 0
         if self.opening_left:
             self.offers = self._draft_offers()
@@ -160,6 +175,49 @@ class Run:
             self._event("phase", phase="draft", opening=True)
         else:
             self._first_stop()
+
+    def _gift(self, gid: str) -> dict:
+        return next(g for row in blessings_cfg()["rows"] for g in row if g["id"] == gid)
+
+    def _take_blessing(self, gid: str) -> None:
+        """Apply one of Mother's gifts (engine/data/blessings.json), then the opening draft or the first stop."""
+        g, rng = self._gift(gid), self.rng_blessing
+        got = []
+        for e in g["effects"]:
+            op = e["op"]
+            if op == "max_hp":
+                self.max_hp = max(1, self.max_hp + e["amount"])
+                self.hp = max(1, min(self.max_hp, self.hp + max(0, e["amount"])))
+            elif op == "max_hp_pct":
+                self.max_hp = max(1, self.max_hp - int(round(self.max_hp * e["amount"])))
+                self.hp = min(self.hp, self.max_hp)
+            elif op == "thread":
+                self._add_thread(e["amount"], "blessing")
+            elif op == "upgrade":
+                todo = [c for c in self.deck if not c.upgraded]
+                for c in rng.sample(todo, k=min(e["n"], len(todo))):
+                    c.upgraded = True
+                    got.append(c.card_id + "+")
+            elif op == "remove_basic":
+                basics = [i for i, c in enumerate(self.deck) if c.card_id in blessings_cfg()["basics"]]
+                if basics:
+                    got.append("-" + self.deck.pop(rng.choice(basics)).card_id)
+            elif op == "card":
+                pool = [c for c in self._card_pool() if c.rarity == e["rarity"]]
+                if pool:
+                    cid = self._pick_card(rng, pool).id
+                    self.deck.append(OwnedCard(cid))
+                    got.append(cid)
+            elif op == "keepsake":
+                pool = self._ks_pool(e["tier"])
+                if pool:
+                    rid = rng.choice(pool)
+                    self._gain_keepsake(rid)
+                    got.append(rid)
+        self.blessing_log = {"offers": list(self.offers), "picked": gid, "got": got}
+        self._event("blessing", id=gid, name=g["name"], got=got)
+        self.offers = []
+        self._begin_opening(self._opening_after_gift)
 
     def _first_stop(self) -> None:
         """After the opening draft: the first Wolf fight (old path, stretch map) or act 1's map (act mode)."""
@@ -1192,6 +1250,8 @@ class Run:
     def legal_actions(self) -> list[dict]:
         if self.phase == "fight":
             return self.fight.legal_actions()
+        if self.phase == "blessing":
+            return [{"type": "blessing", "pick": i} for i in range(len(self.offers))]
         if self.phase == "path" and self.map_on:
             return [{"type": "map", "node": n} for n in self._reachable()]
         if self.phase == "path":
@@ -1239,6 +1299,9 @@ class Run:
             return
 
         hp_pct = round(self.hp / self.max_hp, 4)
+        if self.phase == "blessing":
+            self._take_blessing(self.offers[action["pick"]])
+            return
         if self.phase == "peddler":
             self._peddler_step(action, hp_pct)
             return
@@ -1376,6 +1439,9 @@ class Run:
             # one entry per keepsake with its count (stacking keepsakes: the number on the icon)
             "keepsakes": ks.public(self.relics),
         }
+        if self.phase == "blessing":
+            out["gifts"] = [{"index": i, **{k: self._gift(gid)[k] for k in ("id", "name", "text")}, "row": r}
+                            for i, (r, gid) in enumerate(zip(range(4), self.offers))]
         if self.rivals is not None or self.map_on:
             out["enemy"] = self.enemy_kind
         if self.acts_on:
@@ -1521,6 +1587,7 @@ class Run:
             **({"acts": self._acts_summary()} if self.acts_on else {}),
             **({"folk": self.folk.summary()} if self.folk is not None else {}),
             **({"rivals": self._rivals_summary()} if self.rivals is not None else {}),
+            **({"blessing": dict(self.blessing_log)} if self.blessing_log else {}),     # A-041: Mother's gift
             # A-035: which items were still held back this run (absent = everything unlocked)
             **({"unlocks": {"milestones": list(self.unlocks["unlocked"]), "locked_cards": sorted(self.locked_cards),
                             "locked_keepsakes": sorted(self.locked_keeps)}} if self.unlocks is not None else {}),
