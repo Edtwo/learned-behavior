@@ -553,6 +553,27 @@ Honey Cake (the next lever) was not needed. Tier 1 at 0.15: 55 / 42%.
 **Undo.** `acts.json` `heal_offer_weight` = 1.0 (the act-mode pick then equals a uniform pick, though it goes through
 `rng.choices`, so act-mode seeds do not replay older act-mode runs exactly).
 
+## A-047 (2026-11-19): 12 new cards for build variety (design/NEW_CARDS_PROPOSAL.md, approved by the student)
+
+A third build per playstyle plus 3 shared cards, **act mode only** (`acts.json act_only_cards`; the old modes keep
+the original 36 so their seeds and the legacy experiment are unchanged).
+- **Defender, The Heavy Axe:** Splitting Maul (2, deal 10, hit twice with 8+ Block), Woodsman's Rhythm (1, 6 Block,
+  draw 1 more next turn), The Old Oak Falls (3, rare, deal 14, +8 with 10+ Block).
+- **Poisoner, Herbal Remedies:** Foxglove Tea (1, 2 Poison, draw 1), Sap and Salve (1, heal = foe's Poison, max 6),
+  Witch's Garden (2, rare Ritual, 2 Poison and 1 Weary every turn).
+- **Trickster, Many Small Cuts:** Sleight of Hand (0, draw 2, Consume), Thousand Cuts (1, 2 x4), Wrong-Footed
+  (2, rare, 5 x3, double if Startled).
+- **Shared:** Sharpen the Stick (1, 1 Fury, draw 1, Consume), Second Wind (1, 4 Block per other card this turn),
+  Red's Courage (2, rare Ritual, draw 1 more card every turn).
+Two proposal cards were simplified to avoid costs that change mid-fight (The Old Oak Falls, Red's Courage).
+New engine pieces: `hits_if_block`, `block_min`, ops `heal_by_poison`, `block_per_card`, `draw_next_turn`, rituals
+`witchs_garden`, `red_courage`; the AI's card features mark the new ones "conditional".
+**Balance** (WEB=true, 1,260 runs): run wins 14.2% -> 16.3% (goal 13-18%); Defender 18.3 / Poisoner 13.3 /
+Trickster 17.4 (gap 5 points, was 8.7; the Trickster's new build works on beasts). Tuned in 3 rounds: The Old Oak
+Falls 22+12 -> 14+8 (it was in 95% of Defender wins, now 55%), Splitting Maul 9 -> 10 and 10+ -> 8+ Block, Witch's
+Garden 1 -> 2 Poison. **Open:** Sap and Salve and Witch's Garden are rarely picked by bots (bots undervalue heal
+and setup); wait for human data. **Undo:** empty `act_only_cards` and remove the 12 entries from cards.json.
+
 ## A-046 (2026-11-19): clearer cards and Slay the Spire card rewards (the student's request)
 
 **Clearer cards:** (1) texts say "your foe" instead of "the Wolf" (beasts are most fights); the 4 Pounce cards keep

@@ -292,7 +292,8 @@ def test_mnemos_json_only_adds_path_names():
 
 
 def test_card_relic_class_ids_and_order_unchanged():
-    assert [c["id"] for c in _main("cards.json")["cards"]] == [c["id"] for c in _now("cards.json")["cards"]]
+    old_cards = [c["id"] for c in _main("cards.json")["cards"]]
+    assert old_cards == [c["id"] for c in _now("cards.json")["cards"]][:len(old_cards)]          # A-047: new ones only added
     old_relics = [r["id"] for r in _main("relics.json")["relics"]]
     assert old_relics == [r["id"] for r in _now("relics.json")["relics"]][:len(old_relics)]     # new ones only added
     assert [c["id"] for c in _main("classes.json")["classes"]] == list(classes())

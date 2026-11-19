@@ -348,7 +348,10 @@ class Fight:
             p.energy += 1
         if p.relic_counts:
             p.energy += int(ks.passive(p.relic_counts, "energy_per_turn"))
-        self.draw(self.hand_size())
+        # A-047: Woodsman's Rhythm (one turn) and Red's Courage (a Ritual) draw extra cards
+        extra = p.bonus_draw_next + p.rituals.get("red_courage", 0)
+        p.bonus_draw_next = 0
+        self.draw(self.hand_size() + extra)
         if p.relic_counts:
             self._keepsakes("turn_start")
             if self.over:
@@ -359,6 +362,9 @@ class Fight:
             p.block += p.rituals["iron_memory"]
         if "venom_shroud" in p.rituals:
             p.block += st.get(m, "venom")
+        if "witchs_garden" in p.rituals:             # A-047: Witch's Garden: Poison and Weary every turn
+            self._apply_to_mnemos("venom", p.rituals["witchs_garden"])
+            self._apply_to_mnemos("sapped", 1)
 
         # 5. Mnemos commits to its intent BEFORE the player acts
         self.kairos_revealed = False
@@ -833,7 +839,7 @@ class Fight:
         op = e["op"]
         if op == "damage":
             base = e["amount"]
-            if e.get("bonus_if_block") and p.block > 0:
+            if e.get("bonus_if_block") and p.block >= e.get("block_min", 1):     # block_min: A-047 (Old Oak)
                 base += e["bonus_if_block"]
             if e.get("bonus_if_enemy_status") and any(st.has(m, d) for d in st.DEBUFFS):
                 base += e["bonus_if_enemy_status"]
@@ -844,7 +850,11 @@ class Fight:
             if e.get("per_kairos_miss"):
                 base += e["per_kairos_miss"] * self.kairos_misses
             mult = e["staggered_mult"] if e.get("staggered_mult") and st.has(m, "staggered") else 1
-            for _ in range(e.get("hits", 1)):
+            hits = e.get("hits", 1)
+            hib = e.get("hits_if_block")                   # A-047 Splitting Maul: more hits while holding Block
+            if hib and p.block >= hib["min"]:
+                hits = hib["hits"]
+            for _ in range(hits):
                 self._player_attack(base, slot, mult)
                 if self.over:
                     return
@@ -884,6 +894,14 @@ class Fight:
         elif op == "forget":
             n = self.memory.forget_recent(e["turns"])
             self._event("forget", turns=n)
+        elif op == "heal_by_poison":                       # A-047 Sap and Salve
+            self._heal_player(min(e["max"], st.get(m, "venom")))
+        elif op == "block_per_card":                       # A-047 Second Wind: cards played before it this turn
+            amt = e["amount"] * max(0, len(self.turn_rec["cards"]) - 1)
+            p.block += amt
+            self._event("block", who="player", amount=amt)
+        elif op == "draw_next_turn":                       # A-047 Woodsman's Rhythm
+            p.bonus_draw_next += e["amount"]
         elif op == "kairos_reset":
             # Kairos's cooldown restarts from now: no Kairos for the next few turns.
             m.last_kairos_turn = self.turn
@@ -975,7 +993,7 @@ class Fight:
             op = e["op"]
             if op == "damage":
                 base = e["amount"]
-                if e.get("bonus_if_block") and (p.block > 0 or out["block"] > 0):
+                if e.get("bonus_if_block") and (p.block + out["block"]) >= e.get("block_min", 1):
                     base += e["bonus_if_block"]
                 if e.get("bonus_if_enemy_status") and any(st.has(m, d) for d in st.DEBUFFS):
                     base += e["bonus_if_enemy_status"]
@@ -986,7 +1004,10 @@ class Fight:
                 if e.get("per_kairos_miss"):
                     base += e["per_kairos_miss"] * self.kairos_misses
                 mult = e["staggered_mult"] if e.get("staggered_mult") and st.has(m, "staggered") else 1
-                out["damage"] += st.attack_damage(base, p, m) * mult * e.get("hits", 1)
+                hits = e.get("hits", 1)
+                if e.get("hits_if_block") and p.block + out["block"] >= e["hits_if_block"]["min"]:
+                    hits = e["hits_if_block"]["hits"]
+                out["damage"] += st.attack_damage(base, p, m) * mult * hits
             elif op == "damage_equal_block":
                 out["damage"] += st.attack_damage(p.block + e.get("bonus", 0), p, m)
             elif op == "block":
@@ -1004,6 +1025,12 @@ class Fight:
             elif op == "cleanse":
                 out["setup"] += sum(st.get(p, d) for d in ("exposed", "sapped", "venom"))
             elif op == "draw":
+                out["setup"] += 2 * e["amount"]
+            elif op == "heal_by_poison":
+                out["heal"] += max(0, min(e["max"], st.get(m, "venom"), p.max_hp - p.hp))
+            elif op == "block_per_card":
+                out["block"] += e["amount"] * len(self.turn_rec.get("cards", []))
+            elif op == "draw_next_turn":
                 out["setup"] += 2 * e["amount"]
             else:  # energy, might, ritual, reveal, obscure, forget
                 out["setup"] += e.get("amount", 2) if op != "ritual" else 4

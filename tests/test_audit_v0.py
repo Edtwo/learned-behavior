@@ -829,7 +829,9 @@ SPEC = {
 
 
 def test_spec_table_covers_all_36_cards():
-    assert set(SPEC) == set(cards()) and len(SPEC) == 36
+    # A-047: the 12 act-only cards (acts.json act_only_cards) are checked in tests/test_new_cards.py
+    from engine.acts import acts_cfg
+    assert set(SPEC) == set(cards()) - set(acts_cfg()["act_only_cards"]) and len(SPEC) == 36
 
 
 @pytest.mark.parametrize("cid", sorted(SPEC))

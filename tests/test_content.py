@@ -29,9 +29,12 @@ def test_starting_decks_exist_and_fit():
 
 
 def test_shared_pool_size():
-    assert sum(1 for c in cards().values() if c.owner == "shared") == 12
+    from engine.acts import acts_cfg
+    new = set(acts_cfg()["act_only_cards"])                                   # A-047: +3 shared, +3 per class
+    assert sum(1 for c in cards().values() if c.owner == "shared" and c.id not in new) == 12
+    assert sum(1 for c in cards().values() if c.owner == "shared") == 15
 
 
 def test_each_class_has_eight_cards():
     for cl in classes().values():
-        assert sum(1 for c in cards().values() if c.owner == cl.id) == 8, cl.id
+        assert sum(1 for c in cards().values() if c.owner == cl.id) == 11, cl.id      # A-047: 8 + 3 act-only

@@ -988,6 +988,361 @@
         ],
         "text": "Consume. The Wolf loses your scent: it forgets your last 5 turns and can't Pounce on its next 2 turns."
       }
+    },
+    {
+      "id": "splitting_maul",
+      "name": "Splitting Maul",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 2,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 10,
+          "hits_if_block": {
+            "min": 8,
+            "hits": 2
+          }
+        }
+      ],
+      "text": "Deal 10. If you have 8+ Block, hit twice.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 13,
+            "hits_if_block": {
+              "min": 8,
+              "hits": 2
+            }
+          }
+        ],
+        "text": "Deal 13. If you have 8+ Block, hit twice."
+      }
+    },
+    {
+      "id": "woodsmans_rhythm",
+      "name": "Woodsman's Rhythm",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 6
+        },
+        {
+          "op": "draw_next_turn",
+          "amount": 1
+        }
+      ],
+      "text": "Gain 6 Block. Next turn, draw 1 more card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 9
+          },
+          {
+            "op": "draw_next_turn",
+            "amount": 1
+          }
+        ],
+        "text": "Gain 9 Block. Next turn, draw 1 more card."
+      }
+    },
+    {
+      "id": "old_oak_falls",
+      "name": "The Old Oak Falls",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "rare",
+      "cost": 3,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 14,
+          "bonus_if_block": 8,
+          "block_min": 10
+        }
+      ],
+      "text": "Deal 14. +8 if you have 10+ Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 19,
+            "bonus_if_block": 10,
+            "block_min": 10
+          }
+        ],
+        "text": "Deal 19. +10 if you have 10+ Block."
+      }
+    },
+    {
+      "id": "foxglove_tea",
+      "name": "Foxglove Tea",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 2
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ],
+      "text": "Apply 2 Poison. Draw 1 card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 3
+          },
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ],
+        "text": "Apply 3 Poison. Draw 1 card."
+      }
+    },
+    {
+      "id": "sap_and_salve",
+      "name": "Sap and Salve",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "heal",
+      "effects": [
+        {
+          "op": "heal_by_poison",
+          "max": 6
+        }
+      ],
+      "text": "Heal HP equal to your foe's Poison (at most 6).",
+      "plus": {
+        "effects": [
+          {
+            "op": "heal_by_poison",
+            "max": 9
+          }
+        ],
+        "text": "Heal HP equal to your foe's Poison (at most 9)."
+      }
+    },
+    {
+      "id": "witchs_garden",
+      "name": "Witch's Garden",
+      "owner": "hexweaver",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "ritual",
+          "ritual": "witchs_garden",
+          "amount": 2
+        }
+      ],
+      "text": "Ritual. At the start of your turn, apply 2 Poison and 1 Weary.",
+      "plus": {
+        "effects": [
+          {
+            "op": "ritual",
+            "ritual": "witchs_garden",
+            "amount": 3
+          }
+        ],
+        "text": "Ritual. At the start of your turn, apply 3 Poison and 1 Weary."
+      }
+    },
+    {
+      "id": "sleight_of_hand",
+      "name": "Sleight of Hand",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "draw",
+          "amount": 2
+        }
+      ],
+      "text": "Consume. Draw 2 cards.",
+      "plus": {
+        "effects": [
+          {
+            "op": "draw",
+            "amount": 3
+          }
+        ],
+        "text": "Consume. Draw 3 cards."
+      },
+      "keywords": [
+        "consume"
+      ]
+    },
+    {
+      "id": "thousand_cuts",
+      "name": "Thousand Cuts",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 2,
+          "hits": 4
+        }
+      ],
+      "text": "Deal 2, four times.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 3,
+            "hits": 4
+          }
+        ],
+        "text": "Deal 3, four times."
+      }
+    },
+    {
+      "id": "wrong_footed",
+      "name": "Wrong-Footed",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 5,
+          "hits": 3,
+          "staggered_mult": 2
+        }
+      ],
+      "text": "Deal 5, three times. Double damage if your foe is Startled.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 7,
+            "hits": 3,
+            "staggered_mult": 2
+          }
+        ],
+        "text": "Deal 7, three times. Double damage if your foe is Startled."
+      }
+    },
+    {
+      "id": "sharpen_the_stick",
+      "name": "Sharpen the Stick",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "might",
+          "amount": 1
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ],
+      "text": "Consume. Gain 1 Fury. Draw 1 card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "might",
+            "amount": 2
+          },
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ],
+        "text": "Consume. Gain 2 Fury. Draw 1 card."
+      },
+      "keywords": [
+        "consume"
+      ]
+    },
+    {
+      "id": "second_wind",
+      "name": "Second Wind",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block_per_card",
+          "amount": 4
+        }
+      ],
+      "text": "Gain 4 Block for every other card you played this turn.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block_per_card",
+            "amount": 6
+          }
+        ],
+        "text": "Gain 6 Block for every other card you played this turn."
+      }
+    },
+    {
+      "id": "reds_courage",
+      "name": "Red's Courage",
+      "owner": "shared",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "ritual",
+          "ritual": "red_courage",
+          "amount": 1
+        }
+      ],
+      "text": "Ritual. At the start of your turn, draw 1 more card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "ritual",
+            "ritual": "red_courage",
+            "amount": 1
+          }
+        ],
+        "text": "Ritual. At the start of your turn, draw 1 more card.",
+        "cost": 1
+      }
     }
   ]
 }

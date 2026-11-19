@@ -1287,7 +1287,8 @@ class Run:
 
     def _card_pool(self) -> list:
         """Cards this class can be offered, minus the ones still held back by unlocks (A-035)."""
-        return [c for c in draft_pool(self.class_id) if c.id not in self.locked_cards]
+        act_only = () if self.acts_on else set(acts_cfg().get("act_only_cards", ()))     # A-047
+        return [c for c in draft_pool(self.class_id) if c.id not in self.locked_cards and c.id not in act_only]
 
     def _ks_pool(self, tier: str) -> list[str]:
         """Keepsakes of a tier that can be offered, minus the ones still held back by unlocks (A-035)."""
