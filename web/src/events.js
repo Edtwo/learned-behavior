@@ -64,7 +64,8 @@ export function eventText(e) {
     case "thread": return `${e.gained >= 0 ? "+" : ""}${e.gained} thread (you have ${e.thread}).`;               // A-026
     case "buy": return `You buy ${e.item === "card" ? cardName(e.id) : (S.content.relics[e.id] || {}).name || e.id} for ${e.price} thread.`;
     case "remove": return `The Peddler takes ${e.name} off your hands (${e.price} thread).`;
-    case "mystery_result": return e.text;                                                 // A-031
+    case "mystery_result": return e.text;
+    case "blessing": return `Mother's gift: ${e.name}.`;                                     // A-041                                                 // A-031
     case "mystery_card": return `${e.name} goes into your basket.`;
     case "transform": return `${e.old} becomes ${e.new}.`;
     case "night": return `${e.name}. ${e.text}`;                                          // A-032
@@ -151,7 +152,7 @@ export function handleEvents(events) {
       case "enrage": float(wx, wy + 12, "starving", "damage", 44, d); break;
       case "fight_over": if (txt) S.notes.push(txt); break;
       case "rest": if (txt) S.notes.push(txt); break;
-      case "mystery_result": case "mystery_card": case "transform": case "dawn": if (txt) S.notes.push(txt); break;
+      case "mystery_result": case "mystery_card": case "transform": case "dawn": case "blessing": if (txt) S.notes.push(txt); break;
       case "night": later(d, () => { S.banner = { t0: S.time, text: e.name, sub: e.text, ttl: 2.6 }; }); break;   // A-032
       case "help": say("folk", e.line, e.name, d); break;                                       // a friend calls out
       case "study": study = e; break;

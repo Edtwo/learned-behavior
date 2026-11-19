@@ -242,6 +242,8 @@ def test_web_session_can_shop(seed):
     from webgame.session import GameSession
     s = GameSession("bastion", seed=seed)
     r = s.run
+    if r.phase == "blessing":             # A-041: Mother's gift comes first in the web game
+        s.act(0)
     r.thread = 300
     put_on(r, "peddler", row=8)
     v = s.view()

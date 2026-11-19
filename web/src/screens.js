@@ -834,6 +834,25 @@ function drawForge(g) {
   button(g, sel === null ? "Pick a card" : "Forge it", 8, 295, 164, 18, () => a && S.act(a), { disabled: !a, ap: 3, id: "forge_it", edge: "wolf_eye_0", sfx: "block" });
 }
 
+// Mother's Parting Gift (A-041, like Slay the Spire's Neow): one gift before Red leaves. Two small ones, a trade, a gamble.
+function drawBlessing(g) {
+  const st = S.view.state;
+  heading(g, "Mother's Parting Gift", "Choose one before you go");
+  const KIND = ["A small gift", "A small gift", "A trade", "A gamble"], COL = ["heal", "heal", "wolf_eye_0", "damage"];
+  let y = 32;
+  (st.gifts || []).forEach((o, i) => {
+    const sel = S.ui.pick === i;
+    panel(g, 8, y, 164, 54, { sel });
+    text(g, KIND[o.row] || "", 166, y + 4, COL[o.row] || "light_1", { size: 5.6, align: "right" });
+    text(g, o.name, 14, y + 4, "wolf_eye_1", { size: 7.8, maxW: 110 });
+    paragraph(g, o.text, 14, y + 16, 152, "light_0", { maxLines: 4, ...SMALL });
+    hit(8, y, 164, 54, () => { S.ui.pick = i; }, { ap: 1, kind: "offer", slot: i });
+    y += 59;
+  });
+  const take = S.ui.pick !== null ? findAct((q) => q.type === "blessing" && q.pick === S.ui.pick) : null;
+  button(g, take ? "Take it and go" : "Pick a gift", 8, 274, 164, 18, () => take && S.act(take), { disabled: !take, ap: 3, id: "take", edge: "wolf_eye_0", sfx: "heal" });
+}
+
 function drawRelic(g) {
   const st = S.view.state;
   // act mode (A-019): where the keepsake comes from. The boss offers 3 to choose from.
@@ -1256,7 +1275,7 @@ export function drawScreen(g) {
   const name = screenName();
   if (S.screen === "run") {
     if (S.inter.length) { if (name === "study") drawStudy(g, S.inter[0]); else drawIntel(g, S.inter[0]); }
-    else ({ fight: drawFight, path: drawPath, draft: drawDraft, forge: drawForge, relic: drawRelic, clearing: drawClearing, campfire: drawCampfire, peddler: drawPeddler, mystery: drawMystery }[name] || (() => {}))(g);
+    else ({ fight: drawFight, path: drawPath, draft: drawDraft, forge: drawForge, relic: drawRelic, blessing: drawBlessing, clearing: drawClearing, campfire: drawCampfire, peddler: drawPeddler, mystery: drawMystery }[name] || (() => {}))(g);
     if (name !== "study" && name !== "intel") gear(g);
   } else if (S.screen === "loading") drawLoading(g);
   else if (S.screen === "title") { drawTitle(g); gear(g); }

@@ -145,6 +145,12 @@ def intel_cfg() -> dict:
     return _load("intel.json") if path.exists() else {"habits": [], "relearn": {}}
 
 
+@lru_cache(maxsize=None)
+def blessings_cfg() -> dict:
+    """Mother's Parting Gift (A-041): the four rows of gifts offered before the first fight."""
+    return _load("blessings.json")
+
+
 def draft_pool(class_id: str) -> list[CardDef]:
     """Cards a class can be offered in a Draft: its own class cards + the shared pool (starters excluded)."""
     return [c for c in cards().values() if c.owner in ("shared", class_id) and not c.starter]

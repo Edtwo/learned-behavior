@@ -552,6 +552,14 @@ Honey Cake (the next lever) was not needed. Tier 1 at 0.15: 55 / 42%.
 **Undo.** `acts.json` `heal_offer_weight` = 1.0 (the act-mode pick then equals a uniform pick, though it goes through
 `rng.choices`, so act-mode seeds do not replay older act-mode runs exactly).
 
+## A-041 (2026-11-18): Mother's Parting Gift (Slay the Spire's Neow; research in design/STS_LESSONS.md)
+
+Before the opening draft Red picks 1 of 4 gifts, one rolled from each row of `engine/data/blessings.json`: two small
+free gifts, a trade (lose 6-8 max HP for something better), a gamble (lose 15% max HP for a random boss keepsake).
+`Run(blessing=True)`, act mode only; the web session turns it on, sims and tests do not (old seeds unchanged). Own
+random stream `{seed}-blessing`. Logged as `summary.blessing` (offers, picked, what it gave). Bots pick at random.
+**Undo:** `blessing=node_map is True` -> `False` in `webgame/session.py`.
+
 ## A-040 (2026-11-18): swipe cards up to play them (the student's request)
 
 Press a card and drag: it follows the finger. Let go at least 34 units above where it started, or flick it up, and

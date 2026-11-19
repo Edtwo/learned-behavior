@@ -293,6 +293,10 @@ class Bot:
             return {"type": "path", "choice": "forge"}
         return {"type": "path", "choice": "draft"}
 
+    def blessing_action(self, run) -> dict:
+        """Mother's Parting Gift (A-041): any of the four, at random (the bots have no taste for gambles)."""
+        return self.rng.choice(run.legal_actions())
+
     def clearing_action(self, run) -> dict:
         """Keep building the closest friendship; otherwise follow this style's preference. Gifts that cost
         HP are only paid when healthy; the other gifts are always paid when allowed."""

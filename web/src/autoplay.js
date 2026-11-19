@@ -115,7 +115,7 @@ export function autoStep() {
     if (S.ui.pick === null) { tap(pick(byKind("deck")), 2); return; }
     tap(byId("forge_it"), 4); return;
   }
-  if (ph === "relic") {
+  if (ph === "relic" || ph === "blessing") {
     if (S.ui.pick === null) { tap(pick(byKind("offer")), 2); return; }
     tap(byId("take"), 4); return;
   }
