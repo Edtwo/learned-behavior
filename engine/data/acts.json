@@ -13,12 +13,12 @@
   "no_repeat": ["campfire", "elite", "peddler"],
   "max_hunts_per_act": 1,
 
-  "_wolf": "The Wolf: the act boss of every act, and one optional 'stalk' node per act in rows stalk_rows. round = the round number its HP, damage and the network's inputs are built for (1-8, like the old 8-round run). hp_mult multiplies its HP on top of the tier. ages = the art's four wolf ages (web/src): act 1 young, act 2 grown, act 3 ancient.",
+  "_wolf": "The Wolf: the act boss of every act, and one optional 'stalk' node per act in rows stalk_rows. round = the round number its HP, damage and the network's inputs are built for (1-8, like the old 8-round run). hp_mult multiplies its HP on top of the tier (boss 1.05/1.45 -> 0.95/1.35 in A-034, to offset the night). ages = the art's four wolf ages (web/src): act 1 young, act 2 grown, act 3 ancient.",
   "wolf": {
     "stalk_rows": [5, 10],
     "boss_round": [3, 6, 8],
     "stalk_round": [2, 4, 7],
-    "boss_hp_mult": [1.05, 1.45, 2.6],
+    "boss_hp_mult": [0.95, 1.35, 2.6],
     "stalk_hp_mult": [0.9, 1.0, 1.1],
     "ages": ["young", "grown", "ancient"]
   },
@@ -65,20 +65,20 @@
   "_mystery": "A ? stop (A-031, Slay the Spire's ? room): its own generator ({seed}-mystery-{node}) decides what it turns out to be, with these weights. An event comes from engine/data/events.json (this act's pool + shared, each met at most once per run; none left = a beast fight).",
   "mystery": {"turns_into": {"event": 85, "fight": 10, "peddler": 3, "treasure": 2}},
 
-  "_night": "The night (A-032, Risk of Rain's timer on a node map). Every stop Red walks to adds per_stop; every fight adds 1 per turns_per_hour turns it lasted (rounded down). The stage is the last one whose 'from' the night has reached. Beasts and elites (never the Wolf) get +hp / +dmg (shares) and drop +thread more thread at that stage. After an act boss the night drops to carry_over x its value (0 = a fresh dusk every act).",
+  "_night": "The night (A-032, Risk of Rain's timer on a node map). Every stop Red walks to adds per_stop; every fight adds 1 per turns_per_hour turns it lasted (rounded down). The stage is the last one whose 'from' the night has reached. Beasts and elites get +hp / +dmg (shares) and drop +thread more thread at that stage. A-034: the night reaches the Wolf too (act boss and stalk): +boss_hp / +boss_dmg (shares) at the stage Red reaches it; and a campfire rest heals rest x max HP at that stage (campfire.rest is only the fallback). After an act boss the night drops to carry_over x its value (0 = a fresh dusk every act).",
   "night": {
     "per_stop": 1,
     "turns_per_hour": 2,
     "carry_over": 0.0,
     "stages": [
-      {"id": "dusk", "name": "Dusk", "from": 0, "hp": 0.0, "dmg": 0.0, "thread": 0.0,
+      {"id": "dusk", "name": "Dusk", "from": 0, "hp": 0.0, "dmg": 0.0, "thread": 0.0, "boss_hp": 0.0, "boss_dmg": 0.0, "rest": 0.30,
        "text": "The light is going. The beasts are only waking."},
-      {"id": "dark", "name": "Dark", "from": 12, "hp": 0.10, "dmg": 0.05, "thread": 0.10,
+      {"id": "dark", "name": "Dark", "from": 12, "hp": 0.10, "dmg": 0.05, "thread": 0.10, "boss_hp": 0.0, "boss_dmg": 0.0, "rest": 0.30,
        "text": "Night has fallen. The beasts are bolder (+10% HP, +5% damage, +10% thread)."},
-      {"id": "deep_night", "name": "Deep Night", "from": 18, "hp": 0.25, "dmg": 0.12, "thread": 0.25,
-       "text": "Deep night. The beasts are hungry (+25% HP, +12% damage, +25% thread)."},
-      {"id": "witching_hour", "name": "Witching Hour", "from": 24, "hp": 0.50, "dmg": 0.30, "thread": 0.50,
-       "text": "The witching hour. Every beast in the wood is out (+50% HP, +30% damage, +50% thread)."}
+      {"id": "deep_night", "name": "Deep Night", "from": 18, "hp": 0.25, "dmg": 0.12, "thread": 0.25, "boss_hp": 0.0, "boss_dmg": 0.0, "rest": 0.28,
+       "text": "Deep night. The beasts are hungry (+25% HP, +12% damage, +25% thread). Campfires burn low."},
+      {"id": "witching_hour", "name": "Witching Hour", "from": 24, "hp": 0.50, "dmg": 0.30, "thread": 0.50, "boss_hp": 0.12, "boss_dmg": 0.05, "rest": 0.24,
+       "text": "The witching hour. Every beast in the wood is out (+50% HP, +30% damage, +50% thread), and the Wolf has grown (+12% HP, +5% damage)."}
     ]
   },
 

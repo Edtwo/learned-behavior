@@ -552,3 +552,21 @@ runs with the card): weight 1.0 = Honey Cake 74% / Wine 61%; 0.35 = 69 / 57%; 0.
 Honey Cake (the next lever) was not needed. Tier 1 at 0.15: 55 / 42%.
 **Undo.** `acts.json` `heal_offer_weight` = 1.0 (the act-mode pick then equals a uniform pick, though it goes through
 `rng.choices`, so act-mode seeds do not replay older act-mode runs exactly).
+
+## A-034 (2026-11-18): the night reaches the Wolf, campfires burn low (the student's answers to A-032)
+
+The A-032 sims showed the night hardly made slow routes cost more. The student chose: (1) the act boss and the stalking
+Wolf grow with the night stage Red reaches them at (`boss_hp`, `boss_dmg` per stage in acts.json `night`), and (2) a
+campfire rest heals less as the night deepens (`rest` per stage; the campfire state shows the real amount and the
+stage). Every Wolf `fight_log` entry now has `night`, `night_stage`, `night_hp_bonus`, `night_dmg_bonus`: **how late a
+player met the Wolf is a new variable between players**, so the experiment must control for it (or compare players
+at the same stage). Tuned in 3 rounds (`reports/balance_night/`, tier 0, 1,260 runs each, control `r1_t0_nightoff` =
+the night changes nothing, 15.2% run wins, boss win long/short routes 52/67%):
+round 1 (Wolf +0/5/10/20% HP, +0/0/5/10% dmg, rest 30/27/24/20%) 7.5% run wins; round 2 (only the witching hour grows
+the Wolf: +12% HP / +5% dmg; rest 30/28/26/22%) 9.6%; **round 3 applied**: Wolf +0/0/0/12% HP and +0/0/0/5% damage,
+rest 30/30/28/24%, and to offset, act 1-2 boss `boss_hp_mult` 1.05/1.45 -> 0.95/1.35. Result: run wins 12.3% (just
+under the 13-18% goal), boss win long/medium/short routes 46/56/66% (long routes lose 6 points more than in the
+control, short ones the same), boss by act 55/53/51% (act 3 no longer above acts 1-2).
+**Undo.** In acts.json set every stage's `boss_hp`/`boss_dmg` to 0 and `rest` to 0.30, and `wolf.boss_hp_mult` back to
+[1.05, 1.45, 2.6]. The code (run.py `_rest_share`, `_night_bonus_at`, `night_dmg_mult` in state.py/mnemos.py) then
+changes nothing; old modes never set `night_dmg_mult` (1.0), so their golden hashes are unchanged either way.

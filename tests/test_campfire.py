@@ -16,7 +16,8 @@ def test_campfire_offers_rest_or_forge():
     assert run.phase == "campfire"
     assert run.legal_actions() == [{"type": "campfire", "choice": "rest"}, {"type": "campfire", "choice": "forge"}]
     st = run.public_state()
-    assert st["campfire"] == {"rest_heal": int(run.max_hp * 0.30), "can_rest": True, "can_forge": True}
+    assert st["campfire"] == {"rest_heal": int(run.max_hp * 0.30), "can_rest": True, "can_forge": True,
+                              "rest_share": 0.30, "night_name": "Dusk"}     # dusk: the fire burns full (A-034)
 
 
 def test_resting_heals_30_percent_of_max_hp_and_logs_the_stop():
@@ -76,7 +77,7 @@ def test_no_catch_your_breath_heal_after_fights_in_act_mode():
 @pytest.mark.parametrize("tier, share", [(0, 1.0), (1, 1.0), (2, 0.75), (3, 0.75)])
 def test_the_act_boss_heals_by_tier(tier, share):
     assert acts_cfg()["boss_heal"][str(tier)] == share
-    for seed in range(30):
+    for seed in range(80):
         run, bot = make_act_run(seed=seed, bot="healer", cls="hexweaver", tier=tier)
         if not play_until(run, bot, lambda r: r.phase == "fight" and r.wolf_node is not None and r.wolf_node.get("boss")):
             continue

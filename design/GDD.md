@@ -462,8 +462,23 @@ Risk of Rain's timer, fitted to a node map. In a Slay-the-Spire map every path i
    | Deep Night | 18 | +25% | +12% | +25% |
    | Witching Hour | 24 | +50% | +30% | +50% |
 
-   The bonuses apply when a fight **starts** (on top of the act's multipliers). **The Wolf is never changed by the
-   night** (its numbers are tuned and the experiment compares Wolf fights). Rivals are not changed either.
+   The bonuses apply when a fight **starts** (on top of the act's multipliers). Rivals are not changed.
+2b. **The night reaches the Wolf (A-034, the student's answer).** The act boss and the stalking Wolf get
+   `boss_hp` more HP and `boss_dmg` more attack damage by the stage Red reaches them, and **campfires burn low**: a
+   rest heals `rest` x max HP at that stage (the campfire screen shows the real amount):
+
+   | Stage | Wolf HP | Wolf damage | Campfire rest |
+   |---|---|---|---|
+   | Dusk | +0% | +0% | 30% |
+   | Dark | +0% | +0% | 30% |
+   | Deep Night | +0% | +0% | 28% |
+   | Witching Hour | +12% | +5% | 24% |
+
+   Most routes reach the boss in Deep Night, so only the Witching Hour (the slow routes) grows the Wolf. To offset,
+   the act 1-2 boss HP multipliers went 1.05 / 1.45 -> 0.95 / 1.35 (act 3 stays 2.6).
+
+   Every Wolf `fight_log` entry records `night`, `night_stage`, `night_hp_bonus`, `night_dmg_bonus`: how late a
+   player met the Wolf is a **new variable between players**, so the experiment must control for it.
 3. **Dawn:** after an act boss the night drops to `carry_over` x its value (**0**: every act starts at dusk). The
    night at each act boss is logged (`summary.acts.nights`: `act`, `night`, `stage`).
 4. **Logging:** every act-mode `path_log` entry has `night`; beast/elite `fight_log` entries have `night` and

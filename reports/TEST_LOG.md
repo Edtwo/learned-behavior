@@ -5,6 +5,19 @@ Dated summaries of every test cycle: version, what changed, results, open issues
 ---
 
 
+## 2026-11-18 — A-034: the night reaches the Wolf, campfires burn low (Opus, branch `roguelike-acts`)
+- **Changed:** act mode only. Act boss and stalk get +0/0/0/12% HP and +0/0/0/5% attack damage by night stage
+  (Dusk/Dark/Deep Night/Witching Hour); campfire rest heals 30/30/28/24% of max HP by stage (state shows the amount);
+  act 1-2 boss HP mult 1.05/1.45 -> 0.95/1.35. Wolf fight logs record the night stage (experiment control variable).
+- **pytest:** 1,815 passed, 34 skipped. New `tests/test_night_wolf.py` (8); `test_night.py` and `test_campfire.py`
+  updated. Old-mode golden hashes unchanged.
+- **Sims** (`reports/balance_night/`, neural Wolf + Ghost, folk on, 1,260 runs per probe, tier 0): 0 crashes, 0
+  invariant failures, 0 stalls. Control (night changes nothing): run wins 15.2%, boss win long/short routes 52/67%.
+  Applied (`r3_t0`): run wins 12.3% (14.4% without Random), boss win long/medium/short 46/56/66%, boss by act
+  55/53/51%, boss at witching hour 40% (control 45%). Rounds 1-2 (stronger Wolf every stage) gave 7.5% / 9.6%.
+- **Not run:** browser autoplay (no web code changed; narrowed scope), tier 1 probe.
+- **Open:** run wins 12.3% slightly under the 13-18% goal; Stray 5.7%. `reports/baseline.json` not updated.
+
 ## 2026-11-17 — roguelike Phases 3-4: ? events and the night (Opus, branch `roguelike-acts`; A-031 to A-033)
 - **Changed:** act mode only. ? stops (~22% of nodes; event 85 / beast 10 / Peddler 3 / chest 2%) with 12 data-driven
   storybook events (`engine/data/events.json`, `engine/mysteries.py`); the night timer (+1 per stop, +1 per 2 fight
