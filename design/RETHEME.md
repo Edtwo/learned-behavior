@@ -5,6 +5,8 @@
 
 ---
 
+> **A-038 (2026-11-18):** the player-facing class names are now **Defender / Poisoner / Trickster** (named for their playstyles); the upbringing names below are retired from the UI.
+
 ## 0. Ground rules
 
 - **Source:** the folk tale *Little Red Riding Hood* is public domain (Perrault 1697, Grimm 1812). We use the tale's shared pieces: the red hood, the basket for Grandmother, the path through the woods, the Wolf, "what big eyes you have".

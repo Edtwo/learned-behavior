@@ -1092,7 +1092,7 @@ function drawHowto(g) {
 }
 
 function drawClass(g) {
-  heading(g, "Who Raised Red?", "Choose her upbringing");
+  heading(g, "How Will Red Fight?", "Choose a playstyle");
   if (!S.unlockInfo) {                // unlocks between runs (A-035): tiers open and the next goal
     let saved = null;
     try { saved = localStorage.getItem("wolf_unlocks"); } catch (e) { /* storage blocked */ }
