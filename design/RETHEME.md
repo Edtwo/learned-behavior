@@ -106,6 +106,9 @@ Nice fits: *Honey Cake* and *Grandmother's Wine* are the gifts in Red's basket. 
 The Folk of the Wood stay **independent, one-on-one rivals** (the approved design: no ranks, no packs, no commanders). Each has a grudge against the girl in red, for reasons the Ledger records.
 
 ## 3. Story and run structure (same 8 rounds)
+
+**Why the Wolf hunts Red (A-048):** long ago, Grandmother, then a girl in that same red hood, tricked Greymaw and got away, the only traveler who ever did. Since then he studies everyone who walks his road so he can never be fooled again. Now Grandmother is old and sick, and Red walks the road in her hood. That is why he learns Red's habits: he lost once to a clever girl in red and swore it would not happen twice.
+
 Each round is a stretch of the path. The rival path nodes (`design/RIVALS.md`) sit along it.
 
 1. The Edge of the Village · 2. Birch Hollow · 3. The Old Mill *(keepsake + rest)* · 4. The Bramble Path · 5. The Black Pond · 6. The Toll Bridge *(keepsake + rest)* · 7. The Deep Woods · 8. **Grandmother's Cottage**: the Wolf wears her nightgown (a different sprite and intro line; same fight rules)

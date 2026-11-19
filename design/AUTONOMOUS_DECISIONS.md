@@ -754,3 +754,7 @@ control, short ones the same), boss by act 55/53/51% (act 3 no longer above acts
 **Undo.** In acts.json set every stage's `boss_hp`/`boss_dmg` to 0 and `rest` to 0.30, and `wolf.boss_hp_mult` back to
 [1.05, 1.45, 2.6]. The code (run.py `_rest_share`, `_night_bonus_at`, `night_dmg_mult` in state.py/mnemos.py) then
 changes nothing; old modes never set `night_dmg_mult` (1.0), so their golden hashes are unchanged either way.
+
+## A-048 (2026-11-19): why the Wolf hunts Red (story, the student asked for a stronger motive)
+
+Long ago Grandmother, then a girl in that same red hood, tricked Greymaw and got away, the only traveler who ever did. He has studied everyone on his road since, so he will never be fooled twice; now Red walks it in that hood. Changed: the comic (Mother gives Red the old hood; panel 3 captions), 9 new Wolf barks in `engine/data/barks.json`, lore note in `design/RETHEME.md` section 3. Text only, no rules. Undo: revert those three files.

@@ -1,16 +1,16 @@
 {
   "_comment": "What enemies say in speech bubbles during a fight (A-039). Flavour only: no line may claim something the Wolf measured (intel lines stay the only place for that). Keys: start (fight begins), attack / defend / buff / debuff (its move, by intent category), hurt (a big hit), low (below 30% HP, once), red_low (Red below 30% HP, once), pounce_hit / pounce_miss (the Wolf only). A missing key falls back to _beast. Keep lines short: the bubble holds about 40 characters a line, 3 lines.",
   "wolf": {
-    "start": ["I smelled you three hills ago, little Red.", "Again? I remember this road. And you.", "Walk on. I am only watching.", "Such a long way to Grandmother's.", "Every step you take, I have taken first."],
+    "start": ["I smelled you three hills ago, little Red.", "Again? I remember this road. And you.", "Walk on. I am only watching.", "Such a long way to Grandmother's.", "Every step you take, I have taken first.", "That hood. I know that hood.", "She wore it better, your grandmother.", "Fifty winters I have waited for that hood."],
     "attack": ["Hold still.", "All the better to bite you with.", "You are slower than last time.", "Here. A taste of the woods."],
     "defend": ["Not yet.", "I can wait. Wolves are good at waiting.", "Go on, swing. I am listening."],
     "buff": ["The night is long, and I am hungry.", "Do you hear my belly, Red?", "Grow, teeth."],
     "debuff": ["Feel how heavy your basket is.", "Your hands are shaking.", "Breathe. It will not help."],
-    "hurt": ["Hah. Teeth of your own.", "That one I will remember.", "Careful, Red. I keep count."],
-    "low": ["The cottage is still so far.", "Bold girl. Foolish girl.", "I have bled before. I learned from it."],
-    "red_low": ["Your hood is darker now.", "Lie down. The moss is soft.", "Grandmother will understand."],
+    "hurt": ["Hah. Teeth of your own.", "That one I will remember.", "Careful, Red. I keep count.", "Her trick. You learned her trick."],
+    "low": ["The cottage is still so far.", "Bold girl. Foolish girl.", "I have bled before. I learned from it.", "She fooled me once. Only once."],
+    "red_low": ["Your hood is darker now.", "Lie down. The moss is soft.", "Grandmother will understand.", "Tell Grandmother I remembered."],
     "pounce_hit": ["I KNEW it.", "There you are.", "Just as I thought.", "You always do that."],
-    "pounce_miss": ["...Where did you go?", "Clever. Clever little Red.", "Not this time. Not next time."]
+    "pounce_miss": ["...Where did you go?", "Clever. Clever little Red.", "Not this time. Not next time.", "Just like her. Just like her."]
   },
   "_beast": {
     "start": ["Grrr...", "You smell of wolf.", "Off my path."],
