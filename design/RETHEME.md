@@ -42,7 +42,7 @@ There is one heroine, but **who raised her** changes how she fights. Each run yo
 |---|---|---|---|
 | Bastion | **Way of the Axe**: *raised by the Woodcutter* at the logging camp | Blocks with woodpiles and bark, hits back | **Steady Hands**: keep 25% of unused Block |
 | Hexweaver | **Way of the Basket**: *raised by Grandmother*, who taught her herb-craft. The walk to the cottage is a walk home | The basket holds poisons as well as cake | **Bitter Herbs**: +1 to every status she applies |
-| Trickster | **Way of the Stray**: *raised on the Road* by travelling players, who taught her disguise and misdirection | Misleads the Wolf, hides her scent | **Hard to Read**: when the Pounce misses, Startled lasts 2 turns and +1 energy |
+| Trickster | **Way of the Stray**: *raised on the Road* by travelling players, who taught her disguise and misdirection | Misleads the Wolf, hides her scent | **Hard to Read**: when the Pounce misses, Startled lasts 2 turns and +1 energy; a beast whose blow she fully blocks is Startled (A-036) |
 
 ### 2.3 Statuses (same rules, new words)
 | Old | New |

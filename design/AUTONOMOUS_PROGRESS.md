@@ -8,7 +8,8 @@ Decisions: `design/AUTONOMOUS_DECISIONS.md`.
 - `engine/unlocks.py`, `engine/data/unlocks.json`, `Run(unlocks=...)`, `webgame/session.py` (`unlocks_json`, `unlock_info_json`), `tests/test_unlocks.py`.
 - Web: the class screen shows the Hunger choice (once a tier is won) and the next thing to find; the end screen lists what the run unlocked. Profile saved as `wolf_unlocks` (autoplay never saves).
 - Browser: class screen and end screen checked (autoplay run, 0 errors). pytest 1823 passed.
-- **Next:** the Stray balance pass; night sky art; testers on Phases 2-5; PR roguelike-acts into main.
+- **Stray balance pass done (A-036):** Stray 6% -> 12% run wins (Axe 20%, Basket 11%). How-to page shortened.
+- **Next:** night sky art; testers on Phases 2-5; PR roguelike-acts into main; maybe trim the Axe.
 
 ## 2026-11-18: art and layout, now done here
 

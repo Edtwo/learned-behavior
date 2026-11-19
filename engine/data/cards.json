@@ -825,18 +825,18 @@
       "effects": [
         {
           "op": "block",
-          "amount": 7
+          "amount": 10
         }
       ],
-      "text": "Gain 7 Block.",
+      "text": "Gain 10 Block.",
       "plus": {
         "effects": [
           {
             "op": "block",
-            "amount": 10
+            "amount": 13
           }
         ],
-        "text": "Gain 10 Block."
+        "text": "Gain 13 Block."
       }
     },
     {

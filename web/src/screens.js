@@ -1023,22 +1023,21 @@ function drawTitle(g) {
 
 // One page, before the first run: what kind of game this is.
 function drawHowto(g) {
-  heading(g, "How the Wolf Hunts", "read this once, then into the woods");
+  heading(g, "How the Wolf Hunts", "");
   const rows = [
-    ["eyes", "The Wolf learns you", "Every fight, Greymaw watches what you do: attack, defend, heal or prepare. Between fights it studies you and comes back prepared, and bigger."],
-    ["intent_attack", "You see its next move", "The tag in the corner shows what it will do after your turn. Spend your 3 energy on cards to strike first, block it or mend."],
-    ["intent_pounce", "Beware the Pounce", "When its Gaze is sure of you, it bets on your move. Do what it expects: a critical hit. Surprise it and it is Startled."],
-    ["path_sanctum", "Prepare on the path", "After each fight choose one stop: a new card, an upgrade, a rest or a friend. Eight fights to Grandmother's cottage."],
+    ["eyes", "It learns you", "Greymaw studies how you play."],
+    ["intent_attack", "You see its move", "Strike, block or mend first."],
+    ["intent_pounce", "Surprise the Pounce", "Do the unexpected."],
   ];
   rows.forEach(([ic, title, body], i) => {
-    const y = 32 + i * 63;
-    panel(g, 6, y, 168, 59);
-    disc(g, 24, y + 29.5, 13);
-    if (ic === "eyes") { eyePair(g, 24, y + 29.5, calm() ? 1 : OPEN[eyeState("how", 60, 160)], 1, 2.1); }
-    else if (ic === "intent_pounce") drawSprite(g, !calm() && Math.sin(S.time * 5.2) > 0 ? "intent_pounce_2" : "intent_pounce", 16, y + 21.5);
-    else icon(g, ic, 16, y + 21.5);
-    text(g, title, 43, y + 4, "wolf_eye_1", { font: "title", size: 8.8, maxW: 126 });
-    paragraph(g, body, 43, y + 15.6, 127, "light_0", { maxLines: 5, size: 6.6, lineHeight: 7.4 });
+    const y = 62 + i * 66;
+    panel(g, 14, y, 152, 54);
+    disc(g, 40, y + 27, 15);
+    if (ic === "eyes") { eyePair(g, 40, y + 27, calm() ? 1 : OPEN[eyeState("how", 60, 160)], 1, 2.3); }
+    else if (ic === "intent_pounce") drawSprite(g, !calm() && Math.sin(S.time * 5.2) > 0 ? "intent_pounce_2" : "intent_pounce", 32, y + 19);
+    else icon(g, ic, 32, y + 19);
+    text(g, title, 62, y + 12, "wolf_eye_1", { font: "title", size: 9.6, maxW: 100 });
+    paragraph(g, body, 62, y + 27, 100, "light_0", { maxLines: 2, size: 7.2, lineHeight: 8 });
   });
   button(g, "Into the woods", 20, 292, 140, 20, () => { try { localStorage.setItem("wolf_howto", "1"); } catch (e) { /* ignore */ } S.screen = "class"; }, { ap: 3, id: "howto_ok", edge: "wolf_eye_0", sfx: "begin" });
 }

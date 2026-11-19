@@ -1,0 +1,151 @@
+{
+ "tier": 0,
+ "games_per_combo": 30,
+ "overrides": {
+  "card.slip_away.effects": [
+   {
+    "op": "block",
+    "amount": 10
+   }
+  ]
+ },
+ "errors": 0,
+ "runs": 630,
+ "synthetic": true,
+ "crashes": 0,
+ "invariant_failures": 0,
+ "run_win_rate": 0.1524,
+ "classes": {
+  "bastion": {
+   "run_win": 0.2238,
+   "run_win_sensible": 0.2611,
+   "act_cleared": {
+    "1": 0.5238,
+    "2": 0.3952,
+    "3": 0.2238
+   },
+   "fights": {
+    "beast": {
+     "n": 1890,
+     "win": 0.931,
+     "hp_left": 0.628,
+     "turns": 5.66
+    },
+    "elite": {
+     "n": 171,
+     "win": 0.696,
+     "hp_left": 0.382,
+     "turns": 8.15
+    },
+    "wolf_boss": {
+     "n": 380,
+     "win": 0.632,
+     "hp_left": 0.247,
+     "turns": 7.99
+    },
+    "wolf_stalk": {
+     "n": 70,
+     "win": 0.671,
+     "hp_left": 0.294,
+     "turns": 6.71
+    }
+   }
+  },
+  "hexweaver": {
+   "run_win": 0.1333,
+   "run_win_sensible": 0.1556,
+   "act_cleared": {
+    "1": 0.4857,
+    "2": 0.2286,
+    "3": 0.1333
+   },
+   "fights": {
+    "beast": {
+     "n": 1688,
+     "win": 0.883,
+     "hp_left": 0.472,
+     "turns": 4.16
+    },
+    "elite": {
+     "n": 121,
+     "win": 0.471,
+     "hp_left": 0.171,
+     "turns": 5.7
+    },
+    "wolf_boss": {
+     "n": 325,
+     "win": 0.548,
+     "hp_left": 0.169,
+     "turns": 5.94
+    },
+    "wolf_stalk": {
+     "n": 58,
+     "win": 0.397,
+     "hp_left": 0.12,
+     "turns": 4.74
+    }
+   }
+  },
+  "trickster": {
+   "run_win": 0.1,
+   "run_win_sensible": 0.1167,
+   "act_cleared": {
+    "1": 0.4429,
+    "2": 0.2143,
+    "3": 0.1
+   },
+   "fights": {
+    "beast": {
+     "n": 1662,
+     "win": 0.906,
+     "hp_left": 0.551,
+     "turns": 4.76
+    },
+    "elite": {
+     "n": 136,
+     "win": 0.654,
+     "hp_left": 0.319,
+     "turns": 6.85
+    },
+    "wolf_boss": {
+     "n": 319,
+     "win": 0.498,
+     "hp_left": 0.166,
+     "turns": 6.84
+    },
+    "wolf_stalk": {
+     "n": 61,
+     "win": 0.525,
+     "hp_left": 0.186,
+     "turns": 5.26
+    }
+   }
+  }
+ },
+ "stray_cards": {
+  "slip_away": {
+   "in_wins": 0.714,
+   "in_losses": 0.667
+  },
+  "obscure": {
+   "in_wins": 0.429,
+   "in_losses": 0.434
+  },
+  "exploit_the_gap": {
+   "in_wins": 0.048,
+   "in_losses": 0.153
+  },
+  "patient_knife": {
+   "in_wins": 0.667,
+   "in_losses": 0.534
+  },
+  "thousand_faces": {
+   "in_wins": 0.429,
+   "in_losses": 0.259
+  },
+  "forget": {
+   "in_wins": 0.286,
+   "in_losses": 0.228
+  }
+ }
+}

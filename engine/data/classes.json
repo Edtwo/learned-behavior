@@ -45,11 +45,11 @@
       "id": "trickster",
       "name": "Way of the Stray",
       "title": "raised on the Road by travelling players",
-      "hp": 84,
+      "hp": 90,
       "passive": {
         "id": "unreadable",
         "name": "Hard to Read",
-        "text": "When the Wolf's Pounce misses you, Startled lasts 2 turns and you gain 1 Energy next turn."
+        "text": "When the Wolf's Pounce misses you, Startled lasts 2 turns and you gain 1 Energy next turn. A beast whose blow you fully block is Startled."
       },
       "starting_deck": [
         "flicker",
