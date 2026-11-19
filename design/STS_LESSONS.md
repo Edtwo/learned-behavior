@@ -50,6 +50,13 @@ Before the opening draft, Red's mother offers four gifts, one from each row of `
 Web game only (sims and the experiment's old modes are unchanged); the pick is logged in the run summary
 (`summary.blessing`) so the analysis can account for it.
 
+## Added since (A-044 to A-046)
+
+- No opening draft (A-044): a 10-card basic deck and Mother's gift, like Slay the Spire 2.
+- Card rewards like the Spire (A-046): elite odds, a rare pity offset, upgraded rewards in acts 2-3.
+- Clearer cards (A-046): live damage numbers, tinted status words with tips, "your foe" wording.
+- Proposed: 12 new cards for more build variety (`design/NEW_CARDS_PROPOSAL.md`).
+
 ## Proposed next, in order
 
 1. ~~**Potions**~~ built as remedies (A-042). Was: ("remedies" in Grandmother's basket): up to 2 held, dropped sometimes after fights and sold by the
