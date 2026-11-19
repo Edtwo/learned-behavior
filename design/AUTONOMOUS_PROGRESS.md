@@ -1,7 +1,14 @@
-﻿# Autonomous run: progress
+# Autonomous run: progress
 
 **To resume in a new session, say:** "Continue autonomous mode from design/AUTONOMOUS_PROGRESS.md."
 Decisions: `design/AUTONOMOUS_DECISIONS.md`.
+
+## 2026-11-18: unlocks between runs (Phase 5, A-035)
+
+- `engine/unlocks.py`, `engine/data/unlocks.json`, `Run(unlocks=...)`, `webgame/session.py` (`unlocks_json`, `unlock_info_json`), `tests/test_unlocks.py`.
+- Web: the class screen shows the Hunger choice (once a tier is won) and the next thing to find; the end screen lists what the run unlocked. Profile saved as `wolf_unlocks` (autoplay never saves).
+- Browser: class screen and end screen checked (autoplay run, 0 errors). pytest 1823 passed.
+- **Next:** the Stray balance pass; night sky art; testers on Phases 2-5; PR roguelike-acts into main.
 
 ## 2026-11-18: art and layout, now done here
 

@@ -552,6 +552,19 @@ Honey Cake (the next lever) was not needed. Tier 1 at 0.15: 55 / 42%.
 **Undo.** `acts.json` `heal_offer_weight` = 1.0 (the act-mode pick then equals a uniform pick, though it goes through
 `rng.choices`, so act-mode seeds do not replay older act-mode runs exactly).
 
+## A-035 (2026-11-18): unlocks between runs (Phase 5 of A-019)
+
+**What:** `engine/unlocks.py` + `engine/data/unlocks.json`. 7 milestones hold back 8 cards (Clean Slate, Thornwall,
+Venom Shroud, Patient Knife, Kindled Will, Iron Memory, Eclipse, Thousand Faces) and 8 keepsakes (Magpie Feather,
+River Pebble, Spindle, Peddler's Favour, Silver Needle, Game Bag, Ember Jar, Cracked Mirror). Milestones count runs,
+the deepest act and elites slain, never wins, so everything opens within about 8 runs (Isaac-style drip, never a
+wall). Difficulty tiers open by winning the tier below (Slay the Spire's Ascension), named **Hunger** in the UI.
+`Run(unlocks=None)` (default) = everything unlocked: sims, tests and baselines are unchanged (all golden hashes pass).
+**Why:** the student asked for Slay the Spire / Isaac progression; held-back items are spicy extras (each class keeps
+its core build directions from the start). **Watch:** the Stray already starts weak and loses Patient Knife and
+Thousand Faces until Act 2/3; if early Stray runs feel thin, move those to the "first night" milestone.
+**Undo:** stop passing the profile in `web/src/main.js` (`newRun(..., unlocks)`), or empty the milestone lists.
+
 ## A-034 (2026-11-18): the night reaches the Wolf, campfires burn low (the student's answers to A-032)
 
 The A-032 sims showed the night hardly made slow routes cost more. The student chose: (1) the act boss and the stalking
