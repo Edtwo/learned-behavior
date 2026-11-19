@@ -1192,13 +1192,10 @@ function drawTitle(g) {
     const next = seen && !(S.autoplay && S.runCount === 0) ? "class" : "howto";
     S.ui.pick = null; PT.back = next;
     const after = (PT.on && PT.choice === null) ? "consent" : next;
-    let comicSeen = !!S.autoplay;                    // A-045: the opening comic, once (autoplay skips it)
-    try { comicSeen = comicSeen || localStorage.getItem("wolf_comic") === "1"; } catch (e) { /* storage blocked: show it */ }
-    if (comicSeen) S.screen = after;
+    if (S.autoplay) S.screen = after;                // A-045: the opening comic plays after every Begin (not in autoplay)
     else { S.comicAfter = after; S.comic = null; S.screen = "comic"; }
   }, { ap: 3, id: "begin", edge: "wolf_eye_0", size: 8.4, sfx: "begin" });
-  if (!PT.on) button(g, "How it works", 22, 266, 66, 14, () => { S.screen = "howto"; }, { ap: 0, id: "howto", bg: PANEL(), edge: "wolf_1", size: 6 });
-  button(g, "The story", PT.on ? 56 : 92, 266, 66, 14, () => { S.comicAfter = "title"; S.comic = null; S.screen = "comic"; S.titleT0 = null; }, { ap: 0, id: "story", bg: PANEL(), edge: "wolf_eye_0", size: 6 });
+  if (!PT.on) button(g, "How it works", 56, 266, 68, 14, () => { S.screen = "howto"; }, { ap: 0, id: "howto", bg: PANEL(), edge: "wolf_1", size: 6 });
   titleExtras(g);
   text(g, "v0.4", 176, 311, "wolf_1", { align: "right", ...TINY });
 }
@@ -1358,10 +1355,7 @@ export function drawScreen(g) {
   else if (S.screen === "title") { drawTitle(g); gear(g); }
   else if (S.screen === "class") { drawClass(g); gear(g); }
   else if (S.screen === "howto") drawHowto(g);
-  else if (S.screen === "comic") drawComic(g, () => {
-    try { localStorage.setItem("wolf_comic", "1"); } catch (e) { /* ignore */ }
-    S.screen = S.comicAfter || "class";
-  });
+  else if (S.screen === "comic") drawComic(g, () => { S.screen = S.comicAfter || "class"; });
   else if (S.screen === "consent") drawConsent(g);
   else if (S.screen === "survey") drawSurvey(g);
   else if (S.screen === "delete") drawDelete(g);
