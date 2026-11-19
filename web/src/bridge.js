@@ -54,7 +54,8 @@ export async function loadGame(onProgress = () => {}) {
         " 'plus_text': c.plus.text} for k, c in cards().items()}," +
         " 'relics': {k: {'name': r.name, 'text': r.text} for k, r in relics().items()}," +
         " 'status_names': STATUS_NAMES, 'path_names': mnemos_cfg().get('path_names', [])," +
-        " 'rounds': mnemos_cfg()['rounds_per_run']})"));
+        " 'rounds': mnemos_cfg()['rounds_per_run']," +
+        " 'barks': json.loads(open('engine/data/barks.json', encoding='utf-8').read())})"));
     },
     survey() { return parse(py.runPython("from webgame.session import survey_json; survey_json()")); },
     classes() {

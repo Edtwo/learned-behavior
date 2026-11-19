@@ -553,6 +553,16 @@ Honey Cake (the next lever) was not needed. Tier 1 at 0.15: 55 / 42%.
 **Undo.** `acts.json` `heal_offer_weight` = 1.0 (the act-mode pick then equals a uniform pick, though it goes through
 `rng.choices`, so act-mode seeds do not replay older act-mode runs exactly).
 
+## A-039 (2026-11-18): enemies talk in speech bubbles (the student's request)
+
+The Wolf, all 12 beasts and elites and the 3 rivals say short lines in a paper bubble beside their head: when the
+fight starts, sometimes when they move (45%) or take a big hit (55%), once when nearly beaten, once when Red is low,
+and the Wolf always after a Pounce lands or misses. Friendly folk's help lines appear in a bubble above Red.
+Lines: `engine/data/barks.json` (flavour only; nothing claims a measured habit, the intel lines stay the only
+place for that). Code: `web/src/bubbles.js`, hooks in `web/src/events.js`. Display randomness only (no game rules).
+**Bug fixed on the way:** beast fights labelled the foe "Greymaw" and the log said "The Wolf uses ...".
+**Undo:** remove the `bark(`/`say(` calls in events.js and the drawBubbles call in screens.js.
+
 ## A-038 (2026-11-18): playstyle names (the student's request)
 
 The three classes are named for how they play instead of where Red grew up: **Defender** ("Blocks hard and hits
