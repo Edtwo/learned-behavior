@@ -77,7 +77,7 @@ def test_exploit_the_gap_triples_on_stagger():
     f = trick_fight(["exploit_the_gap"])
     st.add(f.mnemos, "staggered", 1)
     play(f, "exploit_the_gap")
-    assert f.mnemos.hp == 100 - int(9 * 1.5) * 3
+    assert f.mnemos.hp == 100 - int(11 * 1.5) * 3   # A-043: base 11 (was 9)
 
 
 def test_patient_knife_grows_with_kairos_misses():

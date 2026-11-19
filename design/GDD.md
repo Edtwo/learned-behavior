@@ -127,14 +127,14 @@ Every card's data also stores features for the Ghost (damage, block, heal, cost,
 | Flicker | 1 | Strike | Common (starter) | 1 | attack | Deal 6 | Deal 9 | baseline damage |
 | Hold Fast | 1 | Technique | Common (starter) | 1 | defend | Gain 6 Block | Gain 9 Block | baseline defense |
 | Echoing Blow | 1 | Strike | Common | Echo | attack | Deal 4 | Deal 6 | dumping spare energy; very predictable if spammed |
-| Mend | 1 | Technique | Common | 3 | heal | Heal 9 | Heal 12 | sustain across a run |
+| Mend | 1 | Technique | Common | 3 | heal | Heal 8 (A-043: was 9) | Heal 11 | sustain across a run |
 | Sharp Recall | 2 | Strike | Common | 1 | attack | Deal 12 | Deal 16 | big single hit, pairs with Exposed |
 | Steady Breath | 1 | Technique | Common | — | setup | Gain 1 Energy. **Draw 1 card** (v1.3). **Consume** (A-018: cost 0 -> 1, Consume added) | Draw 2 | 4-energy turns for Rituals / bursts; digging for a card |
 | Shield Bash | 2 | Strike | Uncommon | 2 | attack | Deal 7, gain 7 Block | 9 / 9 | hybrid turns that confuse Kairos |
 | Weak Point | 1 | Technique | Uncommon | 2 | setup | Apply Exposed 2 | Cost 0 | burst setup for any class |
 | Dull the Blade | 1 | Technique | Uncommon | 2 | setup | Apply Sapped 2, gain 3 Block | 6 Block | answers big Attack intents |
 | Clean Slate | 1 | Technique | Uncommon | 3 | setup | Remove your Exposed, Sapped and Venom | also gain 5 Block | answers Mnemos debuff turns |
-| Last Light | 2 | Technique | Rare | Consume | heal | Heal 20 | Heal 28 | one emergency comeback per fight |
+| Last Light | 2 | Technique | Rare | Consume | heal | Heal 16 (A-043: was 20) | Heal 22 | one emergency comeback per fight |
 | Kindled Will | 2 | Ritual | Rare | Ritual | setup | Gain 2 Might | Gain 3 Might | scaling for any attack build |
 
 ### 4.2 Bastion (8)
@@ -144,11 +144,11 @@ Every card's data also stores features for the Ghost (damage, block, heal, cost,
 | Rampart | 2 | Technique | Common (starter) | 1 | defend | Gain 12 Block | 16 Block | core defense, feeds Bulwark |
 | Answer in Kind | 1 | Strike | Common (starter) | 1 | attack | Deal 4; +4 if you have Block | 6 / +5 | rewards blocking first |
 | Stand Unbroken | 1 | Technique | Common | 2 | defend | Gain 8 Block; +4 if Mnemos's intent is an Attack | 10 / +5 | reading intents (Thornfort) |
-| Bulwark Slam | 1 | Strike | Uncommon | — | attack | Deal damage equal to your Block | Cost 0 (v1.3) | Living Wall payoff |
+| Bulwark Slam | 1 | Strike | Uncommon | — | attack | Deal damage equal to your Block | +4 damage (A-043: was cost 0) | Living Wall payoff |
 | Thornwall | 1 | Ritual | Uncommon | Ritual | setup | Whenever Mnemos hits you, deal 3 damage back | 5 back | Thornfort core |
-| Reprisal | 2 | Strike | Uncommon | 2 | attack | Deal 8 + the HP you lost during Mnemos's last turn | Deal 11 + | comebacks, punishes big hits |
+| Reprisal | 2 | Strike | Uncommon | 2 | attack | Deal 11 + the HP you lost during Mnemos's last turn (A-043: was 8) | Deal 15 + | comebacks, punishes big hits |
 | Iron Memory | 2 | Ritual | Rare | Ritual | setup | At the start of your turn, gain 4 Block | 6 Block | Living Wall engine |
-| Unyielding | 2 | Technique | Rare | Consume | defend | Gain 30 Block | 40 Block | survive a phase-2 burst or Kairos |
+| Unyielding | 2 | Technique | Rare | Consume | defend | Gain 25 Block (A-043: was 30) | 34 Block | survive a phase-2 burst or Kairos |
 
 ### 4.3 Hexweaver (8)
 
@@ -160,7 +160,7 @@ Every card's data also stores features for the Ghost (damage, block, heal, cost,
 | Festering Mark | 1 | Technique | Uncommon | 2 | setup | Apply Exposed 1 and Venom 2 | Venom 4 | bridges both builds |
 | Bloom of Rot | 1 | Technique | Uncommon | 2 | setup | Double Mnemos's Venom | Cost 0 | Rot burst |
 | Venom Shroud | 1 | Ritual | Uncommon | Ritual | setup | At the start of your turn, gain Block equal to Mnemos's Venom | Cost 0 | Rot defense |
-| Crescendo | 3 | Strike | Rare | 3 | attack | Deal 10 + 5 per different status on Mnemos | Deal 14 + 5 | Unravel payoff |
+| Crescendo | 2 | Strike | Rare | 3 | attack | Deal 12 + 5 per different status on Mnemos (A-043: was cost 3, Deal 10) | Deal 16 + 5 | Unravel payoff |
 | Eclipse | 2 | Ritual | Rare | Ritual | setup | Gain 2 Might; your attacks on an Exposed Mnemos also apply 1 Venom | 3 Might | Unravel engine, links both builds |
 
 ### 4.4 Trickster (8)
@@ -171,7 +171,7 @@ Every card's data also stores features for the Ghost (damage, block, heal, cost,
 | Feint | 1 | Technique | Common (starter) | 3 | defend | Gain 4 Block. If the intent is Kairos, **reveal which move it predicted** | Cost 0 | seeing the counter and switching your play |
 | Slip Away | 1 | Technique | Common | 1 | defend | Gain 10 Block (A-036: was 7) | 13 Block | reliable defense; fully blocking a beast Startles it |
 | Obscure | 1 | Technique | Uncommon | 2 | setup | Gain 5 Block. Next turn, Mnemos is too unsure of you to use Kairos (its confidence is halved) | 8 Block | makes Kairos a bad gamble |
-| Exploit the Gap | 2 | Strike | Uncommon | 2 | attack | Deal 9; triple damage if Mnemos is Staggered | Deal 12 | Bait payoff |
+| Exploit the Gap | 2 | Strike | Uncommon | 2 | attack | Deal 11; triple damage if Mnemos is Staggered (A-043: was 9) | Deal 14 | Bait payoff |
 | Patient Knife | 1 | Strike | Uncommon | Echo | attack | Deal 3, +3 for each Kairos miss this fight | 4 / +3 | Bait scaling |
 | Thousand Faces | 1 | Ritual | Rare | Ritual | setup | Each turn you play cards with 3+ different tags, gain 1 Energy next turn | Cost 0 | Many Faces engine |
 | Forget | 1 | Technique | Rare | Consume | setup | Mnemos forgets your last 3 turns and can't use Kairos on its next 2 turns | Last 5 turns | resets a habit Mnemos just learned |

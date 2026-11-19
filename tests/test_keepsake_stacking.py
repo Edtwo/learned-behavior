@@ -74,10 +74,10 @@ def test_bramble_pin_pricks_back_when_hit():
 def test_healing_keepsakes_change_card_heals():
     f = make_fight(["mend"], hp=50, relics=("drop_of_honey", "drop_of_honey"))
     play(f, "mend")
-    assert f.player.hp == 50 + 9 + 4
+    assert f.player.hp == 50 + 8 + 4   # A-043: Honey Cake heals 8
     g = make_fight(["mend"], hp=50, relics=("cracked_mirror",))
     play(g, "mend")
-    assert g.player.hp == 50 + 4                   # half of 9, rounded down
+    assert g.player.hp == 50 + 4                   # half of 8 (A-043)
 
 
 def test_boss_energy_and_hand_size():

@@ -35,7 +35,7 @@ below are from an interview with Giovannetti himself.
 | 4 Potions | ✅ **new** | **Remedies** (A-042): 2 pocket slots, drop after fights, sold by the Peddler |
 | 5 Lean deck | ✅ | Skip pays +max HP; the Peddler removes cards. The new "Travel Light" gift removes a basic card |
 | 6 Synergies | ✅ | ≥2 build directions per class (GDD); Rituals |
-| 7 Metrics balance | ⚠️ | Pick/win numbers exist in the sims. Last check: Catch Your Breath in 91% of winning runs (too central); Forge rarely chosen |
+| 7 Metrics balance | ✅ **new** | Card pass A-043: pick rate, win share and lift per card; 7 outliers fixed, class spread 8.4 -> 6.4 points. Heal cards stay strongest; rarely-picked setup cards wait for human data |
 | 8 Short fights, one more run | ✅ | ~8 turns a fight, unlocks (A-035), Hunger tiers |
 
 ## Built now: Mother's Parting Gift (A-041)

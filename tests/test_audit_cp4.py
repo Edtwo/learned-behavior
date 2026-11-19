@@ -131,7 +131,8 @@ def test_unmend_doubles_whole_amount():
     f = pounce(["mend"], "heal", hp=67)
     play(f, "mend")
     f.end_turn()
-    assert f.player.hp == 76 - min(CAP, 2 * (C["heal"]["damage"] + C["heal"]["per_heal"] * 9))
+    # A-043: Honey Cake heals 8 (was 9), so 75 and 8 healed
+    assert f.player.hp == 75 - min(CAP, 2 * (C["heal"]["damage"] + C["heal"]["per_heal"] * 8))
 
 
 def test_unweave_halves_venom_once():

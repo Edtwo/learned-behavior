@@ -834,8 +834,8 @@ class Fight:
                 self._player_attack(base, slot, mult)
                 if self.over:
                     return
-        elif op == "damage_equal_block":
-            self._player_attack(p.block, slot)
+        elif op == "damage_equal_block":                  # Timber!: + an optional flat bonus (its upgrade, A-043)
+            self._player_attack(p.block + e.get("bonus", 0), slot)
         elif op == "block":
             amt = e["amount"]
             if e.get("bonus_if_attack_intent") and self.mnemos.intent and self.mnemos.intent["cat"] == "attack":
@@ -974,7 +974,7 @@ class Fight:
                 mult = e["staggered_mult"] if e.get("staggered_mult") and st.has(m, "staggered") else 1
                 out["damage"] += st.attack_damage(base, p, m) * mult * e.get("hits", 1)
             elif op == "damage_equal_block":
-                out["damage"] += st.attack_damage(p.block, p, m)
+                out["damage"] += st.attack_damage(p.block + e.get("bonus", 0), p, m)
             elif op == "block":
                 amt = e["amount"]
                 if e.get("bonus_if_attack_intent") and m.intent and m.intent["cat"] == "attack":

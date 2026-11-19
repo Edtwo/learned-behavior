@@ -553,6 +553,28 @@ Honey Cake (the next lever) was not needed. Tier 1 at 0.15: 55 / 42%.
 **Undo.** `acts.json` `heal_offer_weight` = 1.0 (the act-mode pick then equals a uniform pick, though it goes through
 `rng.choices`, so act-mode seeds do not replay older act-mode runs exactly).
 
+## A-043 (2026-11-18): card balance pass, Slay the Spire style (design/STS_LESSONS.md lesson 7)
+
+**Method** (`reports/balance_cards/probe.py`, act mode, neural Wolf + Ghost, folk on, tier 0, 1,260 runs per probe):
+for every card, pick rate when offered, share of winning runs that end with it, and LIFT = run win rate with it
+minus without it (same class). Winning runs last longer and collect more cards, so the average lift is about +0.05;
+only big gaps count. Pick rates are the bots' taste, not people's.
+**Changed** (3 rounds, `c0_base` -> `c1_applied` -> `c2` -> `c3`):
+| Card | Was | Now | Lift before -> after |
+|---|---|---|---|
+| Grandmother's Wine (last_light) | heal 20/28 | 16/22 | +0.35 -> +0.30 |
+| Honey Cake (mend) | heal 9/12 | 8/11 | +0.25 -> +0.18 |
+| Heartwood (unyielding) | 30/40 Block | 25/34 | +0.25 -> +0.17 |
+| Timber! (bulwark_slam) | upgrade: cost 0 | upgrade: +4 damage | +0.24 -> +0.20 |
+| Bitter Harvest (crescendo) | cost 3, 10/14 | cost 2, 12/16 | -0.12 -> +0.02 |
+| Settle the Score (reprisal) | 8/11 + HP lost | 11/15 + HP lost | -0.10 -> +0.02 |
+| While It Stumbles (exploit_the_gap) | 9/12 | 11/14 | -0.07 -> 0.00 |
+Run wins 14.4% -> 13.1% (goal 13-18%); classes Defender 19.8 -> 17.1, Poisoner 11.4 -> 11.4, Trickster 11.9 -> 10.7
+(spread 8.4 -> 6.4 points). Tried and rejected: Settle the Score at cost 1 (Defender 25%, in 85% of its wins).
+**Still open:** heal cards stay the strongest (lift +0.18/+0.30) in a long run; the cards bots rarely pick
+(Bloom of Rot, Wither Hex, Clean Slate, Kindled Will, Weak Point, Iron Memory at 5-8%) need human pick data before
+changing (bots undervalue setup cards). **Undo:** the old numbers above, in cards.json.
+
 ## A-042 (2026-11-18): remedies (Slay the Spire's potions; design/STS_LESSONS.md lesson 4)
 
 Red has a pocket with 2 slots. After every won fight a remedy may drop: 40% at first, +10% after each miss and -10%
