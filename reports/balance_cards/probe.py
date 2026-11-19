@@ -21,8 +21,10 @@ CLASSES = ("bastion", "hexweaver", "trickster")
 
 def _one(args):
     cls, tier, bot, seed, over = args
+    over = dict(over)
+    web = bool(over.pop("WEB", False))                 # WEB=true: Mother's gift + remedies, as in the web game
     apply_overrides(over)
-    r = play_game(cls, tier, bot, seed, check=True, boss="neural", player_model="ghost", npcs=True, node_map=True)
+    r = play_game(cls, tier, bot, seed, check=True, boss="neural", player_model="ghost", npcs=True, node_map=True, web=web)
     return cls, bot, r.get("summary"), r.get("error")
 
 

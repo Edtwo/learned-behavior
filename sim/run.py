@@ -58,13 +58,14 @@ def make_predictor(player_model: str = "counter", seed: int = 0):
 
 def play_game(class_id: str, tier: int, bot_name: str, seed: int, check: bool = True,
               boss: str = "scripted", model_path: str | None = None, player_model: str = "counter",
-              npcs: bool = False, rivals: bool = False, node_map: bool = False) -> dict:
+              npcs: bool = False, rivals: bool = False, node_map: bool = False, web: bool = False) -> dict:
     """Play one full run. Returns {"summary": ...} or {"error": kind, "trace": ...}.
+    web=True (act mode): the web game's extras too, Mother's Parting Gift and remedies (A-041, A-042).
     rivals=True: rivals on with a FRESH profile for this run (no memory across simulated runs)."""
     try:
         run = Run(class_id, tier=tier, seed=seed, policy_factory=policy_factory(boss, model_path),
                   predictor=make_predictor(player_model, seed), npcs=npcs,
-                  rivals=new_profile() if rivals else None, map=node_map)
+                  rivals=new_profile() if rivals else None, map=node_map, blessing=web, remedies=web)
         bot = BOTS[bot_name](random.Random(f"{seed}-bot-{bot_name}"))
         steps = 0
         while not run.over:
