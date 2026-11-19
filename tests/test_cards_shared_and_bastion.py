@@ -25,7 +25,7 @@ def test_mend_heals_but_not_above_max():
     assert f.player.hp == f.player.max_hp
     f2 = make_fight(["mend"], hp=50)
     play(f2, "mend")
-    assert f2.player.hp == 59
+    assert f2.player.hp == 58   # A-043: Honey Cake heals 8 (was 9)
 
 
 def test_sharp_recall():
@@ -61,10 +61,10 @@ def test_clean_slate_removes_debuffs_only():
     assert f.player.block == 5
 
 
-def test_last_light_heals_twenty():
+def test_last_light_heals_sixteen():
     f = make_fight(["last_light"], hp=30)
     play(f, "last_light")
-    assert f.player.hp == 50
+    assert f.player.hp == 46   # A-043: heals 16 (was 20)
 
 
 # ---------------- Bastion ----------------
@@ -127,7 +127,7 @@ def test_reprisal_adds_hp_lost_last_enemy_turn():
     f = make_fight(["reprisal"], intents=["crush", "gather"])
     f.end_turn()                            # lose 11
     play(f, "reprisal")
-    assert f.mnemos.hp == 100 - (8 + 11)
+    assert f.mnemos.hp == 100 - (11 + 11)   # A-043: Settle the Score 11 (was 8)
 
 
 def test_iron_memory_gives_block_each_turn():
@@ -142,6 +142,6 @@ def test_iron_memory_gives_block_each_turn():
 def test_unyielding_is_consumed():
     f = make_fight(["unyielding"], intents=["gather"])
     play(f, "unyielding")
-    assert f.player.block == 30
+    assert f.player.block == 25   # A-043: was 30
     f.end_turn()
     assert not f.can_play(0)

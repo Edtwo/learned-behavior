@@ -19,15 +19,16 @@ export async function loadGame(onProgress = () => {}) {
   onProgress("Unpacking the path (loading the game)...");
   const zip = await (await fetch("game.zip")).arrayBuffer();
   py.unpackArchive(zip, "zip");
-  py.runPython("import sys; sys.path.insert(0, '.'); from webgame.session import new_session_json");
+  py.runPython("import sys; sys.path.insert(0, '.'); from webgame.session import new_session_json, unlock_info_json");
   const newSession = py.globals.get("new_session_json");
+  const unlockInfo = py.globals.get("unlock_info_json");
   let session = null;
 
   const parse = (s) => JSON.parse(s);
   return {
-    newRun(classId, seed, tier = 0, condition = null, npcs = true, rivalProfile = null) {
+    newRun(classId, seed, tier = 0, condition = null, npcs = true, rivalProfile = null, unlockProfile = null) {
       if (session) session.destroy();
-      session = newSession(classId, seed, tier, condition, npcs, rivalProfile);
+      session = newSession(classId, seed, tier, condition, npcs, rivalProfile, unlockProfile);
       return parse(session.view_json());
     },
     act(action) {
@@ -36,6 +37,10 @@ export async function loadGame(onProgress = () => {}) {
     },
     log() { return parse(session.log_json()); },
     rivalProfile() { return session ? session.rival_profile_json() : null; },   // JSON string to keep for the next run
+    // Unlocks between runs (A-035): after the run, {profile, new, tiers, next} (null while it is going).
+    unlocks() { const s = session ? session.unlocks_json() : null; return s ? parse(s) : null; },
+    // For the class screen: {tiers, next, reached, total, runs} from a saved profile string (or null).
+    unlockInfo(profile) { return parse(unlockInfo(profile)); },
     condition() { return session ? session.condition : null; },
     // Read-only display content (names, texts, card data) straight from the engine's data files, so the UI
     // never duplicates a name or a number: it asks Python.
@@ -49,7 +54,8 @@ export async function loadGame(onProgress = () => {}) {
         " 'plus_text': c.plus.text} for k, c in cards().items()}," +
         " 'relics': {k: {'name': r.name, 'text': r.text} for k, r in relics().items()}," +
         " 'status_names': STATUS_NAMES, 'path_names': mnemos_cfg().get('path_names', [])," +
-        " 'rounds': mnemos_cfg()['rounds_per_run']})"));
+        " 'rounds': mnemos_cfg()['rounds_per_run']," +
+        " 'barks': json.loads(open('engine/data/barks.json', encoding='utf-8').read())})"));
     },
     survey() { return parse(py.runPython("from webgame.session import survey_json; survey_json()")); },
     classes() {

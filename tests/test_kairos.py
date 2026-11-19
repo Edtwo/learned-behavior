@@ -52,10 +52,10 @@ def test_shatter_breaks_block_when_defend_predicted():
 
 def test_unmend_punishes_healing():
     f = make_fight(["mend"], intents=[("kairos", "heal"), "gather"], hp=67)
-    play(f, "mend")             # +9 -> 76 (full)
+    play(f, "mend")             # +8 -> 75 (A-043: was +9 -> 76)
     f.end_turn()
     c = counter("heal")
-    assert f.player.hp == 76 - min(CAP, X * (c["damage"] + c["per_heal"] * 9))
+    assert f.player.hp == 75 - min(CAP, X * (c["damage"] + c["per_heal"] * 8))   # A-043: heal 8
 
 
 def test_unweave_strips_mnemos_statuses():

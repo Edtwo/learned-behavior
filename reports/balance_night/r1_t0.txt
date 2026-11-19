@@ -1,0 +1,18 @@
+runs: 1260
+errors: 0
+crashes: 0
+invariant_failures: 0
+stalls: 0
+run_win_rate: 0.0754
+run_win_rate_sensible_bots: 0.088
+boss_win_rate_by_act: {1: 0.3593, 2: 0.4286, 3: 0.5975}
+act_cleared_rate: {1: 0.3222, 2: 0.1286, 3: 0.0754}
+by_class: {'bastion': 0.119, 'hexweaver': 0.0786, 'trickster': 0.0286}
+by_bot: {'random': 0.0, 'greedy': 0.0, 'turtle': 0.0389, 'healer': 0.25, 'combo': 0.1611, 'adaptive': 0.0556, 'noisy': 0.0222}
+fights_per_run_by_kind: {'beast': 6.66, 'elite': 0.51, 'wolf': 1.58}
+night: {'at_boss_mean': 25.4, 'at_boss_by_act': {1: 26.18, 2: 22.99, 3: 25.62}, 'stage_at_boss': {2: 879, 3: 701, 1: 87}}
+routes: {'long (6+)': {'acts': 612, 'night': 29.21, 'hp_at_boss': 0.5049, 'boss_win': 0.3399}, 'medium (4-5)': {'acts': 835, 'night': 24.01, 'hp_at_boss': 0.5732, 'boss_win': 0.4036}, 'short (<=3 fights)': {'acts': 220, 'night': 20.09, 'hp_at_boss': 0.6738, 'boss_win': 0.5364}}
+routes_by_stage_at_boss: {1: {'acts': 87, 'boss_win': 0.7471, 'hp_at_boss': 0.701}, 2: {'acts': 879, 'boss_win': 0.471, 'hp_at_boss': 0.5604}, 3: {'acts': 701, 'boss_win': 0.2625, 'hp_at_boss': 0.5454}}
+wolf_fights_by_night_stage: {'stalk@0': {'n': 67, 'win': 0.7313}, 'stalk@1': {'n': 183, 'win': 0.5137}, 'stalk@2': {'n': 44, 'win': 0.2727}, 'stalk@3': {'n': 24, 'win': 0.0833}, 'boss@1': {'n': 87, 'win': 0.7471}, 'boss@2': {'n': 879, 'win': 0.471}, 'boss@3': {'n': 701, 'win': 0.2625}}
+heal_cards_in_winning_runs: {'mend': 0.5895, 'last_light': 0.4842}
+winning_runs: 95

@@ -1,0 +1,153 @@
+{
+ "_comment": "Mother's Parting Gift (A-041; Slay the Spire's Neow): before the first fight Red picks 1 of 4 gifts, one rolled from each row. Rows 1-2 are small and free, row 3 trades something for something better, row 4 is a big gamble. Effects: max_hp (+/- amount), max_hp_pct (lose a share), thread, upgrade (n random cards), remove_basic (1 random Hazel Switch / Pull the Hood Tight), card (a random card of that rarity), keepsake (a random keepsake of that tier). Act mode only, and only when the Run is made with blessing=True (the web game). say: what Mother says when you look at it; greeting: her first line.",
+ "basics": [
+  "flicker",
+  "hold_fast"
+ ],
+ "rows": [
+  [
+   {
+    "id": "shawl",
+    "name": "A Warm Shawl",
+    "text": "+8 max HP.",
+    "effects": [
+     {
+      "op": "max_hp",
+      "amount": 8
+     }
+    ],
+    "say": "My old shawl. The nights are cold past the stream."
+   },
+   {
+    "id": "hem_coins",
+    "name": "Coins in the Hem",
+    "text": "+60 thread.",
+    "effects": [
+     {
+      "op": "thread",
+      "amount": 60
+     }
+    ],
+    "say": "I sewed coins into your hem. For the Peddler."
+   },
+   {
+    "id": "whetted",
+    "name": "Sharpened by the Fire",
+    "text": "Upgrade 2 random cards.",
+    "effects": [
+     {
+      "op": "upgrade",
+      "n": 2
+     }
+    ],
+    "say": "I sharpened your things by the fire last night."
+   }
+  ],
+  [
+   {
+    "id": "travel_light",
+    "name": "Travel Light",
+    "text": "Take 1 basic card (Hazel Switch or Pull the Hood Tight) out of your basket.",
+    "effects": [
+     {
+      "op": "remove_basic"
+     }
+    ],
+    "say": "Leave something behind. A light basket is a quick one."
+   },
+   {
+    "id": "trinket",
+    "name": "Mother's Trinket",
+    "text": "A random common keepsake.",
+    "effects": [
+     {
+      "op": "keepsake",
+      "tier": "common"
+     }
+    ],
+    "say": "Your father found this in the woods. Keep it close."
+   },
+   {
+    "id": "lesson",
+    "name": "An Old Lesson",
+    "text": "A random uncommon card.",
+    "effects": [
+     {
+      "op": "card",
+      "rarity": "uncommon"
+     }
+    ],
+    "say": "Remember what your grandmother taught you?"
+   }
+  ],
+  [
+   {
+    "id": "heirloom",
+    "name": "The Family Heirloom",
+    "text": "Lose 8 max HP. A random rare card.",
+    "effects": [
+     {
+      "op": "max_hp",
+      "amount": -8
+     },
+     {
+      "op": "card",
+      "rarity": "rare"
+     }
+    ],
+    "say": "It is old, and heavy. But it was always meant for you."
+   },
+   {
+    "id": "pawned",
+    "name": "Pawned Boots",
+    "text": "Lose 6 max HP. +100 thread.",
+    "effects": [
+     {
+      "op": "max_hp",
+      "amount": -6
+     },
+     {
+      "op": "thread",
+      "amount": 100
+     }
+    ],
+    "say": "Sell your good boots? Well... thread is thread."
+   },
+   {
+    "id": "secret",
+    "name": "A Secret Kept",
+    "text": "Lose 8 max HP. A random uncommon keepsake.",
+    "effects": [
+     {
+      "op": "max_hp",
+      "amount": -8
+     },
+     {
+      "op": "keepsake",
+      "tier": "uncommon"
+     }
+    ],
+    "say": "Something I never told you. It will cost you to carry."
+   }
+  ],
+  [
+   {
+    "id": "grandmothers_charm",
+    "name": "Grandmother's Old Charm",
+    "text": "Lose 15% of your max HP. A random boss keepsake (strong, with a price).",
+    "effects": [
+     {
+      "op": "max_hp_pct",
+      "amount": 0.15
+     },
+     {
+      "op": "keepsake",
+      "tier": "boss"
+     }
+    ],
+    "say": "Her old charm. It is strong, love. Too strong, maybe."
+   }
+  ]
+ ],
+ "greeting": "It's a long way to Grandmother's. Take something for the road."
+}

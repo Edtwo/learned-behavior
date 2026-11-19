@@ -159,7 +159,29 @@ def aggregate(summaries: list[dict], crashes: int = 0, invariant_failures: int =
     for f in fights:
         win_by_round[f["round"]].append(f["result"] == "win")
 
+    # --- act mode (A-019): how far runs get, every kind of fight, keepsakes in winning runs ---------------
+    acts = None
+    act_runs = [s for s in runs if "acts" in s]
+    if act_runs:
+        n_acts = max(s["acts"]["act_reached"] for s in act_runs) or 1
+        kinds = sorted({k for s in act_runs for k in s["acts"]["fights"]})
+        per_kind = {k: (sum(s["acts"]["fights"].get(k, {}).get("won", 0) for s in act_runs),
+                        sum(s["acts"]["fights"].get(k, {}).get("n", 0) for s in act_runs)) for k in kinds}
+        boss = [f for s in act_runs for f in s["fights"] if f.get("boss")]
+        keep_wins = Counter(r for s in wins if "acts" in s for r in s["acts"]["keepsakes"])
+        acts = {
+            "act_cleared_rate": {a: _r(_mean(s["acts"]["acts_cleared"] >= a for s in act_runs))
+                                 for a in range(1, max(3, n_acts) + 1)},
+            "fight_win_rate_by_kind": {k: _r(w / n) if n else None for k, (w, n) in per_kind.items()},
+            "fights_per_run_by_kind": {k: _r(n / len(act_runs), 2) for k, (w, n) in per_kind.items()},
+            "boss_win_rate_by_act": {a: _r(_mean(f["result"] == "win" for f in boss if f.get("act") == a))
+                                     for a in sorted({f.get("act") for f in boss})},
+            "avg_keepsakes": _r(_mean(sum(s["acts"]["keepsakes"].values()) for s in act_runs), 2),
+            "keepsake_share_in_wins": {r: _r(n / len(wins)) for r, n in keep_wins.most_common()} if wins else {},
+        }
+
     return {
+        **({"acts": acts} if acts is not None else {}),
         "runs": len(runs), "fights": len(fights),
         "run_win_rate": _r(overall_wr),
         "avg_rounds_cleared": _r(_mean(s["rounds_cleared"] for s in runs), 2),

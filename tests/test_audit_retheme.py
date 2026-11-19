@@ -39,7 +39,7 @@ RELIC_NAMES = {
     "Cracked Hourglass": "Grandmother's Pocket Watch", "Mourning Veil": "Mother's Shawl",
     "Glass of Lethe": "Lavender Sachet", "Ink of Ruin": "Mortar and Pestle", "Seventh Slot": "A Bigger Basket",
 }
-CLASS_NAMES = {"bastion": "Way of the Axe", "hexweaver": "Way of the Basket", "trickster": "Way of the Stray"}
+CLASS_NAMES = {"bastion": "Defender", "hexweaver": "Poisoner", "trickster": "Trickster"}   # A-038: playstyle names
 PASSIVE_NAMES = {"bastion": "Steady Hands", "hexweaver": "Bitter Herbs", "trickster": "Hard to Read"}
 INTENT_NAMES = {
     "strike": "Claw", "crush": "Maul", "barrage": "Snapping Frenzy", "ward": "Bristle",
@@ -50,8 +50,9 @@ COUNTER_NAMES = {"attack": "Turn the Bite", "defend": "Tear the Cloak", "heal": 
                  "setup": "Snuff the Charm"}
 STATUS_DISPLAY = {"exposed": "Torn", "sapped": "Weary", "might": "Fury", "venom": "Poison", "staggered": "Startled"}
 
+# A-038: "Trickster" is a player-facing name again (the playstyle names Defender / Poisoner / Trickster)
 OLD_WORDS = ["Mnemos", "Kairos", "Exposed", "Sapped", "Venom", "Might", "Staggered", "Bastion", "Hexweaver",
-             "Trickster", "Enraged"]
+             "Enraged"]
 OLD_RE = re.compile(r"\b(" + "|".join(OLD_WORDS) + r")\b", re.IGNORECASE)
 
 
@@ -200,7 +201,7 @@ def test_play_cli_output_has_no_old_theme_words(monkeypatch, capsys, tmp_path, c
     assert len(out) > 2000
     bad = sorted({m.group(0) for m in OLD_RE.finditer(out)})
     assert not bad, bad
-    assert "Greymaw" in out and "Way of the" in out
+    assert "Greymaw" in out and CLASS_NAMES[cls] in out
 
 
 def test_play_cli_class_menu_has_no_old_theme_words(monkeypatch, capsys, tmp_path):
@@ -268,7 +269,12 @@ def _with_approved_changes(fname, data):
     pytest.param("classes.json", marks=pytest.mark.skip(reason="draw pile (A-015) changed card/class data on purpose")),
     "relics.json", "mnemos.json"])
 def test_non_text_data_identical_to_main(fname):
-    assert _strip(_now(fname)) == _strip(_with_approved_changes(fname, _main(fname)))
+    now = _now(fname)
+    if fname == "relics.json":
+        # A-019 Phase 1 (A-022): ~22 new keepsakes were ADDED after the five originals, and every keepsake got a
+        # tier / stacks flag. The five originals must keep their ids and order.
+        now = {"relics": [{"id": r["id"]} for r in now["relics"][:5]]}
+    assert _strip(now) == _strip(_with_approved_changes(fname, _main(fname)))
 
 
 def test_intel_non_text_fields_identical_to_main():
@@ -287,7 +293,8 @@ def test_mnemos_json_only_adds_path_names():
 
 def test_card_relic_class_ids_and_order_unchanged():
     assert [c["id"] for c in _main("cards.json")["cards"]] == [c["id"] for c in _now("cards.json")["cards"]]
-    assert [r["id"] for r in _main("relics.json")["relics"]] == [r["id"] for r in _now("relics.json")["relics"]]
+    old_relics = [r["id"] for r in _main("relics.json")["relics"]]
+    assert old_relics == [r["id"] for r in _now("relics.json")["relics"]][:len(old_relics)]     # new ones only added
     assert [c["id"] for c in _main("classes.json")["classes"]] == list(classes())
 
 

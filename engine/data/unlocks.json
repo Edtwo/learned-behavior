@@ -1,0 +1,20 @@
+{
+  "_comment": "Unlocks between runs (A-035, Phase 5 of design/PROGRESSION_ROGUELIKE.md). Every card and keepsake listed under a milestone is held back from the pools until that milestone is reached. Milestones are measured from finished runs only (any result). A profile of None (sims, tests, the experiment) = everything unlocked. Difficulty tiers: tier N+1 opens after a won run at tier N.",
+  "milestones": [
+    {"id": "first_night", "name": "The first night", "need": {"runs": 1},
+     "cards": ["clean_slate"], "keepsakes": ["magpie_feather"]},
+    {"id": "past_the_stream", "name": "Past the stream", "need": {"best_act": 2},
+     "cards": ["thornwall", "venom_shroud", "patient_knife"], "keepsakes": ["river_pebble"]},
+    {"id": "three_nights", "name": "Three nights in the woods", "need": {"runs": 3},
+     "cards": [], "keepsakes": ["spindle", "peddlers_favour"]},
+    {"id": "elite_hunter", "name": "Hunter of horned things", "need": {"elites": 3},
+     "cards": ["kindled_will"], "keepsakes": ["silver_needle"]},
+    {"id": "deep_woods", "name": "The deep woods", "need": {"best_act": 3},
+     "cards": ["iron_memory", "eclipse", "thousand_faces"], "keepsakes": ["game_bag"]},
+    {"id": "five_nights", "name": "Five nights in the woods", "need": {"runs": 5},
+     "cards": [], "keepsakes": ["ember_jar"]},
+    {"id": "eight_nights", "name": "Eight nights in the woods", "need": {"runs": 8},
+     "cards": [], "keepsakes": ["cracked_mirror"]}
+  ],
+  "max_tier": 3
+}

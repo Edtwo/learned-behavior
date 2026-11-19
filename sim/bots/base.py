@@ -118,6 +118,134 @@ class Bot:
         return best or {"type": "end_turn"}
 
     # ---------------- between fights ----------------
+    elite_min_hp = 0.65        # act mode: only takes an elite (or the stalking Wolf) above this HP%
+    campfire_rest_below = 0.55 # act mode: rest at a campfire below this HP%, else forge
+
+    def act_map_action(self, run) -> dict:
+        """Act mode (A-019): rest at campfires when hurt; elites and the stalking Wolf only when healthy (they pay
+        a keepsake); treasure always; otherwise a beast fight (a card) or a Draft; never the Wolf when avoidable."""
+        kinds = {n["id"]: n["kind"] for n in run.stretch["nodes"]}
+        reach = {}
+        for a in run.legal_actions():
+            reach.setdefault(kinds[a["node"]], a)
+        if len(reach) == 1:
+            return next(iter(reach.values()))
+        hp = run.hp / run.max_hp
+        if "treasure" in reach:
+            return reach["treasure"]
+        if hp < self.sanctum_below:
+            for k in ("campfire", "clearing", "draft", "fight"):
+                if k in reach:
+                    return reach[k]
+        late = run._night_stage() >= self.night_wary_stage    # the night (A-032): no optional elites this late
+        if hp >= self.elite_min_hp and not late:
+            if "elite" in reach and self.rng.random() < self.hunt_rate:
+                return reach["elite"]
+            if "wolf" in reach and hp >= 0.8 and self.rng.random() < self.hunt_rate / 2:
+                return reach["wolf"]
+            if "hunt" in reach and self.rng.random() < self.hunt_rate:
+                return reach["hunt"]
+        if "clearing" in reach and hp >= 0.6 and self.rng.random() < self.clearing_rate:
+            return reach["clearing"]
+        if "peddler" in reach and run.thread >= self.peddler_min_thread:
+            return reach["peddler"]
+        # a ? stop (A-031) instead of a beast about half the time (more often when hurt or late at night)
+        if "mystery" in reach and self.rng.random() < (0.75 if hp < 0.5 or late else self.mystery_rate):
+            return reach["mystery"]
+        for k in ("fight", "mystery", "draft", "campfire", "clearing", "hunt", "elite", "peddler"):
+            if k in reach:
+                return reach[k]
+        return next(iter(reach.values()))
+
+    peddler_min_thread = 75    # act mode: walk to the Peddler when Red has at least this much thread (a removal)
+    mystery_rate = 0.5         # act mode: chance to take a ? stop over a beast fight (A-031)
+    night_wary_stage = 3       # act mode: from this night stage (witching hour) no optional elites/stalk (A-032)
+
+    def mystery_action(self, run) -> dict:
+        """A ? event (A-031): score every offered choice by a rough value of its ops and take the best. When the
+        choice asks for a card: remove the weakest basic (else weakest card), upgrade the best card, transform the
+        weakest card."""
+        legal = run.legal_actions()
+        if "slot" in legal[0]:
+            op = run.mystery["card_op"]
+            val = lambda a: card_static_value(run.deck[a["slot"]].card_id, self.weights)   # noqa: E731
+            if op == "upgrade":
+                return max(legal, key=val)
+            if op == "remove":
+                basics = [a for a in legal if cards()[run.deck[a["slot"]].card_id].starter
+                          and cards()[run.deck[a["slot"]].card_id].owner == "shared"]
+                return min(basics or legal, key=val)
+            return min(legal, key=val)
+        from engine.mysteries import event_defs
+        choices = event_defs()[run.mystery["id"]]["choices"]
+        return max(legal, key=lambda a: (self._ops_value(choices[a["choice"]]["outcome"], run), -a["choice"]))
+
+    def _ops_value(self, ops: list, run) -> float:
+        hp = run.hp / run.max_hp
+        hurt = 2.0 if hp < 0.5 else 1.0
+        v = 0.0
+        for e in ops:
+            op = e["op"]
+            if op == "heal":
+                gain = int(run.max_hp * e["pct"]) if "pct" in e else e["amount"]
+                v += min(gain, run.max_hp - run.hp) * 0.6 * hurt
+            elif op == "lose_hp":
+                v -= e["amount"] * 0.8 * hurt
+            elif op == "max_hp":
+                v += e["amount"] * 1.2
+            elif op == "thread":
+                v += e["amount"] * 0.12
+            elif op in ("card", "card_reward"):
+                v += 6 if len(run.deck) < self.big_deck else 2
+            elif op in ("upgrade", "upgrade_random"):
+                v += 5 * e.get("count", 1)
+            elif op == "remove":
+                v += 6
+            elif op == "transform":
+                v += 1
+            elif op == "keepsake":
+                v += 14
+            elif op == "debuff":
+                v -= 4 * e["amount"]
+            elif op == "fight":
+                ok = hp >= (self.elite_min_hp if e["kind"] == "elite" else self.hunt_min_hp)
+                v += (12 if e["kind"] == "elite" else 6) if ok else -25
+            elif op == "chance":
+                v += e["p"] * self._ops_value(e["pass"], run) + (1 - e["p"]) * self._ops_value(e["fail"], run)
+        return v
+
+    def peddler_action(self, run) -> dict:
+        """The Peddler (A-027), a simple sensible shopper: first remove a basic card (the weakest shared starter card
+        in the deck) if a removal is affordable; else buy the affordable keepsake with the highest tier; else the best
+        affordable card if it beats the deck's average card (the same bar as a Draft); else leave."""
+        legal = run.legal_actions()
+        removes = [a for a in legal if a["type"] == "remove"]
+        if removes:
+            # the basics are the shared starter cards (Hazel Switch, Hold Fast), not the class's own core cards
+            basics = [a for a in removes if cards()[run.deck[a["slot"]].card_id].starter
+                      and cards()[run.deck[a["slot"]].card_id].owner == "shared"]
+            if basics:
+                return min(basics, key=lambda a: card_static_value(run.deck[a["slot"]].card_id, self.weights))
+        stock = run.peddler
+        keeps = [a for a in legal if a["type"] == "buy" and a["item"] == "keepsake"]
+        if keeps:
+            rank = {"common": 0, "uncommon": 1, "rare": 2}
+            return max(keeps, key=lambda a: rank.get(stock["keepsakes"][a["index"]]["tier"], 0))
+        buys = [a for a in legal if a["type"] == "buy" and a["item"] == "card"]
+        if buys:
+            val = lambda a: card_static_value(stock["cards"][a["index"]]["id"], self.weights)   # noqa: E731
+            best = max(buys, key=val)
+            deck_vals = [card_static_value(c.card_id, self.weights) for c in run.deck]
+            if val(best) >= self.draft_bar * sum(deck_vals) / len(deck_vals):
+                return best
+        return {"type": "leave"}
+
+    def campfire_action(self, run) -> dict:
+        legal = {a["choice"]: a for a in run.legal_actions()}
+        if "rest" in legal and (run.hp / run.max_hp < self.campfire_rest_below or "forge" not in legal):
+            return legal["rest"]
+        return legal["forge"]
+
     def map_action(self, run) -> dict:
         """The node map (A-016): walk toward what this bot needs. Sanctum when hurt; a fight or a hunt when healthy
         (they pay a card); otherwise a Draft while the deck is small, then Forge or a friend."""
@@ -143,6 +271,8 @@ class Bot:
         return next(iter(reach.values()))
 
     def path_action(self, run) -> dict:
+        if getattr(run, "acts_on", False):
+            return self.act_map_action(run)
         if run.map_on:
             return self.map_action(run)
         legal = {a["choice"] for a in run.legal_actions()}
@@ -162,6 +292,10 @@ class Bot:
         if "forge" in legal and self.rng.random() < 0.5:
             return {"type": "path", "choice": "forge"}
         return {"type": "path", "choice": "draft"}
+
+    def blessing_action(self, run) -> dict:
+        """Mother's Parting Gift (A-041): any of the four, at random (the bots have no taste for gambles)."""
+        return self.rng.choice(run.legal_actions())
 
     def clearing_action(self, run) -> dict:
         """Keep building the closest friendship; otherwise follow this style's preference. Gifts that cost

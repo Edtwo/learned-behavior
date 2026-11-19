@@ -54,3 +54,48 @@ The student wants the hand **inside the scene**, not a separate panel under it: 
 forest picture, overlapping the ground, with the Wolf and Red in the same space above. This is a Fable layout task
 (`prompts/fable_cards_in_scene.md`). Inspiration boundary: the idea of cards living in the scene is fine; never
 copy another game's layout, frames or positions.
+
+---
+
+## Decided (A-019) and Phase 1 spec: acts + elites + keepsakes
+
+Student's answers: 3 acts, the Wolf learns from every fight, build everything; open questions follow Slay the
+Spire. Build order: (1) acts + elites + keepsakes, (2) gold + Peddler, (3) ? events, (4) night timer, (5) unlocks.
+(1) built 2026-11-17 (GDD 9b, A-020..A-025); (2) built 2026-11-17 (GDD 9c, A-026..A-030).
+
+**Act map (StS shape).** Each act is one map of **12 rows** + the boss, 3-4 lanes, paths that branch and merge
+(reuse `engine/map.py`'s linking; a whole act is visible at once, like StS). Row 1 is always beast fights. Row 6
+is always a **treasure** (a keepsake chest). The row before the boss is always a **campfire**. Elites only from
+row 5. Other rows draw from: fight ~50%, elite ~12%, campfire ~14%, clearing (folk) ~12%, hunt (rival) ~6% (if
+on), draft ~6%. No two campfires/elites in a row on one path.
+
+**Campfire** replaces Sanctum and Forge as a node: choose **rest** (heal 30% max HP) **or** **forge** (upgrade a
+card), like StS. Draft stays as a rarer node.
+
+**Healing (StS).** No more "catch your breath" heal after every fight (`rest_heal` becomes the per-act heal).
+After an act boss: heal to full at tier 0-1, 75% of missing HP at tiers 2-3. Campfires and keepsakes are the
+other healing.
+
+**The Wolf.** Act boss of each act (its ages: act 1 young, act 2 grown, act 3 ancient; HP/damage scale by act
+on top of the tier). Mid-act it **stalks** you: 1 node per act in rows 5-10 marked as the Wolf (elite rewards;
+optional, on some lanes). **The Ghost/Memory studies Red in every fight** (beasts, elites, rivals too), so the
+Wolf learns from all of them; the Wolf itself only fights in its own nodes. Intel/study screens appear after
+Wolf fights and act bosses (keep the experiment logs per fight with `enemy` labels).
+
+**Elites.** 3 new harder beasts per act pool (use the beast system, ~1.6x a normal beast, one special trait
+each). Reward: card reward + a keepsake.
+
+**Rewards (StS).** Every won fight: card reward (3 cards, Skip). Elite: + keepsake (common/uncommon/rare by
+roll 50/33/17). Boss: rare card reward + **choose 1 of 3 boss keepsakes** (strong, with a drawback).
+
+**Keepsakes (Isaac/RoR stacking).** ~25 passives in `engine/data/relics.json` (extend, keep the 5 existing):
+tiers common / uncommon / rare / boss. Duplicates allowed for **stackable** ones (a `stacks: true` flag; effect
+scales with count, e.g. "+1 Block at turn start" x2 = +2). Non-stackable ones leave the pool once owned. Effects
+use small engine hooks (turn start, card played, fight start/end, on damage taken, on heal) so content stays
+data-driven. Show the count on the keepsake icon.
+
+**Fight count.** About 9-11 fights per act (StS-like), 3 boss fights; tune by sim so a tier-0 bot run takes a
+similar wall time to v0.4 (Wolf study is the expensive bit; beasts use the cheap Ghost study).
+
+**Balance target for Phase 1:** tier-0 run wins 15-20% for the greedy/combo bots, act 1 cleared by most runs,
+no keepsake in >60% of winning runs.

@@ -300,7 +300,54 @@ Until now every card was in Red's hand every turn, so whatever she did was a pur
 
 **In the code:** the hand in each turn record and `possible_categories` in `engine/combat.py`; `_can` in `engine/habits.py`; `hide_hand` / `with_hidden_copies` in `ai/ghost.py`; `deck_features` in `ai/features.py`; `transplant` in `ai/train_boss.py`; challenge 06 (`learning/challenges/challenge_06_choice_rate.py`).
 
+## 41. More data, but from a different situation (the Wolf watches every fight)
+
+You decided the Wolf should learn from **every** fight, not only its own. For the Ghost (the network that copies
+Red's choices, behavior cloning) that is a trade. **More data:** a run now has 10-30 beast fights, so the Ghost sees
+many more of her turns, and more examples usually means a better model and less **overfitting** (memorising a few
+turns). **But noisier for the job it does:** the Ghost is used to predict her turns *against the Wolf*, and against a
+beast she may play differently (no Pounce to fear, other intents). Training on one situation and using the model in
+another is the **distribution shift** of concept 32. The network gets a hint (the intent it sees is an input), so it
+can learn "against a Pounce-less enemy she attacks more", but the hint is only partial. Two small design choices
+handle the cost: after a beast fight the Ghost does a **light study** (3 gradient steps instead of 10, so beast data
+nudges it less), and before every Wolf fight the **full study** runs on everything. And because it also makes a
+logged "shadow" guess in beast fights, we can now MEASURE whether learning from beasts helps: Ghost accuracy per fight,
+adaptive vs frozen, starting from the very first beast fight (where both are still identical).
+
+**In the code:** `_light_study` and `_watch` in `engine/run.py`; `shadow_predict` in `engine/combat.py`; the `steps`
+option of `GhostPredictor.adapt` in `ai/ghost.py`; `study.light_steps` in `engine/data/acts.json`.
+
 ---
+
+## 42. Survivor bias (why act 3 looked easy)
+
+The simulations said players beat the Wolf boss 30% of the time in act 1 but 70% in act 3, as if the oldest Wolf
+were the weakest. It wasn't: only the runs that **survived** acts 1 and 2 ever fight the act-3 boss, and those are the
+runs with the best decks, the most keepsakes and the luckiest draws. A number measured only on survivors describes the
+survivors, not the game. This is **survivor bias** (a kind of **selection bias**: the data you get depends on a filter
+you didn't choose to apply). It matters for your experiment too: if you compare "round 8 win rate" between the adaptive
+and the frozen Wolf, the players who reach round 8 may be different people in the two groups. That is why the
+analysis compares fights with the same starting point (the first beast fight, A-025) and looks at whole runs, not
+just the late fights. For balance we simply made the act-3 Wolf much tougher (HP x1.6 -> x2.6, decision A-029) until
+even the strong survivors win only about half the time.
+
+**In the code:** `boss_win_rate_by_act` in `sim/metrics.py`; the probe in `reports/balance_shop/probe.py`;
+`wolf.boss_hp_mult` in `engine/data/acts.json`.
+
+## 43. A control condition (is it really the night?)
+
+The night timer makes late beasts stronger. Long routes (many fights) reach the Wolf with less HP than short ones,
+so it is tempting to say "the night costs the long routes HP". But long routes cost HP even WITHOUT the night (more
+fights = more damage). To see the night's own effect, the probe runs the same seeds twice: once with the night on and
+once with every stage's bonus set to 0 (`night_off`). Only the **difference** between the two runs is the night's
+effect; everything else (the seeds, the bots, the Wolf) is the same. That second run is a **control condition**, and
+it is exactly what your experiment does with the adaptive vs the frozen Wolf: same game, one thing changed. Result
+(tier 0): at the witching hour, bots beat 50% of beasts with the night on vs 72% with it off (a big effect), but the
+long routes' HP at the act boss only drops from 58% to 57% (a small one), because the campfire before the boss and
+the escape rule soak most of it up.
+
+**In the code:** `reports/balance_events/probe.py` (`night_off`), `r3_t0.json` vs `r3_t0_nightoff.json`; the night
+in `engine/run.py` ("The night") and `engine/data/acts.json` `night`.
 
 ## Session log
 
@@ -339,3 +386,27 @@ Until now every card was in Red's hand every turn, so whatever she did was a pur
 - You chose a real draw pile (combat felt like one repeated combo). The cost you were warned about is real: random hands add noise to the Ghost's data. Fixed by measuring the hand (concept 40): logged every turn, an input to the Ghost, and honest intel denominators. The Wolf never sees the hand.
 - New models: `models/ghost_draw.pt` and `models/mnemos_draw.zip` (the old cp3/cp4 ones need the old 223-number observation).
 - Challenge 06 offered: `learning/challenges/challenge_06_choice_rate.py`.
+
+### 2026-11-17 — The game becomes a roguelike, Phase 1 (Opus session)
+- Three acts with elites, campfires and 27 keepsakes that stack (design/GDD.md 9b). The Wolf now learns from every
+  fight (concept 41): more data, from a slightly different situation, so beast fights get a lighter study.
+- Balance by simulation again (three tuning rounds, `reports/balance_acts/`): a reminder that bots are not people,
+  the greedy bot that never blocks almost never wins.
+
+### 2026-11-17 — Roguelike Phase 2: thread and the Peddler (Opus session)
+- Thread (money) and the Peddler's shop: buy cards and keepsakes, pay to remove a card (design/GDD.md 9c). Not an AI
+  concept, but a big one for deckbuilders: removing weak cards makes your good cards come up more often.
+- The act difficulty was backwards because of **survivor bias** (concept 42).
+
+### 2026-11-17 — Roguelike Phases 3-4: ? events and the night (Opus session)
+- ? stops with 12 storybook events whose choices are pure data (design/GDD.md 9d), and the night timer that makes
+  slow routes riskier (9e). Heal cards are offered less often in act mode (A-033).
+- Measuring an effect needs a **control condition** (concept 43): the night was compared with itself switched off.
+
+### 2026-11-18 — The night reaches the Wolf (A-034, Opus session)
+- The Wolf now grows at the witching hour and campfires heal less at night, so slow routes really cost more
+  (`engine/run.py` `_start_act_wolf`, `_rest_share`; numbers in `engine/data/acts.json` "night").
+- Experiment note (**confounding variable**, builds on concept 43): two players may now meet a stronger or weaker
+  Wolf depending on how late they arrive. If we compared "did the Wolf beat them" across players without noticing,
+  a slow player's losses could look like the Wolf learning better. So every Wolf fight logs `night_stage` and the
+  analysis must compare players at the same stage (or include the stage as a variable).

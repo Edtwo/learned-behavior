@@ -38,7 +38,7 @@ def _run_to_a_beast(seed_range=range(80), **kw):
 
 
 def test_three_original_beasts_with_data_driven_numbers():
-    d = beast_defs()
+    d = {k: v for k, v in beast_defs().items() if not v.get("elite")}    # elites are tested in test_elites.py
     assert len(d) == 3
     for bid, b in d.items():
         assert b["hp"] > 0 and b["gimmick"]["op"] in ("toll", "fury_on_break", "thorns")
@@ -62,7 +62,7 @@ def test_a_beast_fight_is_labelled_and_never_pounces():
 
 def test_beasts_never_reach_the_wolfs_memory_ghost_or_intel():
     ghost = _SpyGhost()
-    run = Run("bastion", seed=3, map=True, predictor=ghost)
+    run = Run("bastion", seed=3, map="stretch", predictor=ghost)
     bot = __import__("sim.bots", fromlist=["BOTS"]).BOTS["greedy"](random.Random(3))
     # play until we stand on a path with a beast stop in reach
     for _ in range(30000):

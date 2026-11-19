@@ -56,6 +56,22 @@ def render_event(e: dict) -> str | None:
         ENEMY.update(name="The Wolf", rival=False)
         extra = "  They have grown stronger (Ascendant)." if e.get("ascendant") else ""
         return f"\n  {e['text']}{extra}"
+    if t == "thread":                     # thread, the run's money (A-026)
+        return f"    {e['gained']:+d} thread (you have {e['thread']})."
+    if t == "mystery_result":             # a ? event is over (A-031)
+        return f"    {e['text']}"
+    if t == "mystery_card":
+        return f"    {e['name']} goes into your basket."
+    if t == "transform":
+        return f"    {e['old']} becomes {e['new']}."
+    if t == "night":                      # the night deepens (A-032)
+        return f"\n  ** {e['name'].upper()} ** {e['text']}"
+    if t == "dawn":
+        return "\n  Dawn. The night lifts, and the beasts slink back to their dens."
+    if t == "buy":
+        return f"    You buy it for {e['price']} thread ({e['thread']} left)."
+    if t == "remove":
+        return f"    The Peddler takes {e['name']} off your hands for {e['price']} thread ({e['thread']} left)."
     if t == "toll":
         return f"    The toll: {e['amount']} of your Block is taken."
     if t == "rival_fury":
@@ -234,9 +250,52 @@ def _render_rival_fight(state, f, p, m, it) -> str:
 
 def render_choice(state: dict, legal: list[dict]) -> str:
     ph = state["phase"]
-    rows = ["", f"--- Between rounds (after round {state['round']}) | HP {state['hp']}/{state['max_hp']} ---",
+    where = (f"Act {state['act']}/{state['acts']}: {state['act_name']}" if state.get("act")
+             else f"after round {state['round']}")
+    rows = ["", f"--- Between fights ({where}) | HP {state['hp']}/{state['max_hp']} ---",
             "Deck: " + ", ".join(c["name"] for c in state["deck"])]
-    if ph == "path":
+    if "thread" in state:
+        rows.append(f"Thread: {state['thread']}")
+    if state.get("night"):                # the night timer (A-032)
+        n = state["night"]
+        nxt = f", next stage at {n['next_at']}" if n["next_at"] is not None else ""
+        rows.append(f"Night: {n['name']} ({n['value']}{nxt}). {n['text']}")
+    for d in state.get("next_fight_debuffs", []):
+        rows.append(f"Next fight you start {STATUS_NAMES.get(d['status'], d['status'])} {d['amount']}.")
+    if state.get("keepsakes"):
+        rows.append("Keepsakes: " + ", ".join(k["name"] + (f" x{k['count']}" if k["count"] > 1 else "")
+                                              for k in state["keepsakes"]))
+    if ph == "path" and state.get("map"):
+        rows.append("Choose where to walk next (the map):")
+    elif ph == "peddler":
+        p = state["peddler"]
+        rows.append(f"The Peddler spreads out a blanket of wares. You have {p['thread']} thread.")
+        for o in p["cards"]:
+            tag = "SOLD" if o["sold"] else f"{o['price']} thread" + (" (on sale!)" if o["sale"] else "")
+            rows.append(f"    card  {o['name']} ({o['rarity']}, cost {o['cost']}) - {tag}: {o['text']}")
+        for o in p["keepsakes"]:
+            tag = "SOLD" if o["sold"] else f"{o['price']} thread"
+            own = f" (you have {o['owned']})" if o.get("owned") else ""
+            rows.append(f"    keepsake  {o['name']} [{o['tier']}]{own} - {tag}: {o['text']}")
+        r = p["remove"]
+        rows.append("    Remove a card: " + ("done this visit" if r["used"] else f"{r['price']} thread"
+                                             + ("" if r["can_remove"] else " (not now)")))
+    elif ph == "mystery":                 # a ? event (A-031)
+        m = state["mystery"]
+        rows.append(f"? {m['title']}")
+        rows.append(f"    {m['text']}")
+        if m["card_op"]:
+            rows.append(f"    {m.get('so_far', '')}")
+            rows.append({"remove": "Choose a card to REMOVE:", "upgrade": "Choose a card to UPGRADE:",
+                         "transform": "Choose a card to TRANSFORM (it becomes a random other card):"}[m["card_op"]])
+        else:
+            for c in m["choices"]:
+                if not c["available"]:
+                    rows.append(f"    (locked) {c['label']} - {c['hint']}")
+    elif ph == "campfire":
+        c = state["campfire"]
+        rows.append(f"A campfire. Rest (heal {c['rest_heal']} HP) or forge (upgrade a card).")
+    elif ph == "path":
         rows.append("Choose your path:")
         if state.get("hunt"):
             h = state["hunt"]
@@ -257,9 +316,13 @@ def render_choice(state: dict, legal: list[dict]) -> str:
     elif ph == "forge":
         rows.append("Forge (upgrade) a card:")
     elif ph == "relic":
-        rows.append("A kindness on the path: a keepsake is offered (then you rest):")
+        src = state.get("relic_source")
+        rows.append({"boss": "The Wolf is beaten for this act. Choose one boss keepsake:",
+                     "elite": "A keepsake for the hard fight:", "wolf": "A keepsake for driving off the Wolf:",
+                     "treasure": "A chest by the path:"}.get(src, "A kindness on the path: a keepsake is offered (then you rest):"))
         for o in state["offers"]:
-            rows.append(f"    {o['name']}: {o['text']}")
+            own = f" (you have {o['owned']})" if o.get("owned") else ""
+            rows.append(f"    {o['name']} [{o.get('tier', '?')}{', stacks' if o.get('stacks') else ''}]{own}: {o['text']}")
     for i, a in enumerate(legal):
         rows.append(f"  [{i}] {describe(a, state)}")
     return "\n".join(rows)
@@ -290,8 +353,34 @@ def describe(a: dict, state: dict) -> str:
     if t == "forge":
         return f"Upgrade {state['deck'][a['slot']]['name']}"
     if t == "relic":
-        rest = " (then rest: heal 15%)"
+        rest = "" if state.get("act") else " (then rest: heal 15%)"
         return ("Skip" if a.get("skip") else f"Take {state['offers'][a['pick']]['name']}") + rest
+    if t == "map":
+        node = next(n for n in state["map"]["nodes"] if n["id"] == a["node"])
+        kind = node["kind"]
+        if kind == "wolf":
+            return "The act boss: the Wolf" if node.get("boss") else "The Wolf stalks you here (optional; pays a keepsake)"
+        return {"fight": "A beast (win: a card)", "elite": "An elite beast (win: a card and a keepsake)",
+                "treasure": "A chest (a keepsake)", "campfire": "A campfire (rest or forge)",
+                "clearing": "A clearing (friendly folk)", "hunt": "A rival hunter", "draft": "A Draft (uncommon+ cards)",
+                "forge": "Forge", "sanctum": "Sanctum", "keepsake": "A keepsake",
+                "peddler": "The Peddler (spend thread: cards, keepsakes, remove a card)",
+                "mystery": "? A mystery (usually a strange meeting; sometimes a beast, a chest or the Peddler)",
+                }.get(kind, kind)
+    if t == "campfire":
+        return {"rest": "Rest by the fire", "forge": "Forge - upgrade a card"}[a["choice"]]
+    if t == "buy":
+        o = state["peddler"][a["item"] + "s"][a["index"]]
+        return f"Buy {o['name']} ({o['price']} thread)"
+    if t == "remove":
+        return f"Remove {state['deck'][a['slot']]['name']} from your deck ({state['peddler']['remove']['price']} thread)"
+    if t == "leave":
+        return "Leave the Peddler"
+    if t == "mystery":
+        if "slot" in a:
+            return state["deck"][a["slot"]]["name"]
+        c = state["mystery"]["choices"][a["choice"]]
+        return f"{c['label']} ({c['hint']})" if c.get("hint") else c["label"]
     return json.dumps(a)
 
 
@@ -345,6 +434,9 @@ def main(argv=None):
                     help="rivals can be hunted after rounds 2, 4, 5 and 7; their Grudge Ledger is saved to "
                          "data/profiles/cli.json between runs (design/RIVALS.md)")
     ap.add_argument("--profile-dir", default="data/profiles")
+    ap.add_argument("--map", nargs="?", const="acts", choices=("acts", "stretch"), default=None,
+                    help="the roguelike map: 'acts' (default when given: 3 acts, elites, campfires, keepsakes, A-019) "
+                         "or 'stretch' (the older A-016 map)")
     args = ap.parse_args(argv)
     if args.player_model is None:
         # The CP4 network was trained reading the Ghost; the scripted wolf was tuned with the counter.
@@ -370,7 +462,8 @@ def main(argv=None):
     if args.rivals:
         profile = json.loads(profile_path.read_text(encoding="utf-8")) if profile_path.exists() else new_profile("cli")
     run = Run(cls, tier=args.tier, seed=seed, policy_factory=policy_factory(args.boss, args.model, sample=True),
-              predictor=make_predictor(args.player_model, seed), npcs=args.npcs, rivals=profile)
+              predictor=make_predictor(args.player_model, seed), npcs=args.npcs, rivals=profile,
+              map=True if args.map == "acts" else (args.map or False))
 
     def save_profile():
         """Rivals remember between runs: save the updated Ledger (also when the player quits early)."""

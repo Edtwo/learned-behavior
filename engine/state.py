@@ -73,6 +73,9 @@ class PlayerFighter(Combatant):
         self.discard: list[int] = []
         self.spent: list[int] = []        # Consumed cards and played Rituals: gone for the rest of the fight
         self.relics = set(relics)
+        # Copies of each keepsake (stacking keepsakes, A-022): Run passes its list, which may repeat an id
+        from collections import Counter
+        self.relic_counts = Counter(relics)
         self.energy = 0
         self.bonus_energy_next = 0        # extra energy promised for next turn
         self.rituals: dict[str, int] = {}  # active Ritual effects -> value
@@ -83,6 +86,7 @@ class PlayerFighter(Combatant):
 class Mnemos(Combatant):
     enemy = "wolf"        # a rival (engine/rivals.py) overrides this with "rival"
     gimmick = None        # rivals only: {"op": "toll" | "antidote" | "fury_on_break", ...}
+    night_dmg_mult = 1.0  # act mode (A-034): the night makes the Wolf's attacks this much stronger
 
     def __init__(self, max_hp: int):
         super().__init__("Mnemos", max_hp)

@@ -25,6 +25,8 @@ def make_intent(kind: str, fight, *, prediction: str | None = None, confidence: 
     """Build an intent dict with numbers scaled for the current round and tier."""
     cfg = mnemos_cfg()["intents"][kind]
     mult = mnemos_cfg()["tiers"][str(fight.tier)]["dmg_mult"]
+    # A-034: in act mode the night makes the Wolf hit harder (1.0 everywhere else, so older seeds are unchanged)
+    mult *= getattr(fight.mnemos, "night_dmg_mult", 1.0)
     round_bonus = (fight.round_no - 1) // 2
     it = {"kind": kind, "name": cfg["name"], "cat": cfg["cat"]}
     if "damage" in cfg:

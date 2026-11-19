@@ -404,7 +404,7 @@ def test_crescendo_counts_only_three_debuffs():
     for n in ("exposed", "sapped", "venom", "staggered", "might"):
         st.add(f.mnemos, n, 1)
     play(f, "crescendo")
-    assert f.mnemos.hp == 1000 - int(25 * 2.0)   # 10 + 5x3 counted; Exposed+Staggered add to x2
+    assert f.mnemos.hp == 1000 - int(27 * 2.0)   # A-043: 12 (was 10) + 5x3 counted; Exposed+Staggered add to x2
 
 
 # ======================================================================

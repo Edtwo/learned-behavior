@@ -44,8 +44,8 @@ audio.init(S.settings);
 // ---------------------------------------------------------------------------
 function applyView(v) {
   S.view = v;
-  S.ui.sel = null; S.ui.pick = null; S.ui.replace = null; S.ui.scroll = 0;
-  if (v.state.phase !== "fight") { S.fx = []; S.sparks = []; S.queue = []; S.stamp = null; S.banner = null; S.intentKey = null; S.disp = {}; }
+  S.ui.sel = null; S.ui.pick = null; S.ui.replace = null; S.ui.scroll = 0; S.ui.rem = null;
+  if (v.state.phase !== "fight") { S.bubbles = null; S.barkKey = null; S.fx = []; S.sparks = []; S.queue = []; S.stamp = null; S.banner = null; S.intentKey = null; S.disp = {}; }
   handleEvents(v.events || []);
   if (v.done) {
     S.end = { ...v.summary };
@@ -53,6 +53,11 @@ function applyView(v) {
     audio.sfx(S.end.won ? "victory" : "defeat", 0.3);
     // Rivals remember you across runs (design/RIVALS.md): keep their ledger on this device.
     try { const rp = S.game.rivalProfile(); if (rp) localStorage.setItem("wolf_rivals", rp); } catch (e) { /* storage blocked */ }
+    // Unlocks between runs (A-035): count this run, keep the profile on this device, show what is new.
+    try {
+      const u = S.game.unlocks();
+      if (u) { S.end.unlocks = u; S.unlockInfo = null; if (!S.autoplay) localStorage.setItem("wolf_unlocks", JSON.stringify(u.profile)); }
+    } catch (e) { pushError(e); }
     try { runEnded(S.game.log()); } catch (e) { pushError(e); }      // playtest only: opens the survey
   }
 }
@@ -74,7 +79,11 @@ S.start = (classId) => {
     S.runCount++;
     let rivals = "{}";                                     // rivals ON; "{}" = a fresh ledger
     try { rivals = localStorage.getItem("wolf_rivals") || "{}"; } catch (e) { /* storage blocked */ }
-    const v = S.game.newRun(classId, seed, 0, null, true, rivals);     // condition null: assigned from the seed, never shown
+    let unlocks = "{}";                                    // unlocks ON; "{}" = a first-time player (A-035)
+    try { unlocks = localStorage.getItem("wolf_unlocks") || "{}"; } catch (e) { /* storage blocked */ }
+    const open = (S.unlockInfo && S.unlockInfo.tiers) || [0];
+    const tier = open.includes(S.ui.tier) ? S.ui.tier : 0;
+    const v = S.game.newRun(classId, seed, tier, null, true, rivals, unlocks);     // condition null: assigned from the seed, never shown
     S.screen = "run";
     applyView(v);
   } catch (e) { pushError(e); }
@@ -190,6 +199,11 @@ canvas.addEventListener("pointerdown", (ev) => {
   const p = toLogical(ev);
   drag = { y: p.y, scroll0: S.ui.scroll, moved: false };
   const h = hitAt(p);
+  // a press on a card in a fight may become a swipe: the card follows the finger (screens.js draws it)
+  if (h && h.meta && h.meta.kind === "card" && S.view && S.view.state && S.view.state.phase === "fight") {
+    drag.card = h.meta.slot;
+    S.cardDrag = { slot: h.meta.slot, x: p.x, y: p.y, x0: p.x, y0: p.y, moved: false, vx: 0, vy: 0 };
+  }
   S.pressed = h ? { x: h.x, y: h.y, w: h.w } : null;
   try { canvas.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
   ev.preventDefault();
@@ -197,6 +211,12 @@ canvas.addEventListener("pointerdown", (ev) => {
 canvas.addEventListener("pointermove", (ev) => {
   if (!drag) return;
   const p = toLogical(ev);
+  const dg = S.cardDrag;
+  if (drag.card !== undefined && dg) {
+    if (Math.hypot(p.x - dg.x0, p.y - dg.y0) > 5) { dg.moved = drag.moved = true; S.pressed = null; }
+    dg.vx = p.x - dg.x; dg.vy = p.y - dg.y; dg.x = p.x; dg.y = p.y;
+    return;
+  }
   if (Math.abs(p.y - drag.y) > 3 && S.scrollable) {
     drag.moved = true; S.pressed = null;
     S.ui.scroll = Math.max(0, Math.min(S.ui.maxScroll, drag.scroll0 - (p.y - drag.y)));
@@ -206,6 +226,17 @@ const endPress = (ev, cancel) => {
   if (!drag) return;
   const p = toLogical(ev);
   const moved = drag.moved;
+  const dg = S.cardDrag;
+  if (drag.card !== undefined && dg) {
+    S.cardDrag = null;
+    if (moved) {
+      drag = null; S.pressed = null;
+      const up = dg.y0 - p.y, flick = dg.vy < -4 && up > 12;           // far enough up, or a quick flick up
+      if (!cancel && (up >= S.swipeMin || flick)) { try { S.swipePlay(dg.slot, p.x, p.y); } catch (e) { pushError(e); } }
+      else S.cardBack = { slot: dg.slot, x: p.x - 29, y: p.y - 45, t0: S.time };
+      return;
+    }
+  }
   drag = null;
   const h = hitAt(p);
   const was = S.pressed;

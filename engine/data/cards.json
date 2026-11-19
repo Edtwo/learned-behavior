@@ -92,18 +92,18 @@
       "effects": [
         {
           "op": "heal",
-          "amount": 9
+          "amount": 8
         }
       ],
-      "text": "Heal 9.",
+      "text": "Heal 8.",
       "plus": {
         "effects": [
           {
             "op": "heal",
-            "amount": 12
+            "amount": 11
           }
         ],
-        "text": "Heal 12."
+        "text": "Heal 11."
       }
     },
     {
@@ -297,18 +297,18 @@
       "effects": [
         {
           "op": "heal",
-          "amount": 20
+          "amount": 16
         }
       ],
-      "text": "Consume. Heal 20.",
+      "text": "Consume. Heal 16.",
       "plus": {
         "effects": [
           {
             "op": "heal",
-            "amount": 28
+            "amount": 22
           }
         ],
-        "text": "Consume. Heal 28."
+        "text": "Consume. Heal 22."
       }
     },
     {
@@ -432,8 +432,14 @@
       ],
       "text": "Deal damage equal to your Block.",
       "plus": {
-        "cost": 0,
-        "text": "Deal damage equal to your Block."
+        "cost": 1,
+        "text": "Deal damage equal to your Block, +4.",
+        "effects": [
+          {
+            "op": "damage_equal_block",
+            "bonus": 4
+          }
+        ]
       }
     },
     {
@@ -474,20 +480,20 @@
       "effects": [
         {
           "op": "damage",
-          "amount": 8,
+          "amount": 11,
           "plus_hp_lost": true
         }
       ],
-      "text": "Deal 8 + the HP you lost during the Wolf's last turn.",
+      "text": "Deal 11 + the HP you lost during the Wolf's last turn.",
       "plus": {
         "effects": [
           {
             "op": "damage",
-            "amount": 11,
+            "amount": 15,
             "plus_hp_lost": true
           }
         ],
-        "text": "Deal 11 + the HP you lost during the Wolf's last turn."
+        "text": "Deal 15 + the HP you lost during the Wolf's last turn."
       }
     },
     {
@@ -531,18 +537,18 @@
       "effects": [
         {
           "op": "block",
-          "amount": 30
+          "amount": 25
         }
       ],
-      "text": "Consume. Gain 30 Block.",
+      "text": "Consume. Gain 25 Block.",
       "plus": {
         "effects": [
           {
             "op": "block",
-            "amount": 40
+            "amount": 34
           }
         ],
-        "text": "Consume. Gain 40 Block."
+        "text": "Consume. Gain 34 Block."
       }
     },
     {
@@ -710,25 +716,25 @@
       "owner": "hexweaver",
       "type": "strike",
       "rarity": "rare",
-      "cost": 3,
+      "cost": 2,
       "tag": "attack",
       "effects": [
         {
           "op": "damage",
-          "amount": 10,
+          "amount": 12,
           "per_enemy_status": 5
         }
       ],
-      "text": "Deal 10, +5 for each different status on the Wolf (Torn, Weary, Poison).",
+      "text": "Deal 12, +5 for each different status on the Wolf (Torn, Weary, Poison).",
       "plus": {
         "effects": [
           {
             "op": "damage",
-            "amount": 14,
+            "amount": 16,
             "per_enemy_status": 5
           }
         ],
-        "text": "Deal 14, +5 for each different status on the Wolf (Torn, Weary, Poison)."
+        "text": "Deal 16, +5 for each different status on the Wolf (Torn, Weary, Poison)."
       }
     },
     {
@@ -825,18 +831,18 @@
       "effects": [
         {
           "op": "block",
-          "amount": 7
+          "amount": 10
         }
       ],
-      "text": "Gain 7 Block.",
+      "text": "Gain 10 Block.",
       "plus": {
         "effects": [
           {
             "op": "block",
-            "amount": 10
+            "amount": 13
           }
         ],
-        "text": "Gain 10 Block."
+        "text": "Gain 13 Block."
       }
     },
     {
@@ -883,20 +889,20 @@
       "effects": [
         {
           "op": "damage",
-          "amount": 9,
+          "amount": 11,
           "staggered_mult": 3
         }
       ],
-      "text": "Deal 9. Triple damage if the Wolf is Startled.",
+      "text": "Deal 11. Triple damage if the Wolf is Startled.",
       "plus": {
         "effects": [
           {
             "op": "damage",
-            "amount": 12,
+            "amount": 14,
             "staggered_mult": 3
           }
         ],
-        "text": "Deal 12. Triple damage if the Wolf is Startled."
+        "text": "Deal 14. Triple damage if the Wolf is Startled."
       }
     },
     {

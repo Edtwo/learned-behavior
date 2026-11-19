@@ -12,7 +12,7 @@ This file is the project memory. Read it fully at the start of every session.
 ## 1b. Which model does what (decided by the student 2026-11-11)
 
 - **Code, backend, AI/RL, engine, sims, tests, web plumbing:** Claude **Opus 5.5** sessions.
-- **Art, music/sound, visual and game-feel design** (the polish bar in `prompts/fable_complete_game.md` §4b): Claude **Fable** sessions.
+- **Art, music/sound, visual and game-feel design** (the polish bar in `prompts/fable_complete_game.md` §4b): was Claude **Fable**; **since 2026-11-17 the student has no Fable access, so Opus 5.5 does all of it too** (the "Needs from Fable" lists and `prompts/fable_*.md` briefs are Opus's to-do; follow the art direction in `prompts/fable_art_handoff.md` §1b).
 - Routine delegated work (searching, running sims, boilerplate, the six testers) goes to **Sonnet** subagents to save usage.
 - The autonomous-run files (`design/AUTONOMOUS_PROGRESS.md`, `design/AUTONOMOUS_DECISIONS.md`) stay the shared handoff between sessions.
 

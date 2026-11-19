@@ -5,6 +5,99 @@ Dated summaries of every test cycle: version, what changed, results, open issues
 ---
 
 
+## 2026-11-18 — A-034: the night reaches the Wolf, campfires burn low (Opus, branch `roguelike-acts`)
+- **Changed:** act mode only. Act boss and stalk get +0/0/0/12% HP and +0/0/0/5% attack damage by night stage
+  (Dusk/Dark/Deep Night/Witching Hour); campfire rest heals 30/30/28/24% of max HP by stage (state shows the amount);
+  act 1-2 boss HP mult 1.05/1.45 -> 0.95/1.35. Wolf fight logs record the night stage (experiment control variable).
+- **pytest:** 1,815 passed, 34 skipped. New `tests/test_night_wolf.py` (8); `test_night.py` and `test_campfire.py`
+  updated. Old-mode golden hashes unchanged.
+- **Sims** (`reports/balance_night/`, neural Wolf + Ghost, folk on, 1,260 runs per probe, tier 0): 0 crashes, 0
+  invariant failures, 0 stalls. Control (night changes nothing): run wins 15.2%, boss win long/short routes 52/67%.
+  Applied (`r3_t0`): run wins 12.3% (14.4% without Random), boss win long/medium/short 46/56/66%, boss by act
+  55/53/51%, boss at witching hour 40% (control 45%). Rounds 1-2 (stronger Wolf every stage) gave 7.5% / 9.6%.
+- **Not run:** browser autoplay (no web code changed; narrowed scope), tier 1 probe.
+- **Open:** run wins 12.3% slightly under the 13-18% goal; Stray 5.7%. `reports/baseline.json` not updated.
+
+## 2026-11-18 — card balance pass (A-043) + remedies (A-042) + Mother's gift (A-041) (Opus, branch `roguelike-acts`)
+- **Changed:** 7 cards (Grandmother's Wine, Honey Cake, Heartwood, Timber!+, Bitter Harvest, Settle the Score,
+  While It Stumbles), measured with `reports/balance_cards/probe.py` (pick rate, win share, lift per card).
+  Remedies and Mother's gift are web-game only (off in sims).
+- **Sims** (1,260 runs per probe, tier 0, neural Wolf + Ghost, folk on): 0 errors. Run wins 14.4% -> 13.1%; by
+  class Defender 17.1 / Poisoner 11.4 / Trickster 10.7 (spread 6.4 points, was 8.4).
+- **pytest:** 1,839 passed, 34 skipped. 4 old-mode golden hashes regenerated (runs that draft the changed cards).
+- **Browser:** remedies used in a fight (Ash Powder), Peddler shelf drawn, Mother's gift scene; autoplay 2 runs, 0 errors.
+- **Open:** heal cards still the strongest; rarely-picked setup cards need human data; remedies' balance effect
+  unmeasured (bots don't use them). `reports/baseline.json` not updated.
+
+## 2026-11-18 — Stray balance pass (A-036) + unlocks (A-035) + shorter How-to page (Opus, branch `roguelike-acts`)
+- **Changed:** the Stray's fully blocked blows Startle beasts/elites/rivals; Stray HP 84 -> 90; Duck the Branches
+  10/13 Block. Unlocks between runs (7 milestones, Hunger tiers). "How the Wolf Hunts" cut to 3 one-line rows.
+- **Sims** (`reports/balance_stray/`, 1,260 runs/probe, tier 0, neural Wolf + Ghost, folk on): 0 errors, 0 crashes,
+  0 invariant failures. Run wins 14.4%; by class Axe 19.8 / Basket 11.4 / Stray 11.9% (was 22.4 / 13.3 / 6.2 at 630 runs).
+- **Browser:** class screen (Hunger + next goal), end screen (unlocks), How-to page checked; 0 errors.
+- **Open:** the Axe leads by 8 points; independent testers not run on A-035/A-036. `reports/baseline.json` not updated.
+
+## 2026-11-17 — roguelike Phases 3-4: ? events and the night (Opus, branch `roguelike-acts`; A-031 to A-033)
+- **Changed:** act mode only. ? stops (~22% of nodes; event 85 / beast 10 / Peddler 3 / chest 2%) with 12 data-driven
+  storybook events (`engine/data/events.json`, `engine/mysteries.py`); the night timer (+1 per stop, +1 per 2 fight
+  turns; Dusk / Dark / Deep Night / Witching Hour at 0 / 12 / 18 / 24 give beasts and elites +0/10/25/50% HP,
+  +0/5/12/30% damage, +0/10/25/50% thread; reset after each act boss; the Wolf is never changed); heal cards offered at
+  weight 0.15 in act-mode card offers. Bots, play_cli, web session v0.7-mysteries, playtest schema keys, placeholder web
+  event screen and night labels.
+- **pytest:** 1,807 passed, 34 skipped, 0 failed. New: `test_mysteries.py` (24), `test_night.py` (14),
+  `test_heal_offer_weight.py` (4). Golden hashes for `map=False` and `map="stretch"` unchanged.
+- **Sims** (`reports/balance_events/`, neural Wolf + Ghost, folk on, 7 bots x 3 classes x 60 seeds = 1,260 runs per
+  probe, invariant checks on; plus scripted-Wolf invariant sims tiers 0-1): 0 crashes, 0 invariant failures, 0 stalls,
+  0 errors. Tier 0 final (`final_t0` = `r3_t0`): run wins 15.0% (17.5% without Random), Wolf boss by act 55 / 53 /
+  61%, class spread 18 points (Stray 6.9%), 4.1 ? stops and 3.3 events per run. Night at the act boss: 25 on average
+  (short routes 20, long routes 29). Beasts beaten by stage 97 / 76 / 63 / 50% (night-off control: 97 / 81 / 75 /
+  72%). Long routes reach the boss with 57% HP vs short 71%, but the night's own share is small: long-route HP at the
+  boss 57.1% vs 58.3% with the night off, run wins 15.0% vs 15.2%. Tier 1: run wins 6.6% (night off 7.1%), boss
+  35 / 40 / 58%. Heal cards in tier-0 winning runs: Honey Cake 74% -> 56%, Wine 61% -> 48% (A-033).
+- **Browser:** autoplay (seed 7) reached the ? event screen, an upgrade card choice and the night labels; 0 JS errors.
+- **Open:** the night bites late beast fights but hardly changes whole-route outcomes (the campfire before the boss
+  and the beast escape soak it up); act-3 boss win (61%) is again above acts 1-2 at tier 0; Stray far behind; tier-0
+  run wins 15%. `reports/baseline.json` not updated.
+
+
+## 2026-11-17 — roguelike Phase 2: thread and the Peddler (Opus, branch `roguelike-acts`; A-026 to A-030)
+- **Changed:** act mode only. Thread (start 99; won fights drop 10-20 / 25-35 / 95-105), the Peddler node (~5% of
+  nodes + one guaranteed per act in rows 7-11; 5 cards with one at half price, 3 keepsakes, card removal 75 +25,
+  leave any time), 3 thread keepsakes (Magpie Feather, Spool of Red Thread, The Peddler's Favour), bots that shop,
+  play_cli and web session v0.6-peddler, placeholder `drawPeddler` web screen, playtest schema keys. Act-3 Wolf boss
+  HP x1.6 -> x2.6 (A-029). No card nerfs (A-030).
+- **pytest:** 1,766 passed, 34 skipped, 0 failed. New: `test_thread.py` (14), `test_peddler.py` (21). Golden hashes
+  for `map=False` and `map="stretch"` unchanged.
+- **Sims** (`reports/balance_shop/`, neural Wolf + Ghost, folk on, 7 bots x 3 classes x 60 seeds, invariant checks on):
+  0 crashes, 0 invariant failures, 0 errors. Tier 0: Wolf-boss win rate by act 59 / 51 / 46% (target 55-65 / 45-55 /
+  40-50; was 57 / 47 / 81% before A-029), run wins 12.2% (14.3% without the Random bot), class spread 12.9 points
+  (Stray 4.8%), close games 34%, comebacks 48%, fights 8.0 turns. Tier 1: 38 / 38 / 41%, run wins 4.8%. Peddler:
+  1.2 visits, 1.0 removals, 0.8 cards and 0.3 keepsakes bought per run; 266 thread earned, 181 spent.
+- **Browser:** autoplay (seed 7) reached the Peddler, 0 JS errors, finished the run.
+- **Open:** Honey Cake 81% / Wine 61% of winning runs (nerf what-if failed, A-030); the Crow 75% and the Apprentice
+  68% of folk-on wins; tier-0 run wins under 15%; Stray far behind. `reports/baseline.json` not updated.
+
+
+## 2026-11-17 — roguelike Phase 1: acts, elites, stacking keepsakes (Opus, branch `roguelike-acts`; A-020 to A-024)
+- **Changed:** `Run(map=True)` = act mode (3 acts x 12 rows + Wolf boss, row 1 fights, row 6 treasure, campfire
+  before the boss, elites from row 5, one optional Wolf stalk per act); campfire rest 30% or forge; no per-fight heal,
+  act-boss heal full (t0-1) / 75% of missing (t2-3); 9 elites; 27 keepsakes with tiers and stacking (data hooks);
+  rewards after every fight, elite/stalk + keepsake, boss rare card + 1 of 3 boss keepsakes; the Ghost studies every
+  fight (light study after non-Wolf fights, full study + intel before Wolf fights) and logs shadow guesses in beast
+  fights. Web session v0.5-acts; minimal campfire/new-stop UI; play_cli/sim.run `--map [acts|stretch]`.
+- **pytest:** 1,691 passed, 34 skipped, 0 failed. New: `test_acts_map.py` (79), `test_campfire.py` (10),
+  `test_elites.py` (14), `test_keepsake_stacking.py` (20), `test_study_every_fight.py` (6). Older map tests now run
+  the stretch map explicitly; retheme audit allows keepsakes added after the original five.
+- **Sims:** 0 crashes, 0 invariant failures, 0 stalls (`invariants_all_bots.json`: neural, map+folk+rivals, all 7 bots,
+  3 classes, tiers 0-1, 20 seeds; `invariants_scripted.json`). Balance after 3 tuning rounds (`final_t0/t1.json`):
+  tier-0 run wins combo 24.2%, greedy 2.5%, turtle 15.8%, healer 36.7%; tier 1 combo 18.3%, greedy 0.8%. Act 1
+  cleared (t0): combo 62%, greedy 40%, turtle 28%, healer 93%. Top keepsake in wins 51% (limit 60%).
+- **Browser:** autoplay seed 100: 0 errors, campfire/relic/study/intel screens reached.
+- **Not run:** the six independent testers (rules-auditor, sim-tester, ai-evaluator, balance-analyst,
+  persona-playtester, fun-critic) on this branch; adaptive-vs-frozen experiment in act mode.
+- **Open:** greedy bot near 0%, combo above band, Stray lags (12% vs 20-28%), Honey Cake and the Crow over 60% of
+  winning runs; balance numbers wait on the student.
+
 ## 2026-11-15 — draw-pile web display + forest map (Fable, branch `draw-pile`)
 
 - **Changed (web only, no rules):** `web/src/trail.js` (new forest node map for the Path), fight pile counts and discard animation, scrolling deck grids, forced-Pounce and reshuffle feedback, and a fix for card taps (hand position was used as the deck slot, so taps played the wrong card).
