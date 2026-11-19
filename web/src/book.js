@@ -3,9 +3,9 @@
 // game is ready his eyes open, and the cover swings open (CSS 3D, hinged at the spine) onto the title page.
 // Everything is drawn with the same craft.js tools as the game. Reduced motion = the cover simply fades away.
 import { paper, felt, stitch, cross, glow, fabric, vignette, hatch, knot, ell, rr, rng, mix, rgba, text, clearTextCache, clamp01 } from "./craft.js";
-import { paint } from "./sprites.js";
+import { drawPixelWolf } from "./pixelwolf.js";
 
-const W = 180, H = 320, CX = 96, CY = 160, RING = 55;        // the cover is drawn in the game's own units
+const W = 180, H = 320, CX = 96, CY = 160, RING = 55, WS = 1.4;   // WS: the pixel wolf's scale on the cover        // the cover is drawn in the game's own units
 const el = () => document.getElementById("book");
 let B = null;                                                // { base, thread, p, target, msg, wake, timer, ... }
 
@@ -55,10 +55,8 @@ function drawBase(g) {
   text(g, "The Wolf", CX, 26, "light_0", { align: "center", font: "title", size: 24, stitched: true, shadow: true });
   text(g, "That Remembers", CX, 52, "wolf_eye_0", { align: "center", font: "title", size: 14.6, stitched: true, shadow: true });
   hatch(g, [[CX - 40, 74, CX - 12, 74], [CX + 12, 74, CX + 40, 74]], "wolf_eye_0", 0.45); cross(g, CX, 74, 1.5, "wolf_eye_0");
-  // Greymaw, an appliqué in the middle of the wreath: a moon of pale cloth behind him, eyes shut
+  // a moon of pale cloth in the middle of the wreath; Greymaw (pixel art, drawThread) sits in it
   felt(g, ell(CX, CY, 42, 42), mix("night_1", "light_1", 0.16), { lift: 0.6, blur: 2.4, tone: 0.14, stitch: "wolf_1", inset: 1.6, st: { len: 1.4, gap: 1.2, width: 0.36 } });
-  paint(g, "wolf_head", CX - 48, CY - 45 - 2, 1);
-  paint(g, "wolf_eyes_closed", CX - 48, CY - 45 - 2, 1);
   // a red ribbon marks the page: the only warm thing on the cover
   paper(g, [[150, -2], [158, -2], [158, 44], [154, 39], [150, 44]], "red_1", { lift: 0.9, blur: 1.8, tone: 0.22, jitter: 0.05 });
   stitch(g, [[154, 2], [154, 34]], { color: "red_2", closed: false, len: 1.4, gap: 1.4, width: 0.3 });
@@ -92,14 +90,15 @@ function drawThread(g, p, wake, msg, time) {
     g.strokeStyle = "#DDE3EA"; g.lineWidth = 0.9; g.beginPath(); g.moveTo(-1, 0.4); g.lineTo(12 + bob * 0.4, -3.4); g.stroke();
     g.restore();
   }
-  // he wakes when the story is ready
-  if (wake > 0) {
-    const s = 1, ox = CX - 48 * s, oy = CY - 45 * s - 2;
-    g.save(); g.globalAlpha = clamp01(wake * 3);
-    for (const ex of [38, 58]) glow(g, ox + ex * s, oy + 43.6 * s, 11 * clamp01(wake), "wolf_eye_0", 0.5 * clamp01(wake));
-    paint(g, wake < 0.45 ? "wolf_eyes_half" : "wolf_eyes_open", ox, oy, s);
-    g.restore();
-  }
+  // Greymaw in the moon, the same pixel sprite as in the game: asleep while the needle sews, he wakes when the
+  // story is ready. Drawn every frame here (not in drawBase) so he appears as soon as his sprite sheet loads.
+  const s = WS, ox = CX - 31.5 * s, oy = CY - 28 * s - 6;
+  g.save(); g.beginPath(); g.arc(CX, CY, 40.4, 0, 6.29); g.clip();
+  const breath = !B?.still && Math.floor(time / 0.9) % 2 ? "idle2" : "idle1";
+  const eyes = wake <= 0 ? "eyes_closed" : wake < 0.45 ? "eyes_half" : "eyes_open";
+  if (wake > 0) for (const ex of [25.5, 38.5]) glow(g, ox + ex * s, oy + 28.5 * s, 12 * clamp01(wake), "wolf_eye_0", 0.45 * clamp01(wake));
+  drawPixelWolf(g, [breath, eyes], ox, oy, s);
+  g.restore();
   // a label sewn on at the bottom says what is happening
   paper(g, rr(CX - 60, 262, 120, 30, 2.4), "folk_0", { lift: 0.8, blur: 1.8, tone: 0.14, jitter: 0.08, stitch: "folk_3", inset: 1.5, st: { len: 1.5, gap: 1.2, width: 0.36 } });
   text(g, msg || "", CX, 266.6, "folk_3", { align: "center", size: 7.2, maxW: 110 });
