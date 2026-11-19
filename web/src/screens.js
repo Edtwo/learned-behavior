@@ -16,7 +16,7 @@ import { bandOfRound } from "./art/patterns/scenes.js";
 import { figure } from "./art/patterns/red.js";
 import { audio } from "./audio.js";
 import { pixelRedReady, drawPixelRed } from "./pixelred.js";
-import { pixelWolfReady, drawPixelWolf } from "./pixelwolf.js";
+import { pixelWolfReady, drawPixelWolf, drawPixelCreature } from "./pixelwolf.js";
 import { drawTrail } from "./trail.js";
 
 const legal = () => (S.view && S.view.legal_actions) || [];
@@ -86,6 +86,23 @@ function drawWolf(g, st, ox, oy, o = {}) {
   g.save();
   if (o.alpha !== undefined) g.globalAlpha *= o.alpha;
   g.translate(ox + 48 + dx, oy + 96 + dy); g.rotate(rot); g.scale(sx, sy); g.translate(-48, -96);
+  // pixel beasts, elites and rivals (art/pixel/creatures_sheet.png) stand in the Wolf's place, upright
+  const creature = st && st.enemy === "rival" && st.rival ? "rival_" + st.rival.archetype : st && st.beast ? st.beast.id : null;
+  if (creature) {
+    g.restore(); g.save();
+    if (o.alpha !== undefined) g.globalAlpha *= o.alpha;
+    g.translate(ox + 48 + dx, oy + 96 + dy); g.scale(sx, sy); g.translate(-48, -96);
+    const flash = S.flash.wolf > 0 && !still ? 0.75 : 0;
+    const ok = drawPixelCreature(g, creature, head > 0.3, 0, 0, 1.5, { flash });
+    if (ok) {
+      if (o.dizzy && !still) for (let i = 0; i < 3; i++) { const an = t * 3.4 + i * 2.1; cross(g, 48 + Math.cos(an) * 20, 20 + Math.sin(an) * 5, 1.5, i === 1 ? "light_0" : "pounce"); }
+      g.restore();
+      return;
+    }
+    g.restore(); g.save();                // no pixel sprite: back to the old transform and drawing
+    if (o.alpha !== undefined) g.globalAlpha *= o.alpha;
+    g.translate(ox + 48 + dx, oy + 96 + dy); g.rotate(rot); g.scale(sx, sy); g.translate(-48, -96);
+  }
   if (st && st.enemy === "rival" && st.rival) {        // a Hunt: one of the rivals, not the Wolf (design/RIVALS.md)
     const id = hasSprite("rival_" + st.rival.archetype) ? "rival_" + st.rival.archetype : "rival_gamekeeper";
     drawSprite(g, id, 0, 0);
