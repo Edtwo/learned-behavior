@@ -553,6 +553,16 @@ Honey Cake (the next lever) was not needed. Tier 1 at 0.15: 55 / 42%.
 **Undo.** `acts.json` `heal_offer_weight` = 1.0 (the act-mode pick then equals a uniform pick, though it goes through
 `rng.choices`, so act-mode seeds do not replay older act-mode runs exactly).
 
+## A-037 (2026-11-18): Red is pixel art (the student's request)
+
+**What:** the student is redoing the art and asked for Red as a compact, Pokemon-like pixel sprite. `art/pixel/red_pixel.py`
+draws a 32x32 sheet (`art/pixel/red_sheet.png`: rows Axe / Basket / Stray; frames idle 1, idle 2, attack, block,
+hurt, heal) from the 24-colour palette. `web/src/pixelred.js` draws it with smoothing off, picking the frame from
+what just happened (strike, hit, heal, block); drawRed() (fight, campfire, title, class select, end screen),
+conversation portraits and the map token use it. In fights she is drawn 1.25x, feet in the same place.
+Only Red changed: the Wolf, folk, scenes and cards keep the stitched-storybook look for now (CLAUDE.md section 6).
+**Undo:** `PIXEL_RED = false` in `web/src/pixelred.js` (the paper Red comes back everywhere).
+
 ## A-036 (2026-11-18): Stray balance pass
 
 **Found** (`reports/balance_stray/probe.py`, act mode, neural Wolf + Ghost, folk on, tier 0, 1,260 runs): the Stray

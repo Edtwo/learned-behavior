@@ -13,6 +13,7 @@ import { S, W, H, hit, button, panel, bar, icon, isPressed, calm, fast } from ".
 import { eyePair } from "./art/patterns/wolf.js";
 import { thicket } from "./art/patterns/garden.js";
 import { audio } from "./audio.js";
+import { drawPixelRed } from "./pixelred.js";
 
 const ROW = 75;                 // world units between two rows of the map
 const HERE_Y = 236;             // where the node Red stands on sits on the screen
@@ -203,7 +204,7 @@ function redToken(g, cls, x, y, hop = 0, flip = false) {
   const id = hasSprite("red_" + cls) ? "red_" + cls : "red_bastion", s = 0.56;
   g.save(); g.globalAlpha *= 0.4; g.fillStyle = "#000"; g.beginPath(); g.ellipse(x, y + 0.6, 5.4 - hop * 0.2, 1.7, 0, 0, 6.3); g.fill(); g.restore();
   g.save(); g.translate(x, y - hop); if (flip) g.scale(-1, 1); g.rotate(hop ? Math.sin(S.time * 17) * 0.08 : 0);
-  drawSprite(g, id, -16 * s, -31 * s, { s });
+  if (!drawPixelRed(g, cls, hop ? "idle2" : "idle1", -16 * s, -31 * s, s)) drawSprite(g, id, -16 * s, -31 * s, { s });
   g.restore();
 }
 function nodeDisc(g, x, y, r, c, edge) {
