@@ -15,6 +15,7 @@ import { eyePair } from "./art/patterns/wolf.js";
 import { bandOfRound } from "./art/patterns/scenes.js";
 import { figure } from "./art/patterns/red.js";
 import { audio } from "./audio.js";
+import { pixelRedReady, drawPixelRed } from "./pixelred.js";
 import { drawTrail } from "./trail.js";
 
 const legal = () => (S.view && S.view.legal_actions) || [];
@@ -124,6 +125,20 @@ function drawRed(g, cls, x, y, o = {}) {
       else if (a.type === "heal" && age < 0.5) { const p = Math.sin(Math.PI * age / 0.5); dy -= 3.2 * p; sy += 0.05 * p; }
       else if (a.type === "block" && age < 0.3) { const p = Math.sin(Math.PI * age / 0.3); sy -= 0.07 * p; sx += 0.05 * p; }
     }
+  }
+  if (pixelRedReady()) {                // pixel Red (art/pixel/red_sheet.png): a frame per moment, no tilting
+    const a = o.anim ? S.anim.red : null, age = a ? t - a.t0 : 9;
+    let frame = still ? "idle1" : (Math.floor(t * 1.7) % 2 ? "idle2" : "idle1");
+    if (a && age >= 0) {
+      if (a.type === "strike" && age < 0.32) frame = "attack";
+      else if (a.type === "hit" && age < 0.5) frame = "hurt";
+      else if (a.type === "heal" && age < 0.7) frame = "heal";
+      else if (a.type === "block" && age < 0.45) frame = "block";
+    }
+    if (o.mood === "hurt") frame = "hurt";
+    const flash = o.anim && S.flash.red > 0 && !still ? 0.7 : 0;
+    drawPixelRed(g, cls, frame, x + dx, y + dy, s, { flash });
+    return;
   }
   const id = hasSprite("red_" + cls) ? "red_" + cls : "red_bastion";
   // her face shows what just happened
@@ -370,7 +385,7 @@ function drawFight(g) {
   // Red stands in the same forest (no separate table any more)
   const [rx, ry] = anchor("red_origin");
   const walk = 1 - easeOut(ap / 0.9);
-  drawRed(g, p.class, rx - walk * 44, ry - Math.abs(Math.sin(ap * 14)) * 1.6 * (walk > 0.02 ? 1 : 0), { anim: true });
+  drawRed(g, p.class, rx - walk * 44, ry - 8 - Math.abs(Math.sin(ap * 14)) * 1.6 * (walk > 0.02 ? 1 : 0), { anim: true, s: 1.25 });   // pixel Red reads small: a quarter bigger, feet in the same place
   g.save(); g.globalAlpha *= uiA;
   bar(g, 38, 153, 88, 9.4, tween("php", p.hp), p.max_hp, p.hp / p.max_hp < 0.3 ? "damage" : "red_1", `${p.hp} / ${p.max_hp}`);
   icon(g, "icon_block", 130, 153.6); text(g, String(p.block), 139.6, 153.4, p.block ? "block" : "wolf_1", { size: 7 });
@@ -906,7 +921,8 @@ function portraitStage(g, key, cls, mood, other, redSpeaks) {
   g.save(); g.beginPath(); g.rect(0, 28, W, 166); g.clip();
   // Red, from the knees up
   g.save(); g.globalAlpha *= inL; if (!redSpeaks) g.filter = "brightness(0.62)";
-  blit(g, redFigure(cls, mood, 3), -14 - (1 - inL) * 40, 78 + bob * 0.6, { w: 32 * 3.5, h: 32 * 3.5 });
+  if (!drawPixelRed(g, cls, mood === "hurt" ? "hurt" : "idle1", -14 - (1 - inL) * 40, 78 + bob * 0.6, 3.5))
+    blit(g, redFigure(cls, mood, 3), -14 - (1 - inL) * 40, 78 + bob * 0.6, { w: 32 * 3.5, h: 32 * 3.5 });
   g.restore();
   // the other one
   g.save(); g.globalAlpha *= inR; if (redSpeaks) g.filter = "brightness(0.62)";
