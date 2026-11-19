@@ -17,6 +17,7 @@ import { figure } from "./art/patterns/red.js";
 import { audio } from "./audio.js";
 import { pixelRedReady, drawPixelRed } from "./pixelred.js";
 import { pixelWolfReady, drawPixelWolf, drawPixelCreature } from "./pixelwolf.js";
+import { bark, foeKey, drawBubbles } from "./bubbles.js";
 import { drawTrail } from "./trail.js";
 
 const legal = () => (S.view && S.view.legal_actions) || [];
@@ -325,6 +326,9 @@ function drawFight(g) {
   if (S.fightKey !== fkey) { S.fightKey = fkey; S.approach = fast() || calm() ? null : { t0: S.time }; S.hand = null; if (S.approach) audio.sfx("jaws", 0.35); }
   const ap = S.approach ? S.time - S.approach.t0 : 99;
   if (ap > 2.4) S.approach = null;
+  // A-039: every fight opens with the foe saying something, once it has stepped out of the trees
+  const bkey = S.runCount + "|" + st.round + "|" + foeKey() + "|" + (st.act || 0) + "|" + (st.row ?? "");
+  if (S.barkKey !== bkey && f.turn <= 1) { S.barkKey = bkey; S.barked = {}; S.bubbles = null; S.barkCd = {}; bark("start", { force: true, d: S.approach ? 1.5 : 0.3 }); }
   const uiA = clamp01((ap - 1.05) / 0.4), near = easeOut((ap - 0.2) / 1.0);
   const kind = it.kind === "kairos" ? "kairos" : it.cat;
 
@@ -344,7 +348,7 @@ function drawFight(g) {
   if (ap < 1.7) {                                    // the name of this stretch of the path
     g.save(); g.globalAlpha *= clamp01(ap / 0.3) * clamp01((1.7 - ap) / 0.4);
     text(g, pathName(st.round), 90, 15, "light_0", { align: "center", font: "title", size: 15, stitched: true, shadow: true, maxW: 170 });
-    text(g, rival ? `${st.rival.display || st.rival.name} blocks the path` : stage === 0 ? "A young wolf is following you." : stage === 1 ? "The Wolf has grown. It remembers." : "Greymaw, old and sure, is waiting.", 90, 32, "wolf_eye_1", { align: "center", size: 6.6, outline: true, maxW: 170 });
+    text(g, rival ? `${st.rival.display || st.rival.name} blocks the path` : st.beast ? `${st.beast.name} blocks the path` : stage === 0 ? "A young wolf is following you." : stage === 1 ? "The Wolf has grown. It remembers." : "Greymaw, old and sure, is waiting.", 90, 32, "wolf_eye_1", { align: "center", size: 6.6, outline: true, maxW: 170 });
     g.restore();
   }
 
@@ -405,7 +409,7 @@ function drawFight(g) {
   }
 
   // the foe's HP ribbon and what its intent means
-  const foe = rival ? st.rival.name : "Greymaw";
+  const foe = rival ? st.rival.name : st.beast ? st.beast.name : "Greymaw";        // beasts showed "Greymaw" before A-039
   bar(g, 30, 103, 116, 9.4, tween("mhp", m.hp), m.max_hp, "wolf_1", `${foe}  ${m.hp} / ${m.max_hp}`);
   if (m.block > 0) { icon(g, "icon_block", 149, 103.6); text(g, String(m.block), 158.4, 103.6, "block", { outline: true, size: 7 }); }
   let itext;
@@ -532,6 +536,7 @@ function onCard(slot) {
 // Things drawn over the fight: flying cards, the Wolf's own card, claw marks, damage tags, the PREDICTED patch.
 export function drawOverlays(g) {
   if (S.screen !== "run" || S.inter.length || S.settingsOpen || !S.view || S.view.state.phase !== "fight") { S.cardFx = []; S.wolfCard = null; S.slashes = []; return; }
+  { const [wx, wy] = wolfCenter(), [rx, ry] = redCenter(); drawBubbles(g, [wx - 16, wy - 12], [rx, ry - 4]); }      // A-039 speech
   S.cardFx = S.cardFx.filter((c) => S.time - c.t0 < 0.3);
   for (const c of S.cardFx) {
     const p = (S.time - c.t0) / 0.3, e = p * p, sc = 1 - 0.62 * e;

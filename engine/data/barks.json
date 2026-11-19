@@ -1,0 +1,100 @@
+{
+  "_comment": "What enemies say in speech bubbles during a fight (A-039). Flavour only: no line may claim something the Wolf measured (intel lines stay the only place for that). Keys: start (fight begins), attack / defend / buff / debuff (its move, by intent category), hurt (a big hit), low (below 30% HP, once), red_low (Red below 30% HP, once), pounce_hit / pounce_miss (the Wolf only). A missing key falls back to _beast. Keep lines short: the bubble holds about 40 characters a line, 3 lines.",
+  "wolf": {
+    "start": ["I smelled you three hills ago, little Red.", "Again? I remember this road. And you.", "Walk on. I am only watching.", "Such a long way to Grandmother's.", "Every step you take, I have taken first."],
+    "attack": ["Hold still.", "All the better to bite you with.", "You are slower than last time.", "Here. A taste of the woods."],
+    "defend": ["Not yet.", "I can wait. Wolves are good at waiting.", "Go on, swing. I am listening."],
+    "buff": ["The night is long, and I am hungry.", "Do you hear my belly, Red?", "Grow, teeth."],
+    "debuff": ["Feel how heavy your basket is.", "Your hands are shaking.", "Breathe. It will not help."],
+    "hurt": ["Hah. Teeth of your own.", "That one I will remember.", "Careful, Red. I keep count."],
+    "low": ["The cottage is still so far.", "Bold girl. Foolish girl.", "I have bled before. I learned from it."],
+    "red_low": ["Your hood is darker now.", "Lie down. The moss is soft.", "Grandmother will understand."],
+    "pounce_hit": ["I KNEW it.", "There you are.", "Just as I thought.", "You always do that."],
+    "pounce_miss": ["...Where did you go?", "Clever. Clever little Red.", "Not this time. Not next time."]
+  },
+  "_beast": {
+    "start": ["Grrr...", "You smell of wolf.", "Off my path."],
+    "attack": ["Rrrah!", "Mine!"],
+    "defend": ["Hff."],
+    "buff": ["Rrrr..."],
+    "debuff": ["Hsss."],
+    "hurt": ["Yowl!", "Ngh!"],
+    "low": ["Let me... go..."],
+    "red_low": ["Weak. Weak!"]
+  },
+  "briar_boar": {
+    "start": ["Hrrnk. Off my roots.", "Snrk. Red thing. Trampling my brambles."],
+    "attack": ["HRRNK!", "Tusks first!"], "defend": ["Dig in. Dig in."], "hurt": ["Snorrt! That stung.", "Now I am ANGRY."],
+    "low": ["Hrr... the brambles... hold me up."], "red_low": ["Down in the mud with you!"]
+  },
+  "lantern_magpie": {
+    "start": ["Ooh. Shiny buttons.", "Chak-chak! Something red. Something mine."],
+    "attack": ["Peck! Peck! Mine!", "Chak!"], "defend": ["Behind the lantern, behind the lantern."], "debuff": ["Look at the light. Look."],
+    "hurt": ["My feathers!", "Chak-AK!"], "low": ["Keep the lantern... keep it..."], "red_low": ["Your buttons, give them!"]
+  },
+  "thistle_stag": {
+    "start": ["Turn back, child of the road.", "These are my thistles. Mind them."],
+    "attack": ["Lower the antlers.", "Hoof and horn!"], "defend": ["The thicket shields me."], "hurt": ["You have sharp edges too.", "Hrnn."],
+    "low": ["The forest will remember this."], "red_low": ["Rest, and let the thistles grow over you."]
+  },
+  "grey_gander": {
+    "start": ["HONK. Who goes there?", "Hssssss! My pond! My road!"],
+    "attack": ["HONK!", "Wings! WINGS!"], "defend": ["Hiss. Hissss."], "buff": ["Fluff up. Bigger. BIGGER."],
+    "hurt": ["HONK?!", "How dare you!"], "low": ["Hnk... not the pond..."], "red_low": ["HONK. Ha. HONK."]
+  },
+  "old_badger": {
+    "start": ["Hmph. Young ones never knock.", "This sett is older than your grandmother."],
+    "attack": ["Claws are for digging. And you.", "Hrrumph!"], "defend": ["Into the earth."], "hurt": ["My old bones...", "Hmph. Rude."],
+    "low": ["I have outlived wolves. I will outlive you."], "red_low": ["Go home, child. Go home."]
+  },
+  "crow_court": {
+    "start": ["The court is in session.", "Caw. The accused: one red hood."],
+    "attack": ["Guilty! Peck her!", "The court finds you... tasty."], "debuff": ["Objection! Caw!"], "buff": ["All rise. ALL RISE."],
+    "hurt": ["Order! ORDER!", "Contempt of court!"], "low": ["The court is... adjourned..."], "red_low": ["Sentence: to the crows."]
+  },
+  "mire_toad": {
+    "start": ["Brrrup. Fresh visitor.", "The mire is deep. Come closer."],
+    "attack": ["SPLAT.", "Gulp."], "debuff": ["Brrup. Breathe it in."], "defend": ["Sink, sink."],
+    "hurt": ["Croak!", "Bluh."], "low": ["Back to the mud..."], "red_low": ["Brrrup. Nearly dinner."]
+  },
+  "stone_ram": {
+    "start": ["...", "Stone does not move for you."],
+    "attack": ["CRACK.", "Headfirst."], "defend": ["Stone."], "buff": ["...Harder."],
+    "hurt": ["A chip. Only a chip.", "..."], "low": ["Even mountains crumble."], "red_low": ["Be still. Like stone."]
+  },
+  "moth_queen": {
+    "start": ["Little flame. Little red flame.", "Look into my wings, child."],
+    "attack": ["Dust and wings!", "Flutter, flutter, fall."], "debuff": ["Sleep... sleep..."], "defend": ["Fold the wings."],
+    "hurt": ["My lovely wings!", "Ahh!"], "low": ["The lamp... where is the lamp..."], "red_low": ["Your little flame gutters."]
+  },
+  "briar_bear": {
+    "start": ["GRRRAH. Who is eating my berries?", "The bramble bear wakes."],
+    "attack": ["SWAT!", "Bear hug!"], "defend": ["Curl in the thorns."], "buff": ["GRRRR."],
+    "hurt": ["OOF.", "Thorns on BOTH sides now."], "low": ["Need... a long sleep..."], "red_low": ["Small. Soft. Snack."]
+  },
+  "barn_owl": {
+    "start": ["Who? Who walks at night?", "Hoo. A mouse in a red hood."],
+    "attack": ["Talons!", "Hoo-HOO!"], "defend": ["Silent wings."], "debuff": ["Who is afraid? You are."],
+    "hurt": ["Hoo!", "Feathers everywhere."], "low": ["Who... who taught you that?"], "red_low": ["Hoo. Easy prey."]
+  },
+  "hag_cat": {
+    "start": ["Mrrow. The old woman sends her regards.", "Nine lives. How many do you have?"],
+    "attack": ["Hsss! Claws!", "Mine, mine, MINE."], "debuff": ["A little curse, for luck. Bad luck."], "buff": ["Prrrr..."],
+    "hurt": ["MRRAOW!", "That is one life."], "low": ["Still... eight... left..."], "red_low": ["Purr. Lie down, mouse."]
+  },
+  "rival_gamekeeper": {
+    "start": ["These woods are kept. By me.", "Poaching on my path, girl?"],
+    "attack": ["Spear point!", "Hold her, snares!"], "defend": ["Steady. Steady."], "hurt": ["Hah! Good arm.", "Mind the moustache."],
+    "low": ["The keeper... does not run..."], "red_low": ["That is what the snares are for."]
+  },
+  "rival_hedge_witch": {
+    "start": ["Ah, a customer. Something for the road?", "Sit, sit. Have a sip. Just a sip."],
+    "attack": ["Bubble, bubble.", "A pinch of nightshade!"], "debuff": ["Drink up, dearie."], "buff": ["Stronger brew."],
+    "hurt": ["My bottles!", "Rude child!"], "low": ["I have a potion for this... somewhere..."], "red_low": ["Sleepy now? Good."]
+  },
+  "rival_toll_keeper": {
+    "start": ["Toll, girl. Everyone pays.", "One eye is plenty to count coins."],
+    "attack": ["Payment due!", "Pay up!"], "defend": ["Interest. With interest."], "debuff": ["That will cost you."],
+    "hurt": ["You will pay for that. Literally.", "Hrk!"], "low": ["Keep the change..."], "red_low": ["Your purse looks light."]
+  }
+}

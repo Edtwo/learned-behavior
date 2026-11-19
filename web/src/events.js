@@ -3,6 +3,7 @@
 import { S, float, logLine, burst, wobble, fast, calm } from "./ui.js";
 import { audio } from "./audio.js";
 import { anchor } from "./sprites.js";
+import { bark, say } from "./bubbles.js";
 
 const sn = (k) => (S.content.status_names[k] || k);
 const cardName = (id) => (S.content.cards[id] ? S.content.cards[id].name : id);
@@ -15,8 +16,10 @@ const rivalNow = () => S.view && S.view.state && S.view.state.enemy === "rival" 
 // Tracked from the event stream (events arrive in order; a rival's last blows come in the same batch as the next
 // view, after state.enemy has already switched back): rival_intro sets it, rival_result clears it.
 let foeName = null;
-const Foe = () => foeName || (rivalNow() ? rivalNow().name : "The Wolf");
-const foe = () => foeName || (rivalNow() ? rivalNow().name : "the Wolf");
+const beastNow = () => S.view && S.view.state && S.view.state.beast && S.view.state.beast.name;
+const theBeast = (cap) => { const n = beastNow(); return /^the /i.test(n) ? (cap ? n : "t" + n.slice(1)) : (cap ? "The " : "the ") + n; };
+const Foe = () => foeName || (rivalNow() ? rivalNow().name : beastNow() ? theBeast(true) : "The Wolf");
+const foe = () => foeName || (rivalNow() ? rivalNow().name : beastNow() ? theBeast(false) : "the Wolf");
 
 export function eventText(e) {
   const t = e.type;
@@ -97,6 +100,7 @@ export function handleEvents(events) {
         if (!fast()) later(d, () => { S.wolfCard = { t0: S.time, it, name }; });
         audio.sfx("card", d); step(0.95);
         if (/claw|maul|frenzy|swipe|bite|gnaw/i.test(name || "") || (it && it.cat === "attack")) { anim("wolf", "lunge", d); audio.sfx("jaws", d); }
+        if (it && it.kind !== "kairos") bark(it.cat || "attack", { chance: 0.45, d: d - 0.6 });          // A-039: it talks as it moves
         step(0.14);
         break;
       }
@@ -105,6 +109,7 @@ export function handleEvents(events) {
           if (e.hp_lost) { float(wx, wy - 4, "-" + e.hp_lost, "damage", 40, d); anim("wolf", "hurt", d); burst(wx, wy, "wolf_2", 6 + Math.min(14, e.hp_lost), d, 1.2); slash("wolf", d); later(d, () => wobble(e.hp_lost >= 15 ? 1.2 : 0.45)); }
           else if (e.blocked) float(wx, wy - 4, "blocked", "block", 40, d);
           if (e.hp_lost) later(d, () => { S.flash.wolf = 4; });
+          if (e.hp_lost >= 9) bark("hurt", { chance: 0.55, d: d + 0.2 });
           audio.sfx(e.hp_lost >= 15 ? "bighit" : e.hp_lost ? "hit" : "block", d);
         } else {
           if (e.hp_lost) { float(rx + 4, ry - 6, "-" + e.hp_lost, "damage", 40, d); later(d, () => { S.flash.red = 4; wobble(e.hp_lost >= 10 ? 1.3 : 0.6); }); anim("red", "hit", d); burst(rx, ry + 4, "red_2", 6 + Math.min(12, e.hp_lost), d, 1.1); }
@@ -133,6 +138,8 @@ export function handleEvents(events) {
       case "reshuffle": float(rx + 14, ry + 12, "basket refilled", "light_1", 44, d); audio.sfx("card", d); audio.sfx("card", d + 0.08); break;
       case "kairos":
         if (e.forced && !e.hit) { later(d, () => { S.stamp = { t0: S.time, text: "No choice", color: "wolf_2", ttl: 2.2, hit: false, sub: "It guessed right, but your hand allowed nothing else: a plain bite." }; }); anim("wolf", "lunge", d); audio.sfx("hit", d); }
+        if (!e.forced) bark(e.hit ? "pounce_hit" : "pounce_miss", { force: true, d: d + 0.4 });
+        if (e.forced && !e.hit) { /* a plain bite: nothing to gloat about */ }
         else if (e.hit) { later(d, () => { S.stamp = { t0: S.time, text: "PREDICTED", color: "wolf_eye_0", ttl: 2.6, hit: true, sub: `It knew you would ${e.actual}.` }; wobble(1.4); }); anim("wolf", "lunge", d); audio.sfx("pounce_hit", d); audio.sfx("predicted", d + 0.12); }
         else { later(d, () => { S.stamp = { t0: S.time, text: "Startled!", color: "pounce", ttl: 2.2, hit: false, sub: `It expected you to ${e.prediction}. You chose to ${e.actual}.` }; }); anim("wolf", "stagger", d); audio.sfx("pounce_miss", d); burst(wx, wy - 10, "pounce", 10, d); }
         step(0.3);
@@ -146,6 +153,7 @@ export function handleEvents(events) {
       case "rest": if (txt) S.notes.push(txt); break;
       case "mystery_result": case "mystery_card": case "transform": case "dawn": if (txt) S.notes.push(txt); break;
       case "night": later(d, () => { S.banner = { t0: S.time, text: e.name, sub: e.text, ttl: 2.6 }; }); break;   // A-032
+      case "help": say("folk", e.line, e.name, d); break;                                       // a friend calls out
       case "study": study = e; break;
       case "intel":
         if (study) S.inter.push({ type: "study", turns: study.turns_studied || 0, t0: null });
@@ -155,6 +163,13 @@ export function handleEvents(events) {
       case "prepared": if (intelItem) intelItem.prepared.push(...(e.habits || [])); break;
       default: break;
     }
+  }
+  // A-039: once a fight, the foe remarks when it is nearly beaten, and when Red is
+  const f = S.view && S.view.state && S.view.state.fight;
+  if (f && !f.over && f.mnemos && f.player) {
+    S.barked = S.barked || {};
+    if (!S.barked.low && f.mnemos.hp > 0 && f.mnemos.hp < f.mnemos.max_hp * 0.3) { S.barked.low = true; bark("low", { force: true, d: d + 0.3 }); }
+    else if (!S.barked.red_low && f.player.hp > 0 && f.player.hp < f.player.max_hp * 0.3) { S.barked.red_low = true; bark("red_low", { force: true, d: d + 0.3 }); }
   }
   if (study && !intelItem) S.inter.push({ type: "study", turns: study.turns_studied || 0, t0: null });
 }
