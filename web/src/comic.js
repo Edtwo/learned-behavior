@@ -2,7 +2,8 @@
 // borders on slanted gutters, halftone dots, yellow caption boxes, speech bubbles and big sound-effect lettering.
 // It plays by itself after every Begin: a panel slams in every PANEL_GAP seconds, the last one holds for END_HOLD,
 // then the game goes on. Skip is always there, and a tap jumps to the next panel. The story: Grandmother is ill, Mother sends Red through the forest with a basket, and Greymaw,
-// who has hunted that road for a hundred years, remembers everyone who walks it.
+// remembers the hood: long ago a girl wearing it (Grandmother, young) tricked him, the only one who ever did. He has
+// studied every traveler since so it can never happen again, and now the hood is walking his road (A-048).
 import { S, W, H, hit, button, calm, fast } from "./ui.js";
 import { text, wrap, rgba, cached, blit, glow } from "./craft.js";
 import { getSprite } from "./sprites.js";
@@ -61,7 +62,7 @@ function panelHome(g, t0) {
   blit(g, halftone(80, 60, "night_0", 0.28), 96, 44);
   drawPixelCreature(g, "npc_mother", !calm() && Math.sin(S.time * 1.6) > 0.3, 110, 30, 1.05);
   drawPixelRed(g, "hexweaver", "idle1", 60, 52, 1.4);
-  speech(g, "Take her this basket. And stay on the path!", 54, 12, 104, [134, 46], t0 + 0.35, "Mother");
+  speech(g, "Take her this basket, and wear her old red hood. Stay on the path!", 54, 12, 104, [134, 46], t0 + 0.35, "Mother");
   caption(g, "Far across the wood, Grandmother lay sick.", 9, 60, 46);
 }
 
@@ -96,8 +97,8 @@ function panelWolf(g, t0) {
   });
   blit(g, halftone(70, 40, "night_0", 0.35), 104, 250);
   sfx(g, "GRRRR!", 138, 236, 13, 0.14, "damage", calm() ? 1 : Math.min(1, 0.3 + age * 4));
-  caption(g, "Greymaw has hunted this road for a hundred years...", 10, 214, 84);
-  caption(g, "...and he remembers everyone.", 92, 274, 78);
+  caption(g, "Long ago, a girl in that same red hood tricked Greymaw. No one else ever has.", 10, 214, 84);
+  caption(g, "He has studied every traveler since. He will not be fooled twice.", 92, 268, 78);
 }
 
 const DRAW = [panelHome, panelRoad, panelWolf];
