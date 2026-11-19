@@ -553,6 +553,17 @@ Honey Cake (the next lever) was not needed. Tier 1 at 0.15: 55 / 42%.
 **Undo.** `acts.json` `heal_offer_weight` = 1.0 (the act-mode pick then equals a uniform pick, though it goes through
 `rng.choices`, so act-mode seeds do not replay older act-mode runs exactly).
 
+## A-045 (2026-11-19): the opening comic (the student's request)
+
+The first time someone presses Begin, a one-page, three-panel comic tells why Red is in the forest: (1) at home,
+Mother hands Red the basket ("Take her this basket. And stay on the path!"), Grandmother lies sick across the wood;
+(2) Red walks the only road, through the Wolf's forest, eyes in the trees, "CREAK..."; (3) Greymaw's face on a
+red burst, more eyes opening, "GRRRR!", "Greymaw has hunted this road for a hundred years... and he remembers
+everyone." Comic style: ink borders on slanted gutters, halftone dots, yellow caption boxes, speech bubble, tilted
+sound effects, speed lines; each panel slams in on a tap (white flash, shake). Skip button; shown once
+(`wolf_comic` in localStorage; autoplay skips it); "The story" on the title page replays it. Pixel art from the
+existing sheets. Code: `web/src/comic.js`. **Undo:** in drawTitle's Begin handler set comicSeen = true.
+
 ## A-044 (2026-11-19): no opening draft, Slay the Spire 2 flow (the student's request)
 
 Act mode (the web game) has no 3-pick draft before the first fight. Red starts with her 7 starting cards plus 3 more
