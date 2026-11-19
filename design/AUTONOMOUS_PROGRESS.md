@@ -1,11 +1,18 @@
-# Autonomous run: progress
+﻿# Autonomous run: progress
 
 **To resume in a new session, say:** "Continue autonomous mode from design/AUTONOMOUS_PROGRESS.md."
 Brief: `prompts/fable_complete_game.md`. Decisions: `design/AUTONOMOUS_DECISIONS.md`.
 
+## 2026-11-18 (Opus): art and layout, now done here (no more Fable access, see CLAUDE.md §1b)
+
+- **Cards in the scene** (student's note): the forest floor continues under Red (`bg_floor_0..4`, `web/src/art/patterns/scenes.js`); the hand is a fan at the bottom; the chosen card lifts into the scene; mouse hover peeks; piles and End turn sit above the fan (`web/src/screens.js` cardPos/liftPos).
+- **Map:** drawn icons for elite, chest, campfire, Peddler (a spool of red thread), mystery (?), and a lantern for the Clearing (`icons.js`); drag down / scroll up to look ahead over the whole act (`trail.js`).
+- **Campfire** screen: a stitched fire with Red beside it; **? events**: a dark strip with eyes watching; **Peddler**: spool icon by the thread count (`sceneBox`, `campfireArt` in screens.js).
+- Browser: autoplay 0 errors before the window went to the background; screens checked by drawing each once.
+- **Still open from the "Needs from Fable" lists below:** darkening sky / moon for the night stages and a dawn moment, a thread HUD counter on the map, art for the 3 thread keepsakes and the act-mode keepsakes (they use `relic_unknown`), a proper Peddler stall, act transition screen, next-fight debuff display.
 ## Model split (student, 2026-11-11)
 
-From now on **Opus 5.5** does code/backend (CP4 finish, NPC balance, rivals, the Pyodide engine bridge, playtest pipeline, CP6 analysis); **Fable** is used for art, music and visual design (polish bar §4b). Session 2 (Opus) picked up from here.
+From now on **Opus 5.5** does code/backend (CP4 finish, NPC balance, rivals, the Pyodide engine bridge, playtest pipeline, CP6 analysis); **Fable** is used for art, music and visual design (polish bar Â§4b). Session 2 (Opus) picked up from here.
 
 ## Roguelike Phases 3-4: ? events and the night (2026-11-17, Opus), branch `roguelike-acts`
 
@@ -116,7 +123,7 @@ From now on **Opus 5.5** does code/backend (CP4 finish, NPC balance, rivals, the
 - Cards are dealt out of Red's basket each turn, lift when chosen, fly to their target when played, and wobble when they can't be played.
 - **The Wolf plays its move as a card of its own:** it pops up ("the Wolf plays: Maul"), then is thrown at you. Claw marks rake across Red; your hits leave a bright cut on the Wolf and throw off loose threads; the whole page wobbles like shaken paper on big hits.
 - Damage numbers are little stitched luggage tags. HP ribbons drain smoothly.
-- **PREDICTED** is a gold appliqué patch slapped on and sewn down stitch by stitch, with one line saying what it guessed. A miss shows a violet "Startled!" patch with what it expected and what you did.
+- **PREDICTED** is a gold appliquÃ© patch slapped on and sewn down stitch by stitch, with one line saying what it guessed. A miss shows a violet "Startled!" patch with what it expected and what you did.
 - A new habit: the forest dims and a new pair of eyes is stitched in thread by thread, then opens.
 - **Every fight opens with an approach:** the trees slide past, Red walks in, the Wolf comes out of the dark, the place name is sewn across the sky.
 - Page-turn transitions between screens. The study screen shows the Wolf circling Red, sewing a scent trail around her.

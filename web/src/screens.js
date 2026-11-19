@@ -776,13 +776,41 @@ function drawRelic(g) {
   button(g, "Leave it", 8, 292, 164, 18, () => skip && S.act(skip), { ap: 0.7, id: "skip", bg: PANEL(), edge: "wolf_1", sfx: "page" });
 }
 
-// The campfire (act mode, A-019): rest OR forge, like Slay the Spire. Placeholder layout, the art is Fable's.
+// A small stitched-in picture of the forest (the current stretch's background, darkened) with something drawn on top.
+// Used by the act-mode stops (campfire, ? events) so they are scenes, not bare panels. Drawn by Opus 2026-11-18.
+function sceneBox(g, x, y, w, h, band, fn, dark = 0.35) {
+  g.save();
+  const b = rr(x, y, w, h, 3); g.beginPath(); g.moveTo(b[0][0], b[0][1]); for (const q of b) g.lineTo(q[0], q[1]); g.closePath(); g.clip();
+  const s = Math.max(w / 180, h / 128);
+  blit(g, getSprite("bg_forest_" + band), x + (w - 180 * s) / 2, y + h - 128 * s, { w: 180 * s, h: 128 * s });
+  veil(g, dark, x, y, w, h);
+  fn(g);
+  g.restore();
+  stitch(g, rr(x + 1, y + 1, w - 2, h - 2, 2.6), { color: "folk_2", len: 1.4, gap: 1.1, width: 0.42 });
+}
+// a campfire: crossed logs, a ring of stones and a stitched flame that flickers (still when motion is reduced)
+function campfireArt(g, cx, cy, s = 1) {
+  const f = calm() ? 0 : Math.sin(S.time * 9) * 0.7 + Math.sin(S.time * 13.7) * 0.4;
+  glow(g, cx, cy - 7 * s, (26 + f * 2) * s, "wolf_eye_0", 0.45);
+  for (let i = 0; i < 9; i++) { const a = Math.PI * (i / 8), x = cx + Math.cos(a) * 12 * s, y = cy + 1 + Math.sin(a) * 3 * s; paper(g, ell(x, y, 2.2 * s, 1.5 * s), "light_1", { lift: 0.4, blur: 0.9, tone: 0.25 }); }
+  paper(g, [[cx - 11 * s, cy], [cx + 10 * s, cy - 4 * s], [cx + 11 * s, cy - 1.6 * s], [cx - 10 * s, cy + 2.4 * s]], "folk_3", { lift: 0.4, blur: 0.9, tone: 0.2 });
+  paper(g, [[cx + 11 * s, cy], [cx - 10 * s, cy - 4 * s], [cx - 11 * s, cy - 1.6 * s], [cx + 10 * s, cy + 2.4 * s]], "folk_2", { lift: 0.4, blur: 0.9, tone: 0.2 });
+  felt(g, smooth([[cx, cy - (20 + f) * s], [cx + 6 * s, cy - 9 * s], [cx + 6.6 * s, cy - 3 * s], [cx, cy], [cx - 6.6 * s, cy - 3 * s], [cx - 5 * s, cy - 10 * s], [cx - 2 * s, cy - 7 * s]]), "damage", { lift: 0.3, blur: 1, tone: 0.15 });
+  felt(g, smooth([[cx + f * 0.4, cy - (12 + f * 0.6) * s], [cx + 3.4 * s, cy - 5 * s], [cx, cy - 1 * s], [cx - 3.4 * s, cy - 5 * s]]), "wolf_eye_0", { lift: 0.2, blur: 0.8, tone: 0.1 });
+  if (!calm()) for (let i = 0; i < 3; i++) { const p = (S.time * 0.6 + i / 3) % 1; cross(g, cx + Math.sin(p * 9 + i) * 5 * s, cy - (16 + p * 26) * s, 0.5, "wolf_eye_1", { flat: true }); }
+}
+
+// The campfire (act mode, A-019): rest OR forge, like Slay the Spire.
 function drawCampfire(g) {
   const st = S.view.state, c = st.campfire || {};
   heading(g, "A Campfire", "Rest a while, or sharpen a card.");
-  panel(g, 8, 40, 164, 120);
-  paragraph(g, "The fire crackles. The Wolf will not come near the light tonight. You have time for one thing.", 14, 48, 152, "light_0", { maxLines: 4, ...SMALL });
-  bar(g, 30, 84, 120, 9.4, st.hp, st.max_hp, st.hp / st.max_hp < 0.3 ? "damage" : "red_1", `Red  ${st.hp} / ${st.max_hp}`);
+  sceneBox(g, 8, 34, 164, 80, bandOfRound(st.round, st.rounds), (q) => {
+    campfireArt(q, 104, 100, 1.1);
+    drawRed(q, st.class, 44, 74, { anim: true });          // Red sits by the fire
+  }, 0.45);
+  panel(g, 8, 118, 164, 52);
+  paragraph(g, "The fire crackles. The Wolf will not come near the light tonight. You have time for one thing.", 14, 123, 152, "light_0", { maxLines: 3, ...SMALL });
+  bar(g, 30, 154, 120, 9.4, st.hp, st.max_hp, st.hp / st.max_hp < 0.3 ? "damage" : "red_1", `Red  ${st.hp} / ${st.max_hp}`);
   const rest = findAct((q) => q.type === "campfire" && q.choice === "rest");
   const forge = findAct((q) => q.type === "campfire" && q.choice === "forge");
   button(g, rest ? `Rest  (+${c.rest_heal} HP)` : "Rest  (not allowed)", 20, 176, 140, 22, () => rest && S.act(rest), { disabled: !rest, ap: 3, id: "rest", edge: "heal", sfx: "heal" });
@@ -796,6 +824,7 @@ function drawCampfire(g) {
 function drawPeddler(g) {
   const st = S.view.state, p = st.peddler;
   heading(g, "The Peddler", `You have ${p.thread} thread`);
+  icon(g, "path_peddler", 6, 4);                          // the spool of red thread: what the Peddler takes
   const removing = S.ui.replace === "remove";
   if (removing) {
     text(g, `Remove which card? (${p.remove.price} thread)`, 90, 33, "wolf_eye_0", { align: "center", ...SMALL });
@@ -842,7 +871,7 @@ function drawPeddler(g) {
 
 // A ? event (act mode, A-031): the story text and one button per choice; a locked choice (Red cannot pay) is shown
 // greyed. If the choice asks for a card (remove / upgrade / transform) the lower half becomes her basket.
-// PLACEHOLDER layout from the existing widgets; the event vignettes are Fable's (AUTONOMOUS_PROGRESS.md).
+// Layout from the existing widgets plus a small scene (sceneBox).
 function drawMystery(g) {
   const st = S.view.state, m = st.mystery;
   heading(g, m.title, st.night ? `${st.night.name}  ·  ${st.thread} thread` : `${st.thread} thread`);
@@ -853,8 +882,13 @@ function drawMystery(g) {
     scrollArea(g, 62, 300, (gg, y0) => deckGrid(gg, y0 + 2, { small: true, selectable: ok, dimOthers: true, onTap: (i) => { const a = findAct((q) => q.type === "mystery" && q.slot === i); if (a) S.act(a); }, clip: [62, 300] }) - y0);
     return;
   }
-  panel(g, 8, 32, 164, 118);
-  paragraph(g, m.text, 14, 38, 152, "light_0", { maxLines: 12, ...SMALL });
+  // a glimpse of where it happens: the dark between the trees, and something watching from it
+  sceneBox(g, 8, 30, 164, 42, bandOfRound(st.round, st.rounds), (q) => {
+    const r = rng(m.title.length * 7 + st.round);
+    for (let i = 0; i < 3; i++) eyePair(q, 22 + r() * 136, 40 + r() * 22, calm() ? 1 : ((S.time * 0.4 + i) % 3) < 0.08 ? 0.1 : 1, 0.8, 0.7);
+  }, 0.55);
+  panel(g, 8, 76, 164, 80);
+  paragraph(g, m.text, 14, 81, 152, "light_0", { maxLines: 10, ...SMALL });
   let y = 160;
   m.choices.forEach((c) => {
     const a = c.available ? findAct((q) => q.type === "mystery" && q.choice === c.index) : null;
