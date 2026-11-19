@@ -170,6 +170,10 @@ class Run:
         self.rng_remedy = random.Random(f"{seed}-remedy")
         self.remedy_chance = remedies_cfg()["drop_chance"]
         self.remedy_log: list[dict] = []
+        # A-046: Slay the Spire card rewards (act mode): the rare pity offset and which offers come upgraded
+        self.rare_offset = acts_cfg().get("card_rewards", {}).get("rare_offset", {}).get("start", 0) if self.acts_on else 0
+        self.offer_upgraded: list[bool] = []
+        self.rng_upgrade = random.Random(f"{seed}-upgrade")
         if blessing and self.acts_on:
             # Mother's Parting Gift (A-041): its own random stream, so no other dice move
             self.rng_blessing = random.Random(f"{seed}-blessing")
@@ -472,7 +476,11 @@ class Run:
             rare = acts_cfg()["rewards"]["boss_card_rarity"] if source == "boss" else None
             if source == "event":                   # a card reward from a ? event (A-031)
                 rare, self._event_card_rarity = self._event_card_rarity, None
-            self.offers = self._draft_offers(size=self._reward_size(), min_rarity=rare)
+            self.offers = self._draft_offers(size=self._reward_size(), min_rarity=rare,
+                                             odds="elite" if source in ("elite", "boss") else "normal")
+            # A-046: later acts, a fight's card reward may come already upgraded (Slay the Spire)
+            chance = acts_cfg().get("card_rewards", {}).get("upgrade_chance", {}).get(str(self.act), 0)
+            self.offer_upgraded = [self.rng_upgrade.random() < chance for _ in self.offers]
         else:
             self.offers = self._draft_offers()
         self._draft_source = source
@@ -1285,9 +1293,13 @@ class Run:
         """Keepsakes of a tier that can be offered, minus the ones still held back by unlocks (A-035)."""
         return [r for r in ks.pool(tier, self.relics) if r not in self.locked_keeps]
 
-    def _draft_offers(self, size: int | None = None, min_rarity: str | None = None) -> list[str]:
+    def _draft_offers(self, size: int | None = None, min_rarity: str | None = None,
+                      odds: str | None = None) -> list[str]:
         # Copies are allowed since the draw pile (A-015): a card you own can be offered again.
         # min_rarity="uncommon": a Draft stop on the map offers only uncommon or rare cards (A-016).
+        # odds="normal" | "elite" (act mode, A-046): Slay the Spire's reward odds plus the rare pity offset.
+        self.offer_upgraded = []
+        cr = acts_cfg().get("card_rewards") if (self.acts_on and odds) else None
         pool = list(self._card_pool())
         allowed = list(RARITY_WEIGHTS)
         if min_rarity:
@@ -1298,8 +1310,17 @@ class Run:
             rarities = [r for r in allowed if by_rarity[r]]
             if not rarities:
                 break
-            r = self.rng_draft.choices(rarities, weights=[RARITY_WEIGHTS[x] for x in rarities])[0]
+            if cr:
+                base = dict(cr["rarity"][odds])
+                base["rare"] = max(0, base["rare"] + self.rare_offset)
+                weights = [base[x] for x in rarities]
+            else:
+                weights = [RARITY_WEIGHTS[x] for x in rarities]
+            r = self.rng_draft.choices(rarities, weights=weights)[0]
             offers.append(self._pick_card(self.rng_draft, by_rarity[r]).id)
+            if cr:                                          # every common shown makes a rare likelier; a rare resets it
+                ro = cr["rare_offset"]
+                self.rare_offset = ro["start"] if r == "rare" else min(ro["max"], self.rare_offset + (ro["step"] if r == "common" else 0))
         self.next_draft_size = 3
         return offers
 
@@ -1432,8 +1453,13 @@ class Run:
                 entry.update(skipped=True, picked=None)
             else:
                 cid = self.offers[action["pick"]]
-                self.deck.append(OwnedCard(cid))
-                entry.update(skipped=False, picked=cid, replaced=None)
+                card = OwnedCard(cid)
+                up = action["pick"] < len(self.offer_upgraded) and self.offer_upgraded[action["pick"]]
+                if up:
+                    card.upgraded = True                    # A-046: an upgraded reward
+                self.deck.append(card)
+                entry.update(skipped=False, picked=cid, replaced=None, **({"upgraded": True} if up else {}))
+            self.offer_upgraded = []
             if not hunt_prize:
                 self._plog(entry)
             self.draft_log.append(entry)
@@ -1550,8 +1576,11 @@ class Run:
                 # act mode adds "elite", "wolf" (the stalk) and "boss" (rare cards after an act boss)
                 out["draft_source"] = ("opening" if self.opening_left else "hunt" if self._hunt_draft
                                        else self._draft_source or "node")
-            out["offers"] = [{"index": i, "id": cid, "name": cards()[cid].name, "rarity": cards()[cid].rarity,
-                              "text": cards()[cid].base.text, "cost": cards()[cid].base.cost}
+            ups = self.offer_upgraded
+            out["offers"] = [{"index": i, "id": cid, "rarity": cards()[cid].rarity,
+                              **({"name": cards()[cid].name + "+", "text": cards()[cid].plus.text, "cost": cards()[cid].plus.cost,
+                                  "upgraded": True} if i < len(ups) and ups[i] else
+                                 {"name": cards()[cid].name, "text": cards()[cid].base.text, "cost": cards()[cid].base.cost})}
                              for i, cid in enumerate(self.offers)]
         if self.phase == "relic":
             owned = ks.counts(self.relics)

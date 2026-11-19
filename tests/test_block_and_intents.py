@@ -1,5 +1,5 @@
 """Block, HP and the intent system (Mnemos commits before the player acts)."""
-from engine.combat import Fight
+from engine.combat import BULWARK_KEEP, Fight
 from engine.mnemos import FixedPolicy, mnemos_max_hp
 from tests.conftest import make_fight, play
 
@@ -15,7 +15,7 @@ def test_player_block_resets_at_start_of_player_turn():
     f = make_fight(["rampart"], intents=["gather"], class_id="bastion")
     play(f, "rampart")                                   # 12 Block, Mnemos doesn't attack
     f.end_turn()
-    assert f.player.block == 3                           # Bastion Bulwark keeps 25% of 12
+    assert f.player.block == int(12 * BULWARK_KEEP)      # A-046: Bulwark keeps 15% of 12
 
 
 def test_non_bastion_block_fully_resets():
@@ -29,9 +29,9 @@ def test_non_bastion_block_fully_resets():
 
 def test_bulwark_rounds_down():
     f = make_fight(["hold_fast"], intents=["gather"])
-    play(f, "hold_fast")                                 # 6 -> keep 1 (25% of 6 = 1.5)
+    play(f, "hold_fast")                                 # A-046: 15% of 6 = 0.9 -> rounds down to 0 (rounding to nearest would give 1)
     f.end_turn()
-    assert f.player.block == 1
+    assert f.player.block == int(6 * BULWARK_KEEP) == 0
 
 
 def test_mnemos_ward_block_protects_during_next_player_turn_then_resets():
