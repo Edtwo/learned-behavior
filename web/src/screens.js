@@ -1045,18 +1045,40 @@ function drawHowto(g) {
 
 function drawClass(g) {
   heading(g, "Who Raised Red?", "Choose her upbringing");
+  if (!S.unlockInfo) {                // unlocks between runs (A-035): tiers open and the next goal
+    let saved = null;
+    try { saved = localStorage.getItem("wolf_unlocks"); } catch (e) { /* storage blocked */ }
+    try { S.unlockInfo = S.game.unlockInfo(saved); } catch (e) { S.unlockInfo = { tiers: [0], next: null }; }
+  }
+  const info = S.unlockInfo;
   const ids = Object.keys(S.classes);
   ids.forEach((id, i) => {
-    const c = S.classes[id], y = 32 + i * 85, sel = S.ui.pick === id;
-    panel(g, 6, y, 168, 80, { sel });
+    const c = S.classes[id], y = 30 + i * 79, sel = S.ui.pick === id;
+    panel(g, 6, y, 168, 75, { sel });
     disc(g, 30, y + 34, 23, sel ? mix("red_0", "night_0", 0.55) : mix("night_1", "night_0", 0.4));
     drawRed(g, id, 8, y + 9, { s: 1.4, still: !sel });
     text(g, c.name, 58, y + 4, "wolf_eye_1", { font: "title", size: 9.4, maxW: 84 });
     icon(g, "icon_heart", 146, y + 5.4); text(g, String(c.hp), 155.6, y + 5, "red_2", { size: 7 });
     paragraph(g, c.title, 58, y + 15, 110, "wolf_2", { maxLines: 2, size: 5.8, lineHeight: 6.3 });
-    paragraph(g, c.passive, 58, y + 29.4, 111, "light_0", { maxLines: 7, size: 6, lineHeight: 6.6 });
-    hit(6, y, 168, 80, () => { S.ui.pick = id; }, { ap: 1, kind: "class", id });
+    paragraph(g, c.passive, 58, y + 29.4, 111, "light_0", { maxLines: 6, size: 6, lineHeight: 6.6 });
+    hit(6, y, 168, 75, () => { S.ui.pick = id; }, { ap: 1, kind: "class", id });
   });
+  // the Wolf's Hunger (difficulty tiers): Hunger N+1 opens after a won run at Hunger N
+  const tiers = PT.on ? [0] : info.tiers || [0];
+  if (!tiers.includes(S.ui.tier)) S.ui.tier = tiers[tiers.length - 1];
+  if (tiers.length > 1 || (info.next && !PT.on)) panel(g, 6, 264, 168, tiers.length > 1 ? 26 : 18);
+  if (tiers.length > 1) {
+    text(g, "Hunger", 11, 270, "wolf_2", { size: 6.4 });
+    tiers.forEach((t) => {
+      const on = S.ui.tier === t, x = 40 + t * 20;
+      button(g, String(t), x, 267, 17, 12, () => { S.ui.tier = t; }, { ap: 0, id: "tier" + t, bg: on ? mix("red_0", "night_0", 0.4) : PANEL(), edge: on ? "wolf_eye_0" : "wolf_1", size: 6.4 });
+    });
+    if (S.ui.tier > 0) text(g, "the Wolf hits harder", 170, 270, "damage", { size: 5.6, align: "right" });
+  }
+  if (info.next && !PT.on) {
+    const n = info.next, what = { runs: "nights walked", best_act: "act reached", elites: "elites slain" }[n.need] || n.need;
+    text(g, `Next to find: ${n.name}  (${what} ${n.have}/${n.goal})`, 90, tiers.length > 1 ? 282 : 274, "wolf_eye_1", { size: 5.6, align: "center", maxW: 166 });
+  }
   button(g, S.ui.pick ? "Set out" : "Choose one", 20, 292, 140, 20, () => S.ui.pick && S.start(S.ui.pick), { disabled: !S.ui.pick, ap: 3, id: "setout", edge: "wolf_eye_0", sfx: "begin" });
 }
 
@@ -1082,6 +1104,15 @@ function drawEnd(g) {
     let y = y0;
     const para = (s, c, o = SMALL) => { y += (o.lineHeight || LH) * paragraph(gg, s, 10, y, 160, c, o) + 3; };
     if (sm.won) para("You reach Grandmother’s cottage. The Wolf forgets you… for now.", "light_0", {});
+    const un = sm.unlocks;
+    if (un && un.new && un.new.length) {        // unlocks between runs (A-035): what this run opened up
+      for (const m of un.new) {
+        const items = [...m.cards.map((c) => (S.content.cards[c] || { name: c }).name), ...m.keepsakes.map((r) => (S.content.relics[r] || { name: r }).name)];
+        para(`New in the woods: ${m.name}`, "wolf_eye_0", {});
+        para(items.join(", ") + " can now be found.", "light_0");
+      }
+    }
+    if (un && sm.won && un.tiers && un.tiers.includes(sm.tier + 1)) para(`Hunger ${sm.tier + 1} is open: the Wolf grows hungrier.`, "damage", {});
     para(`Rounds cleared: ${sm.rounds_cleared} of ${S.content.rounds}`, "wolf_eye_1", {});
     if (!sm.won && sm.fights && sm.fights.length) para(`You fell at ${pathName(sm.fights[sm.fights.length - 1].round)}.`, "light_1");
     para(`Eyes in the dark: ${sm.eyes}` + (sm.intel_lines && sm.intel_lines.length ? `   ·   habits the Wolf learned: ${sm.intel_lines.length}` : ""), "wolf_eye_0");

@@ -53,6 +53,11 @@ function applyView(v) {
     audio.sfx(S.end.won ? "victory" : "defeat", 0.3);
     // Rivals remember you across runs (design/RIVALS.md): keep their ledger on this device.
     try { const rp = S.game.rivalProfile(); if (rp) localStorage.setItem("wolf_rivals", rp); } catch (e) { /* storage blocked */ }
+    // Unlocks between runs (A-035): count this run, keep the profile on this device, show what is new.
+    try {
+      const u = S.game.unlocks();
+      if (u) { S.end.unlocks = u; S.unlockInfo = null; if (!S.autoplay) localStorage.setItem("wolf_unlocks", JSON.stringify(u.profile)); }
+    } catch (e) { pushError(e); }
     try { runEnded(S.game.log()); } catch (e) { pushError(e); }      // playtest only: opens the survey
   }
 }
@@ -74,7 +79,11 @@ S.start = (classId) => {
     S.runCount++;
     let rivals = "{}";                                     // rivals ON; "{}" = a fresh ledger
     try { rivals = localStorage.getItem("wolf_rivals") || "{}"; } catch (e) { /* storage blocked */ }
-    const v = S.game.newRun(classId, seed, 0, null, true, rivals);     // condition null: assigned from the seed, never shown
+    let unlocks = "{}";                                    // unlocks ON; "{}" = a first-time player (A-035)
+    try { unlocks = localStorage.getItem("wolf_unlocks") || "{}"; } catch (e) { /* storage blocked */ }
+    const open = (S.unlockInfo && S.unlockInfo.tiers) || [0];
+    const tier = open.includes(S.ui.tier) ? S.ui.tier : 0;
+    const v = S.game.newRun(classId, seed, tier, null, true, rivals, unlocks);     // condition null: assigned from the seed, never shown
     S.screen = "run";
     applyView(v);
   } catch (e) { pushError(e); }

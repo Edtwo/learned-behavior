@@ -513,6 +513,17 @@ path and the stretch map pick exactly as before.
 
 ---
 
+### 9f. Unlocks between runs (v1.7, decision A-035; the web game only)
+
+- 16 items (8 cards, 8 keepsakes) are held back at first and open through 7 milestones in `engine/data/unlocks.json`:
+  1 run finished (any result), Act 2 reached, 3 runs, 3 elites slain (over all runs), Act 3 reached, 5 runs, 8 runs.
+  Every milestone is reachable without winning, so a new player has everything after about 8 runs.
+- **Hunger** (the difficulty tiers 0-3): Hunger N+1 opens after a won run at Hunger N. Chosen on the class screen.
+- The profile is a small dict of counts on the player's device (`wolf_unlocks` in localStorage): no names, no text.
+- Sims, tests and the experiment pass no profile = everything unlocked; older seeds play out exactly as before.
+  A run with a profile records `summary.unlocks` (milestones reached, items held back) in the playtest export.
+  Playtest mode always plays Hunger 0.
+
 ## 10. Juice list
 
 | Moment | Look (320×180, palette only) | Sound |

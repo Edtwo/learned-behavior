@@ -33,6 +33,7 @@ from engine import statuses as st
 from engine.acts import act_level, acts_cfg, generate_act
 from engine.beasts import beast_defs, begin_beast_fight, pick_beast, pick_elite
 from engine.combat import Fight, tier_cfg
+from engine import unlocks as unl
 from engine.content import cards, classes, draft_pool, mnemos_cfg, relics
 from engine.habits import IntelTracker
 from engine.map import generate_stretch, map_cfg, wolf_id
@@ -55,7 +56,7 @@ NOT_WOLF = ("rival", "beast", "elite")     # fight/turn log labels that are not 
 class Run:
     def __init__(self, class_id: str, tier: int = 0, seed: int = 0, policy_factory=None, predictor=None,
                  npcs: bool = False, rivals: dict | None = None, opening_draft: bool | None = None,
-                 map: bool | str = False):
+                 map: bool | str = False, unlocks: dict | None = None):
         """predictor: optional player model (e.g. ai.ghost.GhostPredictor). None = frequency counter.
         If it has adapt(records), it is called between rounds: 'Mnemos is studying you...'
         npcs: True = friendly folk can be met in a Clearing (design/NPCS.md). Off by default, so every
@@ -68,7 +69,9 @@ class Run:
         map: True = the roguelike node map (engine/map.py, A-016): after every won Wolf fight a stretch of stops
         (draft, forge, sanctum, clearing, hunt, beast fight, keepsake) leads to the next Wolf, and every won fight
         pays a card reward. False (default) = the old one-choice path, so older seeds, tests and sims are unchanged.
-        Since A-019 map=True means the ACT mode (three acts, engine/acts.py); map="stretch" keeps the A-016 map."""
+        Since A-019 map=True means the ACT mode (three acts, engine/acts.py); map="stretch" keeps the A-016 map.
+        unlocks: None (default) = every card and keepsake can be offered (sims, tests, the experiment). A profile
+        (engine.unlocks, kept on the player's device) = the items of milestones not reached yet are held back (A-035)."""
         cdef = classes()[class_id]
         self.class_id = class_id
         self.tier = tier
@@ -78,6 +81,8 @@ class Run:
         self.hp = cdef.hp
         self.deck = [OwnedCard(cid) for cid in cdef.starting_deck]
         self.relics: list[str] = []
+        self.unlocks = unl.clean(unlocks) if unlocks is not None else None
+        self.locked_cards, self.locked_keeps = unl.locked(unlocks)
 
         self.rng_mnemos = random.Random(f"{seed}-mnemos")
         self.rng_draft = random.Random(f"{seed}-draft")
@@ -745,7 +750,7 @@ class Run:
         """treasure / elite / wolf: one keepsake, tier rolled 50/33/17. boss: choose 1 of 3 boss keepsakes."""
         r = acts_cfg()["rewards"]
         if source == "boss":
-            pool = ks.pool("boss", self.relics)
+            pool = self._ks_pool("boss")
             offers = self.rng_keepsake.sample(pool, k=min(r["boss_keepsake_choices"], len(pool)))
         else:
             tiers = r["keepsake_tiers"]
@@ -754,7 +759,7 @@ class Run:
             order = [tier] + [t for t in ("common", "uncommon", "rare") if t != tier]   # empty tier: try the others
             offers = []
             for t in order:
-                pool = ks.pool(t, self.relics)
+                pool = self._ks_pool(t)
                 if pool:
                     offers = [self.rng_keepsake.choice(pool)]
                     break
@@ -814,7 +819,7 @@ class Run:
         cfg = acts_cfg()["peddler"]
         rng = random.Random(f"{self.seed}-peddler-{self._node['id']}")
         # Cards: like a Draft (class + shared pool, rarity-weighted, no two the same), price by rarity
-        pool = list(draft_pool(self.class_id))
+        pool = list(self._card_pool())
         stock_cards: list[dict] = []
         for _ in range(cfg["cards"]):
             taken = {it["id"] for it in stock_cards}
@@ -836,7 +841,7 @@ class Run:
             tier = rng.choices(names, weights=[tiers[t] for t in names])[0]
             taken = {it["id"] for it in stock_keep}
             for t in [tier] + [x for x in ("common", "uncommon", "rare") if x != tier]:   # empty tier: try the others
-                options = [rid for rid in ks.pool(t, self.relics) if rid not in taken]
+                options = [rid for rid in self._ks_pool(t) if rid not in taken]
                 if options:
                     rid = rng.choice(options)
                     stock_keep.append({"id": rid, "tier": t, "price": rng.randint(*cfg["keepsake_price"][t]),
@@ -953,7 +958,7 @@ class Run:
             card.upgraded = True
             m["outcome"].append(f"upgraded:{card.card_id}")
         else:                                               # transform: a random other card of the pool
-            options = [c for c in draft_pool(self.class_id) if c.id != card.card_id]
+            options = [c for c in self._card_pool() if c.id != card.card_id]
             r = m["rng"].choices(list(RARITY_WEIGHTS), weights=list(RARITY_WEIGHTS.values()))[0]
             new = self._pick_card(m["rng"], [c for c in options if c.rarity == r] or options)
             self.deck[action["slot"]] = OwnedCard(new.id)
@@ -1001,7 +1006,7 @@ class Run:
                     self._event("thread", gained=e["amount"], source="event", thread=self.thread)
                 m["outcome"].append(f"thread:{e['amount']:+d}")
             elif op == "card":                              # a random card of this rarity, straight into the basket
-                pool = [c for c in draft_pool(self.class_id) if c.rarity == e["rarity"]]
+                pool = [c for c in self._card_pool() if c.rarity == e["rarity"]]
                 c = self._pick_card(rng, pool)
                 self.deck.append(OwnedCard(c.id))
                 m["outcome"].append(f"card:{c.id}")
@@ -1035,7 +1040,7 @@ class Run:
             names = sorted(tiers)
             tier = rng.choices(names, weights=[tiers[t] for t in names])[0]
         for t in [tier] + [x for x in ("common", "uncommon", "rare") if x != tier]:
-            pool = ks.pool(t, self.relics)
+            pool = self._ks_pool(t)
             if pool:
                 rid = rng.choice(pool)
                 self._gain_keepsake(rid)
@@ -1153,14 +1158,22 @@ class Run:
         return heal
 
     def _relic_offers(self) -> bool:
-        available = [r for r in sorted(relics()) if r not in self.relics and relics()[r].classic]
+        available = [r for r in sorted(relics()) if r not in self.relics and relics()[r].classic and r not in self.locked_keeps]
         self.offers = self.rng_draft.sample(available, k=min(2, len(available)))
         return bool(self.offers)
+
+    def _card_pool(self) -> list:
+        """Cards this class can be offered, minus the ones still held back by unlocks (A-035)."""
+        return [c for c in draft_pool(self.class_id) if c.id not in self.locked_cards]
+
+    def _ks_pool(self, tier: str) -> list[str]:
+        """Keepsakes of a tier that can be offered, minus the ones still held back by unlocks (A-035)."""
+        return [r for r in ks.pool(tier, self.relics) if r not in self.locked_keeps]
 
     def _draft_offers(self, size: int | None = None, min_rarity: str | None = None) -> list[str]:
         # Copies are allowed since the draw pile (A-015): a card you own can be offered again.
         # min_rarity="uncommon": a Draft stop on the map offers only uncommon or rare cards (A-016).
-        pool = list(draft_pool(self.class_id))
+        pool = list(self._card_pool())
         allowed = list(RARITY_WEIGHTS)
         if min_rarity:
             allowed = allowed[allowed.index(min_rarity):]
@@ -1508,6 +1521,9 @@ class Run:
             **({"acts": self._acts_summary()} if self.acts_on else {}),
             **({"folk": self.folk.summary()} if self.folk is not None else {}),
             **({"rivals": self._rivals_summary()} if self.rivals is not None else {}),
+            # A-035: which items were still held back this run (absent = everything unlocked)
+            **({"unlocks": {"milestones": list(self.unlocks["unlocked"]), "locked_cards": sorted(self.locked_cards),
+                            "locked_keepsakes": sorted(self.locked_keeps)}} if self.unlocks is not None else {}),
         }
 
     def _acts_summary(self) -> dict:
