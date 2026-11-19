@@ -552,6 +552,44 @@ Honey Cake (the next lever) was not needed. Tier 1 at 0.15: 55 / 42%.
 **Undo.** `acts.json` `heal_offer_weight` = 1.0 (the act-mode pick then equals a uniform pick, though it goes through
 `rng.choices`, so act-mode seeds do not replay older act-mode runs exactly).
 
+## A-047 (2026-11-19): 12 new cards for build variety (design/NEW_CARDS_PROPOSAL.md, approved by the student)
+
+A third build per playstyle plus 3 shared cards, **act mode only** (`acts.json act_only_cards`; the old modes keep
+the original 36 so their seeds and the legacy experiment are unchanged).
+- **Defender, The Heavy Axe:** Splitting Maul (2, deal 10, hit twice with 8+ Block), Woodsman's Rhythm (1, 6 Block,
+  draw 1 more next turn), The Old Oak Falls (3, rare, deal 14, +8 with 10+ Block).
+- **Poisoner, Herbal Remedies:** Foxglove Tea (1, 2 Poison, draw 1), Sap and Salve (1, heal = foe's Poison, max 6),
+  Witch's Garden (2, rare Ritual, 2 Poison and 1 Weary every turn).
+- **Trickster, Many Small Cuts:** Sleight of Hand (0, draw 2, Consume), Thousand Cuts (1, 2 x4), Wrong-Footed
+  (2, rare, 5 x3, double if Startled).
+- **Shared:** Sharpen the Stick (1, 1 Fury, draw 1, Consume), Second Wind (1, 4 Block per other card this turn),
+  Red's Courage (2, rare Ritual, draw 1 more card every turn).
+Two proposal cards were simplified to avoid costs that change mid-fight (The Old Oak Falls, Red's Courage).
+New engine pieces: `hits_if_block`, `block_min`, ops `heal_by_poison`, `block_per_card`, `draw_next_turn`, rituals
+`witchs_garden`, `red_courage`; the AI's card features mark the new ones "conditional".
+**Balance** (WEB=true, 1,260 runs): run wins 14.2% -> 16.3% (goal 13-18%); Defender 18.3 / Poisoner 13.3 /
+Trickster 17.4 (gap 5 points, was 8.7; the Trickster's new build works on beasts). Tuned in 3 rounds: The Old Oak
+Falls 22+12 -> 14+8 (it was in 95% of Defender wins, now 55%), Splitting Maul 9 -> 10 and 10+ -> 8+ Block, Witch's
+Garden 1 -> 2 Poison. **Open:** Sap and Salve and Witch's Garden are rarely picked by bots (bots undervalue heal
+and setup); wait for human data. **Undo:** empty `act_only_cards` and remove the 12 entries from cards.json.
+
+## A-046 (2026-11-19): clearer cards and Slay the Spire card rewards (the student's request)
+
+**Clearer cards:** (1) texts say "your foe" instead of "the Wolf" (beasts are most fights); the 4 Pounce cards keep
+"the Wolf". (2) In fights a card shows the damage it would really deal now (Fury, Weary, Torn, Startled), green
+when higher, red when lower (`Fight.live_text`, markers «N» ‹N›). (3) Status words on cards are tinted (Torn red,
+Weary grey, Poison green, Fury red, Startled violet, Block blue) and explained in the hover/selection tip.
+**Card rewards (act mode, `acts.json card_rewards`):** rarity odds by fight (normal 60/32/8, elite and boss
+45/40/15), a rare pity offset (starts -3, +1 per common shown, resets on a rare, max +25), and fight rewards may
+come already upgraded (act 2: 15%, act 3: 30%), shown "upgraded!" on the draft screen.
+**Balance** (`reports/balance_cards/`, WEB=true, 1,260 runs, tier 0): rewards alone gave 14.9% run wins but the
+Defender 21.9% (gap 11 points; upgrades help its block cards most; Heartwood 20 and HP 84 did not move it). Fix:
+Bulwark keeps **15%** of unused Block (was 25%). Result: 14.2% run wins; Defender 19.8 / Poisoner 11.0 /
+Trickster 11.9 (gap 8.7). Old-mode Defender golden hashes regenerated (the passive is a class rule).
+`sim/invariants.py` now reads the engine's BULWARK_KEEP instead of its own 0.25. **Proposed, not built:**
+12 new cards for more build variety (`design/NEW_CARDS_PROPOSAL.md`). **Undo:** card_rewards block in acts.json,
+BULWARK_KEEP 0.25, the texts in cards.json.
+
 ## A-045 (2026-11-19): the opening comic (the student's request)
 
 The first time someone presses Begin, a one-page, three-panel comic tells why Red is in the forest: (1) at home,

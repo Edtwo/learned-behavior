@@ -9,7 +9,7 @@
       "passive": {
         "id": "bulwark",
         "name": "Steady Hands",
-        "text": "Keep 25% of your unused Block at the start of your turn."
+        "text": "Keep 15% of your unused Block at the start of your turn."
       },
       "starting_deck": [
         "flicker",

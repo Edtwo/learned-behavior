@@ -21,14 +21,14 @@ def test_heal_weight_is_in_the_data_and_below_one():
 
 
 def test_act_mode_offers_honey_cake_less_often():
-    commons = [c for c in draft_pool("bastion") if c.rarity == "common"]
-    uniform = 1 / len(commons)
+    all_commons = [c for c in draft_pool("bastion") if c.rarity == "common"]
+    old_commons = [c for c in all_commons if c.id not in acts_cfg()["act_only_cards"]]   # A-047: act mode has more
     w = acts_cfg()["heal_offer_weight"]
-    expected = w / (w + len(commons) - 1)
+    expected = w / (w + len(all_commons) - 1)
     act = _mend_share(True)
     old = _mend_share(False)
-    assert act < uniform * 0.7 and abs(act - expected) < 0.04
-    assert abs(old - uniform) < 0.04                 # the old path is unchanged
+    assert act < (1 / len(all_commons)) * 0.7 and abs(act - expected) < 0.04
+    assert abs(old - 1 / len(old_commons)) < 0.04    # the old path is unchanged
 
 
 def test_heal_card_numbers_are_unchanged():

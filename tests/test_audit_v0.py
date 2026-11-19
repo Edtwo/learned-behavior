@@ -8,7 +8,7 @@ import random
 import pytest
 
 from engine import statuses as st
-from engine.combat import Fight
+from engine.combat import BULWARK_KEEP, Fight
 from engine.combat import tier_cfg
 from engine.content import cards, classes, mnemos_cfg
 from engine.memory import Memory
@@ -631,11 +631,11 @@ def test_scripted_never_same_attack_three_times_and_gather_spacing():
 # ======================================================================
 
 @pytest.mark.parametrize("blk", [0, 1, 3, 4, 5, 7, 8, 11, 12, 13, 29, 30, 99])
-def test_bulwark_keeps_floor_quarter(blk):
+def test_bulwark_keeps_floor_share(blk):   # A-046: renamed (share is now 15%, was a quarter)
     f = big(make_fight(["hold_fast"], intents=["gather"]))
     f.player.block = blk
     end(f)
-    assert f.player.block == blk // 4
+    assert f.player.block == int(blk * BULWARK_KEEP)   # A-046: 15%, rounded down
 
 
 @pytest.mark.parametrize("cls", ["hexweaver", "trickster"])
@@ -648,13 +648,13 @@ def test_only_bastion_keeps_block(cls):
 
 def test_bulwark_keeps_only_block_left_after_damage():
     f = big(make_fight(["rampart"], intents=["strike"]))
-    play(f, "rampart")               # 12 - strike left over -> keeps a quarter of that
+    play(f, "rampart")               # 12 - strike left over -> keeps a share of that (A-046: 15%)
     end(f)
-    assert f.player.block == (12 - STRIKE) // 4
+    assert f.player.block == int((12 - STRIKE) * BULWARK_KEEP)
     f = big(make_fight(["unyielding"], intents=["strike"]))
-    play(f, "unyielding")            # 25 (A-043) - strike left over -> keeps a quarter
+    play(f, "unyielding")            # 25 (A-043) - strike left over -> keeps a share (A-046: 15%)
     end(f)
-    assert f.player.block == (25 - STRIKE) // 4   # A-043: was 30
+    assert f.player.block == int((25 - STRIKE) * BULWARK_KEEP)   # A-043: was 30
 
 
 def test_bulwark_then_iron_memory_added_after_keep():
@@ -664,15 +664,17 @@ def test_bulwark_then_iron_memory_added_after_keep():
     end(f)
     assert f.player.block == 4
     end(f)
-    assert f.player.block == 4 // 4 + 4        # 5
+    assert f.player.block == int(4 * BULWARK_KEEP) + 4   # A-046: keep first, then +4
 
 
 def test_bulwark_slam_after_bulwark_keep_uses_current_block():
     f = big(make_fight(["rampart", "bulwark_slam"], intents=["gather"], mnemos_hp=1000))
     play(f, "rampart")
-    end(f)                                       # keeps 3
+    end(f)                                       # keeps int(12 * BULWARK_KEEP) (A-046)
+    kept = int(12 * BULWARK_KEEP)
+    assert f.player.block == kept
     play(f, "bulwark_slam")
-    assert f.mnemos.hp == 1000 - 3
+    assert f.mnemos.hp == 1000 - kept
 
 
 def test_mnemos_block_resets_each_mnemos_turn_not_kept():
@@ -827,7 +829,9 @@ SPEC = {
 
 
 def test_spec_table_covers_all_36_cards():
-    assert set(SPEC) == set(cards()) and len(SPEC) == 36
+    # A-047: the 12 act-only cards (acts.json act_only_cards) are checked in tests/test_new_cards.py
+    from engine.acts import acts_cfg
+    assert set(SPEC) == set(cards()) - set(acts_cfg()["act_only_cards"]) and len(SPEC) == 36
 
 
 @pytest.mark.parametrize("cid", sorted(SPEC))
