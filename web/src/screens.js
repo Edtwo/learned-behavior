@@ -458,6 +458,7 @@ function drawFight(g) {
     // the fan slot is always tappable; the lifted card registers last, so it wins taps (and the keyword tip) over the fan
     const hh = top ? null : hit(fan.x, fan.y, fan.w, fan.h, () => onCard(i), meta);
     if (d <= 0 || (sel === i && !top) || (peek === false && hov === i)) return;
+    if (S.cardDrag && S.cardDrag.moved && S.cardDrag.slot === i) return;          // in the player's fingers (drawn below)
     const pos = top ? liftPos(i, n) : fan;
     if (top) hit(pos.x, pos.y, pos.w, pos.h, () => onCard(i), meta);
     const info = cardInfo(c.id, { name: c.name, cost: c.cost, text: c.text, upgraded: c.name.endsWith("+") });
@@ -468,6 +469,8 @@ function drawFight(g) {
     let x = bx + (fan.x - bx) * d, y = by + (fan.y - by) * d - Math.sin(d * Math.PI) * 10, w = fan.w, rot = fan.rot + (1 - d) * -0.8;
     if (top) { x = fan.x + (pos.x - fan.x) * rise; y = fan.y + (pos.y - fan.y) * rise; w = fan.w + (pos.w - fan.w) * rise; rot = fan.rot * (1 - rise); }
     if (peek) { y -= 10; rot *= 0.3; }
+    const back = S.cardBack;                         // let go too low: it slides back into the fan
+    if (back && back.slot === i && !top) { const k = easeOut((S.time - back.t0) / 0.2); if (k < 1) { x = back.x + (x - back.x) * k; y = back.y + (y - back.y) * k; } else S.cardBack = null; }
     const no = S.ui.nope;
     if (no && no.slot === i && !calm()) { const age = S.time - no.t0; if (age < 0.32) rot += Math.sin(age * 44) * 0.05 * (1 - age / 0.32); else S.ui.nope = null; }
     const float = d < 1 || calm() || top ? 0 : Math.sin(S.time * 1.5 + i * 1.1) * 0.45;       // a held hand is never quite still
@@ -477,13 +480,24 @@ function drawFight(g) {
   p.cards.forEach((c, i) => drawOne(c, i, false, false));
   if (hov !== null && p.cards[hov]) drawOne(p.cards[hov], hov, false, true);   // the peeking card sits on top of its neighbours
   if (sel !== null && p.cards[sel]) drawOne(p.cards[sel], sel, true, false);   // the lifted card goes on top of everything
+  // swiping: the card follows the finger; past the line it glows, and letting go plays it
+  const dg = S.cardDrag;
+  if (dg && dg.moved && p.cards[dg.slot]) {
+    const c = p.cards[dg.slot], a = playAct(dg.slot), w = 58, h = (w * CARD_H) / CARD_W;
+    const info = cardInfo(c.id, { name: c.name, cost: c.cost, text: c.text, upgraded: c.name.endsWith("+") });
+    const ready = !!a && dg.y0 - dg.y >= SWIPE_MIN;
+    const rot = Math.max(-0.3, Math.min(0.3, (dg.vx || 0) * 0.04));
+    if (ready) glow(g, dg.x, dg.y - h * 0.1, 46, info.tag === "attack" ? "damage" : "wolf_eye_0", 0.22);
+    drawCard(g, info, dg.x - w / 2, dg.y - h * 0.55, { w, rot, lift: ready ? 0.9 : 0.4, selected: ready, state: a ? "" : "dim" });
+    text(g, ready ? "Let go to play" : a ? "Swipe up to play" : "Can't play this now", 90, Math.max(36, dg.y - h * 0.55 - 10), ready ? "wolf_eye_1" : a ? "light_1" : "wolf_eye_0", { align: "center", size: 6.4, outline: true });
+  }
   // bottom row
   g.save(); g.globalAlpha *= uiA;
   const end = findAct((q) => q.type === "end_turn");
   const helps = f.helps || [];
   if (sel !== null && p.cards[sel]) {
     const a = playAct(sel);
-    text(g, a ? "Tap again to play" : "Can't play this now", 5, CONTROLS_Y + 3, a ? "wolf_eye_1" : "wolf_eye_0", SMALL);
+    text(g, a ? "Tap again or swipe up to play" : "Can't play this now", 5, CONTROLS_Y + 3, a ? "wolf_eye_1" : "wolf_eye_0", SMALL);
   } else if (helps.length) {
     helps.forEach((h, i) => {
       const a = findAct((q) => q.type === "help" && q.npc === h.npc);
@@ -497,8 +511,8 @@ function drawFight(g) {
         for (let j = Math.min(2, Math.max(0, cnt - 1)); j >= 0; j--) blit(g, cached("pile|" + c, 6, 8, 2, (q) => paper(q, rr(0, 0, 6, 8, 1), c, { lift: 0.4, blur: 0.8, tone: 0.2, jitter: 0.06, stitch: "folk_1", inset: 0.9, st: { len: 0.8, gap: 0.7, width: 0.22 } })), x + j * 0.9, CONTROLS_Y - 1.6 - j * 0.7, cnt ? undefined : { alpha: 0.35 });
         text(g, `${cnt} ${lbl}`, x + 10, CONTROLS_Y - 1, cnt ? "light_0" : "wolf_1", TINY);
       });
-      text(g, p.energy > 0 ? "Tap a card to choose it" : "Out of energy: end your turn", 5, CONTROLS_Y + 7.6, "wolf_2", { size: 5.4 });
-    } else text(g, p.energy > 0 ? "Tap a card to choose it" : "Out of energy: end your turn", 5, CONTROLS_Y + 3, "wolf_2", SMALL);
+      text(g, p.energy > 0 ? "Swipe a card up to play it" : "Out of energy: end your turn", 5, CONTROLS_Y + 7.6, "wolf_2", { size: 5.4 });
+    } else text(g, p.energy > 0 ? "Swipe a card up to play it" : "Out of energy: end your turn", 5, CONTROLS_Y + 3, "wolf_2", SMALL);
   }
   if (end) button(g, "End turn", 112, CONTROLS_Y - 1, 64, 15, () => {
     if (!calm() && !fast() && p.piles) p.cards.forEach((c, i) => {          // the rest of the hand is put away
@@ -516,6 +530,24 @@ function playAct(i) {
   const slot = c && c.slot !== undefined ? c.slot : i;
   return findAct((q) => q.type === "play" && q.slot === slot);
 }
+
+// Swipe to play: a card dragged at least SWIPE_MIN up (or flicked up) and let go is played from where it is.
+const SWIPE_MIN = 34;
+S.swipeMin = SWIPE_MIN;
+S.swipePlay = (slot, x, y) => {
+  const a = playAct(slot), p = S.view.state.fight.player, c = p.cards[slot];
+  const w = 58, h = (w * CARD_H) / CARD_W;
+  if (!a || !c) {                                   // can't be played: shake, slide home
+    S.cardBack = { slot, x: x - w / 2, y: y - h * 0.55, t0: S.time };
+    S.ui.nope = { slot, t0: S.time }; audio.sfx("nope");
+    return;
+  }
+  const info = cardInfo(c.id, { name: c.name, cost: c.cost, text: c.text, upgraded: c.name.endsWith("+") });
+  const [tx, ty] = info.tag === "attack" ? wolfCenter() : redCenter();
+  if (!calm() && !fast()) { S.cardFx.push({ info, x: x - w / 2, y: y - h * 0.55, w, h, rot: 0, tx, ty, t0: S.time }); if (info.tag === "attack") S.anim.red = { type: "strike", t0: S.time + 0.12 }; }
+  audio.sfx("card");
+  S.ui.sel = null; S.act(a);
+};
 
 function onCard(slot) {
   const a = playAct(slot);
