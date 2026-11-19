@@ -405,7 +405,7 @@
           "bonus_if_attack_intent": 4
         }
       ],
-      "text": "Gain 8 Block. +4 if the Wolf intends to attack.",
+      "text": "Gain 8 Block. +4 if your foe intends to attack.",
       "plus": {
         "effects": [
           {
@@ -414,7 +414,7 @@
             "bonus_if_attack_intent": 5
           }
         ],
-        "text": "Gain 10 Block. +5 if the Wolf intends to attack."
+        "text": "Gain 10 Block. +5 if your foe intends to attack."
       }
     },
     {
@@ -457,7 +457,7 @@
           "amount": 3
         }
       ],
-      "text": "Ritual. Whenever the Wolf hits you, deal 3 damage back.",
+      "text": "Ritual. Whenever your foe hits you, deal 3 damage back.",
       "plus": {
         "effects": [
           {
@@ -466,7 +466,7 @@
             "amount": 5
           }
         ],
-        "text": "Ritual. Whenever the Wolf hits you, deal 5 damage back."
+        "text": "Ritual. Whenever your foe hits you, deal 5 damage back."
       }
     },
     {
@@ -484,7 +484,7 @@
           "plus_hp_lost": true
         }
       ],
-      "text": "Deal 11 + the HP you lost during the Wolf's last turn.",
+      "text": "Deal 11 + the HP you lost during your foe's last turn.",
       "plus": {
         "effects": [
           {
@@ -493,7 +493,7 @@
             "plus_hp_lost": true
           }
         ],
-        "text": "Deal 15 + the HP you lost during the Wolf's last turn."
+        "text": "Deal 15 + the HP you lost during your foe's last turn."
       }
     },
     {
@@ -595,7 +595,7 @@
           "bonus_if_enemy_status": 3
         }
       ],
-      "text": "Deal 5. +3 if the Wolf is Torn, Weary or Poisoned.",
+      "text": "Deal 5. +3 if your foe is Torn, Weary or Poisoned.",
       "plus": {
         "effects": [
           {
@@ -604,7 +604,7 @@
             "bonus_if_enemy_status": 3
           }
         ],
-        "text": "Deal 7. +3 if the Wolf is Torn, Weary or Poisoned."
+        "text": "Deal 7. +3 if your foe is Torn, Weary or Poisoned."
       }
     },
     {
@@ -684,10 +684,10 @@
           "op": "double_venom"
         }
       ],
-      "text": "Double the Wolf's Poison.",
+      "text": "Double your foe's Poison.",
       "plus": {
         "cost": 0,
-        "text": "Double the Wolf's Poison. (Costs 0.)"
+        "text": "Double your foe's Poison. (Costs 0.)"
       }
     },
     {
@@ -704,10 +704,10 @@
           "ritual": "venom_shroud"
         }
       ],
-      "text": "Ritual. At the start of your turn, gain Block equal to the Wolf's Poison.",
+      "text": "Ritual. At the start of your turn, gain Block equal to your foe's Poison.",
       "plus": {
         "cost": 0,
-        "text": "Ritual. At the start of your turn, gain Block equal to the Wolf's Poison. (Costs 0.)"
+        "text": "Ritual. At the start of your turn, gain Block equal to your foe's Poison. (Costs 0.)"
       }
     },
     {
@@ -725,7 +725,7 @@
           "per_enemy_status": 5
         }
       ],
-      "text": "Deal 12, +5 for each different status on the Wolf (Torn, Weary, Poison).",
+      "text": "Deal 12, +5 for each different status on your foe (Torn, Weary, Poison).",
       "plus": {
         "effects": [
           {
@@ -734,7 +734,7 @@
             "per_enemy_status": 5
           }
         ],
-        "text": "Deal 16, +5 for each different status on the Wolf (Torn, Weary, Poison)."
+        "text": "Deal 16, +5 for each different status on your foe (Torn, Weary, Poison)."
       }
     },
     {
@@ -755,7 +755,7 @@
           "ritual": "eclipse"
         }
       ],
-      "text": "Ritual. Gain 2 Fury. Your attacks on a Torn Wolf also apply 1 Poison.",
+      "text": "Ritual. Gain 2 Fury. Your attacks on a Torn foe also apply 1 Poison.",
       "plus": {
         "effects": [
           {
@@ -767,7 +767,7 @@
             "ritual": "eclipse"
           }
         ],
-        "text": "Ritual. Gain 3 Fury. Your attacks on a Torn Wolf also apply 1 Poison."
+        "text": "Ritual. Gain 3 Fury. Your attacks on a Torn foe also apply 1 Poison."
       }
     },
     {
@@ -893,7 +893,7 @@
           "staggered_mult": 3
         }
       ],
-      "text": "Deal 11. Triple damage if the Wolf is Startled.",
+      "text": "Deal 11. Triple damage if your foe is Startled.",
       "plus": {
         "effects": [
           {
@@ -902,7 +902,7 @@
             "staggered_mult": 3
           }
         ],
-        "text": "Deal 14. Triple damage if the Wolf is Startled."
+        "text": "Deal 14. Triple damage if your foe is Startled."
       }
     },
     {
