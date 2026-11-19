@@ -106,6 +106,43 @@ function forest(band) {
   };
 }
 for (let b = 0; b < 5; b++) def("bg_forest_" + b, 180, 128, forest(b), 0);
+
+// The forest floor under the fight (180x192, drawn at y=128): the scene keeps going down to the bottom of the page so
+// Red, her bars and the fanned hand all sit IN the forest instead of on a separate table (student's note 2026-11-17).
+// It darkens toward the bottom so the cards stay readable.
+function floor(band) {
+  return (g) => {
+    const dark = [0, 0.12, 0.22, 0.4, 0.3][band];
+    const c1 = mix("forest_0", "night_0", Math.min(0.9, dark + 0.2)), c2 = mix("forest_1", "night_0", Math.min(0.9, dark * 1.2 + 0.25));
+    fabric(g, 0, 0, 180, 192, c1, "linen");
+    // the path to Grandmother's comes on toward the reader, widening as it goes
+    const path = smooth([[64, -2], [118, -2], [134, 60], [156, 194], [24, 194], [46, 60]], true, 6);
+    paper(g, path, mix("folk_3", "night_0", 0.3 + dark), { lift: 0.3, blur: 1.2, tone: 0.18 });
+    stitch(g, smooth([[64, 0], [46, 60], [24, 192]], false), { color: mix("folk_2", "night_0", 0.2 + dark), closed: false, len: 1.8, gap: 1.3, width: 0.45 });
+    stitch(g, smooth([[118, 0], [134, 60], [156, 192]], false), { color: mix("folk_2", "night_0", 0.2 + dark), closed: false, len: 1.8, gap: 1.3, width: 0.45 });
+    // mossy banks on both sides of the path
+    const r = rng(600 + band);
+    paper(g, [[-6, -2], ...zig([-6, 0], [52, 2], 10, -5, r), [40, 60], [18, 194], [-6, 194]], c2, { lift: -0.4, blur: 1.6, tone: 0.1 });
+    paper(g, [[186, -2], ...zig([186, 0], [130, 2], 10, -5, r), [142, 60], [162, 194], [186, 194]], c2, { lift: -0.4, blur: 1.6, tone: 0.1 });
+    const tuft = [];
+    for (let i = 0; i < 60; i++) { const left = r() < 0.5, y = 4 + r() * 120, x = left ? r() * (40 - y * 0.1) : 140 + y * 0.1 + r() * 40; tuft.push([x, y, x + (r() - 0.5) * 2.4, y - 2 - r() * 3]); }
+    hatch(g, tuft, mix("forest_2", "night_0", 0.2 + dark), 0.45);
+    // a few pebbles on the path, and roots crossing it
+    for (let i = 0; i < 7; i++) { const y = 14 + r() * 90, x = 70 + (r() - 0.5) * (40 + y * 0.6); paper(g, ell(x, y, 1.6 + r() * 1.4, 1 + r() * 0.8), mix("light_1", "night_0", 0.55 + dark * 0.5), { lift: 0.3, blur: 0.8, tone: 0.2, jitter: 0.1 }); }
+    for (const [y, x0, x1] of [[34, 30, 74], [70, 118, 158]]) backstitch(g, smooth([[x0, y], [(x0 + x1) / 2, y - 3], [x1, y + 1]], false), mix("folk_3", "night_0", 0.45 + dark * 0.4), 0.7);
+    // the rose-and-bramble garden creeps in from the sides, like the scene above
+    thicket(g, -8, 0, 196, 150, { seed: 640 + band, keep: (x, y) => (Math.abs(x - 90) > 58 + y * 0.12 ? 0.55 : 0), leaves: 3.2, roses: 0.6, extras: 0.2, canes: 3, kinds: band >= 3 ? ["blood", "dusk", "white", "blood"] : undefined });
+    // night settles toward the bottom of the page, where the hand is held
+    const gr = g.createLinearGradient(0, 40, 0, 192);
+    gr.addColorStop(0, rgba("night_0", 0)); gr.addColorStop(0.55, rgba("night_0", 0.45)); gr.addColorStop(1, rgba("night_0", 0.8));
+    g.fillStyle = gr; g.fillRect(0, 40, 180, 152);
+    const top = g.createLinearGradient(0, 0, 0, 10);      // meet the scene's own vignette at the seam
+    top.addColorStop(0, rgba("night_0", 0.35)); top.addColorStop(1, rgba("night_0", 0));
+    g.fillStyle = top; g.fillRect(0, 0, 180, 10);
+    vignette(g, 0, 0, 180, 192, 0.45 + dark * 0.3);
+  };
+}
+for (let b = 0; b < 5; b++) def("bg_floor_" + b, 180, 192, floor(b), 0);
 def("bg_forest", 180, 128, forest(0), 0);
 export const bandOfRound = (round, rounds = 8) => (round >= rounds ? 4 : [0, 0, 1, 1, 2, 2, 3, 3][Math.max(0, Math.min(7, round - 1))]);
 
