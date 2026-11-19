@@ -77,37 +77,38 @@ class Canvas:
 # Red's body. bx = body shift (lean), hy = head drop (breath), eyes = "open" | "shut"
 # ---------------------------------------------------------------------------------------------------------------
 def cloak(cv: Canvas, bx: int, stray: bool):
-    for y in range(13, 28):
-        t = (y - 13) / 14
-        x0, x1 = round(11 - 3.2 * t) + bx, round(20 + 3.2 * t) + bx
+    for y in range(17, 27):                         # a short, round body under a big head (chibi, A-037)
+        t = (y - 17) / 9
+        x0, x1 = round(11 - 3 * t) + bx, round(20 + 3 * t) + bx
         for x in range(x0, x1 + 1):
             c = "red_1"
             if x >= x1 - 1:
                 c = "red_0"                         # the side away from the moon
-            elif x == x0 and 15 <= y <= 25:
+            elif x == x0 and 19 <= y <= 25:
                 c = "red_2"                         # moonlit edge
-            if y == 27 and (x - x0) % 3 == 2:
+            if y == 26 and (x - x0) % 3 == 2:
                 c = "red_0"                         # folds at the hem
             cv.set(x, y, c)
     # the dress shows where the cloak parts at the front
-    for y in range(17, 27):
-        w = 1 + (y - 17) // 4
+    for y in range(20, 26):
+        w = 1 + (y - 20) // 3
         for x in range(15 - w + bx, 16 + w + bx):
             cv.set(x, y, "light_1" if x >= 16 + bx else "light_0")
     if stray:                                       # patches sewn on by travelling players
         cv.rect(9 + bx, 22, 10 + bx, 23, "folk_1")
         cv.set(9 + bx, 22, "folk_2")
-        cv.rect(20 + bx, 17, 21 + bx, 18, "wolf_1")
+        cv.rect(20 + bx, 21, 21 + bx, 22, "wolf_1")
 
 
 def boots(cv: Canvas, bx: int):
-    cv.rect(12 + bx, 28, 14 + bx, 29, "folk_3")
-    cv.rect(17 + bx, 28, 19 + bx, 29, "folk_3")
-    cv.set(12 + bx, 28, "folk_2")
-    cv.set(17 + bx, 28, "folk_2")
+    cv.rect(12 + bx, 27, 14 + bx, 28, "folk_3")
+    cv.rect(17 + bx, 27, 19 + bx, 28, "folk_3")
+    cv.set(12 + bx, 27, "folk_2")
+    cv.set(17 + bx, 27, "folk_2")
 
 
 def head(cv: Canvas, bx: int, hy: int, eyes: str, stray: bool):
+    hy += 4                                         # the head sits low on the short body
     cx, cy = 15.5 + bx, 8.5 + hy
 
     def hood(x, y, nx, ny):
@@ -116,11 +117,11 @@ def head(cv: Canvas, bx: int, hy: int, eyes: str, stray: bool):
         if nx < -0.35 and ny < -0.2:
             return "red_2"
         return "red_1"
-    cv.ellipse(cx, cy, 6.6, 6.4, None, hood)
+    cv.ellipse(cx, cy, 7.2, 6.6, None, hood)
     cv.set(21 + bx, 2 + hy, "red_1")                # the hood's little tip, blown back
     cv.set(22 + bx, 1 + hy, "red_0")
     # face
-    cv.ellipse(cx, cy + 1.8, 4.1, 3.7, None, lambda x, y, nx, ny: "folk_1" if nx > 0.6 else "folk_0")
+    cv.ellipse(cx, cy + 1.8, 4.6, 3.8, None, lambda x, y, nx, ny: "folk_1" if nx > 0.6 else "folk_0")
     # hair: a fringe under the hood, jagged at the bottom
     for x in range(12 + bx, 20 + bx):
         cv.set(x, 7 + hy, "folk_3")
@@ -202,9 +203,9 @@ def frame(cls: str, f: str) -> Canvas:
     cloak(cv, bx, stray)
     boots(cv, bx)
     head(cv, bx, hy, "shut" if f == "hurt" else "open", stray)
-    L, R = (10 + bx, 19), (21 + bx, 19)             # hand spots
+    L, R = (10 + bx, 22), (21 + bx, 22)             # hand spots
     if f == "block":
-        L, R = (13 + bx, 18), (18 + bx, 18)         # arms pulled in, guarding
+        L, R = (13 + bx, 21), (18 + bx, 21)         # arms pulled in, guarding
     if cls == "bastion":
         if f == "attack":                           # swung high and forward, the blade biting down
             hx, hy0 = R[0], R[1]
@@ -216,19 +217,19 @@ def frame(cls: str, f: str) -> Canvas:
             for x, y in ((hx + 7, hy0 - 10), (hx + 8, hy0 - 9), (hx + 8, hy0 - 11)):
                 cv.set(x, y, "light_1")             # a whoosh
         elif f == "block":
-            cv.line(10 + bx, 17, 22 + bx, 17, "folk_2")      # the haft held across, like a bar
-            cv.rect(8 + bx, 15, 10 + bx, 19, "wolf_1")
-            for y in range(14, 21):
+            cv.line(10 + bx, 20, 22 + bx, 20, "folk_2")      # the haft held across, like a bar
+            cv.rect(8 + bx, 18, 10 + bx, 22, "wolf_1")
+            for y in range(17, 24):
                 cv.set(7 + bx, y, "light_0")
         elif f == "hurt":
-            axe(cv, (R[0], R[1] + 1), (R[0] + 4, R[1] + 8), (R[0] + 3, R[1] + 6))
+            axe(cv, (R[0], R[1] + 1), (R[0] + 4, R[1] + 6), (R[0] + 3, R[1] + 3))
         else:                                       # resting on her shoulder
             axe(cv, (R[0], R[1]), (R[0] + 3, R[1] - 9), (R[0] + 2, R[1] - 9))
     elif cls == "hexweaver":
         if f == "block":
-            basket(cv, 12 + bx, 19)
+            basket(cv, 12 + bx, 22)
         else:
-            basket(cv, 5 + bx + (1 if f == "attack" else 0), 20 + (1 if f == "hurt" else 0))
+            basket(cv, 5 + bx + (1 if f == "attack" else 0), 22 + (1 if f == "hurt" else 0))
         if f == "attack":                           # a little brew flung toward the Wolf
             cv.set(R[0] + 3, R[1] - 3, "poison"); cv.set(R[0] + 4, R[1] - 3, "poison")
             cv.set(R[0] + 3, R[1] - 4, "light_0"); cv.set(R[0] + 5, R[1] - 5, "poison")
