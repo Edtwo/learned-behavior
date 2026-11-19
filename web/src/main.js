@@ -199,6 +199,11 @@ canvas.addEventListener("pointerdown", (ev) => {
   const p = toLogical(ev);
   drag = { y: p.y, scroll0: S.ui.scroll, moved: false };
   const h = hitAt(p);
+  // a press on a card in a fight may become a swipe: the card follows the finger (screens.js draws it)
+  if (h && h.meta && h.meta.kind === "card" && S.view && S.view.state && S.view.state.phase === "fight") {
+    drag.card = h.meta.slot;
+    S.cardDrag = { slot: h.meta.slot, x: p.x, y: p.y, x0: p.x, y0: p.y, moved: false, vx: 0, vy: 0 };
+  }
   S.pressed = h ? { x: h.x, y: h.y, w: h.w } : null;
   try { canvas.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
   ev.preventDefault();
@@ -206,6 +211,12 @@ canvas.addEventListener("pointerdown", (ev) => {
 canvas.addEventListener("pointermove", (ev) => {
   if (!drag) return;
   const p = toLogical(ev);
+  const dg = S.cardDrag;
+  if (drag.card !== undefined && dg) {
+    if (Math.hypot(p.x - dg.x0, p.y - dg.y0) > 5) { dg.moved = drag.moved = true; S.pressed = null; }
+    dg.vx = p.x - dg.x; dg.vy = p.y - dg.y; dg.x = p.x; dg.y = p.y;
+    return;
+  }
   if (Math.abs(p.y - drag.y) > 3 && S.scrollable) {
     drag.moved = true; S.pressed = null;
     S.ui.scroll = Math.max(0, Math.min(S.ui.maxScroll, drag.scroll0 - (p.y - drag.y)));
@@ -215,6 +226,17 @@ const endPress = (ev, cancel) => {
   if (!drag) return;
   const p = toLogical(ev);
   const moved = drag.moved;
+  const dg = S.cardDrag;
+  if (drag.card !== undefined && dg) {
+    S.cardDrag = null;
+    if (moved) {
+      drag = null; S.pressed = null;
+      const up = dg.y0 - p.y, flick = dg.vy < -4 && up > 12;           // far enough up, or a quick flick up
+      if (!cancel && (up >= S.swipeMin || flick)) { try { S.swipePlay(dg.slot, p.x, p.y); } catch (e) { pushError(e); } }
+      else S.cardBack = { slot: dg.slot, x: p.x - 29, y: p.y - 45, t0: S.time };
+      return;
+    }
+  }
   drag = null;
   const h = hitAt(p);
   const was = S.pressed;

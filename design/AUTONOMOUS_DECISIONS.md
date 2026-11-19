@@ -552,6 +552,14 @@ Honey Cake (the next lever) was not needed. Tier 1 at 0.15: 55 / 42%.
 **Undo.** `acts.json` `heal_offer_weight` = 1.0 (the act-mode pick then equals a uniform pick, though it goes through
 `rng.choices`, so act-mode seeds do not replay older act-mode runs exactly).
 
+## A-040 (2026-11-18): swipe cards up to play them (the student's request)
+
+Press a card and drag: it follows the finger. Let go at least 34 units above where it started, or flick it up, and
+it is played from where it is (it flies to the Wolf or to Red as before); let go lower and it slides back into the
+fan. A playable card glows and says "Let go to play" past the line; one that can't be played says so and shakes
+home. Tapping still works (tap to lift, tap again to play; the Quick play setting still plays on one tap).
+Code: pointer handling in `web/src/main.js`, drawing and `S.swipePlay` in `web/src/screens.js`.
+
 ## A-039 (2026-11-18): enemies talk in speech bubbles (the student's request)
 
 The Wolf, all 12 beasts and elites and the 3 rivals say short lines in a paper bubble beside their head: when the
