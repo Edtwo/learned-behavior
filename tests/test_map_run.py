@@ -154,7 +154,7 @@ def test_forge_with_nothing_to_upgrade_does_not_get_stuck():
 @pytest.mark.parametrize("bot_name", ["random", "greedy", "turtle", "healer", "combo", "adaptive", "noisy"])
 def test_full_runs_finish_without_a_stall(bot_name):
     for seed in range(3):
-        run = Run("hexweaver", seed=seed, npcs=True, map=True)
+        run = Run("hexweaver", seed=seed, npcs=True, map="stretch")
         bot = BOTS[bot_name](random.Random(seed))
         play_until(run, bot, lambda r: r.over)
         assert run.over

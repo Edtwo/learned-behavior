@@ -15,6 +15,9 @@ import { eyePair } from "./art/patterns/wolf.js";
 import { bandOfRound } from "./art/patterns/scenes.js";
 import { figure } from "./art/patterns/red.js";
 import { audio } from "./audio.js";
+import { pixelRedReady, drawPixelRed } from "./pixelred.js";
+import { pixelWolfReady, drawPixelWolf, drawPixelCreature } from "./pixelwolf.js";
+import { bark, foeKey, drawBubbles, speech } from "./bubbles.js";
 import { drawTrail } from "./trail.js";
 
 const legal = () => (S.view && S.view.legal_actions) || [];
@@ -84,10 +87,42 @@ function drawWolf(g, st, ox, oy, o = {}) {
   g.save();
   if (o.alpha !== undefined) g.globalAlpha *= o.alpha;
   g.translate(ox + 48 + dx, oy + 96 + dy); g.rotate(rot); g.scale(sx, sy); g.translate(-48, -96);
+  // pixel beasts, elites and rivals (art/pixel/creatures_sheet.png) stand in the Wolf's place, upright
+  const creature = st && st.enemy === "rival" && st.rival ? "rival_" + st.rival.archetype : st && st.beast ? st.beast.id : null;
+  if (creature) {
+    g.restore(); g.save();
+    if (o.alpha !== undefined) g.globalAlpha *= o.alpha;
+    g.translate(ox + 48 + dx, oy + 96 + dy); g.scale(sx, sy); g.translate(-48, -96);
+    const flash = S.flash.wolf > 0 && !still ? 0.75 : 0;
+    const ok = drawPixelCreature(g, creature, head > 0.3, 0, 0, 1.5, { flash });
+    if (ok) {
+      if (o.dizzy && !still) for (let i = 0; i < 3; i++) { const an = t * 3.4 + i * 2.1; cross(g, 48 + Math.cos(an) * 20, 20 + Math.sin(an) * 5, 1.5, i === 1 ? "light_0" : "pounce"); }
+      g.restore();
+      return;
+    }
+    g.restore(); g.save();                // no pixel sprite: back to the old transform and drawing
+    if (o.alpha !== undefined) g.globalAlpha *= o.alpha;
+    g.translate(ox + 48 + dx, oy + 96 + dy); g.rotate(rot); g.scale(sx, sy); g.translate(-48, -96);
+  }
   if (st && st.enemy === "rival" && st.rival) {        // a Hunt: one of the rivals, not the Wolf (design/RIVALS.md)
     const id = hasSprite("rival_" + st.rival.archetype) ? "rival_" + st.rival.archetype : "rival_gamekeeper";
     drawSprite(g, id, 0, 0);
     if (S.flash.wolf > 0 && !still) blit(g, getFlash(id), 0, 0, { alpha: 0.8 });
+    g.restore();
+    return;
+  }
+  if (pixelWolfReady()) {               // pixel Greymaw (art/pixel/wolf_sheet.png): frames and layers, no tilting
+    g.restore(); g.save();
+    if (o.alpha !== undefined) g.globalAlpha *= o.alpha;
+    g.translate(ox + 48 + dx, oy + 96 + dy); g.scale(sx, sy); g.translate(-48, -96);
+    const lunging = a && !still && !o.calm && a.type === "lunge" && t - a.t0 < 0.4;
+    const pose = o.jaws || lunging ? "jaws" : head > 0.3 ? "idle2" : "idle1";
+    const layers = [pose, "eyes_" + (o.eyes || eyeState("base", 90, 260))];
+    if (o.gown) layers.push("nightcap");
+    const flash = S.flash.wolf > 0 && !still && !o.calm ? 0.75 : 0;
+    drawPixelWolf(g, layers, 0, 0, 1.5, { flash });
+    if (o.crouch && !still) for (const ex of [38, 58]) glow(g, ex, 43.6, 9, "pounce", 0.3 + 0.2 * Math.sin(t * 5.2));
+    if (o.dizzy && !still) for (let i = 0; i < 3; i++) { const an = t * 3.4 + i * 2.1; cross(g, 48 + Math.cos(an) * 20, 20 + Math.sin(an) * 5, 1.5, i === 1 ? "light_0" : "pounce"); }
     g.restore();
     return;
   }
@@ -124,6 +159,20 @@ function drawRed(g, cls, x, y, o = {}) {
       else if (a.type === "heal" && age < 0.5) { const p = Math.sin(Math.PI * age / 0.5); dy -= 3.2 * p; sy += 0.05 * p; }
       else if (a.type === "block" && age < 0.3) { const p = Math.sin(Math.PI * age / 0.3); sy -= 0.07 * p; sx += 0.05 * p; }
     }
+  }
+  if (pixelRedReady()) {                // pixel Red (art/pixel/red_sheet.png): a frame per moment, no tilting
+    const a = o.anim ? S.anim.red : null, age = a ? t - a.t0 : 9;
+    let frame = still ? "idle1" : (Math.floor(t * 1.7) % 2 ? "idle2" : "idle1");
+    if (a && age >= 0) {
+      if (a.type === "strike" && age < 0.32) frame = "attack";
+      else if (a.type === "hit" && age < 0.5) frame = "hurt";
+      else if (a.type === "heal" && age < 0.7) frame = "heal";
+      else if (a.type === "block" && age < 0.45) frame = "block";
+    }
+    if (o.mood === "hurt") frame = "hurt";
+    const flash = o.anim && S.flash.red > 0 && !still ? 0.7 : 0;
+    drawPixelRed(g, cls, frame, x + dx, y + dy, s, { flash });
+    return;
   }
   const id = hasSprite("red_" + cls) ? "red_" + cls : "red_bastion";
   // her face shows what just happened
@@ -232,11 +281,27 @@ function intentTag(g, kind, lbl, it) {
 // ---------------------------------------------------------------------------
 // FIGHT
 // ---------------------------------------------------------------------------
-const HAND_Y = 167;
+// The hand is fanned along the bottom of the forest picture, like cards held low (student's note 2026-11-17: the cards
+// live IN the scene). Cards overlap; the chosen one is lifted up into the scene, straight and bigger (liftPos).
+const FAN_Y = 239, CONTROLS_Y = 221;
 function cardPos(i, n) {
-  const compact = n > 6, cw = compact ? 43 : CARD_W, ch = (cw * CARD_H) / CARD_W, cols = compact ? 4 : 3, gap = compact ? 2 : 3;
-  const x0 = (W - (cols * cw + (cols - 1) * gap)) / 2;
-  return { x: x0 + (i % cols) * (cw + gap), y: HAND_Y + Math.floor(i / cols) * (ch + 1), w: cw, h: ch };
+  const cw = CARD_W, ch = CARD_H;
+  const spread = n > 1 ? Math.min(46, (W - 6 - cw) / (n - 1)) : 0;
+  const x0 = (W - (cw + spread * (n - 1))) / 2;
+  const t = n > 1 ? (i / (n - 1)) * 2 - 1 : 0, k = Math.min(1, (n - 1) / 4);     // -1 left edge .. +1 right edge
+  return { x: x0 + i * spread, y: FAN_Y + t * t * 7 * k, w: cw, h: ch, rot: t * 0.11 * k };
+}
+const LIFT_W = 72;
+function liftPos(i, n) {
+  const p = cardPos(i, n), h = (LIFT_W * CARD_H) / CARD_W;
+  return { x: Math.max(40, Math.min(W - LIFT_W - 3, p.x + p.w / 2 - LIFT_W / 2)), y: FAN_Y - h - 8, w: LIFT_W, h, rot: 0 };   // x >= 40: never over Red
+}
+// on desktop the card under the mouse peeks up a little (phones: tap once to lift it)
+function hoveredCard(n) {
+  const q = S.hover;
+  if (!q) return null;
+  for (let i = n - 1; i >= 0; i--) { const p = cardPos(i, n); if (q.x >= p.x && q.x < p.x + p.w && q.y >= p.y - 8 && q.y < p.y + p.h) return i; }
+  return null;
 }
 const TILT = [-0.012, 0.009, -0.006, 0.011, -0.009, 0.007, 0.004, -0.005];
 function qmark(g, x, y) {            // "tap me and I explain myself"
@@ -261,6 +326,9 @@ function drawFight(g) {
   if (S.fightKey !== fkey) { S.fightKey = fkey; S.approach = fast() || calm() ? null : { t0: S.time }; S.hand = null; if (S.approach) audio.sfx("jaws", 0.35); }
   const ap = S.approach ? S.time - S.approach.t0 : 99;
   if (ap > 2.4) S.approach = null;
+  // A-039: every fight opens with the foe saying something, once it has stepped out of the trees
+  const bkey = S.runCount + "|" + st.round + "|" + foeKey() + "|" + (st.act || 0) + "|" + (st.row ?? "");
+  if (S.barkKey !== bkey && f.turn <= 1) { S.barkKey = bkey; S.barked = {}; S.bubbles = null; S.barkCd = {}; bark("start", { force: true, d: S.approach ? 1.5 : 0.3 }); }
   const uiA = clamp01((ap - 1.05) / 0.4), near = easeOut((ap - 0.2) / 1.0);
   const kind = it.kind === "kairos" ? "kairos" : it.cat;
 
@@ -269,6 +337,7 @@ function drawFight(g) {
   g.save();
   if (ap < 1.4) { const z = 1 + 0.16 * (1 - easeOut(ap / 1.3)); g.translate(90, 100); g.scale(z, z); g.translate(-90, -100); }      // the trees slide past as she walks in
   blit(g, getSprite(hasImage("bg_forest") ? "bg_forest" : "bg_forest_" + band), 0, 0);
+  blit(g, getSprite("bg_floor_" + band), 0, 128);          // the forest keeps going under Red and the hand
   ambient(g, band);
   g.restore();
   const [ox, oy] = anchor("wolf_origin");
@@ -279,14 +348,14 @@ function drawFight(g) {
   if (ap < 1.7) {                                    // the name of this stretch of the path
     g.save(); g.globalAlpha *= clamp01(ap / 0.3) * clamp01((1.7 - ap) / 0.4);
     text(g, pathName(st.round), 90, 15, "light_0", { align: "center", font: "title", size: 15, stitched: true, shadow: true, maxW: 170 });
-    text(g, rival ? `${st.rival.display || st.rival.name} blocks the path` : stage === 0 ? "A young wolf is following you." : stage === 1 ? "The Wolf has grown. It remembers." : "Greymaw, old and sure, is waiting.", 90, 32, "wolf_eye_1", { align: "center", size: 6.6, outline: true, maxW: 170 });
+    text(g, rival ? `${st.rival.display || st.rival.name} blocks the path` : st.beast ? `${st.beast.name} blocks the path` : stage === 0 ? "A young wolf is following you." : stage === 1 ? "The Wolf has grown. It remembers." : "Greymaw, old and sure, is waiting.", 90, 32, "wolf_eye_1", { align: "center", size: 6.6, outline: true, maxW: 170 });
     g.restore();
   }
 
   g.save(); g.globalAlpha *= uiA;
   // header
   text(g, pathName(st.round), 4, 1.6, "light_0", { outline: true, size: 6.6, maxW: 150 });
-  text(g, `round ${st.round} of ${st.rounds}  ·  turn ${f.turn}`, 4, 8.6, "light_1", { outline: true, size: 5.6 });
+  text(g, `round ${st.round} of ${st.rounds}  ·  turn ${f.turn}` + (st.night ? `  ·  ${st.night.name}` : ""), 4, 8.6, "light_1", { outline: true, size: 5.6 });   // the night (A-032): text only until the sky
 
   // intent (left): tap it for an explanation
   let lbl = "";
@@ -340,7 +409,7 @@ function drawFight(g) {
   }
 
   // the foe's HP ribbon and what its intent means
-  const foe = rival ? st.rival.name : "Greymaw";
+  const foe = rival ? st.rival.name : st.beast ? st.beast.name : "Greymaw";        // beasts showed "Greymaw" before A-039
   bar(g, 30, 103, 116, 9.4, tween("mhp", m.hp), m.max_hp, "wolf_1", `${foe}  ${m.hp} / ${m.max_hp}`);
   if (m.block > 0) { icon(g, "icon_block", 149, 103.6); text(g, String(m.block), 158.4, 103.6, "block", { outline: true, size: 7 }); }
   let itext;
@@ -350,28 +419,38 @@ function drawFight(g) {
   paragraph(g, itext, 5, 113.6, 170, kind === "kairos" ? shade("pounce", 0.3) : shade(INTENT_COLOR[kind] || "light_0", 0.25), { maxLines: 2, size: 6.2, lineHeight: 6.7, outline: true });
   g.restore();
 
-  // Red's side of the table
-  blit(g, cached("table", 180, 192, 0, (q) => {
-    fabric(q, 0, 0, 180, 192, mix("night_1", "night_0", 0.5), "linen");
-    vignette(q, 0, 0, 180, 192, 0.5);
-    const gr = q.createLinearGradient(0, 0, 0, 5); gr.addColorStop(0, "rgba(0,0,0,0.5)"); gr.addColorStop(1, "rgba(0,0,0,0)"); q.fillStyle = gr; q.fillRect(0, 0, 180, 5);
-    seam(q, 2, 1.6, 178, 1.6, "wolf_0", { len: 2.2, gap: 1.5, width: 0.45 });
-  }), 0, 128);
+  // Red stands in the same forest (no separate table any more)
   const [rx, ry] = anchor("red_origin");
   const walk = 1 - easeOut(ap / 0.9);
-  drawRed(g, p.class, rx - walk * 44, ry - Math.abs(Math.sin(ap * 14)) * 1.6 * (walk > 0.02 ? 1 : 0), { anim: true });
+  drawRed(g, p.class, rx - walk * 44, ry - 8 - Math.abs(Math.sin(ap * 14)) * 1.6 * (walk > 0.02 ? 1 : 0), { anim: true, s: 1.25 });   // pixel Red reads small: a quarter bigger, feet in the same place
   g.save(); g.globalAlpha *= uiA;
-  bar(g, 38, 131, 88, 9.4, tween("php", p.hp), p.max_hp, p.hp / p.max_hp < 0.3 ? "damage" : "red_1", `${p.hp} / ${p.max_hp}`);
-  icon(g, "icon_block", 130, 131.6); text(g, String(p.block), 139.6, 131.4, p.block ? "block" : "wolf_1", { size: 7 });
+  bar(g, 38, 153, 88, 9.4, tween("php", p.hp), p.max_hp, p.hp / p.max_hp < 0.3 ? "damage" : "red_1", `${p.hp} / ${p.max_hp}`);
+  icon(g, "icon_block", 130, 153.6); text(g, String(p.block), 139.6, 153.4, p.block ? "block" : "wolf_1", { size: 7 });
+  if (st.remedy_slots) {                // Red's pocket (A-042): tap a remedy to read it, tap again to use it
+    for (let i = 0; i < st.remedy_slots; i++) {
+      const r = (st.remedies || [])[i], x = 150 + i * 14, y = 150, on = S.ui.rem === i;
+      g.fillStyle = rgba(on ? "wolf_eye_0" : "night_0", on ? 0.5 : 0.55); g.fillRect(x - 1, y - 1, 13, 15);
+      g.strokeStyle = rgba(on ? "wolf_eye_1" : "wolf_1", 0.9); g.lineWidth = 0.5; g.strokeRect(x - 1, y - 1, 13, 15);
+      if (!r) continue;
+      bottle(g, x + 0.5, y + 0.5 + (on ? -1 : 0), r.id, 1);
+      const act = findAct((q) => q.type === "remedy" && q.index === i);
+      hit(x - 1, y - 1, 13, 15, () => {
+        if (S.ui.rem === i && act) { S.ui.rem = null; audio.sfx("heal"); S.act(act); }
+        else { S.ui.rem = i; S.ui.sel = null; audio.sfx("click"); }
+      }, { ap: act ? 1 : 0, kind: "remedy", slot: i });
+    }
+  }
   const maxE = Math.max(3, p.energy);
-  for (let i = 0; i < maxE; i++) icon(g, i < p.energy ? "icon_energy" : "icon_energy_off", 38 + i * 9.6, 142.6);
-  text(g, `${p.energy} energy`, 38 + maxE * 9.6 + 2, 143, p.energy ? "wolf_eye_1" : "wolf_1", SMALL);
-  p.relics.forEach((r, i) => icon(g, hasSprite("relic_" + r) ? "relic_" + r : "relic_unknown", 167 - (p.relics.length - 1 - i) * 10, 142, 0.6));
+  for (let i = 0; i < maxE; i++) icon(g, i < p.energy ? "icon_energy" : "icon_energy_off", 38 + i * 9.6, 164.6);
+  text(g, `${p.energy} energy`, 38 + maxE * 9.6 + 2, 165, p.energy ? "wolf_eye_1" : "wolf_1", SMALL);
+  p.relics.forEach((r, i) => icon(g, hasSprite("relic_" + r) ? "relic_" + r : "relic_unknown", 167 - (p.relics.length - 1 - i) * 10, 164, 0.6));
   // one line of context: statuses, else rituals, else what this turn counts as
   const sel = S.ui.sel;
   {
-    const y = 153.4, rit = Object.entries(p.rituals || {});
-    if (sel !== null && p.cards[sel] && (p.cards[sel].used_up || p.cards[sel].cooldown_left || !p.cards[sel].playable)) {
+    const y = 175.4, rit = Object.entries(p.rituals || {});
+    const rs = S.ui.rem !== null && S.ui.rem !== undefined ? (st.remedies || [])[S.ui.rem] : null;
+    if (rs) text(g, `${rs.name}: ${rs.text} Tap again to use.`, 38, y, "wolf_eye_1", { ...SMALL, maxW: 138 });
+    else if (sel !== null && p.cards[sel] && (p.cards[sel].used_up || p.cards[sel].cooldown_left || !p.cards[sel].playable)) {
       const c = p.cards[sel];
       text(g, c.used_up ? "Used up for this fight." : c.cooldown_left ? `Ready again in ${c.cooldown_left} turn${c.cooldown_left > 1 ? "s" : ""}.` : "Not enough energy for this one.", 38, y, "wolf_eye_0", SMALL);
     } else if (chips(g, p.statuses, 38, y, 138)) { /* drawn */ }
@@ -388,50 +467,73 @@ function drawFight(g) {
     if (!fast() && !calm()) for (let i = 0; i < n; i++) audio.sfx("card", wait + i * 0.07 + (i % 2) * 0.031);
   }
   const dealt = (i) => (fast() || calm() ? 1 : easeOut((S.time - S.hand.t0 - i * 0.07) / 0.34));
-  const drawOne = (c, i, top) => {
-    const { x, y, w, h } = cardPos(i, n), d = dealt(i);
-    const a = playAct(i);
-    const hh = top ? null : hit(x, y, w, h, () => onCard(i), { ap: a ? 2 + c.cost * 2 : 0.05, kind: "card", slot: i, playable: !!a, cid: c.id });
-    if (d <= 0 || (sel === i && !top)) return;
+  const hov = sel === null ? hoveredCard(n) : null;
+  const drawOne = (c, i, top, peek) => {
+    const fan = cardPos(i, n), d = dealt(i);
+    const a = playAct(i), meta = { ap: a ? 2 + c.cost * 2 : 0.05, kind: "card", slot: i, playable: !!a, cid: c.id };
+    // the fan slot is always tappable; the lifted card registers last, so it wins taps (and the keyword tip) over the fan
+    const hh = top ? null : hit(fan.x, fan.y, fan.w, fan.h, () => onCard(i), meta);
+    if (d <= 0 || (sel === i && !top) || (peek === false && hov === i)) return;
+    if (S.cardDrag && S.cardDrag.moved && S.cardDrag.slot === i) return;          // in the player's fingers (drawn below)
+    const pos = top ? liftPos(i, n) : fan;
+    if (top) hit(pos.x, pos.y, pos.w, pos.h, () => onCard(i), meta);
     const info = cardInfo(c.id, { name: c.name, cost: c.cost, text: c.text, upgraded: c.name.endsWith("+") });
     const state = c.used_up ? "used" : c.cooldown_left ? "cd" : !c.playable ? "dim" : "";
-    const lift = top ? (calm() ? 1 : easeOut((S.time - (S.ui.selT || 0)) / 0.14)) : hh && isPressed(hh) ? 0.35 : 0;
-    let rot = TILT[i % 8] + (1 - d) * -0.8;
+    // the chosen card rises from its place in the fan into the scene
+    const rise = top ? (calm() ? 1 : easeOut((S.time - (S.ui.selT || 0)) / 0.16)) : 0;
+    const bx = rx + 6, by = ry + 14;                 // the basket the cards come out of
+    let x = bx + (fan.x - bx) * d, y = by + (fan.y - by) * d - Math.sin(d * Math.PI) * 10, w = fan.w, rot = fan.rot + (1 - d) * -0.8;
+    if (top) { x = fan.x + (pos.x - fan.x) * rise; y = fan.y + (pos.y - fan.y) * rise; w = fan.w + (pos.w - fan.w) * rise; rot = fan.rot * (1 - rise); }
+    if (peek) { y -= 10; rot *= 0.3; }
+    const back = S.cardBack;                         // let go too low: it slides back into the fan
+    if (back && back.slot === i && !top) { const k = easeOut((S.time - back.t0) / 0.2); if (k < 1) { x = back.x + (x - back.x) * k; y = back.y + (y - back.y) * k; } else S.cardBack = null; }
     const no = S.ui.nope;
     if (no && no.slot === i && !calm()) { const age = S.time - no.t0; if (age < 0.32) rot += Math.sin(age * 44) * 0.05 * (1 - age / 0.32); else S.ui.nope = null; }
-    const bx = rx + 6, by = ry + 14;                 // the basket the cards come out of
     const float = d < 1 || calm() || top ? 0 : Math.sin(S.time * 1.5 + i * 1.1) * 0.45;       // a held hand is never quite still
-    drawCard(g, info, bx + (x - bx) * d, by + (y - by) * d - Math.sin(d * Math.PI) * 10 + float, { w, state, cd: c.cooldown_left, lift, rot, selected: top, scale: 0.3 + 0.7 * d, alpha: Math.min(1, d * 2.5) });
+    const lift = top ? 0.6 : hh && isPressed(hh) ? 0.35 : 0;
+    drawCard(g, info, x, y + float, { w, state, cd: c.cooldown_left, lift, rot, selected: top, scale: 0.3 + 0.7 * d, alpha: Math.min(1, d * 2.5) });
   };
-  p.cards.forEach((c, i) => drawOne(c, i, false));
-  if (sel !== null && p.cards[sel]) drawOne(p.cards[sel], sel, true);          // the lifted card goes on top
+  p.cards.forEach((c, i) => drawOne(c, i, false, false));
+  if (hov !== null && p.cards[hov]) drawOne(p.cards[hov], hov, false, true);   // the peeking card sits on top of its neighbours
+  if (sel !== null && p.cards[sel]) drawOne(p.cards[sel], sel, true, false);   // the lifted card goes on top of everything
+  // swiping: the card follows the finger; past the line it glows, and letting go plays it
+  const dg = S.cardDrag;
+  if (dg && dg.moved && p.cards[dg.slot]) {
+    const c = p.cards[dg.slot], a = playAct(dg.slot), w = 58, h = (w * CARD_H) / CARD_W;
+    const info = cardInfo(c.id, { name: c.name, cost: c.cost, text: c.text, upgraded: c.name.endsWith("+") });
+    const ready = !!a && dg.y0 - dg.y >= SWIPE_MIN;
+    const rot = Math.max(-0.3, Math.min(0.3, (dg.vx || 0) * 0.04));
+    if (ready) glow(g, dg.x, dg.y - h * 0.1, 46, info.tag === "attack" ? "damage" : "wolf_eye_0", 0.22);
+    drawCard(g, info, dg.x - w / 2, dg.y - h * 0.55, { w, rot, lift: ready ? 0.9 : 0.4, selected: ready, state: a ? "" : "dim" });
+    text(g, ready ? "Let go to play" : a ? "Swipe up to play" : "Can't play this now", 90, Math.max(36, dg.y - h * 0.55 - 10), ready ? "wolf_eye_1" : a ? "light_1" : "wolf_eye_0", { align: "center", size: 6.4, outline: true });
+  }
   // bottom row
   g.save(); g.globalAlpha *= uiA;
   const end = findAct((q) => q.type === "end_turn");
   const helps = f.helps || [];
   if (sel !== null && p.cards[sel]) {
     const a = playAct(sel);
-    text(g, a ? "Tap again to play" : "Can't play this now", 5, 306.6, a ? "wolf_eye_1" : "wolf_eye_0", SMALL);
+    text(g, a ? "Tap again or swipe up to play" : "Can't play this now", 5, CONTROLS_Y + 3, a ? "wolf_eye_1" : "wolf_eye_0", SMALL);
   } else if (helps.length) {
     helps.forEach((h, i) => {
       const a = findAct((q) => q.type === "help" && q.npc === h.npc);
-      button(g, h.name, 4 + i * 45, 303, 43, 14, () => a && S.act(a), { disabled: !a, ap: 1.5, bg: "forest_1", edge: "forest_2", size: 5.8 });
+      button(g, h.name, 4 + i * 36, CONTROLS_Y, 34, 14, () => a && S.act(a), { disabled: !a, ap: 1.5, bg: "forest_1", edge: "forest_2", size: 5.8 });
     });
   } else {
     const piles = p.piles;
     if (piles) {                                       // draw pile (the basket) and the cards already used
       [["basket", piles.draw, "forest_1"], ["used", piles.discard, "wolf_0"]].forEach(([lbl, cnt, c], k) => {
         const x = 5 + k * 42;
-        for (let j = Math.min(2, Math.max(0, cnt - 1)); j >= 0; j--) blit(g, cached("pile|" + c, 6, 8, 2, (q) => paper(q, rr(0, 0, 6, 8, 1), c, { lift: 0.4, blur: 0.8, tone: 0.2, jitter: 0.06, stitch: "folk_1", inset: 0.9, st: { len: 0.8, gap: 0.7, width: 0.22 } })), x + j * 0.9, 301.4 - j * 0.7, cnt ? undefined : { alpha: 0.35 });
-        text(g, `${cnt} ${lbl}`, x + 10, 302, cnt ? "light_0" : "wolf_1", TINY);
+        for (let j = Math.min(2, Math.max(0, cnt - 1)); j >= 0; j--) blit(g, cached("pile|" + c, 6, 8, 2, (q) => paper(q, rr(0, 0, 6, 8, 1), c, { lift: 0.4, blur: 0.8, tone: 0.2, jitter: 0.06, stitch: "folk_1", inset: 0.9, st: { len: 0.8, gap: 0.7, width: 0.22 } })), x + j * 0.9, CONTROLS_Y - 1.6 - j * 0.7, cnt ? undefined : { alpha: 0.35 });
+        text(g, `${cnt} ${lbl}`, x + 10, CONTROLS_Y - 1, cnt ? "light_0" : "wolf_1", TINY);
       });
-      text(g, p.energy > 0 ? "Tap a card to choose it" : "Out of energy: end your turn", 5, 310.6, "wolf_2", { size: 5.4 });
-    } else text(g, p.energy > 0 ? "Tap a card to choose it" : "Out of energy: end your turn", 5, 306.6, "wolf_2", SMALL);
+      text(g, p.energy > 0 ? "Swipe a card up to play it" : "Out of energy: end your turn", 5, CONTROLS_Y + 7.6, "wolf_2", { size: 5.4 });
+    } else text(g, p.energy > 0 ? "Swipe a card up to play it" : "Out of energy: end your turn", 5, CONTROLS_Y + 3, "wolf_2", SMALL);
   }
-  if (end) button(g, "End turn", 98, 303, 78, 14, () => {
+  if (end) button(g, "End turn", 112, CONTROLS_Y - 1, 64, 15, () => {
     if (!calm() && !fast() && p.piles) p.cards.forEach((c, i) => {          // the rest of the hand is put away
       const info = cardInfo(c.id, { name: c.name, cost: c.cost, text: c.text, upgraded: c.name.endsWith("+") });
-      S.cardFx.push({ info, ...cardPos(i, n), tx: 50, ty: 306, t0: S.time + i * 0.035 });
+      S.cardFx.push({ info, ...cardPos(i, n), tx: 14, ty: CONTROLS_Y + 2, t0: S.time + i * 0.035 });
     });
     S.ui.sel = null; S.act(end);
   }, { ap: 0.4, id: "end", bg: "red_0", edge: p.energy > 0 ? "red_2" : "wolf_eye_0", sfx: "page" });
@@ -445,6 +547,24 @@ function playAct(i) {
   return findAct((q) => q.type === "play" && q.slot === slot);
 }
 
+// Swipe to play: a card dragged at least SWIPE_MIN up (or flicked up) and let go is played from where it is.
+const SWIPE_MIN = 34;
+S.swipeMin = SWIPE_MIN;
+S.swipePlay = (slot, x, y) => {
+  const a = playAct(slot), p = S.view.state.fight.player, c = p.cards[slot];
+  const w = 58, h = (w * CARD_H) / CARD_W;
+  if (!a || !c) {                                   // can't be played: shake, slide home
+    S.cardBack = { slot, x: x - w / 2, y: y - h * 0.55, t0: S.time };
+    S.ui.nope = { slot, t0: S.time }; audio.sfx("nope");
+    return;
+  }
+  const info = cardInfo(c.id, { name: c.name, cost: c.cost, text: c.text, upgraded: c.name.endsWith("+") });
+  const [tx, ty] = info.tag === "attack" ? wolfCenter() : redCenter();
+  if (!calm() && !fast()) { S.cardFx.push({ info, x: x - w / 2, y: y - h * 0.55, w, h, rot: 0, tx, ty, t0: S.time }); if (info.tag === "attack") S.anim.red = { type: "strike", t0: S.time + 0.12 }; }
+  audio.sfx("card");
+  S.ui.sel = null; S.act(a);
+};
+
 function onCard(slot) {
   const a = playAct(slot);
   if (a && (S.settings.quick || S.ui.sel === slot)) {
@@ -456,7 +576,7 @@ function onCard(slot) {
     S.ui.sel = null; S.act(a);
   } else if (!a && S.ui.sel === slot) S.ui.sel = null;
   else {
-    S.ui.sel = slot; S.ui.selT = S.time;
+    S.ui.sel = slot; S.ui.selT = S.time; S.ui.rem = null;
     if (!a) { S.ui.nope = { slot, t0: S.time }; audio.sfx("nope"); } else audio.sfx("click");
   }
 }
@@ -464,6 +584,7 @@ function onCard(slot) {
 // Things drawn over the fight: flying cards, the Wolf's own card, claw marks, damage tags, the PREDICTED patch.
 export function drawOverlays(g) {
   if (S.screen !== "run" || S.inter.length || S.settingsOpen || !S.view || S.view.state.phase !== "fight") { S.cardFx = []; S.wolfCard = null; S.slashes = []; return; }
+  { const [wx, wy] = wolfCenter(), [rx, ry] = redCenter(); drawBubbles(g, [wx - 16, wy - 12], [rx, ry - 4]); }      // A-039 speech
   S.cardFx = S.cardFx.filter((c) => S.time - c.t0 < 0.3);
   for (const c of S.cardFx) {
     const p = (S.time - c.t0) / 0.3, e = p * p, sc = 1 - 0.62 * e;
@@ -729,16 +850,74 @@ function drawForge(g) {
   button(g, sel === null ? "Pick a card" : "Forge it", 8, 295, 164, 18, () => a && S.act(a), { disabled: !a, ap: 3, id: "forge_it", edge: "wolf_eye_0", sfx: "block" });
 }
 
+// Mother's Parting Gift (A-041, like Slay the Spire's Neow), staged as a scene: Mother in the lit cottage doorway,
+// Red on the step, Mother talking in a speech bubble, and the four gifts laid out below as wrapped parcels.
+const GIFT_KIND = ["A small gift", "A small gift", "A trade", "A gamble"];
+const GIFT_COL = ["heal", "heal", "wolf_eye_0", "damage"];
+function parcel(g, cx, cy, row, lift) {
+  const cloth = ["folk_0", "folk_0", "folk_2", "night_1"][row] || "folk_0", string = GIFT_COL[row] || "heal";
+  const R = (x, y, w, h, c) => { g.fillStyle = rgba(c, 1); g.fillRect(Math.round(cx + x), Math.round(cy + y - lift), w, h); };
+  R(-9, -6, 18, 13, "night_0");                          // outline
+  R(-8, -5, 16, 11, cloth); R(-8, 3, 16, 3, mix(cloth, "night_0", 0.3));
+  R(-1, -5, 2, 11, string); R(-8, -1, 16, 2, string);    // the string, tied in a bow
+  R(-4, -8, 3, 3, string); R(1, -8, 3, 3, string); R(-1, -7, 2, 2, "night_0");
+}
+function drawBlessing(g) {
+  const st = S.view.state, gifts = st.gifts || [], cls = st.class, pick = S.ui.pick;
+  sceneBox(g, 6, 6, 168, 150, 0, (q) => {
+    // the cottage: a plank wall, a warm doorway and a little window
+    q.fillStyle = rgba("folk_3", 1); q.fillRect(98, 20, 80, 140);
+    q.fillStyle = rgba("folk_2", 0.55); for (let y = 24; y < 160; y += 8) q.fillRect(98, y, 80, 1);
+    glow(q, 134, 112, 46, "wolf_eye_0", 0.32);
+    q.fillStyle = rgba("night_0", 1); q.fillRect(112, 62, 44, 96);
+    q.fillStyle = rgba("wolf_eye_0", 0.85); q.fillRect(115, 65, 38, 93);
+    q.fillStyle = rgba("wolf_eye_1", 0.55); q.fillRect(120, 70, 28, 88);
+    q.fillStyle = rgba("night_0", 1); q.fillRect(160, 76, 12, 14);
+    q.fillStyle = rgba("wolf_eye_0", 0.8); q.fillRect(161, 77, 10, 12);
+    q.fillStyle = rgba("folk_3", 1); q.fillRect(165, 77, 1, 12); q.fillRect(161, 82, 10, 1);
+    const breath = !calm() && Math.sin(S.time * 1.6) > 0.3;
+    drawPixelCreature(q, "npc_mother", breath, 94, 78, 1.25);
+    drawPixelRed(q, cls, breath ? "idle2" : "idle1", 34, 108, 1.5);
+  });
+  // what she says: a greeting, then a word about whichever gift Red looks at
+  const say = pick !== null && gifts[pick] ? gifts[pick].say : st.greeting;
+  if (S.giftSay !== say) { S.giftSay = say; S.giftSayT0 = S.time; }
+  speech(g, say, 10, 14, 96, [124, 98], S.giftSayT0, "Mother");
+  // the gifts, laid out in a row
+  gifts.forEach((o, i) => {
+    const x = 6 + i * 42, y = 160, sel = pick === i;
+    panel(g, x, y, 40, 56, { sel });
+    parcel(g, x + 20, y + 15, o.row, sel ? 2 + Math.sin(S.time * 4) * 0.6 : 0);
+    text(g, GIFT_KIND[o.row] || "", x + 20, y + 26, GIFT_COL[o.row] || "light_1", { size: 4.8, align: "center", maxW: 37 });
+    paragraph(g, o.name, x + 3, y + 33, 34, "wolf_eye_1", { maxLines: 3, size: 5.2, lineHeight: 6, align: "center" });
+    hit(x, y, 40, 56, () => { S.ui.pick = i; }, { ap: 1, kind: "offer", slot: i });
+  });
+  panel(g, 6, 220, 168, 48);
+  if (pick !== null && gifts[pick]) {
+    text(g, gifts[pick].name, 12, 224, "wolf_eye_1", { size: 7.2, maxW: 156 });
+    paragraph(g, gifts[pick].text, 12, 235, 156, "light_0", { maxLines: 4, ...SMALL });
+  } else paragraph(g, "Tap a gift to look at it. You can take only one.", 12, 230, 156, "light_1", { maxLines: 2, ...SMALL, align: "center" });
+  const take = pick !== null ? findAct((q) => q.type === "blessing" && q.pick === pick) : null;
+  button(g, take ? "Take it and go" : "Pick a gift", 8, 274, 164, 18, () => take && S.act(take), { disabled: !take, ap: 3, id: "take", edge: "wolf_eye_0", sfx: "heal" });
+}
+
 function drawRelic(g) {
   const st = S.view.state;
-  heading(g, "A Kindness on the Path", "A keepsake is offered. Then you rest.");
+  // act mode (A-019): where the keepsake comes from. The boss offers 3 to choose from.
+  const [title, sub] = {
+    treasure: ["A Chest by the Path", "A keepsake lies inside."],
+    elite: ["A Trophy", "The beast dropped something."],
+    wolf: ["The Wolf Retreats", "It left something behind."],
+    boss: ["Choose a Keepsake", "Strong, but each has a price."],
+  }[st.relic_source] || ["A Kindness on the Path", "A keepsake is offered. Then you rest."];
+  heading(g, title, sub);
   let y = 33;
   st.offers.forEach((o, i) => {
     const sel = S.ui.pick === i;
     panel(g, 8, y, 164, 64, { sel });
     disc(g, 26, y + 22, 14, sel ? mix("wolf_eye_0", "night_0", 0.7) : "night_0");
     icon(g, hasSprite("relic_" + o.id) ? "relic_" + o.id : "relic_unknown", 14, y + 10, 1.5);
-    text(g, o.name, 46, y + 5, "wolf_eye_1", { size: 7.6, maxW: 122 });
+    text(g, o.name + (o.owned ? `  (×${o.owned + 1})` : ""), 46, y + 5, "wolf_eye_1", { size: 7.6, maxW: 122 });
     paragraph(g, o.text, 46, y + 15, 122, "light_0", { maxLines: 6, ...SMALL });
     hit(8, y, 164, 64, () => { S.ui.pick = i; }, { ap: 1, kind: "offer", slot: i });
     y += 70;
@@ -749,6 +928,150 @@ function drawRelic(g) {
   button(g, "Leave it", 8, 292, 164, 18, () => skip && S.act(skip), { ap: 0.7, id: "skip", bg: PANEL(), edge: "wolf_1", sfx: "page" });
 }
 
+// A small stitched-in picture of the forest (the current stretch's background, darkened) with something drawn on top.
+// Used by the act-mode stops (campfire, ? events) so they are scenes, not bare panels. Drawn 2026-11-18.
+function sceneBox(g, x, y, w, h, band, fn, dark = 0.35) {
+  g.save();
+  const b = rr(x, y, w, h, 3); g.beginPath(); g.moveTo(b[0][0], b[0][1]); for (const q of b) g.lineTo(q[0], q[1]); g.closePath(); g.clip();
+  const s = Math.max(w / 180, h / 128);
+  blit(g, getSprite("bg_forest_" + band), x + (w - 180 * s) / 2, y + h - 128 * s, { w: 180 * s, h: 128 * s });
+  veil(g, dark, x, y, w, h);
+  fn(g);
+  g.restore();
+  stitch(g, rr(x + 1, y + 1, w - 2, h - 2, 2.6), { color: "folk_2", len: 1.4, gap: 1.1, width: 0.42 });
+}
+// a campfire: crossed logs, a ring of stones and a stitched flame that flickers (still when motion is reduced)
+function campfireArt(g, cx, cy, s = 1) {
+  const f = calm() ? 0 : Math.sin(S.time * 9) * 0.7 + Math.sin(S.time * 13.7) * 0.4;
+  glow(g, cx, cy - 7 * s, (26 + f * 2) * s, "wolf_eye_0", 0.45);
+  for (let i = 0; i < 9; i++) { const a = Math.PI * (i / 8), x = cx + Math.cos(a) * 12 * s, y = cy + 1 + Math.sin(a) * 3 * s; paper(g, ell(x, y, 2.2 * s, 1.5 * s), "light_1", { lift: 0.4, blur: 0.9, tone: 0.25 }); }
+  paper(g, [[cx - 11 * s, cy], [cx + 10 * s, cy - 4 * s], [cx + 11 * s, cy - 1.6 * s], [cx - 10 * s, cy + 2.4 * s]], "folk_3", { lift: 0.4, blur: 0.9, tone: 0.2 });
+  paper(g, [[cx + 11 * s, cy], [cx - 10 * s, cy - 4 * s], [cx - 11 * s, cy - 1.6 * s], [cx + 10 * s, cy + 2.4 * s]], "folk_2", { lift: 0.4, blur: 0.9, tone: 0.2 });
+  felt(g, smooth([[cx, cy - (20 + f) * s], [cx + 6 * s, cy - 9 * s], [cx + 6.6 * s, cy - 3 * s], [cx, cy], [cx - 6.6 * s, cy - 3 * s], [cx - 5 * s, cy - 10 * s], [cx - 2 * s, cy - 7 * s]]), "damage", { lift: 0.3, blur: 1, tone: 0.15 });
+  felt(g, smooth([[cx + f * 0.4, cy - (12 + f * 0.6) * s], [cx + 3.4 * s, cy - 5 * s], [cx, cy - 1 * s], [cx - 3.4 * s, cy - 5 * s]]), "wolf_eye_0", { lift: 0.2, blur: 0.8, tone: 0.1 });
+  if (!calm()) for (let i = 0; i < 3; i++) { const p = (S.time * 0.6 + i / 3) % 1; cross(g, cx + Math.sin(p * 9 + i) * 5 * s, cy - (16 + p * 26) * s, 0.5, "wolf_eye_1", { flat: true }); }
+}
+
+// The campfire (act mode, A-019): rest OR forge, like Slay the Spire.
+function drawCampfire(g) {
+  const st = S.view.state, c = st.campfire || {};
+  heading(g, "A Campfire", "Rest a while, or sharpen a card.");
+  sceneBox(g, 8, 34, 164, 80, bandOfRound(st.round, st.rounds), (q) => {
+    campfireArt(q, 104, 100, 1.1);
+    drawRed(q, st.class, 44, 74, { anim: true });          // Red sits by the fire
+  }, 0.45);
+  panel(g, 8, 118, 164, 52);
+  paragraph(g, "The fire crackles. The Wolf will not come near the light tonight. You have time for one thing.", 14, 123, 152, "light_0", { maxLines: 3, ...SMALL });
+  bar(g, 30, 154, 120, 9.4, st.hp, st.max_hp, st.hp / st.max_hp < 0.3 ? "damage" : "red_1", `Red  ${st.hp} / ${st.max_hp}`);
+  const rest = findAct((q) => q.type === "campfire" && q.choice === "rest");
+  const forge = findAct((q) => q.type === "campfire" && q.choice === "forge");
+  button(g, rest ? `Rest  (+${c.rest_heal} HP)` : "Rest  (not allowed)", 20, 176, 140, 22, () => rest && S.act(rest), { disabled: !rest, ap: 3, id: "rest", edge: "heal", sfx: "heal" });
+  button(g, forge ? "Forge a card" : "Nothing to forge", 20, 206, 140, 22, () => forge && S.act(forge), { disabled: !forge, ap: 2, id: "forge", edge: "wolf_eye_0", sfx: "block" });
+}
+
+// The Peddler (act mode, A-027): a shop like Slay the Spire's. 5 cards, 3 keepsakes, removing a card, all paid in
+// thread. PLACEHOLDER layout built from the existing widgets; the stall, the Peddler and the thread icon are still to draw
+// (design/AUTONOMOUS_PROGRESS.md "Art to-do"). Tap an item to read it, then Buy. "Remove a card" switches the
+// lower half to your basket (S.ui.replace = "remove": applyView clears it after every action).
+// A remedy (A-042): a little pixel bottle, its liquid coloured by what it does.
+const REMEDY_COL = { elderberry_tonic: "heal", bramble_oil: "damage", bark_poultice: "block", nettle_tea: "wolf_eye_0",
+  smelling_salts: "light_0", wolfsbane_drops: "poison", ash_powder: "wolf_2", clear_water: "light_1", moon_water: "pounce" };
+export function bottle(g, x, y, id, s = 1) {
+  const R = (bx, by, w, h, c, a = 1) => { g.fillStyle = rgba(c, a); g.fillRect(x + bx * s, y + by * s, w * s, h * s); };
+  R(3, 0, 4, 2, "folk_2"); R(3, 2, 4, 2, "night_0");             // cork, neck
+  R(1, 4, 8, 8, "night_0"); R(2, 5, 6, 6, "light_1", 0.5);       // glass
+  R(2, 7, 6, 4, REMEDY_COL[id] || "heal"); R(2, 5, 1, 2, "light_0");   // the liquid, a glint
+}
+
+function drawPeddler(g) {
+  const st = S.view.state, p = st.peddler;
+  heading(g, "The Peddler", `You have ${p.thread} thread`);
+  icon(g, "path_peddler", 6, 4);                          // the spool of red thread: what the Peddler takes
+  const removing = S.ui.replace === "remove";
+  if (removing) {
+    text(g, `Remove which card? (${p.remove.price} thread)`, 90, 33, "wolf_eye_0", { align: "center", ...SMALL });
+    const ok = (i) => !!findAct((q) => q.type === "remove" && q.slot === i);
+    scrollArea(g, 42, 262, (gg, y0) => deckGrid(gg, y0 + 2, { small: true, selectable: ok, onTap: (i) => { const a = findAct((q) => q.type === "remove" && q.slot === i); if (a) S.act(a); }, clip: [42, 262] }) - y0);
+    button(g, "Back to the wares", 8, 292, 164, 18, () => { S.ui.replace = null; }, { ap: 0, id: "back", bg: PANEL(), edge: "wolf_1", sfx: "page" });
+    return;
+  }
+  // the cards on the blanket, each with its price underneath
+  const cw = 32, chh = (cw * CARD_H) / CARD_W, gap = 2, x0 = (W - (p.cards.length * cw + (p.cards.length - 1) * gap)) / 2;
+  p.cards.forEach((o, i) => {
+    const x = x0 + i * (cw + gap), sel = S.ui.pick === "c" + i;
+    drawCard(g, cardInfo(o.id, {}), x, 31, { w: cw, state: o.sold || !o.can_buy ? "dim" : "", selected: sel, lift: sel ? 0.5 : 0 });
+    text(g, o.sold ? "sold" : `${o.price}${o.sale ? " sale" : ""}`, x + cw / 2, 33 + chh, o.sold ? "wolf_1" : o.sale ? "heal" : o.can_buy ? "wolf_eye_1" : "damage", { align: "center", ...TINY });
+    if (!o.sold) hit(x, 31, cw, chh, () => { S.ui.pick = "c" + i; }, { ap: o.can_buy ? 1 : 0, kind: "offer", slot: "c" + i, cid: o.id });
+  });
+  // the keepsakes hanging from the cart
+  let y = 44 + chh;
+  p.keepsakes.forEach((o, i) => {
+    const sel = S.ui.pick === "k" + i;
+    panel(g, 8, y, 164, 20, { sel });
+    icon(g, hasSprite("relic_" + o.id) ? "relic_" + o.id : "relic_unknown", 12, y + 2);
+    text(g, o.name + (o.owned ? `  (×${o.owned + 1})` : ""), 32, y + 6.4, o.sold ? "wolf_1" : "light_0", { size: 6.4, maxW: 100 });
+    text(g, o.sold ? "sold" : `${o.price}`, 166, y + 6.4, o.sold ? "wolf_1" : o.can_buy ? "wolf_eye_1" : "damage", { align: "right", size: 6.4 });
+    if (!o.sold) hit(8, y, 164, 20, () => { S.ui.pick = "k" + i; }, { ap: o.can_buy ? 1 : 0, kind: "offer", slot: "k" + i });
+    y += 22;
+  });
+  // remedies on a little shelf (A-042)
+  (p.remedies || []).forEach((o, i) => {
+    const sel = S.ui.pick === "r" + i, x = 8 + i * 83;
+    panel(g, x, y, 81, 20, { sel });
+    bottle(g, x + 4, y + 4, o.id);
+    text(g, o.name, x + 17, y + 3, o.sold ? "wolf_1" : "light_0", { size: 5.6, maxW: 62 });
+    text(g, o.sold ? "sold" : `${o.price}`, x + 17, y + 11, o.sold ? "wolf_1" : o.can_buy ? "wolf_eye_1" : "damage", { size: 5.6 });
+    if (!o.sold) hit(x, y, 81, 20, () => { S.ui.pick = "r" + i; }, { ap: o.can_buy ? 1 : 0, kind: "offer", slot: "r" + i });
+  });
+  if ((p.remedies || []).length) y += 22;
+  // what the selected item does
+  const top = y + 2;
+  panel(g, 6, top, 168, 238 - top);
+  const LIST = { c: "cards", k: "keepsakes", r: "remedies" }, ITEM = { c: "card", k: "keepsake", r: "remedy" };
+  const pk = S.ui.pick, item = pk ? (p[LIST[pk[0]]] || [])[+pk.slice(1)] : null;
+  if (!item) paragraph(g, "Tap a card or a keepsake to look at it. You can buy as much as your thread allows, or nothing at all.", 11, top + 5, 158, "light_1", { maxLines: 5, ...SMALL });
+  else {
+    text(g, item.name, 11, top + 4, "wolf_eye_1", { size: 7.4, maxW: 110 });
+    text(g, pk[0] === "c" ? `${item.rarity} · cost ${item.cost}` : pk[0] === "r" ? "remedy (one use)" : `${item.tier} keepsake`, 169, top + 5, "wolf_2", { ...TINY, align: "right" });
+    paragraph(g, item.text, 11, top + 14, 158, "light_0", { maxLines: 5, ...SMALL });
+  }
+  const buy = item ? findAct((q) => q.type === "buy" && q.item === ITEM[pk[0]] && q.index === +pk.slice(1)) : null;
+  const full = item && pk[0] === "r" && (st.remedies || []).length >= (st.remedy_slots || 2);
+  button(g, !item ? "Pick something" : buy ? `Buy for ${item.price} thread` : full ? "Your pockets are full" : "Not enough thread", 8, 242, 164, 18, () => buy && S.act(buy), { disabled: !buy, ap: 2, id: "buy", edge: "wolf_eye_0", sfx: "card" });
+  const r = p.remove;
+  button(g, r.used ? "A card was removed" : `Remove a card  (${r.price})`, 8, 265, 164, 18, () => { S.ui.replace = "remove"; S.ui.pick = null; }, { disabled: !r.can_remove, ap: 1, id: "remove", bg: PANEL(), edge: "damage", sfx: "page" });
+  button(g, "Leave the Peddler", 8, 292, 164, 18, () => { const a = findAct((q) => q.type === "leave"); if (a) S.act(a); }, { ap: 0.5, id: "leave", bg: PANEL(), edge: "wolf_1", sfx: "page" });
+}
+
+// A ? event (act mode, A-031): the story text and one button per choice; a locked choice (Red cannot pay) is shown
+// greyed. If the choice asks for a card (remove / upgrade / transform) the lower half becomes her basket.
+// Layout from the existing widgets plus a small scene (sceneBox).
+function drawMystery(g) {
+  const st = S.view.state, m = st.mystery;
+  heading(g, m.title, st.night ? `${st.night.name}  ·  ${st.thread} thread` : `${st.thread} thread`);
+  if (m.card_op) {
+    const verb = { remove: "remove", upgrade: "upgrade", transform: "transform" }[m.card_op];
+    paragraph(g, (m.so_far || "") + ` Choose a card to ${verb}.`, 11, 32, 158, "light_0", { maxLines: 4, ...SMALL });
+    const ok = (i) => !!findAct((q) => q.type === "mystery" && q.slot === i);
+    scrollArea(g, 62, 300, (gg, y0) => deckGrid(gg, y0 + 2, { small: true, selectable: ok, dimOthers: true, onTap: (i) => { const a = findAct((q) => q.type === "mystery" && q.slot === i); if (a) S.act(a); }, clip: [62, 300] }) - y0);
+    return;
+  }
+  // a glimpse of where it happens: the dark between the trees, and something watching from it
+  sceneBox(g, 8, 30, 164, 42, bandOfRound(st.round, st.rounds), (q) => {
+    const r = rng(m.title.length * 7 + st.round);
+    for (let i = 0; i < 3; i++) eyePair(q, 22 + r() * 136, 40 + r() * 22, calm() ? 1 : ((S.time * 0.4 + i) % 3) < 0.08 ? 0.1 : 1, 0.8, 0.7);
+  }, 0.55);
+  panel(g, 8, 76, 164, 80);
+  paragraph(g, m.text, 14, 81, 152, "light_0", { maxLines: 10, ...SMALL });
+  let y = 160;
+  m.choices.forEach((c) => {
+    const a = c.available ? findAct((q) => q.type === "mystery" && q.choice === c.index) : null;
+    button(g, c.label, 8, y, 164, 18, () => a && S.act(a), { disabled: !a, ap: a ? 2 : 0, id: "choice_" + c.index, edge: a ? "wolf_eye_0" : "wolf_1", sfx: "page" });
+    text(g, c.available ? c.hint : `${c.hint} (you cannot pay)`, 90, y + 20, c.available ? "light_1" : "wolf_1", { align: "center", ...TINY, maxW: 160 });
+    y += 36;
+  });
+}
+
 // A conversation, the way a storybook stages one: Red steps in from the left, whoever she is talking to from the
 // right, large; the one speaking is lit, and their words are written out underneath.
 function portraitStage(g, key, cls, mood, other, redSpeaks) {
@@ -757,7 +1080,8 @@ function portraitStage(g, key, cls, mood, other, redSpeaks) {
   g.save(); g.beginPath(); g.rect(0, 28, W, 166); g.clip();
   // Red, from the knees up
   g.save(); g.globalAlpha *= inL; if (!redSpeaks) g.filter = "brightness(0.62)";
-  blit(g, redFigure(cls, mood, 3), -14 - (1 - inL) * 40, 78 + bob * 0.6, { w: 32 * 3.5, h: 32 * 3.5 });
+  if (!drawPixelRed(g, cls, mood === "hurt" ? "hurt" : "idle1", -14 - (1 - inL) * 40, 78 + bob * 0.6, 3.5))
+    blit(g, redFigure(cls, mood, 3), -14 - (1 - inL) * 40, 78 + bob * 0.6, { w: 32 * 3.5, h: 32 * 3.5 });
   g.restore();
   // the other one
   g.save(); g.globalAlpha *= inR; if (redSpeaks) g.filter = "brightness(0.62)";
@@ -874,40 +1198,61 @@ function drawTitle(g) {
 
 // One page, before the first run: what kind of game this is.
 function drawHowto(g) {
-  heading(g, "How the Wolf Hunts", "read this once, then into the woods");
+  heading(g, "How the Wolf Hunts", "");
   const rows = [
-    ["eyes", "The Wolf learns you", "Every fight, Greymaw watches what you do: attack, defend, heal or prepare. Between fights it studies you and comes back prepared, and bigger."],
-    ["intent_attack", "You see its next move", "The tag in the corner shows what it will do after your turn. Spend your 3 energy on cards to strike first, block it or mend."],
-    ["intent_pounce", "Beware the Pounce", "When its Gaze is sure of you, it bets on your move. Do what it expects: a critical hit. Surprise it and it is Startled."],
-    ["path_sanctum", "Prepare on the path", "After each fight choose one stop: a new card, an upgrade, a rest or a friend. Eight fights to Grandmother's cottage."],
+    ["eyes", "It learns you", "Greymaw studies how you play."],
+    ["intent_attack", "You see its move", "Strike, block or mend first."],
+    ["intent_pounce", "Surprise the Pounce", "Do the unexpected."],
   ];
   rows.forEach(([ic, title, body], i) => {
-    const y = 32 + i * 63;
-    panel(g, 6, y, 168, 59);
-    disc(g, 24, y + 29.5, 13);
-    if (ic === "eyes") { eyePair(g, 24, y + 29.5, calm() ? 1 : OPEN[eyeState("how", 60, 160)], 1, 2.1); }
-    else if (ic === "intent_pounce") drawSprite(g, !calm() && Math.sin(S.time * 5.2) > 0 ? "intent_pounce_2" : "intent_pounce", 16, y + 21.5);
-    else icon(g, ic, 16, y + 21.5);
-    text(g, title, 43, y + 4, "wolf_eye_1", { font: "title", size: 8.8, maxW: 126 });
-    paragraph(g, body, 43, y + 15.6, 127, "light_0", { maxLines: 5, size: 6.6, lineHeight: 7.4 });
+    const y = 62 + i * 66;
+    panel(g, 14, y, 152, 54);
+    disc(g, 40, y + 27, 15);
+    if (ic === "eyes") { eyePair(g, 40, y + 27, calm() ? 1 : OPEN[eyeState("how", 60, 160)], 1, 2.3); }
+    else if (ic === "intent_pounce") drawSprite(g, !calm() && Math.sin(S.time * 5.2) > 0 ? "intent_pounce_2" : "intent_pounce", 32, y + 19);
+    else icon(g, ic, 32, y + 19);
+    text(g, title, 62, y + 12, "wolf_eye_1", { font: "title", size: 9.6, maxW: 100 });
+    paragraph(g, body, 62, y + 27, 100, "light_0", { maxLines: 2, size: 7.2, lineHeight: 8 });
   });
   button(g, "Into the woods", 20, 292, 140, 20, () => { try { localStorage.setItem("wolf_howto", "1"); } catch (e) { /* ignore */ } S.screen = "class"; }, { ap: 3, id: "howto_ok", edge: "wolf_eye_0", sfx: "begin" });
 }
 
 function drawClass(g) {
-  heading(g, "Who Raised Red?", "Choose her upbringing");
+  heading(g, "How Will Red Fight?", "Choose a playstyle");
+  if (!S.unlockInfo) {                // unlocks between runs (A-035): tiers open and the next goal
+    let saved = null;
+    try { saved = localStorage.getItem("wolf_unlocks"); } catch (e) { /* storage blocked */ }
+    try { S.unlockInfo = S.game.unlockInfo(saved); } catch (e) { S.unlockInfo = { tiers: [0], next: null }; }
+  }
+  const info = S.unlockInfo;
   const ids = Object.keys(S.classes);
   ids.forEach((id, i) => {
-    const c = S.classes[id], y = 32 + i * 85, sel = S.ui.pick === id;
-    panel(g, 6, y, 168, 80, { sel });
+    const c = S.classes[id], y = 30 + i * 79, sel = S.ui.pick === id;
+    panel(g, 6, y, 168, 75, { sel });
     disc(g, 30, y + 34, 23, sel ? mix("red_0", "night_0", 0.55) : mix("night_1", "night_0", 0.4));
     drawRed(g, id, 8, y + 9, { s: 1.4, still: !sel });
     text(g, c.name, 58, y + 4, "wolf_eye_1", { font: "title", size: 9.4, maxW: 84 });
     icon(g, "icon_heart", 146, y + 5.4); text(g, String(c.hp), 155.6, y + 5, "red_2", { size: 7 });
     paragraph(g, c.title, 58, y + 15, 110, "wolf_2", { maxLines: 2, size: 5.8, lineHeight: 6.3 });
-    paragraph(g, c.passive, 58, y + 29.4, 111, "light_0", { maxLines: 7, size: 6, lineHeight: 6.6 });
-    hit(6, y, 168, 80, () => { S.ui.pick = id; }, { ap: 1, kind: "class", id });
+    paragraph(g, c.passive, 58, y + 29.4, 111, "light_0", { maxLines: 6, size: 6, lineHeight: 6.6 });
+    hit(6, y, 168, 75, () => { S.ui.pick = id; }, { ap: 1, kind: "class", id });
   });
+  // the Wolf's Hunger (difficulty tiers): Hunger N+1 opens after a won run at Hunger N
+  const tiers = PT.on ? [0] : info.tiers || [0];
+  if (!tiers.includes(S.ui.tier)) S.ui.tier = tiers[tiers.length - 1];
+  if (tiers.length > 1 || (info.next && !PT.on)) panel(g, 6, 264, 168, tiers.length > 1 ? 26 : 18);
+  if (tiers.length > 1) {
+    text(g, "Hunger", 11, 270, "wolf_2", { size: 6.4 });
+    tiers.forEach((t) => {
+      const on = S.ui.tier === t, x = 40 + t * 20;
+      button(g, String(t), x, 267, 17, 12, () => { S.ui.tier = t; }, { ap: 0, id: "tier" + t, bg: on ? mix("red_0", "night_0", 0.4) : PANEL(), edge: on ? "wolf_eye_0" : "wolf_1", size: 6.4 });
+    });
+    if (S.ui.tier > 0) text(g, "the Wolf hits harder", 170, 270, "damage", { size: 5.6, align: "right" });
+  }
+  if (info.next && !PT.on) {
+    const n = info.next, what = { runs: "nights walked", best_act: "act reached", elites: "elites slain" }[n.need] || n.need;
+    text(g, `Next to find: ${n.name}  (${what} ${n.have}/${n.goal})`, 90, tiers.length > 1 ? 282 : 274, "wolf_eye_1", { size: 5.6, align: "center", maxW: 166 });
+  }
   button(g, S.ui.pick ? "Set out" : "Choose one", 20, 292, 140, 20, () => S.ui.pick && S.start(S.ui.pick), { disabled: !S.ui.pick, ap: 3, id: "setout", edge: "wolf_eye_0", sfx: "begin" });
 }
 
@@ -933,6 +1278,15 @@ function drawEnd(g) {
     let y = y0;
     const para = (s, c, o = SMALL) => { y += (o.lineHeight || LH) * paragraph(gg, s, 10, y, 160, c, o) + 3; };
     if (sm.won) para("You reach Grandmother’s cottage. The Wolf forgets you… for now.", "light_0", {});
+    const un = sm.unlocks;
+    if (un && un.new && un.new.length) {        // unlocks between runs (A-035): what this run opened up
+      for (const m of un.new) {
+        const items = [...m.cards.map((c) => (S.content.cards[c] || { name: c }).name), ...m.keepsakes.map((r) => (S.content.relics[r] || { name: r }).name)];
+        para(`New in the woods: ${m.name}`, "wolf_eye_0", {});
+        para(items.join(", ") + " can now be found.", "light_0");
+      }
+    }
+    if (un && sm.won && un.tiers && un.tiers.includes(sm.tier + 1)) para(`Hunger ${sm.tier + 1} is open: the Wolf grows hungrier.`, "damage", {});
     para(`Rounds cleared: ${sm.rounds_cleared} of ${S.content.rounds}`, "wolf_eye_1", {});
     if (!sm.won && sm.fights && sm.fights.length) para(`You fell at ${pathName(sm.fights[sm.fights.length - 1].round)}.`, "light_1");
     para(`Eyes in the dark: ${sm.eyes}` + (sm.intel_lines && sm.intel_lines.length ? `   ·   habits the Wolf learned: ${sm.intel_lines.length}` : ""), "wolf_eye_0");
@@ -991,7 +1345,7 @@ export function drawScreen(g) {
   const name = screenName();
   if (S.screen === "run") {
     if (S.inter.length) { if (name === "study") drawStudy(g, S.inter[0]); else drawIntel(g, S.inter[0]); }
-    else ({ fight: drawFight, path: drawPath, draft: drawDraft, forge: drawForge, relic: drawRelic, clearing: drawClearing }[name] || (() => {}))(g);
+    else ({ fight: drawFight, path: drawPath, draft: drawDraft, forge: drawForge, relic: drawRelic, blessing: drawBlessing, clearing: drawClearing, campfire: drawCampfire, peddler: drawPeddler, mystery: drawMystery }[name] || (() => {}))(g);
     if (name !== "study" && name !== "intel") gear(g);
   } else if (S.screen === "loading") drawLoading(g);
   else if (S.screen === "title") { drawTitle(g); gear(g); }

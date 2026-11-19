@@ -188,6 +188,48 @@ def("path_hunt", 16, 16, (g) => {                     // a hunter's arrow and a 
   hatch(g, [[3, 10.4, 2.2, 12.6], [4.4, 11.8, 3, 14], [1.8, 13, 3.6, 13.8]], "folk_0", 0.34);
   cross(g, 4, 3.6, 0.9, "damage");
 });
+// act-mode stops (A-020..A-031): drawn 2026-11-18 to replace the borrowed placeholder icons
+def("path_elite", 16, 16, (g) => {                    // a horned beast: bigger and meaner than a plain fight
+  for (const d of [-1, 1]) paper(g, smooth([[8 + d * 3, 5.6], [8 + d * 6.4, 3.4], [8 + d * 7.4, 0.6], [8 + d * 5.4, 2.6], [8 + d * 2, 4]]), "folk_0", { ...P1, tone: 0.25 });
+  felt(g, smooth([[3.4, 6], [8, 3.6], [12.6, 6], [12, 11.4], [8, 15], [4, 11.4]]), "wolf_0", { ...P1, tone: 0.2, stitch: "damage", inset: 1, st: { len: 0.8, gap: 0.7, width: 0.3 } });
+  knot(g, 6.2, 8.4, 0.9, "damage"); knot(g, 9.8, 8.4, 0.9, "damage");
+  hatch(g, [[6.6, 12, 7.2, 13.2], [8, 12.2, 8, 13.6], [9.4, 12, 8.8, 13.2]], "light_0", 0.34);
+});
+def("path_treasure", 16, 16, (g) => {                 // a little chest with a stitched band
+  glow(g, 8, 7, 8, "wolf_eye_0", 0.25);
+  paper(g, rr(2.2, 7.4, 11.6, 7, 0.8), "folk_2", { ...P1, tone: 0.25 });
+  paper(g, smooth([[2.2, 7.6], [3, 4.2], [8, 2.8], [13, 4.2], [13.8, 7.6]]), "folk_1", { ...P1, tone: 0.25 });
+  backstitch(g, [[2.6, 7.6], [13.4, 7.6]], "wolf_eye_0", 0.45);
+  hatch(g, [[5.2, 3.6, 5.2, 14], [10.8, 3.6, 10.8, 14]], "folk_3", 0.36);
+  felt(g, rr(6.8, 6.6, 2.4, 3, 0.5), "wolf_eye_0", P1); knot(g, 8, 8.6, 0.4, "night_0");
+});
+def("path_campfire", 16, 16, (g) => {                 // a fire in a ring of stones: rest, or sharpen a card
+  glow(g, 8, 8, 8, "wolf_eye_0", 0.4);
+  for (let i = 0; i < 7; i++) { const a = Math.PI * (0.05 + i * 0.15), x = 8 + Math.cos(a) * 6.2, y = 12.4 + Math.sin(a) * 1.8; paper(g, ell(x, y, 1.4, 1), "light_1", { ...P1, tone: 0.25 }); }
+  paper(g, turn(rr(3, 10.6, 10, 1.8, 0.8), 8, 11.5, 0.35), "folk_3", P1); paper(g, turn(rr(3, 10.6, 10, 1.8, 0.8), 8, 11.5, -0.35), "folk_2", P1);
+  satin(g, smooth([[8, 1], [10.6, 5.4], [10.8, 8.6], [8, 10.8], [5.2, 8.6], [6, 5.6], [7, 6.4]]), "damage", { angle: 1.4, spacing: 0.4 });
+  satin(g, smooth([[8, 5], [9.4, 7.8], [8, 9.8], [6.6, 7.8]]), "wolf_eye_0", { angle: 1.4, spacing: 0.34, shadow: false });
+});
+def("path_peddler", 16, 16, (g) => {                  // a spool of red thread (thread is what the Peddler takes)
+  paper(g, rr(3.4, 1.8, 9.2, 2.2, 0.8), "folk_2", { ...P1, tone: 0.25 });
+  paper(g, rr(3.4, 12, 9.2, 2.2, 0.8), "folk_2", { ...P1, tone: 0.25 });
+  satin(g, rr(4.4, 3.8, 7.2, 8.4, 1.2), "red_1", { angle: 0.12, spacing: 0.42 });
+  backstitch(g, smooth([[11.6, 9], [13.6, 10.6], [14.6, 14.6]], false), "red_1", 0.4);
+  cross(g, 2.4, 9, 0.7, "wolf_eye_0");
+});
+def("path_mystery", 16, 16, (g) => {                  // a question mark sewn on dark cloth
+  felt(g, ell(8, 8, 7, 7), "night_1", { ...P1, tone: 0.1, stitch: "light_1", inset: 1, st: { len: 0.8, gap: 0.8, width: 0.28 } });
+  backstitch(g, smooth([[5.2, 5.6], [6, 3.6], [8, 2.8], [10.2, 3.8], [10.6, 5.8], [8.4, 7.6], [8, 9.8]], false), "folk_0", 0.8);
+  knot(g, 8, 12.2, 0.9, "folk_0");
+});
+def("path_clearing_lantern", 16, 16, (g) => {         // a friend's lantern: someone kind is waiting (the Clearing)
+  glow(g, 8, 9, 8, "wolf_eye_0", 0.4);
+  backstitch(g, smooth([[5, 4], [8, 0.8], [11, 4]], false), "folk_3", 0.4);
+  paper(g, rr(4.6, 4, 6.8, 1.6, 0.5), "folk_3", P1); paper(g, rr(4.6, 13.2, 6.8, 1.6, 0.5), "folk_3", P1);
+  paper(g, rr(5.2, 5.4, 5.6, 7.8, 1), "wolf_eye_1", { ...P1, tone: 0.1 });
+  satin(g, smooth([[8, 6.4], [9.4, 9.4], [8, 11.6], [6.6, 9.4]]), "wolf_eye_0", { angle: 1.4, spacing: 0.34, shadow: false });
+  hatch(g, [[5.2, 9.3, 10.8, 9.3]], "folk_3", 0.3);
+});
 def("path_keepsake", 16, 16, (g) => {                 // a locket on a thread
   backstitch(g, smooth([[2, 1], [8, 5.6], [14, 1]], false), "wolf_eye_0", 0.36);
   felt(g, smooth([[8, 5.4], [12.4, 8.4], [11.6, 13], [8, 15], [4.4, 13], [3.6, 8.4]]), "wolf_eye_0", { ...P1, tone: 0.25, stitch: "wolf_eye_1", inset: 1.1, st: { len: 0.9, gap: 0.8, width: 0.3 } });

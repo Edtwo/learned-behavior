@@ -3,9 +3,104 @@
 **To resume in a new session, say:** "Continue autonomous mode from design/AUTONOMOUS_PROGRESS.md."
 Decisions: `design/AUTONOMOUS_DECISIONS.md`.
 
+## 2026-11-18: unlocks between runs (Phase 5, A-035)
+
+- `engine/unlocks.py`, `engine/data/unlocks.json`, `Run(unlocks=...)`, `webgame/session.py` (`unlocks_json`, `unlock_info_json`), `tests/test_unlocks.py`.
+- Web: the class screen shows the Hunger choice (once a tier is won) and the next thing to find; the end screen lists what the run unlocked. Profile saved as `wolf_unlocks` (autoplay never saves).
+- Browser: class screen and end screen checked (autoplay run, 0 errors). pytest 1823 passed.
+- **Stray balance pass done (A-036):** Stray 6% -> 12% run wins (Axe 20%, Basket 11%). How-to page shortened.
+- **Next:** night sky art; testers on Phases 2-5; PR roguelike-acts into main; maybe trim the Axe.
+
+## 2026-11-18: art and layout, now done here
+
+- **Cards in the scene** (student's note): the forest floor continues under Red (`bg_floor_0..4`, `web/src/art/patterns/scenes.js`); the hand is a fan at the bottom; the chosen card lifts into the scene; mouse hover peeks; piles and End turn sit above the fan (`web/src/screens.js` cardPos/liftPos).
+- **Map:** drawn icons for elite, chest, campfire, Peddler (a spool of red thread), mystery (?), and a lantern for the Clearing (`icons.js`); drag down / scroll up to look ahead over the whole act (`trail.js`).
+- **Campfire** screen: a stitched fire with Red beside it; **? events**: a dark strip with eyes watching; **Peddler**: spool icon by the thread count (`sceneBox`, `campfireArt` in screens.js).
+- Browser: autoplay 0 errors before the window went to the background; screens checked by drawing each once.
+- **Still open from the "Art to-do" lists below:** darkening sky / moon for the night stages and a dawn moment, a thread HUD counter on the map, art for the 3 thread keepsakes and the act-mode keepsakes (they use `relic_unknown`), a proper Peddler stall, act transition screen, next-fight debuff display.
 ## Model split (student, 2026-11-11)
 
-From now on the work splits into code/backend (CP4 finish, NPC balance, rivals, the Pyodide engine bridge, playtest pipeline, CP6 analysis); then art, music and visual design (polish bar §4b). Session 2 picked up from here.
+From now on the work splits into code/backend (CP4 finish, NPC balance, rivals, the Pyodide engine bridge, playtest pipeline, CP6 analysis); then art, music and visual design (polish bar Â§4b). Session 2 picked up from here.
+
+## Roguelike Phases 3-4: ? events and the night (2026-11-17), branch `roguelike-acts`
+
+- Built: ? stops ("Mysteries", ~22% of act nodes) with 12 storybook events whose choices are data
+  (`engine/data/events.json`), the night timer (Dusk / Dark / Deep Night / Witching Hour; beasts and elites stronger
+  and richer as the night deepens; dawn after each act boss), heal cards rarer in act-mode offers (weight 0.15).
+  Rules: GDD 9d / 9e. Decisions A-031 to A-033. Bots, play_cli, web session (v0.7-mysteries), placeholder web screen.
+- Balance (`reports/balance_events/`): 3 tuning rounds, 0 crashes. Tier 0 run wins 15.0%, boss 55 / 53 / 61% by
+  act; Honey Cake 56% / Wine 48% of winning runs (was 74 / 61%). The night bites late beast fights hard (50% vs 72%
+  win at the witching hour) but costs whole long routes only ~1 HP point at the boss.
+- **Questions for the student:** (1) should the night reach the Wolf (e.g. act boss +10% HP at the witching hour) or
+  carry partly into the next act, so slow routes cost more? (2) keep the beast escape at night, or let a
+  witching-hour loss end the run? (3) heal weight 0.15 OK, or prefer Honey Cake = Consume in act mode?
+- **Next (A-019 order):** (5) unlocks.
+
+### Art to-do (? events and the night; the placeholders reuse old widgets)
+1. **Map icon** for `kind: "mystery"` (now `icon_eye`, `trail.js` STOPS): a "?" in the storybook style.
+2. **Event screen** (`phase == "mystery"`, `screens.js` `drawMystery`): `state.mystery = {id, title, text, choices:
+   [{index, label, hint, available}], card_op, card_slots, so_far}`. Wants a vignette per event (12 ids in
+   `events.json`: wishing well, baker's door, scarecrow, mushroom ring, hunter's snare, hollow oak, lantern by the
+   gate, den of bones, mirror pond, stuck tinker, counting owl, dice at the crossroads), locked-choice styling, and a
+   card-picking layout for remove / upgrade / transform. The result text comes as a `mystery_result` event (now a
+   note on the map panel).
+3. **The night:** `state.night` (`value`, `stage` 0-3, `name`, `text`, `next_at`) in every act-mode state. Now only
+   text in the map and fight headers plus a banner on a `night` event. Wants a sky that darkens by stage on the map
+   and in beast fights, a small moon/clock HUD, and a `dawn` moment after the act boss.
+4. **Next-fight debuffs** from events: `state.next_fight_debuffs` ([{status, amount}]) should show on the map HUD.
+
+## Roguelike Phase 2: thread and the Peddler (2026-11-17), branch `roguelike-acts`
+
+- Built: thread (money; start 99, drops per fight kind), the Peddler map node (5 cards with one on sale, 3 keepsakes,
+  card removal 75 +25, leave any time; at least one per act in rows 7-11), three thread keepsakes, bots that shop,
+  play_cli and web session support, a placeholder web screen. Rules: GDD 9c. Decisions A-026 to A-030.
+- Balance: act-3 Wolf HP x1.6 -> x2.6 fixes the backwards act difficulty (tier 0 boss wins 59 / 51 / 46% by act).
+  Honey Cake / Wine still dominant (81% / 61% of winning runs); a nerf what-if did not fix it (A-030). Run wins
+  12.2% at tier 0 (below the old 15-20% band). Reports: `reports/balance_shop/` (final_t0, final_t1).
+- Browser autoplay (seed 7, Bastion): 0 errors; reached the Peddler screen, bought/removed, finished the run.
+- **Next (A-019 order):** (3) ? events, (4) the night timer, (5) unlocks. Events can reuse `_add_thread` (gain/lose
+  thread) and the Peddler's stock code.
+
+### Art to-do (web UI for the Peddler; the placeholder reuses old widgets)
+1. **Map icon** for `kind: "peddler"` (now the keepsake icon, `trail.js` STOPS).
+2. **The Peddler's stall** (`phase == "peddler"`, `screens.js` `drawPeddler`): a character (original; a travelling
+   peddler of the woods), a blanket/cart for 5 cards and 3 keepsakes, price tags, a "sale" mark, "sold" state, the
+   removal service (`state.peddler.remove`: `price`, `used`, `can_remove`), and the leave button. Remove mode now
+   swaps the lower half for the basket grid.
+3. **Thread icon and counter**: `state.thread` is in every act-mode state but only the Peddler screen shows it; it
+   wants a small spool icon in the HUD/map and a "+N thread" pop after won fights (`thread` event: `gained`,
+   `source`, `thread`). `buy` / `remove` events carry `price` and the `thread` left.
+4. Sprites for the three new keepsakes (`magpie_feather`, `spool_of_thread`, `peddlers_favour`).
+
+## Roguelike Phase 1: acts, elites, keepsakes (2026-11-17), branch `roguelike-acts`
+
+- Built from `design/PROGRESSION_ROGUELIKE.md` "Phase 1 spec" (A-019); decisions A-020 to A-024. `Run(map=True)` and
+  the web game are now the **act mode**: 3 acts x 12 rows + the Wolf, elites, treasure, campfires, 27 stacking
+  keepsakes, rewards after every fight, the Ghost studying every fight. Rules: GDD section 9b. Numbers:
+  `engine/data/acts.json`. Balance: `reports/balance_acts/` (A-024). The old path and the stretch map are untouched.
+- Browser autoplay (seed 100, Bastion): 0 errors; campfire, relic, study, intel, draft, fight screens reached.
+- **Next (build order of A-019):** (2) gold ("thread") + the Peddler, (3) ? events, (4) the night timer, (5) unlocks.
+  Clean hooks left for them: `Run._pending` reward queue (a gold reward step slots in), node kinds in `acts.json`
+  `node_weights` (add "peddler" / "event"), `ks.passive()` for keepsakes that change shop prices, `act_level()` for the
+  night timer (add a night term to the level).
+
+### Art to-do (web UI for the act mode; the current drawing is a placeholder that reuses old widgets)
+1. **Map stops:** icons for **elite** (now the debuff skull), **treasure** (the keepsake icon), **campfire** (the
+   Sanctum candle). Wolf nodes: `round` 2-8 and `boss` true/false are in each node; the act-3 boss draws the cottage
+   because its round is 8. The map is 14 rows tall (start + 12 + boss): check scrolling on a phone.
+2. **Wolf's ages by act:** `state.act`, `state.wolf_age` ("young" / "grown" / "ancient") and `state.wolf_age_index`
+   (0-2), plus `state.wolf` during a Wolf fight (`boss`, `act`, `age`). The fight still uses `bandOfRound` / round.
+3. **Campfire screen** (`phase == "campfire"`, `state.campfire = {rest_heal, can_rest, can_forge}`): now a panel and two
+   buttons in `screens.js` `drawCampfire`. Wants a real fire scene.
+4. **Keepsakes:** `state.keepsakes` = one entry per keepsake with `count`, `tier`, `stacks` (show the count on the
+   icon). 22 new keepsakes have no sprite (`relic_unknown` is used). Relic offers carry `tier`, `stacks`, `owned`.
+   The relic screen title follows `state.relic_source` (treasure / elite / wolf / boss); the boss offers 3 to choose.
+5. **Act transitions:** an `act` event (`act`, `name`, `age`) fires when a new act starts; there is no act title card
+   yet. The `watched` event (light study after beasts) is deliberately silent.
+6. **Elite fights:** `state.enemy == "elite"`, `state.beast.elite == true`; elites need their own look (9 creatures in
+   `engine/data/beasts.json`: Grey Gander, Old Brock, Crow Court, Mire Toad, Stone Ram, Moth Queen, Briar Bear, Barn
+   Owl, Hag's Cat).
+7. The run-end screen still says "rounds cleared"; act mode would read better as "acts cleared" (`summary.acts`).
 
 ## Where things stand (2026-11-14): art pass built on branch `art-pass`, PR open for the student
 
@@ -36,7 +131,7 @@ From now on the work splits into code/backend (CP4 finish, NPC balance, rivals, 
 - Cards are dealt out of Red's basket each turn, lift when chosen, fly to their target when played, and wobble when they can't be played.
 - **The Wolf plays its move as a card of its own:** it pops up ("the Wolf plays: Maul"), then is thrown at you. Claw marks rake across Red; your hits leave a bright cut on the Wolf and throw off loose threads; the whole page wobbles like shaken paper on big hits.
 - Damage numbers are little stitched luggage tags. HP ribbons drain smoothly.
-- **PREDICTED** is a gold appliqué patch slapped on and sewn down stitch by stitch, with one line saying what it guessed. A miss shows a violet "Startled!" patch with what it expected and what you did.
+- **PREDICTED** is a gold appliquÃ© patch slapped on and sewn down stitch by stitch, with one line saying what it guessed. A miss shows a violet "Startled!" patch with what it expected and what you did.
 - A new habit: the forest dims and a new pair of eyes is stitched in thread by thread, then opens.
 - **Every fight opens with an approach:** the trees slide past, Red walks in, the Wolf comes out of the dark, the place name is sewn across the sky.
 - Page-turn transitions between screens. The study screen shows the Wolf circling Red, sewing a scent trail around her.

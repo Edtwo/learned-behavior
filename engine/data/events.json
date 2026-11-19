@@ -1,0 +1,198 @@
+{
+  "_comment": "Mysteries: the ? stops on the act map (Phase 3, decision A-031; Slay the Spire's ? rooms, mechanics only; every name and word is ours). engine/run.py ('Mysteries') plays them. pools: which events can turn up in each act ('shared' ones in every act); an event is met at most once per run. Each event has 2-3 choices; a choice may have 'requires' (it is only offered when Red can pay) and an 'outcome': a list of ops done in order. Ops: heal {pct of max HP | amount}, lose_hp {amount} (never below 1 HP), max_hp {amount, may be negative}, thread {amount, negative = pay}, card {rarity} (a random card of that rarity from the class + shared pool), card_reward {rarity or null} (choose 1 of 3, like a fight reward), upgrade (Red picks a card), upgrade_random {count}, remove (Red picks a card), transform (Red picks a card; it becomes a random other card), keepsake {tier or null = rolled like a chest}, debuff {status, amount} (Red starts her NEXT fight with it), fight {kind: beast | elite} (always last; the normal fight reward), chance {p, pass: [ops], fail: [ops], pass_text, fail_text}. requires: thread N (has at least N), hp_above N (has more than N HP), removable (more cards than the Peddler's min_deck), upgradable (a card left to upgrade).",
+  "pools": {
+    "1": ["wishing_well", "bakers_door", "scarecrow"],
+    "2": ["mushroom_ring", "hunters_snare", "hollow_oak"],
+    "3": ["gate_lantern", "den_of_bones", "mirror_pond"],
+    "shared": ["stuck_tinker", "counting_owl", "crossroads_dice"]
+  },
+  "events": {
+    "wishing_well": {
+      "title": "The Wishing Well",
+      "text": "At the edge of the village an old well leans on its stones. The children say it keeps every wish it is paid for. Far below, something glints.",
+      "choices": [
+        {"id": "pay", "label": "Drop in 30 thread", "hint": "+7 max HP", "requires": {"thread": 30},
+         "outcome": [{"op": "thread", "amount": -30}, {"op": "max_hp", "amount": 7}],
+         "result": "A warm breath rises out of the dark. You feel sturdier."},
+        {"id": "climb", "label": "Climb down for the glint", "hint": "Lose 6 HP, a keepsake", "requires": {"hp_above": 6},
+         "outcome": [{"op": "lose_hp", "amount": 6}, {"op": "keepsake", "tier": "common"}],
+         "result": "The stones scrape your hands raw, but you come up holding something."},
+        {"id": "leave", "label": "Walk on", "hint": "Nothing happens", "outcome": [],
+         "result": "Wishes are for children. You walk on."}
+      ]
+    },
+    "bakers_door": {
+      "title": "The Baker's Back Door",
+      "text": "A baker waves you over from a steaming doorway. \"For your grandmother? Take something for the road,\" she says, and glances at the trees. \"Or help me carry the flour first, and I'll teach you a trick.\"",
+      "choices": [
+        {"id": "loaf", "label": "Take a honey loaf", "hint": "Heal 25% of max HP",
+         "outcome": [{"op": "heal", "pct": 0.25}],
+         "result": "The loaf is still warm. You eat half of it before the next bend."},
+        {"id": "carry", "label": "Carry the flour sacks", "hint": "Lose 5 HP, choose a card", "requires": {"hp_above": 5},
+         "outcome": [{"op": "lose_hp", "amount": 5}, {"op": "card_reward", "rarity": null}],
+         "result": "Your back aches, but she keeps her word."},
+        {"id": "leave", "label": "Thank her and go", "hint": "Nothing happens", "outcome": [],
+         "result": "The smell of bread follows you a long way into the trees."}
+      ]
+    },
+    "scarecrow": {
+      "title": "The Scarecrow",
+      "text": "A scarecrow in a fine red coat stands in a fallow field. The coat is far too good for straw, and its pockets clink. Crows watch you from the fence.",
+      "choices": [
+        {"id": "pockets", "label": "Search the pockets", "hint": "+40 thread, the crows may follow",
+         "outcome": [{"op": "thread", "amount": 40},
+                     {"op": "chance", "p": 0.5, "pass": [], "fail": [{"op": "debuff", "status": "exposed", "amount": 2}],
+                      "pass_text": "The crows only watch.",
+                      "fail_text": "The crows shriek. They will pick at you in your next fight (Torn 2)."}],
+         "result": "Forty bits of thread, wound on a bone spool."},
+        {"id": "swap", "label": "Swap something for the coat", "hint": "Transform a card",
+         "outcome": [{"op": "transform"}],
+         "result": "You leave something of yours in the straw. The coat's pocket holds something new."},
+        {"id": "leave", "label": "Leave it be", "hint": "Nothing happens", "outcome": [],
+         "result": "Its button eyes follow you to the treeline."}
+      ]
+    },
+    "mushroom_ring": {
+      "title": "The Ring of Mushrooms",
+      "text": "Pale mushrooms grow in a perfect circle. Inside it the wood is silent and the air tastes of rain. Step in, and the wood may take something, or give something.",
+      "choices": [
+        {"id": "step_in", "label": "Step into the ring", "hint": "A gamble: 2 upgrades or lose 8 HP",
+         "outcome": [{"op": "chance", "p": 0.5, "pass": [{"op": "upgrade_random", "count": 2}],
+                      "fail": [{"op": "lose_hp", "amount": 8}],
+                      "pass_text": "Your hands feel quicker. Two of your cards grow stronger.",
+                      "fail_text": "The ground spins. You wake on your back, bruised (lose 8 HP)."}],
+         "result": "The wood decides."},
+        {"id": "eat", "label": "Eat a mushroom", "hint": "Heal 20% of max HP, start the next fight Weary",
+         "outcome": [{"op": "heal", "pct": 0.2}, {"op": "debuff", "status": "sapped", "amount": 2}],
+         "result": "It tastes of earth and honey. Your wounds close, but your arms feel heavy (Weary 2 next fight)."},
+        {"id": "leave", "label": "Step around it", "hint": "Nothing happens", "outcome": [],
+         "result": "You keep to the path. Behind you, the ring is suddenly gone."}
+      ]
+    },
+    "hunters_snare": {
+      "title": "The Hunter's Snare",
+      "text": "A young fox hangs in a hunter's snare, too tired to struggle. The knot is old and tight. Somewhere close, a hunter's bell is ringing.",
+      "choices": [
+        {"id": "free", "label": "Cut the fox free", "hint": "Remove a card", "requires": {"removable": true},
+         "outcome": [{"op": "remove"}],
+         "result": "You empty your basket to work at the knot. The fox is gone in a flash of red, and you leave something behind."},
+        {"id": "wait", "label": "Wait for the bell", "hint": "Fight a beast (win: a card)",
+         "outcome": [{"op": "fight", "kind": "beast"}],
+         "result": "It is not a hunter who comes to check the snare."},
+        {"id": "leave", "label": "Walk past", "hint": "Nothing happens", "outcome": [],
+         "result": "You do not look back."}
+      ]
+    },
+    "hollow_oak": {
+      "title": "The Hollow Oak",
+      "text": "A great oak has split open, and inside the hollow someone has built a tiny shrine of candles and teeth. A sign scratched in the bark says: TAKE ONE, LEAVE ONE.",
+      "choices": [
+        {"id": "trade", "label": "Leave a card, take one", "hint": "Transform a card",
+         "outcome": [{"op": "transform"}],
+         "result": "The candles gutter. Something else lies where your card was."},
+        {"id": "blood", "label": "Leave a drop of blood", "hint": "Lose 8 HP, a rare card", "requires": {"hp_above": 8},
+         "outcome": [{"op": "lose_hp", "amount": 8}, {"op": "card", "rarity": "rare"}],
+         "result": "The teeth rattle. Something rare is pushed into your hand."},
+        {"id": "leave", "label": "Leave nothing", "hint": "Nothing happens", "outcome": [],
+         "result": "The shrine was not built for you."}
+      ]
+    },
+    "gate_lantern": {
+      "title": "The Lantern by the Gate",
+      "text": "An old woman sits by a lantern at a broken gate, knitting something red. \"I knew your grandmother,\" she says without looking up. \"Sit a while. Let me mend that hood.\"",
+      "choices": [
+        {"id": "mend", "label": "Pay her 50 thread", "hint": "Heal 35% of max HP", "requires": {"thread": 50},
+         "outcome": [{"op": "thread", "amount": -50}, {"op": "heal", "pct": 0.35}],
+         "result": "Her needle flies. When she is done, the hood feels warm, and so do you."},
+        {"id": "ask", "label": "Ask about Grandmother", "hint": "Upgrade a card", "requires": {"upgradable": true},
+         "outcome": [{"op": "upgrade"}],
+         "result": "\"She always struck first,\" the woman says, and shows you how."},
+        {"id": "leave", "label": "Hurry on", "hint": "Nothing happens", "outcome": [],
+         "result": "The lantern stays lit behind you until the trees close in."}
+      ]
+    },
+    "den_of_bones": {
+      "title": "The Den of Bones",
+      "text": "Bones lie at the mouth of a den, picked clean and sorted by size. Something huge sleeps inside. Beside it, a traveller's trinket catches the light.",
+      "choices": [
+        {"id": "sneak", "label": "Sneak in for the trinket", "hint": "A gamble: a keepsake, or a fight",
+         "outcome": [{"op": "chance", "p": 0.5, "pass": [{"op": "keepsake", "tier": null}],
+                      "fail": [{"op": "fight", "kind": "elite"}],
+                      "pass_text": "Not a whisker twitches. The trinket is yours.",
+                      "fail_text": "A bone cracks under your boot. Two eyes open in the dark."}],
+         "result": "You hold your breath."},
+        {"id": "wake", "label": "Wake it and fight", "hint": "Fight an elite (win: a card and a keepsake)",
+         "outcome": [{"op": "fight", "kind": "elite"}],
+         "result": "You kick the biggest bone into the den."},
+        {"id": "leave", "label": "Back away quietly", "hint": "Nothing happens", "outcome": [],
+         "result": "You count your steps until the den is out of sight."}
+      ]
+    },
+    "mirror_pond": {
+      "title": "The Mirror Pond",
+      "text": "A still pond shows your reflection, but the girl in the water wears a grey hood and smiles with too many teeth. She holds out her hand.",
+      "choices": [
+        {"id": "take_hand", "label": "Take her hand", "hint": "Lose 6 max HP, choose a rare card", "requires": {"hp_above": 6},
+         "outcome": [{"op": "max_hp", "amount": -6}, {"op": "card_reward", "rarity": "rare"}],
+         "result": "Her fingers are cold. She lets go, and leaves something in your palm."},
+        {"id": "break", "label": "Break the reflection", "hint": "Lose 5 HP, remove a card",
+         "requires": {"hp_above": 5, "removable": true},
+         "outcome": [{"op": "lose_hp", "amount": 5}, {"op": "remove"}],
+         "result": "The stone cuts your hand on the way down. The water shatters and takes something with it."},
+        {"id": "leave", "label": "Look away", "hint": "Nothing happens", "outcome": [],
+         "result": "When you look back, the pond is only a pond."}
+      ]
+    },
+    "stuck_tinker": {
+      "title": "The Stuck Tinker",
+      "text": "A tinker's cart has sunk to the axle in mud. \"Push me free and I'll sharpen something for you,\" he says. \"Or pay me, and I'll sharpen two.\"",
+      "choices": [
+        {"id": "push", "label": "Push the cart", "hint": "Lose 5 HP, upgrade a card", "requires": {"hp_above": 5, "upgradable": true},
+         "outcome": [{"op": "lose_hp", "amount": 5}, {"op": "upgrade"}],
+         "result": "The wheel comes free with a sucking sound. He keeps his word."},
+        {"id": "pay", "label": "Pay him 60 thread", "hint": "Upgrade 2 random cards", "requires": {"thread": 60, "upgradable": true},
+         "outcome": [{"op": "thread", "amount": -60}, {"op": "upgrade_random", "count": 2}],
+         "result": "He hums while he works. Two of your cards come back sharper."},
+        {"id": "leave", "label": "Walk on", "hint": "Nothing happens", "outcome": [],
+         "result": "His curses follow you down the path."}
+      ]
+    },
+    "counting_owl": {
+      "title": "The Counting Owl",
+      "text": "An owl on a low branch counts your steps out loud. \"Seven hundred and twelve,\" it says. \"The Wolf counts them too, you know. Shall I tell you what else I have counted?\"",
+      "choices": [
+        {"id": "pay", "label": "Give it 20 thread", "hint": "Choose a card", "requires": {"thread": 20},
+         "outcome": [{"op": "thread", "amount": -20}, {"op": "card_reward", "rarity": null}],
+         "result": "The owl tells you which of your habits are easy to read. You learn something new."},
+        {"id": "listen", "label": "Listen for free", "hint": "A gamble: +25 thread, or Weary next fight",
+         "outcome": [{"op": "chance", "p": 0.5, "pass": [{"op": "thread", "amount": 25}],
+                      "fail": [{"op": "debuff", "status": "sapped", "amount": 2}],
+                      "pass_text": "It counts out where a traveller dropped a spool of thread (+25).",
+                      "fail_text": "It counts and counts until your head swims (Weary 2 next fight)."}],
+         "result": "\"One,\" says the owl. \"Two...\""},
+        {"id": "leave", "label": "Shoo it away", "hint": "Nothing happens", "outcome": [],
+         "result": "\"Seven hundred and thirteen,\" it calls after you."}
+      ]
+    },
+    "crossroads_dice": {
+      "title": "Dice at the Crossroads",
+      "text": "Two travellers throw bone dice on a flat stone where the paths cross. \"Double or nothing,\" says the one with no front teeth. \"Thread or blood, we're not fussy.\"",
+      "choices": [
+        {"id": "thread", "label": "Bet 40 thread", "hint": "Win 80 back, or lose it", "requires": {"thread": 40},
+         "outcome": [{"op": "thread", "amount": -40},
+                     {"op": "chance", "p": 0.5, "pass": [{"op": "thread", "amount": 80}], "fail": [],
+                      "pass_text": "Sixes! They pay up, sulking (+80 thread).",
+                      "fail_text": "Snake eyes. They laugh and pocket your thread."}],
+         "result": "The dice clatter on the stone."},
+        {"id": "blood", "label": "Bet blood (6 HP)", "hint": "Lose 6 HP; win a keepsake", "requires": {"hp_above": 6},
+         "outcome": [{"op": "lose_hp", "amount": 6},
+                     {"op": "chance", "p": 0.5, "pass": [{"op": "keepsake", "tier": "common"}], "fail": [],
+                      "pass_text": "You win. They hand over a trinket and will not meet your eye.",
+                      "fail_text": "You lose. They lick the dice clean and walk away."}],
+         "result": "A pin-prick, a drop on the bone."},
+        {"id": "leave", "label": "Walk on", "hint": "Nothing happens", "outcome": [],
+         "result": "\"Coward,\" one of them calls. The other only laughs."}
+      ]
+    }
+  }
+}

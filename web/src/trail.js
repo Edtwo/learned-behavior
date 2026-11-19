@@ -13,6 +13,7 @@ import { S, W, H, hit, button, panel, bar, icon, isPressed, calm, fast } from ".
 import { eyePair } from "./art/patterns/wolf.js";
 import { thicket } from "./art/patterns/garden.js";
 import { audio } from "./audio.js";
+import { drawPixelRed } from "./pixelred.js";
 
 const ROW = 75;                 // world units between two rows of the map
 const HERE_Y = 236;             // where the node Red stands on sits on the screen
@@ -23,11 +24,18 @@ const STOPS = {
   draft: ["path_draft", "Draft", "Add a new card to your basket."],
   forge: ["path_forge", "Forge", "Upgrade one of your cards."],
   sanctum: ["path_sanctum", "Sanctum", "Rest by the candle and heal."],
-  clearing: ["path_clearing", "A Clearing", "Spend the evening with a friend."],
+  clearing: ["path_clearing_lantern", "A Clearing", "Spend the evening with a friend."],
   hunt: ["path_hunt", "The Hunt", "A rival hunter. Win: a Draft."],
   keepsake: ["path_keepsake", "Keepsake", "Something left for you on the path."],
   relic: ["path_keepsake", "Keepsake", "Something left for you on the path."],
   fight: ["intent_attack", "A Fight", "Something smaller than the Wolf."],
+  // Act mode (A-019). Placeholder icons reuse existing sprites until the art pass draws their own (AUTONOMOUS_PROGRESS.md).
+  elite: ["path_elite", "Elite", "A fearsome beast. Win: a card and a keepsake."],
+  treasure: ["path_treasure", "A Chest", "A keepsake waits here."],
+  campfire: ["path_campfire", "Campfire", "Rest (heal 30%) or forge a card."],
+  peddler: ["path_peddler", "The Peddler", "Spend thread: cards, keepsakes, or remove a card."],   // A-027
+  mystery: ["path_mystery", "A Mystery", "Something strange waits here. Usually a meeting; sometimes a beast, a chest or the Peddler."],   // A-031
+  wolf: ["path_wolf", "The Wolf", "The Wolf stalks you here. You may walk around it. Win: a card and a keepsake."],
 };
 const ORDER = ["draft", "forge", "sanctum", "clearing", "hunt"];
 
@@ -196,7 +204,7 @@ function redToken(g, cls, x, y, hop = 0, flip = false) {
   const id = hasSprite("red_" + cls) ? "red_" + cls : "red_bastion", s = 0.56;
   g.save(); g.globalAlpha *= 0.4; g.fillStyle = "#000"; g.beginPath(); g.ellipse(x, y + 0.6, 5.4 - hop * 0.2, 1.7, 0, 0, 6.3); g.fill(); g.restore();
   g.save(); g.translate(x, y - hop); if (flip) g.scale(-1, 1); g.rotate(hop ? Math.sin(S.time * 17) * 0.08 : 0);
-  drawSprite(g, id, -16 * s, -31 * s, { s });
+  if (!drawPixelRed(g, cls, hop ? "idle2" : "idle1", -16 * s, -31 * s, s)) drawSprite(g, id, -16 * s, -31 * s, { s });
   g.restore();
 }
 function nodeDisc(g, x, y, r, c, edge) {
@@ -222,7 +230,14 @@ export function drawTrail(g, st, deps) {
   if (!S.trail || S.trail.key !== key) S.trail = { key, t0: t, sel: null, walk: null };
   const T = S.trail, age = still ? 99 : t - T.t0;
   const pan = (1 - easeInOut(age / 1.25)) * ROW * 1.5;
-  const cam = -here.row * ROW - HERE_Y + pan;
+  // look ahead (act mode shows the whole act, like Slay the Spire): drag down / scroll up to see the rows toward the
+  // Wolf. S.ui.scroll counts DOWN from maxLook as the player drags down, so look = maxLook - scroll (0 = at Red).
+  const topRow = Math.max(...G.nodes.map((q) => q.row));
+  const maxLook = Math.max(0, (topRow - here.row) * ROW - (HERE_Y - 80));
+  if (T.lookKey !== key) { T.lookKey = key; S.ui.scroll = maxLook; }
+  S.scrollable = maxLook > 0; S.ui.maxScroll = maxLook;
+  const look = maxLook - Math.max(0, Math.min(maxLook, S.ui.scroll));
+  const cam = -here.row * ROW - HERE_Y + pan - look;
   for (const q of G.nodes) { q.wy = -q.row * ROW + (q.dy || 0); q.sy = q.wy - cam; }
   const sew = clamp01((age - 0.75) / 0.8);
 
@@ -315,7 +330,11 @@ export function drawTrail(g, st, deps) {
   top.addColorStop(0, rgba("night_0", 0.92)); top.addColorStop(0.55, rgba("night_0", 0.6)); top.addColorStop(1, rgba("night_0", 0));
   g.fillStyle = top; g.fillRect(0, 0, W, 44);
   text(g, "The Path", 90, 4, "wolf_eye_0", { align: "center", font: "title", size: 11.5, maxW: 150, shadow: true });
-  text(g, `after ${pathName(st.round)}  ·  next: ${pathName(st.round + 1)}`, 90, 17.6, "light_1", { align: "center", size: 6.2, maxW: 150 });
+  const head = st.act ? `${st.act_name}  ·  act ${st.act} of ${st.acts}` : `after ${pathName(st.round)}  ·  next: ${pathName(st.round + 1)}`;
+  // the night (A-032): a text label until the darkening sky; beasts and elites grow stronger as it deepens
+  if (st.night) text(g, `${st.night.name}  ·  night ${st.night.value}` + (st.night.next_at !== null ? ` / ${st.night.next_at}` : ""), 90, 25.4, st.night.stage >= 2 ? "wolf_eye_0" : "light_1", { align: "center", size: 5.6, maxW: 150 });
+  text(g, head, 90, 17.6, "light_1", { align: "center", size: 6.2, maxW: 150 });
+  if (maxLook > 0 && look < 4 && !walking) text(g, "drag down to look ahead toward the Wolf", 90, 33, "wolf_2", { align: "center", size: 5.2, maxW: 160 });
 
   drawPanel(g, st, by, walking);
 }
@@ -369,6 +388,7 @@ function drawPanel(g, st, by, walking) {
     q.fromX = (by[Object.keys(by).find((k) => by[k].state === "here")] || { x: 90 }).x;
     let [ic, name, desc] = STOPS[q.kind] || STOPS.fight;
     if (q.kind === "hunt" && st.hunt) desc = `${st.hunt.display}${st.hunt.new ? "" : ` (met ${st.hunt.encounters}×)`}. Win: a Draft.`;
+    if (q.kind === "wolf" && q.boss) [name, desc] = ["The Wolf", `The end of ${st.act_name || "the act"}. Beat it to go on: a rare card and a boss keepsake.`];
     if (!q.act) desc = q.kind === "forge" ? "Everything is already sharpened." : "You cannot reach this from here.";
     icon(g, ic, 11, y0 + 18);
     text(g, name, 30, y0 + 16, q.act ? "wolf_eye_1" : "wolf_2", { size: 8 });
@@ -380,6 +400,8 @@ function drawPanel(g, st, by, walking) {
     let y = y0 + 25;
     if (S.notes[0]) { paragraph(g, S.notes[0], 12, y, 156, "light_1", { maxLines: 1, size: 5.8, lineHeight: 6.4 }); y += 7; }
     paragraph(g, `Your basket (${st.deck.length}): ` + st.deck.map((c) => c.name).join(", "), 12, y, 156, "light_0", { maxLines: st.relics.length ? 2 : 3, size: 5.6, lineHeight: 6.1 });
-    if (st.relics.length) text(g, "Keepsakes: " + st.relics.map((r) => (S.content.relics[r] ? S.content.relics[r].name : r)).join(", "), 12, y0 + 50, "wolf_eye_0", { size: 5.6, maxW: 156 });
+    // stacking keepsakes (A-022): one name per keepsake with its count (art: icons with a number badge)
+    const keeps = st.keepsakes || st.relics.map((r) => ({ id: r, name: S.content.relics[r] ? S.content.relics[r].name : r, count: 1 }));
+    if (keeps.length) text(g, "Keepsakes: " + keeps.map((k) => k.name + (k.count > 1 ? ` ×${k.count}` : "")).join(", "), 12, y0 + 50, "wolf_eye_0", { size: 5.6, maxW: 156 });
   }
 }

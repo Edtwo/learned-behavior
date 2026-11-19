@@ -1,5 +1,5 @@
 {
-  "_comment": "Lesser beasts of the wood: the 'fight' nodes on the map (decision A-016). Original creatures, scripted, no Pounce, no second phase. They never reach the Wolf's memory, the Ghost or the intel (engine/beasts.py). HP and damage scale with round and tier like the Wolf's. Gimmick ops: toll / fury_on_break (as the rivals) and thorns (new).",
+  "_comment": "Lesser beasts of the wood: the 'fight' nodes on the map (decision A-016). Original creatures, scripted, no Pounce, no second phase. They never reach the Wolf's memory, the Ghost or the intel (engine/beasts.py). HP and damage scale with round and tier like the Wolf's. Gimmick ops: toll / fury_on_break (as the rivals) and thorns (new). Elites (A-021, Phase 1): entries with \"elite\": true and an \"act\" (3 per act). About 1.6x a normal beast's HP, a bit more damage, one trait each. New trait ops: frenzy, hide, venom_bite, curse, regen (engine/combat.py). They are fought on 'elite' map nodes and pay a card + a keepsake.",
   "beasts": {
     "briar_boar": {
       "name": "Briar Boar",
@@ -116,6 +116,373 @@
           "weight": 24
         }
       ]
+    },
+    "grey_gander": {
+      "act": 1,
+      "name": "The Grey Gander",
+      "blurb": "The village's oldest goose. The longer the fight, the angrier it hisses.",
+      "hp": 80,
+      "hp_per_round": 4,
+      "start_block": 0,
+      "gimmick": {
+        "op": "frenzy",
+        "amount": 1,
+        "max": 4,
+        "text": "Frenzy: gains 1 Fury at the start of each of its turns (up to 4)."
+      },
+      "intents": [
+        {
+          "kind": "beat",
+          "name": "Wing Beat",
+          "cat": "attack",
+          "damage": 7,
+          "hits": 2,
+          "weight": 34
+        },
+        {
+          "kind": "bite",
+          "name": "Hiss and Bite",
+          "cat": "attack",
+          "damage": 13,
+          "hits": 1,
+          "weight": 30
+        },
+        {
+          "kind": "puff",
+          "name": "Puff Up",
+          "cat": "defend",
+          "block": 10,
+          "weight": 22
+        }
+      ],
+      "elite": true
+    },
+    "old_badger": {
+      "act": 1,
+      "name": "Old Brock",
+      "blurb": "A badger with a hide like bark. It never quite stops guarding.",
+      "hp": 84,
+      "hp_per_round": 4,
+      "start_block": 0,
+      "gimmick": {
+        "op": "hide",
+        "amount": 5,
+        "text": "Thick Hide: gains 5 Block at the start of each of its turns."
+      },
+      "intents": [
+        {
+          "kind": "claw",
+          "name": "Raking Claw",
+          "cat": "attack",
+          "damage": 12,
+          "hits": 1,
+          "weight": 38
+        },
+        {
+          "kind": "maul",
+          "name": "Maul",
+          "cat": "attack",
+          "damage": 17,
+          "hits": 1,
+          "weight": 22
+        },
+        {
+          "kind": "burrow",
+          "name": "Burrow",
+          "cat": "defend",
+          "block": 8,
+          "weight": 22
+        }
+      ],
+      "elite": true
+    },
+    "crow_court": {
+      "act": 1,
+      "name": "The Crow Court",
+      "blurb": "A dozen crows that move as one. Their beaks are filthy.",
+      "hp": 76,
+      "hp_per_round": 4,
+      "start_block": 0,
+      "gimmick": {
+        "op": "venom_bite",
+        "amount": 1,
+        "text": "Filthy Beaks: every hit that takes your HP gives you 1 Poison."
+      },
+      "intents": [
+        {
+          "kind": "mob",
+          "name": "Mobbing",
+          "cat": "attack",
+          "damage": 4,
+          "hits": 3,
+          "weight": 36
+        },
+        {
+          "kind": "stab",
+          "name": "Stab",
+          "cat": "attack",
+          "damage": 12,
+          "hits": 1,
+          "weight": 28
+        },
+        {
+          "kind": "caw",
+          "name": "Caw of Judgment",
+          "cat": "debuff",
+          "damage": 5,
+          "hits": 1,
+          "apply": {
+            "exposed": 1
+          },
+          "weight": 20
+        }
+      ],
+      "elite": true
+    },
+    "mire_toad": {
+      "act": 2,
+      "name": "The Mire Toad",
+      "blurb": "Fat and patient in the black water. Its breath makes your arms heavy.",
+      "hp": 92,
+      "hp_per_round": 4,
+      "start_block": 0,
+      "gimmick": {
+        "op": "curse",
+        "status": "sapped",
+        "amount": 2,
+        "text": "Marsh Breath: you start the fight Weary for 2 turns."
+      },
+      "intents": [
+        {
+          "kind": "tongue",
+          "name": "Tongue Lash",
+          "cat": "attack",
+          "damage": 13,
+          "hits": 1,
+          "weight": 36
+        },
+        {
+          "kind": "crush",
+          "name": "Belly Flop",
+          "cat": "attack",
+          "damage": 18,
+          "hits": 1,
+          "weight": 22
+        },
+        {
+          "kind": "croak",
+          "name": "Swallow Air",
+          "cat": "defend",
+          "block": 11,
+          "weight": 24
+        }
+      ],
+      "elite": true
+    },
+    "stone_ram": {
+      "act": 2,
+      "name": "The Stone Ram",
+      "blurb": "Its horns are worn smooth by a hundred broken gates.",
+      "hp": 88,
+      "hp_per_round": 4,
+      "start_block": 12,
+      "gimmick": {
+        "op": "fury_on_break",
+        "amount": 2,
+        "max": 4,
+        "text": "Stubborn: starts with 12 Block. When its Block breaks it gains 2 Fury (up to 4)."
+      },
+      "intents": [
+        {
+          "kind": "butt",
+          "name": "Headbutt",
+          "cat": "attack",
+          "damage": 14,
+          "hits": 1,
+          "weight": 36
+        },
+        {
+          "kind": "ram",
+          "name": "Full Charge",
+          "cat": "attack",
+          "damage": 20,
+          "hits": 1,
+          "weight": 22
+        },
+        {
+          "kind": "set",
+          "name": "Set the Horns",
+          "cat": "defend",
+          "block": 12,
+          "weight": 26
+        }
+      ],
+      "elite": true
+    },
+    "moth_queen": {
+      "act": 2,
+      "name": "The Moth Queen",
+      "blurb": "Pale wings, dust that glitters. Her wounds close as you watch.",
+      "hp": 86,
+      "hp_per_round": 4,
+      "start_block": 0,
+      "gimmick": {
+        "op": "regen",
+        "amount": 4,
+        "text": "Mending Dust: heals 4 HP at the start of each of her turns."
+      },
+      "intents": [
+        {
+          "kind": "flurry",
+          "name": "Wing Flurry",
+          "cat": "attack",
+          "damage": 6,
+          "hits": 3,
+          "weight": 34
+        },
+        {
+          "kind": "dust",
+          "name": "Blinding Dust",
+          "cat": "debuff",
+          "damage": 6,
+          "hits": 1,
+          "apply": {
+            "sapped": 1
+          },
+          "weight": 24
+        },
+        {
+          "kind": "dive",
+          "name": "Moon Dive",
+          "cat": "attack",
+          "damage": 15,
+          "hits": 1,
+          "weight": 28
+        }
+      ],
+      "elite": true
+    },
+    "briar_bear": {
+      "act": 3,
+      "name": "The Briar Bear",
+      "blurb": "It sleeps in the thorn hedge and wears it like a coat.",
+      "hp": 104,
+      "hp_per_round": 4,
+      "start_block": 0,
+      "gimmick": {
+        "op": "thorns",
+        "amount": 3,
+        "text": "Thorn Coat: each time you hit it, you take 3 damage."
+      },
+      "intents": [
+        {
+          "kind": "swipe",
+          "name": "Swipe",
+          "cat": "attack",
+          "damage": 15,
+          "hits": 1,
+          "weight": 36
+        },
+        {
+          "kind": "hug",
+          "name": "Bear Hug",
+          "cat": "attack",
+          "damage": 9,
+          "hits": 2,
+          "weight": 24
+        },
+        {
+          "kind": "roar",
+          "name": "Rear Up",
+          "cat": "defend",
+          "block": 12,
+          "weight": 22
+        }
+      ],
+      "elite": true
+    },
+    "barn_owl": {
+      "act": 3,
+      "name": "The Barn Owl",
+      "blurb": "Silent wings. It takes what you hold and keeps it.",
+      "hp": 96,
+      "hp_per_round": 4,
+      "start_block": 0,
+      "gimmick": {
+        "op": "toll",
+        "amount": 3,
+        "text": "Thief of the Night: every hit steals 3 of your Block."
+      },
+      "intents": [
+        {
+          "kind": "talon",
+          "name": "Talons",
+          "cat": "attack",
+          "damage": 8,
+          "hits": 2,
+          "weight": 36
+        },
+        {
+          "kind": "swoop",
+          "name": "Swoop",
+          "cat": "attack",
+          "damage": 16,
+          "hits": 1,
+          "weight": 30
+        },
+        {
+          "kind": "stare",
+          "name": "Unblinking Stare",
+          "cat": "debuff",
+          "damage": 6,
+          "hits": 1,
+          "apply": {
+            "exposed": 1
+          },
+          "weight": 20
+        }
+      ],
+      "elite": true
+    },
+    "hag_cat": {
+      "act": 3,
+      "name": "The Hag's Cat",
+      "blurb": "Black, thin, and smiling. Its eyes find every weak spot.",
+      "hp": 98,
+      "hp_per_round": 4,
+      "start_block": 0,
+      "gimmick": {
+        "op": "curse",
+        "status": "exposed",
+        "amount": 2,
+        "text": "Evil Eye: you start the fight Torn for 2 turns."
+      },
+      "intents": [
+        {
+          "kind": "scratch",
+          "name": "Scratch",
+          "cat": "attack",
+          "damage": 7,
+          "hits": 2,
+          "weight": 34
+        },
+        {
+          "kind": "pounce",
+          "name": "Leap",
+          "cat": "attack",
+          "damage": 16,
+          "hits": 1,
+          "weight": 30
+        },
+        {
+          "kind": "hiss",
+          "name": "Arch the Back",
+          "cat": "defend",
+          "block": 11,
+          "weight": 22
+        }
+      ],
+      "elite": true
     }
   }
 }

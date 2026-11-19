@@ -1,0 +1,90 @@
+{
+  "_comment": "The three acts (decision A-019, design/PROGRESSION_ROGUELIKE.md 'Phase 1 spec'). Each act is one map of `rows` rows plus the act boss (the Wolf). engine/acts.py builds the map, engine/run.py plays it when Run(map=True). Numbers follow Slay the Spire's shape; balance numbers were tuned by sim (reports/balance_acts/).",
+  "acts": 3,
+  "act_names": ["The Edge of the Village", "The Deep Wood", "Grandmother's House"],
+  "rows": 12,
+  "lanes": {"min": 3, "max": 4},
+  "max_links": 2,
+  "fixed_rows": {"1": "fight", "6": "treasure", "12": "campfire"},
+  "elite_from_row": 5,
+  "_node_weights": "Weights for the drawn rows (rows not in fixed_rows). Since A-031 a ? (mystery) is ~22% of all nodes, like Slay the Spire (fight was 50, campfire 14 before).",
+  "node_weights": {"fight": 40, "mystery": 30, "elite": 12, "campfire": 12, "clearing": 12, "hunt": 6, "draft": 6, "peddler": 5},
+  "_no_repeat": "No two of these kinds one after the other on any path.",
+  "no_repeat": ["campfire", "elite", "peddler"],
+  "max_hunts_per_act": 1,
+
+  "_wolf": "The Wolf: the act boss of every act, and one optional 'stalk' node per act in rows stalk_rows. round = the round number its HP, damage and the network's inputs are built for (1-8, like the old 8-round run). hp_mult multiplies its HP on top of the tier (boss 1.05/1.45 -> 0.95/1.35 in A-034, to offset the night). ages = the art's four wolf ages (web/src): act 1 young, act 2 grown, act 3 ancient.",
+  "wolf": {
+    "stalk_rows": [5, 10],
+    "boss_round": [3, 6, 8],
+    "stalk_round": [2, 4, 7],
+    "boss_hp_mult": [0.95, 1.35, 2.6],
+    "stalk_hp_mult": [0.9, 1.0, 1.1],
+    "ages": ["young", "grown", "ancient"]
+  },
+
+  "_level": "Beasts, elites and rivals scale with a 'level' (the round number their HP and damage are built for): level = 1 + per_act * (act - 1) + (row - 1) // rows_per_step.",
+  "level": {"per_act": 3, "rows_per_step": 4},
+
+  "_beasts": "Per-act multipliers on beast and elite HP and damage (on top of the level and the tier), tuned by sim.",
+  "beasts": {"hp_mult": [0.75, 0.9, 1.05], "dmg_mult": [0.75, 0.9, 1.0]},
+  "elites": {"hp_mult": [0.85, 0.95, 1.0], "dmg_mult": [0.85, 1.0, 1.0]},
+
+  "campfire": {"rest": 0.30},
+  "_boss_heal": "After an act boss: heal this share of MISSING HP (tier 0-1: all of it, tier 2-3: 75%). It replaces the per-fight 'catch your breath' heal (rest_heal) in act mode.",
+  "boss_heal": {"0": 1.0, "1": 1.0, "2": 0.75, "3": 0.75},
+
+  "_lose": "true = losing this kind of fight ends the run (Slay the Spire). false = an escape like A-018: Red walks on with max(hp, escape share of max HP), no reward.",
+  "lose_ends_run": {"beast": false, "elite": false, "rival": false, "wolf": true},
+  "escape_hp_pct": 0.25,
+
+  "rewards": {
+    "card_size": 3,
+    "keepsake_tiers": {"common": 50, "uncommon": 33, "rare": 17},
+    "boss_keepsake_choices": 3,
+    "boss_card_rarity": "rare"
+  },
+
+  "_thread": "Thread is the run's money (A-026, Slay the Spire's gold): Red starts each run with `start`, every won fight drops a random amount in drops[kind] (inclusive range; 'wolf' is the mid-act stalk, 'boss' the act boss) and she spends it at the Peddler. Act mode only.",
+  "thread": {
+    "start": 99,
+    "drops": {"beast": [10, 20], "rival": [10, 20], "elite": [25, 35], "wolf": [25, 35], "boss": [95, 105]}
+  },
+
+  "_peddler": "The Peddler (A-027, Slay the Spire's shop): a map stop that sells cards, keepsakes and card removal for thread. ~5% of the drawn nodes (node_weights), and every act has at least one in guarantee_rows (on some lane). cards: how many are for sale (class + shared pool, rarity-weighted like a Draft), with a price range per rarity, and one of them on sale at sale_mult. keepsakes: how many, tier rolled like a chest, price range per tier. remove: the first removal costs base, every later one (whole run) step more; once per visit; never below min_deck cards.",
+  "peddler": {
+    "guarantee_rows": [7, 11],
+    "cards": 5,
+    "card_price": {"common": [45, 55], "uncommon": [68, 82], "rare": [135, 165]},
+    "sale_mult": 0.5,
+    "keepsakes": 3,
+    "keepsake_price": {"common": [143, 157], "uncommon": [238, 262], "rare": [285, 315]},
+    "remove": {"base": 75, "step": 25, "min_deck": 5}
+  },
+
+  "_mystery": "A ? stop (A-031, Slay the Spire's ? room): its own generator ({seed}-mystery-{node}) decides what it turns out to be, with these weights. An event comes from engine/data/events.json (this act's pool + shared, each met at most once per run; none left = a beast fight).",
+  "mystery": {"turns_into": {"event": 85, "fight": 10, "peddler": 3, "treasure": 2}},
+
+  "_night": "The night (A-032, Risk of Rain's timer on a node map). Every stop Red walks to adds per_stop; every fight adds 1 per turns_per_hour turns it lasted (rounded down). The stage is the last one whose 'from' the night has reached. Beasts and elites get +hp / +dmg (shares) and drop +thread more thread at that stage. A-034: the night reaches the Wolf too (act boss and stalk): +boss_hp / +boss_dmg (shares) at the stage Red reaches it; and a campfire rest heals rest x max HP at that stage (campfire.rest is only the fallback). After an act boss the night drops to carry_over x its value (0 = a fresh dusk every act).",
+  "night": {
+    "per_stop": 1,
+    "turns_per_hour": 2,
+    "carry_over": 0.0,
+    "stages": [
+      {"id": "dusk", "name": "Dusk", "from": 0, "hp": 0.0, "dmg": 0.0, "thread": 0.0, "boss_hp": 0.0, "boss_dmg": 0.0, "rest": 0.30,
+       "text": "The light is going. The beasts are only waking."},
+      {"id": "dark", "name": "Dark", "from": 12, "hp": 0.10, "dmg": 0.05, "thread": 0.10, "boss_hp": 0.0, "boss_dmg": 0.0, "rest": 0.30,
+       "text": "Night has fallen. The beasts are bolder (+10% HP, +5% damage, +10% thread)."},
+      {"id": "deep_night", "name": "Deep Night", "from": 18, "hp": 0.25, "dmg": 0.12, "thread": 0.25, "boss_hp": 0.0, "boss_dmg": 0.0, "rest": 0.28,
+       "text": "Deep night. The beasts are hungry (+25% HP, +12% damage, +25% thread). Campfires burn low."},
+      {"id": "witching_hour", "name": "Witching Hour", "from": 24, "hp": 0.50, "dmg": 0.30, "thread": 0.50, "boss_hp": 0.12, "boss_dmg": 0.05, "rest": 0.24,
+       "text": "The witching hour. Every beast in the wood is out (+50% HP, +30% damage, +50% thread), and the Wolf has grown (+12% HP, +5% damage)."}
+    ]
+  },
+
+  "_heal_offer_weight": "A-033: in act mode a heal-tagged card (Honey Cake, Grandmother's Wine) is offered this many times as often as another card of its rarity, in every card offer (opening draft, fight rewards, Draft stops, ? events, the Peddler). 1.0 = as before. Card numbers are unchanged.",
+  "heal_offer_weight": 0.15,
+
+  "_study": "The Ghost studies Red after EVERY fight (A-019). After a beast, elite or rival fight it is the light study (fewer training steps, no screen); before every Wolf fight it is the full study plus the intel screen.",
+  "study": {"light_steps": 3}
+}

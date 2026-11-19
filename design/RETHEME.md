@@ -5,6 +5,8 @@
 
 ---
 
+> **A-038 (2026-11-18):** the player-facing class names are now **Defender / Poisoner / Trickster** (named for their playstyles); the upbringing names below are retired from the UI.
+
 ## 0. Ground rules
 
 - **Source:** the folk tale *Little Red Riding Hood* is public domain (Perrault 1697, Grimm 1812). We use the tale's shared pieces: the red hood, the basket for Grandmother, the path through the woods, the Wolf, "what big eyes you have".
@@ -42,7 +44,7 @@ There is one heroine, but **who raised her** changes how she fights. Each run yo
 |---|---|---|---|
 | Bastion | **Way of the Axe**: *raised by the Woodcutter* at the logging camp | Blocks with woodpiles and bark, hits back | **Steady Hands**: keep 25% of unused Block |
 | Hexweaver | **Way of the Basket**: *raised by Grandmother*, who taught her herb-craft. The walk to the cottage is a walk home | The basket holds poisons as well as cake | **Bitter Herbs**: +1 to every status she applies |
-| Trickster | **Way of the Stray**: *raised on the Road* by travelling players, who taught her disguise and misdirection | Misleads the Wolf, hides her scent | **Hard to Read**: when the Pounce misses, Startled lasts 2 turns and +1 energy |
+| Trickster | **Way of the Stray**: *raised on the Road* by travelling players, who taught her disguise and misdirection | Misleads the Wolf, hides her scent | **Hard to Read**: when the Pounce misses, Startled lasts 2 turns and +1 energy; a beast whose blow she fully blocks is Startled (A-036) |
 
 ### 2.3 Statuses (same rules, new words)
 | Old | New |

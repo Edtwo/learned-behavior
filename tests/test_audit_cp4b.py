@@ -187,8 +187,9 @@ def test_rest_emitted_before_phase_event_and_matches_formula(tier, cls):
 
 
 def test_rest_rounds_down_not_up():
-    r = Run("trickster", tier=2, seed=1)                  # 84 * rest_heal is not a whole number: floor
-    exact = 84 * tier_cfg(2)["rest_heal"]
+    r = Run("trickster", tier=2, seed=1)                  # A-036: Stray HP is 90 now (90 * 0.4 is whole), so use max_hp 91: not a whole number, floor
+    r.max_hp = 91
+    exact = 91 * tier_cfg(2)["rest_heal"]
     assert exact != int(exact)
     r.fight.player.hp = 1
     win_fight(r)
@@ -290,10 +291,10 @@ def test_lost_fight_has_zero_hp_and_no_rest():
 
 # ----------------------------------------------------------------------------- A-003
 def test_class_hp_values():
-    assert (classes()["bastion"].hp, classes()["hexweaver"].hp, classes()["trickster"].hp) == (90, 80, 84)
+    assert (classes()["bastion"].hp, classes()["hexweaver"].hp, classes()["trickster"].hp) == (90, 80, 90)   # A-036
 
 
-@pytest.mark.parametrize("cls,hp", [("bastion", 90), ("hexweaver", 80), ("trickster", 84)])
+@pytest.mark.parametrize("cls,hp", [("bastion", 90), ("hexweaver", 80), ("trickster", 90)])   # A-036
 def test_runs_and_fights_start_at_the_class_hp(cls, hp):
     r = Run(cls, seed=0)
     assert r.max_hp == r.hp == hp == r.fight.player.max_hp == r.fight.player.hp

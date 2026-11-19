@@ -86,16 +86,24 @@ export function autoStep() {
       const c = cards.find((h) => h.meta.slot === S.ui.sel);
       if (c && c.meta.playable) { tap(c, 3); return; }
     }
+    const rems = byKind("remedy").filter((h) => h.meta.ap > 0);           // A-042: now and then, use a remedy
+    if (rems.length && S.autoplay.rng() < 0.15) { const h = pick(rems); tap(h, 1); tap(h, 1); return; }
     const playable = cards.filter((h) => h.meta.playable).sort((a, b) => b.meta.ap - a.meta.ap);
     if (playable.length) { tap(playable[0], 2); return; }
     tap(byId("end"), 12); return;
   }
   if (ph === "path") {
     const hpr = S.view.state.hp / S.view.state.max_hp;
-    const opts = ["path_draft", "path_forge", "path_sanctum", "path_clearing", "path_hunt", "path_keepsake", "path_fight", "path_wolf"].map(byId).filter(Boolean);
-    const san = byId("path_sanctum");
+    const opts = ["path_draft", "path_forge", "path_sanctum", "path_clearing", "path_hunt", "path_keepsake", "path_fight", "path_wolf",
+      "path_elite", "path_treasure", "path_campfire", "path_peddler", "path_mystery"].map(byId).filter(Boolean);   // act mode (A-019, A-027, A-031) adds the last five
+    const san = byId("path_sanctum") || byId("path_campfire");
     if (hpr < 0.5 && san) { tap(san, 4); return; }
-    tap(pick(opts.filter((h) => h.meta.id !== "path_sanctum").length ? opts.filter((h) => h.meta.id !== "path_sanctum") : opts), 4); return;
+    const rest = (h) => h.meta.id === "path_sanctum" || h.meta.id === "path_campfire";
+    tap(pick(opts.filter((h) => !rest(h)).length ? opts.filter((h) => !rest(h)) : opts), 4); return;
+  }
+  if (ph === "campfire") {
+    const hpr = S.view.state.hp / S.view.state.max_hp;
+    tap((hpr < 0.6 && byId("rest")) || byId("forge") || byId("rest"), 4); return;
   }
   if (ph === "draft") {
     if (S.ui.pick === null) { tap(pick(byKind("offer")), 2); return; }
@@ -109,9 +117,23 @@ export function autoStep() {
     if (S.ui.pick === null) { tap(pick(byKind("deck")), 2); return; }
     tap(byId("forge_it"), 4); return;
   }
-  if (ph === "relic") {
+  if (ph === "relic" || ph === "blessing") {
     if (S.ui.pick === null) { tap(pick(byKind("offer")), 2); return; }
     tap(byId("take"), 4); return;
+  }
+  if (ph === "peddler") {           // the Peddler (A-027): look at one affordable item and buy it, else leave
+    if (S.ui.replace === "remove") { const d = byKind("deck"); tap(d.length ? pick(d) : byId("back"), 4); return; }
+    if (S.ui.pick === null) {
+      const affordable = byKind("offer").filter((h) => h.meta.ap > 0);
+      if (affordable.length && S.autoplay.rng() < 0.6) { tap(pick(affordable), 2); return; }
+      if (byId("remove") && S.autoplay.rng() < 0.3) { tap(byId("remove"), 2); return; }
+      tap(byId("leave"), 4); return;
+    }
+    tap(byId("buy") || byId("leave"), 4); return;
+  }
+  if (ph === "mystery") {           // a ? event (A-031): a random open choice, or a random card when asked for one
+    if (S.view.state.mystery.card_op) { tap(pick(byKind("deck")), 3); return; }
+    tap(pick(S.hits.filter((h) => String(h.meta.id || "").startsWith("choice_"))), 4); return;
   }
   if (ph === "clearing") { tap(S.hits.find((h) => h.meta.ap > 0), 4); return; }
 }

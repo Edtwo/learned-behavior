@@ -1,30 +1,171 @@
 {
-  "_comment": "Keepsakes (design/RETHEME.md 2.6). Effects implemented in engine/combat.py and engine/run.py by id.",
+  "_comment": "Keepsakes (design/RETHEME.md 2.6; A-019 Phase 1 stacking keepsakes, decision A-022). tier: common / uncommon / rare / boss. stacks: true = you can own several copies and the effect scales with the count (Isaac / Risk of Rain); false = it leaves the pool once owned. classic: true = one of the five original keepsakes, the only ones the old path and the old stretch map offer (so older seeds and tests are unchanged). The five classic ones are implemented by id in engine/combat.py; every other keepsake is data: a list of `effects`, each {hook, op, amount, ...}, run by engine/keepsakes.py. Hooks: turn_start, card_played, hit (an enemy attack lands on Red), hp_hit (a hit takes her HP), heal (a card heals her), fight_won, pickup, passive. Thread keepsakes (A-028): passive thread_mult (won fights drop that share more thread), passive discount (the Peddler's prices are that share lower), pickup thread (gain that much thread). Conditions: turn (only that turn of a fight), every (every Nth matching card this fight), card_type (strike / technique / ritual).",
   "relics": [
     {
       "id": "cracked_hourglass",
       "name": "Grandmother's Pocket Watch",
+      "tier": "common", "stacks": false, "classic": true,
       "text": "+1 Energy on turn 1 of every fight."
     },
     {
       "id": "mourning_veil",
       "name": "Mother's Shawl",
+      "tier": "uncommon", "stacks": false, "classic": true,
       "text": "The first time each fight you drop below 30% HP, gain 12 Block."
     },
     {
       "id": "glass_of_lethe",
       "name": "Lavender Sachet",
+      "tier": "uncommon", "stacks": false, "classic": true,
       "text": "The first Pounce each fight always misses: it can't find your scent."
     },
     {
       "id": "ink_of_ruin",
       "name": "Mortar and Pestle",
+      "tier": "rare", "stacks": false, "classic": true,
       "text": "Statuses you apply last 1 turn longer; Poison you apply +1."
     },
     {
       "id": "seventh_slot",
       "name": "A Bigger Basket",
+      "tier": "rare", "stacks": false, "classic": true,
       "text": "Draw 1 extra card each turn."
+    },
+
+    {
+      "id": "acorn_charm", "name": "Acorn Charm", "tier": "common", "stacks": true,
+      "text": "At the start of each turn, gain 1 Block.",
+      "effects": [{"hook": "turn_start", "op": "block", "amount": 1}]
+    },
+    {
+      "id": "tin_thimble", "name": "Tin Thimble", "tier": "common", "stacks": true,
+      "text": "Turn 1 of every fight: gain 5 Block.",
+      "effects": [{"hook": "turn_start", "turn": 1, "op": "block", "amount": 5}]
+    },
+    {
+      "id": "heel_of_bread", "name": "Heel of Bread", "tier": "common", "stacks": true,
+      "text": "After each won fight, heal 3 HP.",
+      "effects": [{"hook": "fight_won", "op": "heal", "amount": 3}]
+    },
+    {
+      "id": "rosemary_sprig", "name": "Rosemary Sprig", "tier": "common", "stacks": true,
+      "text": "Raise your max HP by 6 (and heal 6).",
+      "effects": [{"hook": "pickup", "op": "max_hp", "amount": 6}]
+    },
+    {
+      "id": "bramble_pin", "name": "Bramble Pin", "tier": "common", "stacks": true,
+      "text": "Whenever an enemy hits you, it takes 1 damage.",
+      "effects": [{"hook": "hit", "op": "damage", "amount": 1}]
+    },
+    {
+      "id": "copper_button", "name": "Copper Button", "tier": "common", "stacks": true,
+      "text": "Every 4th card you play in a fight: gain 4 Block.",
+      "effects": [{"hook": "card_played", "every": 4, "op": "block", "amount": 4}]
+    },
+    {
+      "id": "drop_of_honey", "name": "Drop of Honey", "tier": "common", "stacks": true,
+      "text": "Your healing cards heal 2 more.",
+      "effects": [{"hook": "heal", "op": "heal_bonus", "amount": 2}]
+    },
+    {
+      "id": "river_pebble", "name": "River Pebble", "tier": "common", "stacks": true,
+      "text": "Turn 1 of every fight: draw 1 extra card.",
+      "effects": [{"hook": "turn_start", "turn": 1, "op": "draw", "amount": 1}]
+    },
+    {
+      "id": "magpie_feather", "name": "Magpie Feather", "tier": "common", "stacks": true,
+      "text": "Won fights drop 25% more thread.",
+      "effects": [{"hook": "passive", "op": "thread_mult", "amount": 0.25}]
+    },
+    {
+      "id": "spool_of_thread", "name": "Spool of Red Thread", "tier": "common", "stacks": true,
+      "text": "Gain 60 thread.",
+      "effects": [{"hook": "pickup", "op": "thread", "amount": 60}]
+    },
+
+    {
+      "id": "whetstone", "name": "Whetstone", "tier": "uncommon", "stacks": true,
+      "text": "Turn 1 of every fight: gain 1 Fury.",
+      "effects": [{"hook": "turn_start", "turn": 1, "op": "might", "amount": 1}]
+    },
+    {
+      "id": "nightshade_vial", "name": "Nightshade Vial", "tier": "uncommon", "stacks": true,
+      "text": "Turn 1 of every fight: the enemy gets 3 Poison.",
+      "effects": [{"hook": "turn_start", "turn": 1, "op": "apply", "status": "venom", "amount": 3}]
+    },
+    {
+      "id": "torn_ribbon", "name": "Torn Ribbon", "tier": "uncommon", "stacks": false,
+      "text": "Turn 1 of every fight: the enemy is Torn for 1 turn.",
+      "effects": [{"hook": "turn_start", "turn": 1, "op": "apply", "status": "exposed", "amount": 1}]
+    },
+    {
+      "id": "wren_feather", "name": "Wren Feather", "tier": "uncommon", "stacks": true,
+      "text": "Whenever a hit takes your HP, gain 2 Block.",
+      "effects": [{"hook": "hp_hit", "op": "block", "amount": 2}]
+    },
+    {
+      "id": "spindle", "name": "Spinning Spindle", "tier": "uncommon", "stacks": true,
+      "text": "Every 3rd Strike you play in a fight: draw 1 card.",
+      "effects": [{"hook": "card_played", "card_type": "strike", "every": 3, "op": "draw", "amount": 1}]
+    },
+    {
+      "id": "peddlers_favour", "name": "The Peddler's Favour", "tier": "uncommon", "stacks": false,
+      "text": "Everything the Peddler sells costs 25% less.",
+      "effects": [{"hook": "passive", "op": "discount", "amount": 0.25}]
+    },
+
+    {
+      "id": "ember_jar", "name": "Ember in a Jar", "tier": "rare", "stacks": false,
+      "text": "Turn 1 of every fight: gain 1 Energy and draw 2 cards.",
+      "effects": [{"hook": "turn_start", "turn": 1, "op": "energy", "amount": 1},
+                  {"hook": "turn_start", "turn": 1, "op": "draw", "amount": 2}]
+    },
+    {
+      "id": "rowan_berries", "name": "Rowan Berries", "tier": "rare", "stacks": false,
+      "text": "After each won fight, heal 10% of your max HP.",
+      "effects": [{"hook": "fight_won", "op": "heal_pct", "amount": 0.10}]
+    },
+    {
+      "id": "silver_needle", "name": "Silver Needle", "tier": "rare", "stacks": true,
+      "text": "Every 5th card you play in a fight deals 8 damage to the enemy.",
+      "effects": [{"hook": "card_played", "every": 5, "op": "damage", "amount": 8}]
+    },
+
+    {
+      "id": "moonlit_lantern", "name": "Moonlit Lantern", "tier": "boss", "stacks": false,
+      "text": "+1 Energy every turn. You can no longer rest at campfires.",
+      "effects": [{"hook": "passive", "op": "energy_per_turn", "amount": 1},
+                  {"hook": "passive", "op": "no_rest", "amount": 1}]
+    },
+    {
+      "id": "iron_kettle", "name": "Black Iron Kettle", "tier": "boss", "stacks": false,
+      "text": "+1 Energy every turn. Turn 1 of every fight: you are Weary for 2 turns.",
+      "effects": [{"hook": "passive", "op": "energy_per_turn", "amount": 1},
+                  {"hook": "turn_start", "turn": 1, "op": "self_status", "status": "sapped", "amount": 2}]
+    },
+    {
+      "id": "spinning_wheel", "name": "Grandmother's Spinning Wheel", "tier": "boss", "stacks": false,
+      "text": "+1 Energy every turn. Card rewards offer 1 card fewer.",
+      "effects": [{"hook": "passive", "op": "energy_per_turn", "amount": 1},
+                  {"hook": "passive", "op": "reward_size", "amount": -1}]
+    },
+    {
+      "id": "milk_tooth", "name": "The Wolf's Milk Tooth", "tier": "boss", "stacks": false,
+      "text": "+1 Energy every turn. Every enemy starts each fight with 10 Block.",
+      "effects": [{"hook": "passive", "op": "energy_per_turn", "amount": 1},
+                  {"hook": "turn_start", "turn": 1, "op": "enemy_block", "amount": 10}]
+    },
+    {
+      "id": "game_bag", "name": "The Huntsman's Game Bag", "tier": "boss", "stacks": false,
+      "text": "Draw 2 extra cards every turn. Lose 10 max HP.",
+      "effects": [{"hook": "passive", "op": "hand_size", "amount": 2},
+                  {"hook": "pickup", "op": "max_hp", "amount": -10}]
+    },
+    {
+      "id": "cracked_mirror", "name": "Cracked Hand-Mirror", "tier": "boss", "stacks": false,
+      "text": "At the start of each turn, gain 4 Block. Your healing cards heal half.",
+      "effects": [{"hook": "turn_start", "op": "block", "amount": 4},
+                  {"hook": "passive", "op": "heal_mult", "amount": 0.5}]
     }
   ]
 }

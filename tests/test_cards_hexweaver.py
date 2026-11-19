@@ -81,14 +81,14 @@ def test_crescendo_scales_with_distinct_statuses():
     st.add(f.mnemos, "venom", 2)
     st.add(f.mnemos, "sapped", 1)
     play(f, "crescendo")
-    assert f.mnemos.hp == 100 - (10 + 10)
+    assert f.mnemos.hp == 100 - (12 + 10)   # A-043: base 12 (was 10)
 
 
 def test_crescendo_with_exposed_multiplies():
     f = hex_fight(["crescendo"])
     st.add(f.mnemos, "exposed", 1)
     play(f, "crescendo")
-    assert f.mnemos.hp == 100 - int(15 * 1.5)
+    assert f.mnemos.hp == 100 - int(17 * 1.5)   # A-043: 12 + 5
 
 
 def test_eclipse_gives_might_and_venom_on_exposed_hits():

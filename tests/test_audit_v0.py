@@ -53,7 +53,7 @@ SHATTER = kcounter("defend")["damage"]
 UNWEAVE = kcounter("setup")["damage"]
 UNMEND = kcounter("heal")["damage"]
 UNMEND_PER_HEAL = kcounter("heal")["per_heal"]
-MEND = cards()["mend"].base.effects[0]["amount"]  # 9 in v1.1
+MEND = cards()["mend"].base.effects[0]["amount"]  # 8 (A-043; was 9)
 
 
 def end(f, n=1):
@@ -652,9 +652,9 @@ def test_bulwark_keeps_only_block_left_after_damage():
     end(f)
     assert f.player.block == (12 - STRIKE) // 4
     f = big(make_fight(["unyielding"], intents=["strike"]))
-    play(f, "unyielding")            # 30 - strike left over -> keeps a quarter
+    play(f, "unyielding")            # 25 (A-043) - strike left over -> keeps a quarter
     end(f)
-    assert f.player.block == (30 - STRIKE) // 4
+    assert f.player.block == (25 - STRIKE) // 4   # A-043: was 30
 
 
 def test_bulwark_then_iron_memory_added_after_keep():
@@ -718,7 +718,7 @@ def test_patient_knife_updates_with_each_play_after_miss():
 def test_consume_upgraded_unyielding_still_consumed_and_never_returns():
     f = big(make_fight(["unyielding"], intents=["gather"], upgraded=("unyielding",)))
     play(f, "unyielding")
-    assert f.player.block == 40
+    assert f.player.block == 34   # A-043: was 40
     end(f, 5)
     assert not f.can_play(0) and f.player.slots[0].used_up
 
@@ -802,7 +802,7 @@ SPEC = {
     "rampart": (2, 1, "defend", "technique", 2, 1),
     "answer_in_kind": (1, 1, "attack", "strike", 1, 1),
     "stand_unbroken": (1, 2, "defend", "technique", 1, 2),
-    "bulwark_slam": (1, 2, "attack", "strike", 0, 1),   # draw pile (A-015): Timber!+ costs 0
+    "bulwark_slam": (1, 2, "attack", "strike", 1, 1),   # A-043: Timber!+ now costs 1 (was 0), adds +4 damage
     "thornwall": (1, None, "setup", "ritual", 1, None),
     "reprisal": (2, 2, "attack", "strike", 2, 2),
     "iron_memory": (2, None, "setup", "ritual", 2, None),
@@ -813,7 +813,7 @@ SPEC = {
     "festering_mark": (1, 2, "setup", "technique", 1, 2),
     "bloom_of_rot": (1, 2, "setup", "technique", 0, 2),   # v1.1 (D2): cost 1, CD 2; Card+ cost 0
     "venom_shroud": (1, None, "setup", "ritual", 0, None),
-    "crescendo": (3, 3, "attack", "strike", 3, 3),
+    "crescendo": (2, 3, "attack", "strike", 2, 3),   # A-043: cost 3 -> 2
     "eclipse": (2, None, "setup", "ritual", 2, None),
     "quick_cut": (0, 1, "attack", "strike", 0, 1),
     "feint": (1, 3, "defend", "technique", 0, 3),         # v1.1 (C2): CD 3
@@ -845,22 +845,22 @@ UNCOND = {
     "flicker": ({"dmg": 6}, {"dmg": 9}),
     "hold_fast": ({"block": 6}, {"block": 9}),
     "echoing_blow": ({"dmg": 4}, {"dmg": 6}),
-    "mend": ({"heal": 9, "hp_start": 40}, {"heal": 12, "hp_start": 40}),
+    "mend": ({"heal": 8, "hp_start": 40}, {"heal": 11, "hp_start": 40}),   # A-043: was 9/12
     "sharp_recall": ({"dmg": 12}, {"dmg": 16}),
     "shield_bash": ({"dmg": 7, "block": 7}, {"dmg": 9, "block": 9}),
     "weak_point": ({"mstat": {"exposed": 2}}, {"mstat": {"exposed": 2}}),
     "dull_the_blade": ({"mstat": {"sapped": 2}, "block": 3}, {"mstat": {"sapped": 2}, "block": 6}),
-    "last_light": ({"heal": 20, "hp_start": 30}, {"heal": 28, "hp_start": 30}),
+    "last_light": ({"heal": 16, "hp_start": 30}, {"heal": 22, "hp_start": 30}),   # A-043: was 20/28
     "kindled_will": ({"might": 2}, {"might": 3}),
     "rampart": ({"block": 12}, {"block": 16}),
-    "unyielding": ({"block": 30}, {"block": 40}),
+    "unyielding": ({"block": 25}, {"block": 34}),   # A-043: was 30/40
     "seep": ({"mstat": {"venom": 3}}, {"mstat": {"venom": 4}}),
     "wither_hex": ({"mstat": {"sapped": 2}}, {"mstat": {"sapped": 3}}),
     "festering_mark": ({"mstat": {"exposed": 1, "venom": 2}}, {"mstat": {"exposed": 1, "venom": 4}}),
     "eclipse": ({"might": 2, "ritual": {"eclipse": 1}}, {"might": 3, "ritual": {"eclipse": 1}}),
     "quick_cut": ({"dmg": 4}, {"dmg": 6}),
     "feint": ({"block": 4}, {"block": 4}),
-    "slip_away": ({"block": 7}, {"block": 10}),
+    "slip_away": ({"block": 10}, {"block": 13}),   # A-036 (was 7 / 10)
     "obscure": ({"block": 5}, {"block": 8}),
     "thornwall": ({"ritual": {"thornwall": 3}}, {"ritual": {"thornwall": 5}}),
     "iron_memory": ({"ritual": {"iron_memory": 4}}, {"ritual": {"iron_memory": 6}}),
@@ -950,7 +950,7 @@ def test_bulwark_slam_damage_equals_block_and_goes_to_discard(upgraded):
                    upgraded=("bulwark_slam",) if upgraded else ())
     f.player.energy = 3
     play(f, "rampart"); play(f, "bulwark_slam")
-    assert 1000 - f.mnemos.hp == 12
+    assert 1000 - f.mnemos.hp == (12 + 4 if upgraded else 12)   # A-043: Timber!+ adds +4
     # draw pile (A-015): no cooldown any more; a played card goes to the discard pile
     assert slot_of(f, "bulwark_slam") in f.player.discard
 
@@ -964,7 +964,7 @@ def test_bulwark_slam_with_exposed_and_might():
     assert 1000 - f.mnemos.hp == int((12 + 2) * 1.5)
 
 
-@pytest.mark.parametrize("upgraded,base", [(False, 8), (True, 11)])
+@pytest.mark.parametrize("upgraded,base", [(False, 11), (True, 15)])   # A-043: was 8/11
 def test_reprisal(upgraded, base):
     f = make_fight(["reprisal"], intents=["gather"], mnemos_hp=1000, upgraded=("reprisal",) if upgraded else ())
     f.player.hp_lost_last_enemy_turn = 7
@@ -1005,7 +1005,7 @@ def test_hex_bolt_bonus_ignores_might_and_staggered_DECIDED():
     assert 1000 - f.mnemos.hp == 5
 
 
-@pytest.mark.parametrize("upgraded,base", [(False, 10), (True, 14)])
+@pytest.mark.parametrize("upgraded,base", [(False, 12), (True, 16)])   # A-043: was 10/14
 def test_crescendo(upgraded, base):
     up = ("crescendo",) if upgraded else ()
     f = make_fight(["crescendo"], intents=["gather"], mnemos_hp=1000, upgraded=up)
@@ -1017,7 +1017,7 @@ def test_crescendo(upgraded, base):
     assert 1000 - f.mnemos.hp == base
 
 
-@pytest.mark.parametrize("upgraded,base", [(False, 9), (True, 12)])
+@pytest.mark.parametrize("upgraded,base", [(False, 11), (True, 14)])   # A-043: was 9/12
 def test_exploit_the_gap_staggered_triple(upgraded, base):
     up = ("exploit_the_gap",) if upgraded else ()
     f = make_fight(["exploit_the_gap"], class_id="trickster", intents=["gather"], mnemos_hp=1000, upgraded=up)

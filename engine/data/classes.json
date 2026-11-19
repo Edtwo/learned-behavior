@@ -1,10 +1,10 @@
 {
-  "_comment": "Red's three upbringings (design/RETHEME.md 2.2); ids stay bastion/hexweaver/trickster. Passives implemented in engine/combat.py by id.",
+  "_comment": "Red's three playstyles (A-038: named for how they play; were the Ways of the Axe, Basket and Stray, design/RETHEME.md 2.2); ids stay bastion/hexweaver/trickster. Passives implemented in engine/combat.py by id.",
   "classes": [
     {
       "id": "bastion",
-      "name": "Way of the Axe",
-      "title": "raised by the Woodcutter",
+      "name": "Defender",
+      "title": "Blocks hard and hits back",
       "hp": 90,
       "passive": {
         "id": "bulwark",
@@ -23,8 +23,8 @@
     },
     {
       "id": "hexweaver",
-      "name": "Way of the Basket",
-      "title": "raised by Grandmother",
+      "name": "Poisoner",
+      "title": "Weakens and poisons the Wolf",
       "hp": 80,
       "passive": {
         "id": "lingering_hex",
@@ -43,13 +43,13 @@
     },
     {
       "id": "trickster",
-      "name": "Way of the Stray",
-      "title": "raised on the Road by travelling players",
-      "hp": 84,
+      "name": "Trickster",
+      "title": "Fools the Wolf's guesses",
+      "hp": 90,
       "passive": {
         "id": "unreadable",
         "name": "Hard to Read",
-        "text": "When the Wolf's Pounce misses you, Startled lasts 2 turns and you gain 1 Energy next turn."
+        "text": "When the Wolf's Pounce misses you, Startled lasts 2 turns and you gain 1 Energy next turn. A beast whose blow you fully block is Startled."
       },
       "starting_deck": [
         "flicker",

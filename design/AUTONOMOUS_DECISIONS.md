@@ -394,3 +394,300 @@ comebacks 42%. **Open:** tier-0 run wins under the 15-20% target, beasts still w
 lags. The 3-cycle limit was reached; the student chose to ship v0.4 and rework progression next (roguelike direction).
 **Undo.** steady_breath cost 0; trickster hp 76; rest_heal 0.4/0.4/0.32/0.24; beasts.json from commit a68448a; remove
 the `beast_escape` branch in `engine/run.py` `_after_beast`-style handling (search "beast_escape").
+
+## A-019 (2026-11-17): the game becomes a full roguelike (student's answers)
+
+Answers to `design/PROGRESSION_ROGUELIKE.md`: **3 acts** (Edge of the Village, Deep Wood, Grandmother's House);
+**the Wolf learns from every fight** (it watches from the trees during beast fights too); build **all** of: acts +
+elites + stacking keepsakes, gold ("thread") + the Peddler, ? events, unlocks between runs, and the **night timer**
+(the student likes that it hurries players who always take the longest route to the Wolf). Standing rule from the
+student: **for open progression questions, follow Slay the Spire's answer** (mechanics only, original content).
+Build order: (1) acts + elites + keepsakes, (2) gold + Peddler, (3) ? events, (4) night timer, (5) unlocks.
+**Undo.** Each phase lands behind its own PR; v0.4 (tag) is the pre-rework game.
+
+## A-020 (2026-11-17): act mode is the map mode; healing follows Slay the Spire
+
+**What.** `Run(map=True)` now means the act mode (3 acts of 12 rows + the Wolf, `engine/acts.py`,
+`engine/data/acts.json`); the A-016 stretch map stays as `Run(map="stretch")` and `Run(map=False)` is unchanged (all
+golden hashes and older tests pass). The web game, `sim.run --map` and `play_cli --map` use the act mode. Per-fight
+"catch your breath" is off in act mode; campfires (rest 30% or forge) and the act-boss heal (full at tiers 0-1, 75%
+of missing at 2-3) replace it. Spec gaps filled the Slay the Spire way: the treasure row gives one keepsake (no
+choice but Leave it), the act boss heals before its rewards, the boss pays rare cards only, the final boss ends the
+run at once. Losing to a beast, elite or rival stays an escape (A-018); losing to the Wolf ends the run.
+**Undo.** `Run(map=...)`: make `acts_on` require `map == "acts"`; set `lose_ends_run` flags in acts.json.
+
+## A-021 (2026-11-17): nine elites with one trait each, beasts scaled per act
+
+**What.** 3 elites per act in `engine/data/beasts.json` (`"elite": true`, `"act"`), about 1.6x a beast's HP.
+New trait ops in `engine/combat.py`: frenzy (+Fury each turn, capped), hide (Block each turn), venom_bite (a hit that
+takes HP gives Poison), curse (Red starts Weary/Torn), regen (heals each turn). Beasts and elites scale by a level
+(act and row) and per-act HP/damage multipliers (acts.json `beasts` / `elites`, tuned by sim).
+**Undo.** Remove the elite entries; set the multipliers to 1.0.
+
+## A-022 (2026-11-17): 27 stacking keepsakes as data
+
+**What.** relics.json grows from 5 to 27 (the five originals first, unchanged, marked `classic`): 8 common, 5
+uncommon (+2 classic), 3 rare (+2 classic), 6 boss. Fields `tier`, `stacks`, `effects`; effects run through small
+engine hooks (`engine/keepsakes.py`). Stackable keepsakes can be offered again and scale with the count; the counts
+are in `public_state()["keepsakes"]`. The old path and stretch map only offer the 5 classic ones. Names are original
+(Acorn Charm, Tin Thimble, Heel of Bread, Rosemary Sprig, Bramble Pin, Copper Button, Drop of Honey, River Pebble,
+Whetstone, Nightshade Vial, Torn Ribbon, Wren Feather, Spinning Spindle, Ember in a Jar, Rowan Berries, Silver
+Needle; boss: Moonlit Lantern, Black Iron Kettle, Grandmother's Spinning Wheel, The Wolf's Milk Tooth, The
+Huntsman's Game Bag, Cracked Hand-Mirror).
+**Undo.** Delete the entries after the fifth; the code then has nothing to run.
+
+## A-023 (2026-11-17): the Ghost watches every fight (light study + shadow guesses)
+
+**What.** Per the student's A-019 answer, in act mode beast, elite and rival fights write into the run's Memory and
+the Ghost snapshots them. After each non-Wolf fight the Ghost does a **light study** (`study.light_steps` = 3 steps,
+event `watched`, no screen); before each Wolf fight the full study + intel, as before. In non-Wolf fights the Ghost
+also makes a **shadow prediction** each turn that is only logged (no Gaze, no Pounce, not in `fight_accuracies`), so
+Ghost accuracy can be measured per fight in every fight (`prediction_accuracy` on beast/elite/rival fight logs).
+Wolf fights get `wolf_fight` = 1, 2, 3 ... and `analysis/cp6_report.py` plots by it. **Consequence for the
+experiment:** the first Wolf fight now comes after several studies, so "round 1 is identical in both conditions by
+construction" no longer holds for Wolf fights; the first BEAST fight (before any study) is the new matched baseline.
+**Undo.** `Run._watch()` return `{"memory": Memory()}` in act mode too; drop `shadow_predict`.
+
+## A-024 (2026-11-17): act-mode balance after 3 tuning rounds (limit reached)
+
+**Measured** (`reports/balance_acts/final_t0.json`, `final_t1.json`; neural Wolf + Ghost, folk on, 3 classes x 40
+seeds per bot): tier 0 run wins combo 24.2%, greedy 2.5%, turtle 15.8%, healer 36.7% (all bots 19.8%); tier 1:
+18.3 / 0.8 / 8.3 / 15.0%. Act 1 cleared at tier 0: combo 62%, greedy 40%, turtle 28%, healer 93%. No keepsake in
+more than 60% of winning runs (top: Black Iron Kettle 51%). Close games 39%, comebacks 53%, fight length 8.0 turns.
+**Open:** greedy (no blocking) almost never wins; turtle loses the act-1 boss (the Wolf reads it); combo above
+the 15-20% band; Stray behind (12% vs 20/28%); Honey Cake (mend) in 62% and the Crow in 64% of tier-0 winning runs.
+**Undo.** Multipliers in acts.json (`wolf`, `beasts`, `elites`).
+
+
+## A-025 (2026-11-17): Phase 1 answers (student)
+
+Keep the **escape** when losing to a beast, elite or rival (only the Wolf ends the run), so runs last longer and the
+Wolf gets more data. **Accept Phase 1 balance** for now (tier 0: combo 24%, healer 37%, turtle 16%, greedy 2.5%);
+retune after gold, the shop and events land. **Experiment:** the first beast fight is the matched starting point
+for adaptive vs frozen (the Wolf studies Red from the first fight on).
+
+
+## A-026 (2026-11-17): thread, the run's money (Phase 2, Slay the Spire's gold)
+
+Act mode only. Start with 99; won fights drop beast/rival 10-20, elite/stalk 25-35, act boss 95-105 (own random
+stream, so no other dice move). In `state.thread`, every act-mode `path_log` entry and won `fight_log` entries; the
+run summary has `acts.thread` (end, earned, spent, removals). GDD 9c.
+**Undo.** Remove `thread` from acts.json and the "Thread and the Peddler" block in `engine/run.py` (with the
+`_gain_thread` calls in `_end_act_wolf`, `_end_act_beast`, `_end_rival_fight`).
+
+## A-027 (2026-11-17): the Peddler, a shop node
+
+Node weight 5 (~5% of nodes, never two in a row) plus at least one per act in rows 7-11 (a beast-fight node there is
+swapped if needed). Sells 5 cards (class + shared, one at half price; 45-55 / 68-82 / 135-165 by rarity), 3 keepsakes
+(143-157 / 238-262 / 285-315 by tier) and one card removal per visit (75, +25 per later removal, min deck 5). Leave
+any time. Playable in play_cli, the web session (v0.6-peddler) and a placeholder web screen (`drawPeddler`); the
+playtest schema accepts the new path_log keys. Small open points answered the Slay the Spire way: removal works on
+any card; the stock is fixed per node (no reroll); sold items stay on the stall marked "sold".
+**Undo.** Remove "peddler" from `node_weights`/`no_repeat` and the `peddler` block in acts.json, step 4 of
+`generate_act` (engine/acts.py), `drawPeddler` + the trail/autoplay entries in web/src.
+
+## A-028 (2026-11-17): three thread keepsakes
+
+Magpie Feather (common, stacks, +25% thread from fights: passive `thread_mult`), Spool of Red Thread (common, stacks,
++60 thread: pickup `thread`), The Peddler's Favour (uncommon, single, 25% off at the Peddler: passive `discount`).
+Act-mode pools only (the old modes still offer the five classic keepsakes). 30 keepsakes now.
+**Undo.** Delete the three entries from `engine/data/relics.json` (the ops are ignored when no keepsake uses them).
+
+## A-029 (2026-11-17): the act-3 Wolf is much tougher (backwards act difficulty fixed)
+
+The sim-tester found players beat the act boss 30% / 45% / 70% by act (act 1 hardest), mostly because the runs that
+reach act 3 are the strong ones. Probes (`reports/balance_shop/`, neural Wolf + Ghost, folk on, 7 bots x 3 classes x
+40-60 seeds): with the shop and HP x1.05 / 1.45 / 1.6, tier 0 = 57 / 47 / 81%; x2.0 in act 3 = 57 / 42 / 66%;
+**x2.6 = 59 / 51 / 46%** (target ~55-65 / 45-55 / 40-50). Tier 1: 38 / 38 / 41% (flat). Applied
+`wolf.boss_hp_mult` = [1.05, 1.45, 2.6]. Cost: tier-0 run wins 18.8% -> 12.2% (all bots; 14.3% without Random),
+tier 1 4.8%.
+**Undo.** `acts.json` `wolf.boss_hp_mult` back to [1.05, 1.45, 1.6].
+
+## A-030 (2026-11-17): no nerf for Honey Cake / Grandmother's Wine (the what-if did not fix it)
+
+Honey Cake (mend) is in ~81% and Grandmother's Wine (last_light) in ~61% of tier-0 winning runs (limit 60%).
+What-if (`r1b_t0.json`): Honey Cake heal 9/12 -> 7/10 and Wine 20/28 -> 16/22 only moved Honey Cake to 71% while
+act-2 boss wins fell to 34% and run wins to 9%. Not applied: it breaks the targets without fixing the share, and these
+are shared cards, so changing them would also change the old path and the stretch map (their golden hashes). The
+share is mostly a bot effect (the Healer bot wins most and always drafts heals; every bot values heals). For the
+student: an act-mode-only answer (heal cards rarer in act-mode rewards, or Honey Cake made Consume) or smarter bots;
+decide after human playtests.
+**Undo.** Nothing was changed.
+
+## A-031 (2026-11-17): ? stops ("Mysteries") with 12 storybook events
+
+Slay the Spire's ? room (mechanics only, all text ours). Node weight 30 (fight 50 -> 40, campfire 14 -> 12) = ~22%
+of act nodes. A ? becomes an event 85 / beast 10 / Peddler 3 / chest 2% (fixed odds, no Slay-the-Spire escalation:
+simpler to explain). 12 events (3 per act + 3 shared), each met once per run; choices are data ops in
+`engine/data/events.json` (heal, lose HP, max HP, thread, card, card reward, upgrade, remove, transform, keepsake,
+next-fight debuff, beast/elite fight, gamble). No curse cards exist, so the "bad card" option is a debuff for the next
+fight (Torn or Weary 2, like an elite's Curse). Choices Red cannot pay for are shown locked. Logged in `path_log`
+(`choice: "event"`, `event`, `option`, `outcome`; `mystery` = what the ? became) and `summary.acts.events`. Bots score
+choices by a rough op value and take a ? over a beast about half the time. Web: placeholder `drawMystery` screen.
+**Undo.** Remove "mystery" from `node_weights` (fight back to 50, campfire to 14) and the `mystery` block in acts.json;
+the rest is then dead code (`engine/mysteries.py`, `events.json`, the "Mysteries" section of run.py).
+
+## A-032 (2026-11-17): the night timer
+
+Risk of Rain's timer on a node map. Every path has the same number of stops, so the "long way" is the slow way: the
+night rises +1 per stop and +1 per 2 fight turns. Stages Dusk 0 / Dark 12 / Deep Night 18 / Witching Hour 24 give
+beasts and elites +0 / 10 / 25 / 50% HP, +0 / 5 / 12 / 30% damage and +0 / 10 / 25 / 50% thread (risk and reward).
+**The Wolf and rivals are never changed** (the Wolf's numbers are tuned and the experiment compares Wolf fights).
+Dawn: the night resets to 0 after each act boss (`carry_over` 0), logged per act in `summary.acts.nights`. Bots skip
+optional elites/stalk at the witching hour. Tuned in 3 rounds (`reports/balance_events/r1-r3`): round 1 (1 hour per 3
+turns, stages 10/18/26, max +35%) barely mattered; rounds 2-3 made late fights bite. Final tier 0: beasts at the
+witching hour are beaten 50% of the time vs 72% with the night switched off; on whole runs the night costs about 1
+HP point at the boss on long routes and ~0.2 run-win points (open problem).
+**Undo.** Set every stage's hp/dmg/thread to 0 in acts.json `night` (the counter stays as a harmless log), or remove
+the `night` block and the "The night" section of run.py.
+
+## A-033 (2026-11-17): heal cards are rarer in act mode (student request via the coordinator, follow-up to A-030)
+
+Slay the Spire's way: in every act-mode card offer (opening draft, fight rewards, Draft stops, ? events, Peddler) a
+heal-tagged card (Honey Cake, Grandmother's Wine) has weight `heal_offer_weight` inside its rarity; card numbers are
+unchanged, so the old path, the stretch map and their golden hashes are untouched. Measured (tier 0, share of winning
+runs with the card): weight 1.0 = Honey Cake 74% / Wine 61%; 0.35 = 69 / 57%; 0.2 = 66 / 53%; **0.15 = 56 / 48%**
+(both under 60%; run wins 15.0%); 0.1 = 44 / 34% but run wins fell to 12.5%. Applied 0.15. The act-mode Consume on
+Honey Cake (the next lever) was not needed. Tier 1 at 0.15: 55 / 42%.
+**Undo.** `acts.json` `heal_offer_weight` = 1.0 (the act-mode pick then equals a uniform pick, though it goes through
+`rng.choices`, so act-mode seeds do not replay older act-mode runs exactly).
+
+## A-043 (2026-11-18): card balance pass, Slay the Spire style (design/STS_LESSONS.md lesson 7)
+
+**Method** (`reports/balance_cards/probe.py`, act mode, neural Wolf + Ghost, folk on, tier 0, 1,260 runs per probe):
+for every card, pick rate when offered, share of winning runs that end with it, and LIFT = run win rate with it
+minus without it (same class). Winning runs last longer and collect more cards, so the average lift is about +0.05;
+only big gaps count. Pick rates are the bots' taste, not people's.
+**Changed** (3 rounds, `c0_base` -> `c1_applied` -> `c2` -> `c3`):
+| Card | Was | Now | Lift before -> after |
+|---|---|---|---|
+| Grandmother's Wine (last_light) | heal 20/28 | 16/22 | +0.35 -> +0.30 |
+| Honey Cake (mend) | heal 9/12 | 8/11 | +0.25 -> +0.18 |
+| Heartwood (unyielding) | 30/40 Block | 25/34 | +0.25 -> +0.17 |
+| Timber! (bulwark_slam) | upgrade: cost 0 | upgrade: +4 damage | +0.24 -> +0.20 |
+| Bitter Harvest (crescendo) | cost 3, 10/14 | cost 2, 12/16 | -0.12 -> +0.02 |
+| Settle the Score (reprisal) | 8/11 + HP lost | 11/15 + HP lost | -0.10 -> +0.02 |
+| While It Stumbles (exploit_the_gap) | 9/12 | 11/14 | -0.07 -> 0.00 |
+Run wins 14.4% -> 13.1% (goal 13-18%); classes Defender 19.8 -> 17.1, Poisoner 11.4 -> 11.4, Trickster 11.9 -> 10.7
+(spread 8.4 -> 6.4 points). Tried and rejected: Settle the Score at cost 1 (Defender 25%, in 85% of its wins).
+**Still open:** heal cards stay the strongest (lift +0.18/+0.30) in a long run; the cards bots rarely pick
+(Bloom of Rot, Wither Hex, Clean Slate, Kindled Will, Weak Point, Iron Memory at 5-8%) need human pick data before
+changing (bots undervalue setup cards). **Undo:** the old numbers above, in cards.json.
+
+## A-042 (2026-11-18): remedies (Slay the Spire's potions; design/STS_LESSONS.md lesson 4)
+
+Red has a pocket with 2 slots. After every won fight a remedy may drop: 40% at first, +10% after each miss and -10%
+after each find, like the Spire; if her pockets are full it is lost (a note says so). The Peddler sells 2 (40-80
+thread). Using one costs no energy and is NOT a card: it never changes what the turn counts as, so the Ghost's data
+and the intel stay clean (same rule as the folk's helps). 9 remedies in `engine/data/remedies.json` (heal 12, 12
+damage, 14 Block, +2 energy, draw 2, 6 Poison, 2 Torn + 2 Weary, cleanse + heal 5, Moon Water = no Pounce next turn
+through the same hook as Fog in the Hollow). `Run(remedies=True)`, act mode only; the web session turns it on,
+sims and tests do not (old seeds unchanged). Logged as `summary.remedies` (found, full, bought, used with turn and
+enemy). UI: two pocket slots beside Red's Block (tap to read, tap again to use), a shelf at the Peddler.
+**Not measured yet:** the balance effect (bots never use remedies). **Undo:** `remedies=node_map is True` -> False
+in `webgame/session.py`.
+
+## A-041 (2026-11-18): Mother's Parting Gift (Slay the Spire's Neow; research in design/STS_LESSONS.md)
+
+Before the opening draft Red picks 1 of 4 gifts, one rolled from each row of `engine/data/blessings.json`: two small
+free gifts, a trade (lose 6-8 max HP for something better), a gamble (lose 15% max HP for a random boss keepsake).
+`Run(blessing=True)`, act mode only; the web session turns it on, sims and tests do not (old seeds unchanged). Own
+random stream `{seed}-blessing`. Logged as `summary.blessing` (offers, picked, what it gave). Bots pick at random.
+**Undo:** `blessing=node_map is True` -> `False` in `webgame/session.py`.
+**Staged as a scene (student's request, same day):** Mother (pixel sprite `npc_mother` in the creatures sheet) stands
+in the lit cottage doorway with Red on the step; she talks in a speech bubble (a greeting, then a line about the
+gift you look at: `say` and `greeting` in blessings.json); the gifts lie below as wrapped parcels whose string
+colour shows the kind (green small, amber trade, red gamble). Only the idea of a character presenting items in a
+scene comes from the student's Night of the Full Moon reference; the layout and art are original.
+
+## A-040 (2026-11-18): swipe cards up to play them (the student's request)
+
+Press a card and drag: it follows the finger. Let go at least 34 units above where it started, or flick it up, and
+it is played from where it is (it flies to the Wolf or to Red as before); let go lower and it slides back into the
+fan. A playable card glows and says "Let go to play" past the line; one that can't be played says so and shakes
+home. Tapping still works (tap to lift, tap again to play; the Quick play setting still plays on one tap).
+Code: pointer handling in `web/src/main.js`, drawing and `S.swipePlay` in `web/src/screens.js`.
+
+## A-039 (2026-11-18): enemies talk in speech bubbles (the student's request)
+
+The Wolf, all 12 beasts and elites and the 3 rivals say short lines in a paper bubble beside their head: when the
+fight starts, sometimes when they move (45%) or take a big hit (55%), once when nearly beaten, once when Red is low,
+and the Wolf always after a Pounce lands or misses. Friendly folk's help lines appear in a bubble above Red.
+Lines: `engine/data/barks.json` (flavour only; nothing claims a measured habit, the intel lines stay the only
+place for that). Code: `web/src/bubbles.js`, hooks in `web/src/events.js`. Display randomness only (no game rules).
+**Bug fixed on the way:** beast fights labelled the foe "Greymaw" and the log said "The Wolf uses ...".
+**Undo:** remove the `bark(`/`say(` calls in events.js and the drawBubbles call in screens.js.
+
+## A-038 (2026-11-18): playstyle names (the student's request)
+
+The three classes are named for how they play instead of where Red grew up: **Defender** ("Blocks hard and hits
+back"), **Poisoner** ("Weakens and poisons the Wolf"), **Trickster** ("Fools the Wolf's guesses"); were the Ways of
+the Axe, Basket and Stray. Class screen: "How Will Red Fight? / Choose a playstyle". Only `engine/data/classes.json`
+names/titles and that heading changed; ids, cards and passives are the same. "Trickster" left the retheme test's
+banned-old-words list. **Undo:** restore the names and titles in classes.json.
+
+## A-037 (2026-11-18): Red is pixel art (the student's request)
+
+**What:** the student is redoing the art and asked for Red as a compact, Pokemon-like pixel sprite. `art/pixel/red_pixel.py`
+draws a 32x32 sheet (`art/pixel/red_sheet.png`: rows Axe / Basket / Stray; frames idle 1, idle 2, attack, block,
+hurt, heal) from the 24-colour palette. `web/src/pixelred.js` draws it with smoothing off, picking the frame from
+what just happened (strike, hit, heal, block); drawRed() (fight, campfire, title, class select, end screen),
+conversation portraits and the map token use it. In fights she is drawn 1.25x, feet in the same place.
+Only Red changed: the Wolf, folk, scenes and cards keep the stitched-storybook look for now.
+**Undo:** `PIXEL_RED = false` in `web/src/pixelred.js` (the paper Red comes back everywhere).
+**Then the Wolf (same day):** `art/pixel/wolf_pixel.py` -> `art/pixel/wolf_sheet.png` (64x64, drawn at 1.5x in the same
+96 box: idle 1/2, jaws, eye layers open/half/closed for the blink, Grandmother's nightcap for the last fight).
+`web/src/pixelwolf.js`; drawWolf() uses it in fights, the intel page and the defeat screen. Growth stages still
+scale him. Not changed yet: the title and map silhouettes, the side-on `wolf_prowl` on the study screen, rivals and
+beasts. **Undo:** `PIXEL_WOLF = false` in `web/src/pixelwolf.js`.
+**Then the beasts and rivals:** `art/pixel/creatures_pixel.py` (toolkit `art/pixel/pix.py`) draws all 12 beasts and
+elites (until now beast fights showed the Wolf's picture) and the 3 rivals, 64x64 with a breathing frame, into
+`art/pixel/creatures_sheet.png` + `.json` (id -> row). drawWolf() draws them in the Wolf's place in fights
+(`drawPixelCreature` in pixelwolf.js); a new beast with no row falls back to the old drawing. Dark fur gets a
+moonlit rim so crows and the Hag's Cat read against the night. Same undo flag.
+
+## A-036 (2026-11-18): Stray balance pass
+
+**Found** (`reports/balance_stray/probe.py`, act mode, neural Wolf + Ghost, folk on, tier 0, 1,260 runs): the Stray
+won 6.2% of runs (Axe 22%, Basket 13%). Its whole kit works through missed Pounces (Hard to Read, While It
+Stumbles, Whittled Patience, Read the Tracks, Fog), but in act mode about 8 of 11 fights are beasts and elites,
+which never Pounce, so the Stray fought most of the run with no class tools and reached the Wolf low on HP.
+**Changed:** (1) Hard to Read, part 2: a beast, elite or rival whose blow the Stray fully blocks is Startled for 1
+turn (`engine/combat.py` `STRAY_SLIP`; the Wolf is unchanged); (2) Stray HP 84 -> 90; (3) Duck the Branches Block
+7 -> 10 (upgraded 10 -> 13). Each alone did little (slip only: 6.2%; HP 90: 9%; Block 10: 10%); together, 12%.
+Block 9 instead of 10 gave only 8%: 10 is what fully blocks the common beast hits, so the Startle fires.
+**Result** (`s6_final`): Stray 11.9%, Basket 11.4%, Axe 19.8% (spread 8.4 points, target under 10); overall run
+wins 12.3% -> 14.4% (goal 13-18%); Stray beasts won 85% -> 93%, Wolf bosses 47% -> 54%.
+**Watch:** the Axe is now the outlier (20%). Old-mode golden hashes for Stray runs were regenerated (a deliberate
+rules change). **Undo:** `STRAY_SLIP = False`, HP back to 84 in classes.json, slip_away 7/10 in cards.json.
+
+## A-035 (2026-11-18): unlocks between runs (Phase 5 of A-019)
+
+**What:** `engine/unlocks.py` + `engine/data/unlocks.json`. 7 milestones hold back 8 cards (Clean Slate, Thornwall,
+Venom Shroud, Patient Knife, Kindled Will, Iron Memory, Eclipse, Thousand Faces) and 8 keepsakes (Magpie Feather,
+River Pebble, Spindle, Peddler's Favour, Silver Needle, Game Bag, Ember Jar, Cracked Mirror). Milestones count runs,
+the deepest act and elites slain, never wins, so everything opens within about 8 runs (Isaac-style drip, never a
+wall). Difficulty tiers open by winning the tier below (Slay the Spire's Ascension), named **Hunger** in the UI.
+`Run(unlocks=None)` (default) = everything unlocked: sims, tests and baselines are unchanged (all golden hashes pass).
+**Why:** the student asked for Slay the Spire / Isaac progression; held-back items are spicy extras (each class keeps
+its core build directions from the start). **Watch:** the Stray already starts weak and loses Patient Knife and
+Thousand Faces until Act 2/3; if early Stray runs feel thin, move those to the "first night" milestone.
+**Undo:** stop passing the profile in `web/src/main.js` (`newRun(..., unlocks)`), or empty the milestone lists.
+
+## A-034 (2026-11-18): the night reaches the Wolf, campfires burn low (the student's answers to A-032)
+
+The A-032 sims showed the night hardly made slow routes cost more. The student chose: (1) the act boss and the stalking
+Wolf grow with the night stage Red reaches them at (`boss_hp`, `boss_dmg` per stage in acts.json `night`), and (2) a
+campfire rest heals less as the night deepens (`rest` per stage; the campfire state shows the real amount and the
+stage). Every Wolf `fight_log` entry now has `night`, `night_stage`, `night_hp_bonus`, `night_dmg_bonus`: **how late a
+player met the Wolf is a new variable between players**, so the experiment must control for it (or compare players
+at the same stage). Tuned in 3 rounds (`reports/balance_night/`, tier 0, 1,260 runs each, control `r1_t0_nightoff` =
+the night changes nothing, 15.2% run wins, boss win long/short routes 52/67%):
+round 1 (Wolf +0/5/10/20% HP, +0/0/5/10% dmg, rest 30/27/24/20%) 7.5% run wins; round 2 (only the witching hour grows
+the Wolf: +12% HP / +5% dmg; rest 30/28/26/22%) 9.6%; **round 3 applied**: Wolf +0/0/0/12% HP and +0/0/0/5% damage,
+rest 30/30/28/24%, and to offset, act 1-2 boss `boss_hp_mult` 1.05/1.45 -> 0.95/1.35. Result: run wins 12.3% (just
+under the 13-18% goal), boss win long/medium/short routes 46/56/66% (long routes lose 6 points more than in the
+control, short ones the same), boss by act 55/53/51% (act 3 no longer above acts 1-2).
+**Undo.** In acts.json set every stage's `boss_hp`/`boss_dmg` to 0 and `rest` to 0.30, and `wolf.boss_hp_mult` back to
+[1.05, 1.45, 2.6]. The code (run.py `_rest_share`, `_night_bonus_at`, `night_dmg_mult` in state.py/mnemos.py) then
+changes nothing; old modes never set `night_dmg_mult` (1.0), so their golden hashes are unchanged either way.

@@ -1,0 +1,20 @@
+{
+  "_comment": "Remedies (A-042; Slay the Spire's potions): one-use items Red keeps in her pocket between fights. Using one costs no energy and is not a card, so it never changes what the turn counts as (the Ghost's data stays clean). Act mode with remedies=True only (the web game). Drops: after every won fight, chance starts at drop_chance; each miss adds drop_step, each drop takes it away (like the Spire). Peddler sells `peddler` of them. Effects use a small set of ops: heal, damage (a plain hit: Block absorbs it, Fury does not apply), block, energy, draw, apply (a status on the foe), cleanse (Red's Torn, Weary, Poison), obscure (the Wolf can't Pounce next turn: the same hook as Fog in the Hollow).",
+  "slots": 2,
+  "drop_chance": 0.4,
+  "drop_step": 0.1,
+  "peddler": 2,
+  "price": {"common": [40, 55], "uncommon": [60, 80]},
+  "rarity_weights": {"common": 0.7, "uncommon": 0.3},
+  "remedies": [
+    {"id": "elderberry_tonic", "name": "Elderberry Tonic", "rarity": "common", "text": "Heal 12 HP.", "effects": [{"op": "heal", "amount": 12}]},
+    {"id": "bramble_oil", "name": "Bramble Oil", "rarity": "common", "text": "Deal 12 damage.", "effects": [{"op": "damage", "amount": 12}]},
+    {"id": "bark_poultice", "name": "Bark Poultice", "rarity": "common", "text": "Gain 14 Block.", "effects": [{"op": "block", "amount": 14}]},
+    {"id": "nettle_tea", "name": "Nettle Tea", "rarity": "common", "text": "Gain 2 Energy.", "effects": [{"op": "energy", "amount": 2}]},
+    {"id": "smelling_salts", "name": "Smelling Salts", "rarity": "common", "text": "Draw 2 cards.", "effects": [{"op": "draw", "amount": 2}]},
+    {"id": "wolfsbane_drops", "name": "Wolfsbane Drops", "rarity": "uncommon", "text": "Apply 6 Poison.", "effects": [{"op": "apply", "status": "venom", "amount": 6}]},
+    {"id": "ash_powder", "name": "Ash Powder", "rarity": "uncommon", "text": "Apply 2 Torn and 2 Weary.", "effects": [{"op": "apply", "status": "exposed", "amount": 2}, {"op": "apply", "status": "sapped", "amount": 2}]},
+    {"id": "clear_water", "name": "Clear Spring Water", "rarity": "uncommon", "text": "Remove your Torn, Weary and Poison. Heal 5 HP.", "effects": [{"op": "cleanse"}, {"op": "heal", "amount": 5}]},
+    {"id": "moon_water", "name": "Moon Water", "rarity": "uncommon", "text": "Next turn, the Wolf is too unsure of you to Pounce.", "effects": [{"op": "obscure", "factor": 0.5}]}
+  ]
+}

@@ -1,0 +1,231 @@
+{
+ "tier": 0,
+ "games_per_combo": 60,
+ "options": {
+  "set": {},
+  "night_off": true
+ },
+ "errors": 0,
+ "runs": 1260,
+ "boss": "neural",
+ "player_model": "ghost",
+ "npcs": true,
+ "synthetic": true,
+ "crashes": 0,
+ "invariant_failures": 0,
+ "stalls": 0,
+ "run_win_rate": 0.1516,
+ "run_win_rate_sensible_bots": 0.1769,
+ "boss_win_rate_by_act": {
+  "1": 0.5549,
+  "2": 0.5492,
+  "3": 0.595
+ },
+ "boss_win_rate_by_act_sensible_bots": {
+  "1": 0.6145,
+  "2": 0.5557,
+  "3": 0.595
+ },
+ "act_cleared_rate": {
+  "1": 0.4976,
+  "2": 0.2611,
+  "3": 0.1516
+ },
+ "fight_win_rate_by_kind": {
+  "beast": 0.9207,
+  "elite": 0.6142,
+  "wolf": 0.5577
+ },
+ "fights_per_run_by_kind": {
+  "beast": 8.12,
+  "elite": 0.65,
+  "wolf": 1.92
+ },
+ "by_bot": {
+  "random": 0.0,
+  "greedy": 0.0056,
+  "turtle": 0.1111,
+  "healer": 0.4333,
+  "combo": 0.3222,
+  "adaptive": 0.0944,
+  "noisy": 0.0944
+ },
+ "by_class": {
+  "bastion": 0.2429,
+  "hexweaver": 0.1357,
+  "trickster": 0.0762
+ },
+ "fun": {
+  "close_game_rate": 0.4315,
+  "comeback_rate": 0.5465,
+  "avg_fight_turns": 6.82,
+  "dominant_strategies": [
+   {
+    "kind": "card",
+    "id": "sharp_recall",
+    "share": 0.6649
+   },
+   {
+    "kind": "npc",
+    "id": "apprentice",
+    "share": 0.6073
+   }
+  ],
+  "dead_cards": []
+ },
+ "mysteries": {
+  "per_run": 4.09,
+  "became": {
+   "event": 4193,
+   "treasure": 119,
+   "fight": 643,
+   "peddler": 200
+  },
+  "events_per_run": 3.32,
+  "choices": {
+   "stuck_tinker:pay": 452,
+   "crossroads_dice:blood": 391,
+   "wishing_well:climb": 331,
+   "bakers_door:loaf": 314,
+   "scarecrow:swap": 304,
+   "counting_owl:pay": 264,
+   "hunters_snare:free": 253,
+   "counting_owl:leave": 252,
+   "hollow_oak:trade": 233,
+   "mushroom_ring:eat": 157,
+   "crossroads_dice:thread": 151,
+   "mirror_pond:break": 138,
+   "wishing_well:pay": 133,
+   "stuck_tinker:push": 96,
+   "mushroom_ring:step_in": 96,
+   "gate_lantern:ask": 94,
+   "den_of_bones:sneak": 88,
+   "gate_lantern:mend": 78,
+   "stuck_tinker:leave": 55,
+   "den_of_bones:leave": 55,
+   "crossroads_dice:leave": 51,
+   "mirror_pond:leave": 37,
+   "bakers_door:carry": 33,
+   "bakers_door:leave": 24,
+   "counting_owl:listen": 24,
+   "wishing_well:leave": 22,
+   "scarecrow:leave": 21,
+   "scarecrow:pockets": 19,
+   "hunters_snare:wait": 5,
+   "gate_lantern:leave": 3,
+   "mushroom_ring:leave": 3,
+   "mirror_pond:take_hand": 3,
+   "den_of_bones:wake": 2,
+   "hunters_snare:leave": 2,
+   "hollow_oak:leave": 2,
+   "hollow_oak:blood": 2
+  }
+ },
+ "night": {
+  "at_boss_mean": 24.74,
+  "at_boss_by_act": {
+   "1": 25.54,
+   "2": 22.91,
+   "3": 25.33
+  },
+  "stage_at_boss": {
+   "2": 1106,
+   "3": 843,
+   "1": 101
+  }
+ },
+ "routes": {
+  "long (6+)": {
+   "acts": 763,
+   "night": 28.01,
+   "hp_at_boss": 0.5828,
+   "boss_win": 0.519
+  },
+  "medium (4-5)": {
+   "acts": 1018,
+   "night": 23.54,
+   "hp_at_boss": 0.6357,
+   "boss_win": 0.5599
+  },
+  "short (<=3 fights)": {
+   "acts": 269,
+   "night": 20.01,
+   "hp_at_boss": 0.7073,
+   "boss_win": 0.6729
+  }
+ },
+ "wolf_fights_by_night_stage": {
+  "stalk@0": {
+   "n": 75,
+   "win": 0.76
+  },
+  "stalk@1": {
+   "n": 210,
+   "win": 0.5857
+  },
+  "stalk@2": {
+   "n": 55,
+   "win": 0.3455
+  },
+  "stalk@3": {
+   "n": 27,
+   "win": 0.0741
+  },
+  "boss@1": {
+   "n": 101,
+   "win": 0.8119
+  },
+  "boss@2": {
+   "n": 1106,
+   "win": 0.6212
+  },
+  "boss@3": {
+   "n": 843,
+   "win": 0.4484
+  }
+ },
+ "routes_by_stage_at_boss": {
+  "1": {
+   "acts": 101,
+   "boss_win": 0.8119,
+   "hp_at_boss": 0.7299
+  },
+  "2": {
+   "acts": 1106,
+   "boss_win": 0.6212,
+   "hp_at_boss": 0.6069
+  },
+  "3": {
+   "acts": 843,
+   "boss_win": 0.4484,
+   "hp_at_boss": 0.6371
+  }
+ },
+ "beast_fights_by_night_stage": {
+  "0": {
+   "n": 6745,
+   "win": 0.9715,
+   "hp_left": 0.6327
+  },
+  "1": {
+   "n": 2506,
+   "win": 0.8144,
+   "hp_left": 0.3592
+  },
+  "2": {
+   "n": 1259,
+   "win": 0.7466,
+   "hp_left": 0.3559
+  },
+  "3": {
+   "n": 543,
+   "win": 0.7201,
+   "hp_left": 0.3965
+  }
+ },
+ "heal_cards_in_winning_runs": {
+  "mend": 0.5236,
+  "last_light": 0.445
+ },
+ "winning_runs": 191
+}

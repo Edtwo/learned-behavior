@@ -105,8 +105,8 @@ All three classes use the same Mnemos. Each is designed to stress a different pa
 
 ### 3.3 The Trickster — "be someone else every turn"
 
-- **HP:** 84 (A-018: was 76; CP4, 2026-11-11: 80 -> 76, decision A-003)
-- **Passive — Unreadable:** when Kairos misses you, Staggered lasts 2 turns instead of 1 and you gain 1 Energy next turn.
+- **HP:** 90 (A-036: was 84; A-018: was 76; CP4, 2026-11-11: 80 -> 76, decision A-003)
+- **Passive — Unreadable:** when Kairos misses you, Staggered lasts 2 turns instead of 1 and you gain 1 Energy next turn. **A-036:** against a beast, elite or rival (they never Pounce), an attack that you fully block (it deals 0 HP) leaves the attacker Staggered for 1 turn (not if it is already Staggered).
 - **Starting loadout:** Flicker, Hold Fast, Quick Cut, Feint, Echoing Blow
 - **Identity:** cheap, flexible cards plus tools that attack Mnemos's model directly.
 - **Relationship with Mnemos's learning:** tries to *resist being modeled*. Obscure and Forget act through defined hooks on Mnemos's memory (see §8). **Tests: can a player deliberately resist being modeled, and does Mnemos learn when NOT to gamble on Kairos?**
@@ -127,14 +127,14 @@ Every card's data also stores features for the Ghost (damage, block, heal, cost,
 | Flicker | 1 | Strike | Common (starter) | 1 | attack | Deal 6 | Deal 9 | baseline damage |
 | Hold Fast | 1 | Technique | Common (starter) | 1 | defend | Gain 6 Block | Gain 9 Block | baseline defense |
 | Echoing Blow | 1 | Strike | Common | Echo | attack | Deal 4 | Deal 6 | dumping spare energy; very predictable if spammed |
-| Mend | 1 | Technique | Common | 3 | heal | Heal 9 | Heal 12 | sustain across a run |
+| Mend | 1 | Technique | Common | 3 | heal | Heal 8 (A-043: was 9) | Heal 11 | sustain across a run |
 | Sharp Recall | 2 | Strike | Common | 1 | attack | Deal 12 | Deal 16 | big single hit, pairs with Exposed |
 | Steady Breath | 1 | Technique | Common | — | setup | Gain 1 Energy. **Draw 1 card** (v1.3). **Consume** (A-018: cost 0 -> 1, Consume added) | Draw 2 | 4-energy turns for Rituals / bursts; digging for a card |
 | Shield Bash | 2 | Strike | Uncommon | 2 | attack | Deal 7, gain 7 Block | 9 / 9 | hybrid turns that confuse Kairos |
 | Weak Point | 1 | Technique | Uncommon | 2 | setup | Apply Exposed 2 | Cost 0 | burst setup for any class |
 | Dull the Blade | 1 | Technique | Uncommon | 2 | setup | Apply Sapped 2, gain 3 Block | 6 Block | answers big Attack intents |
 | Clean Slate | 1 | Technique | Uncommon | 3 | setup | Remove your Exposed, Sapped and Venom | also gain 5 Block | answers Mnemos debuff turns |
-| Last Light | 2 | Technique | Rare | Consume | heal | Heal 20 | Heal 28 | one emergency comeback per fight |
+| Last Light | 2 | Technique | Rare | Consume | heal | Heal 16 (A-043: was 20) | Heal 22 | one emergency comeback per fight |
 | Kindled Will | 2 | Ritual | Rare | Ritual | setup | Gain 2 Might | Gain 3 Might | scaling for any attack build |
 
 ### 4.2 Bastion (8)
@@ -144,11 +144,11 @@ Every card's data also stores features for the Ghost (damage, block, heal, cost,
 | Rampart | 2 | Technique | Common (starter) | 1 | defend | Gain 12 Block | 16 Block | core defense, feeds Bulwark |
 | Answer in Kind | 1 | Strike | Common (starter) | 1 | attack | Deal 4; +4 if you have Block | 6 / +5 | rewards blocking first |
 | Stand Unbroken | 1 | Technique | Common | 2 | defend | Gain 8 Block; +4 if Mnemos's intent is an Attack | 10 / +5 | reading intents (Thornfort) |
-| Bulwark Slam | 1 | Strike | Uncommon | — | attack | Deal damage equal to your Block | Cost 0 (v1.3) | Living Wall payoff |
+| Bulwark Slam | 1 | Strike | Uncommon | — | attack | Deal damage equal to your Block | +4 damage (A-043: was cost 0) | Living Wall payoff |
 | Thornwall | 1 | Ritual | Uncommon | Ritual | setup | Whenever Mnemos hits you, deal 3 damage back | 5 back | Thornfort core |
-| Reprisal | 2 | Strike | Uncommon | 2 | attack | Deal 8 + the HP you lost during Mnemos's last turn | Deal 11 + | comebacks, punishes big hits |
+| Reprisal | 2 | Strike | Uncommon | 2 | attack | Deal 11 + the HP you lost during Mnemos's last turn (A-043: was 8) | Deal 15 + | comebacks, punishes big hits |
 | Iron Memory | 2 | Ritual | Rare | Ritual | setup | At the start of your turn, gain 4 Block | 6 Block | Living Wall engine |
-| Unyielding | 2 | Technique | Rare | Consume | defend | Gain 30 Block | 40 Block | survive a phase-2 burst or Kairos |
+| Unyielding | 2 | Technique | Rare | Consume | defend | Gain 25 Block (A-043: was 30) | 34 Block | survive a phase-2 burst or Kairos |
 
 ### 4.3 Hexweaver (8)
 
@@ -160,7 +160,7 @@ Every card's data also stores features for the Ghost (damage, block, heal, cost,
 | Festering Mark | 1 | Technique | Uncommon | 2 | setup | Apply Exposed 1 and Venom 2 | Venom 4 | bridges both builds |
 | Bloom of Rot | 1 | Technique | Uncommon | 2 | setup | Double Mnemos's Venom | Cost 0 | Rot burst |
 | Venom Shroud | 1 | Ritual | Uncommon | Ritual | setup | At the start of your turn, gain Block equal to Mnemos's Venom | Cost 0 | Rot defense |
-| Crescendo | 3 | Strike | Rare | 3 | attack | Deal 10 + 5 per different status on Mnemos | Deal 14 + 5 | Unravel payoff |
+| Crescendo | 2 | Strike | Rare | 3 | attack | Deal 12 + 5 per different status on Mnemos (A-043: was cost 3, Deal 10) | Deal 16 + 5 | Unravel payoff |
 | Eclipse | 2 | Ritual | Rare | Ritual | setup | Gain 2 Might; your attacks on an Exposed Mnemos also apply 1 Venom | 3 Might | Unravel engine, links both builds |
 
 ### 4.4 Trickster (8)
@@ -169,16 +169,24 @@ Every card's data also stores features for the Ghost (damage, block, heal, cost,
 |---|---|---|---|---|---|---|---|---|
 | Quick Cut | 0 | Strike | Common (starter) | 1 | attack | Deal 4 | Deal 6 | free damage, cheap category mixing |
 | Feint | 1 | Technique | Common (starter) | 3 | defend | Gain 4 Block. If the intent is Kairos, **reveal which move it predicted** | Cost 0 | seeing the counter and switching your play |
-| Slip Away | 1 | Technique | Common | 1 | defend | Gain 7 Block | 10 Block | reliable defense |
+| Slip Away | 1 | Technique | Common | 1 | defend | Gain 10 Block (A-036: was 7) | 13 Block | reliable defense; fully blocking a beast Startles it |
 | Obscure | 1 | Technique | Uncommon | 2 | setup | Gain 5 Block. Next turn, Mnemos is too unsure of you to use Kairos (its confidence is halved) | 8 Block | makes Kairos a bad gamble |
-| Exploit the Gap | 2 | Strike | Uncommon | 2 | attack | Deal 9; triple damage if Mnemos is Staggered | Deal 12 | Bait payoff |
+| Exploit the Gap | 2 | Strike | Uncommon | 2 | attack | Deal 11; triple damage if Mnemos is Staggered (A-043: was 9) | Deal 14 | Bait payoff |
 | Patient Knife | 1 | Strike | Uncommon | Echo | attack | Deal 3, +3 for each Kairos miss this fight | 4 / +3 | Bait scaling |
 | Thousand Faces | 1 | Ritual | Rare | Ritual | setup | Each turn you play cards with 3+ different tags, gain 1 Energy next turn | Cost 0 | Many Faces engine |
 | Forget | 1 | Technique | Rare | Consume | setup | Mnemos forgets your last 3 turns and can't use Kairos on its next 2 turns | Last 5 turns | resets a habit Mnemos just learned |
 
 ---
 
-## 5. Relics (5)
+## 5. Relics (5) — keepsakes
+
+**Act mode (v1.4, A-022):** the five below are the "classic" keepsakes; the act mode has 27 in
+`engine/data/relics.json` in four tiers (common / uncommon / rare / boss). Keepsakes marked `stacks` can be owned
+more than once and their effect is multiplied by the number of copies (two Acorn Charms = +2 Block a turn); the
+others leave the pool once owned. Boss keepsakes are strong with a drawback (four give +1 Energy every turn and take
+something away: no resting at campfires, Weary on turn 1, smaller card rewards, enemies start with Block). Effects
+are data: `{hook, op, amount}` run by `engine/keepsakes.py` (hooks: turn_start, card_played, hit, hp_hit, heal,
+fight_won, pickup, passive). The old path and the stretch map still offer only the five classic keepsakes.
 
 Offered after rounds 3 and 6: pick 1 of 2 random relics (or skip).
 
@@ -344,6 +352,146 @@ Trigger: Mnemos's prediction accuracy over the last 2 fights drops **≥20 point
 4. Before each fight from round 2: **Study** ("Mnemos is studying you...") then **Intel** screen.
 5. Win round 8 → victory. Lose any fight → run over ("Mnemos remembers you.").
 
+### 9b. Act mode (v1.4, decisions A-019 to A-023; the web game's default)
+
+`Run(map=True)`. The 8-round run above is still `Run(map=False)`; the A-016 stretch map is `Run(map="stretch")`.
+All numbers are in `engine/data/acts.json`.
+
+1. **Three acts** (The Edge of the Village, The Deep Wood, Grandmother's House). Each act is ONE map, all visible:
+   a start node, **12 rows** of 3-4 nodes (paths branch and merge, no dead ends), then the **act boss: the Wolf**.
+   Row 1 = beast fights, row 6 = a **treasure** (a keepsake), row 12 (before the boss) = a **campfire**.
+   Other rows: fight 50 / elite 12 (from row 5) / campfire 14 / clearing 12 (folk on) / hunt 6 (rivals on, max 1 per
+   act) / draft 6. No two campfires and no two elites one after the other on a path.
+2. **The Wolf** is the act boss (built as round 3 / 6 / 8 with HP x1.05 / x1.45 / x2.6 on top of the tier; act 3
+   was x1.6 until A-029) and
+   **stalks** Red once per act: one optional Wolf node in rows 5-10 (built as round 2 / 4 / 7, HP x0.9 / 1.0 / 1.1),
+   which pays like an elite. Its age shows the act (young / grown / ancient; `wolf_age` in the public state).
+3. **Beasts and elites** scale with a level (1 + 3 per act + 1 per 4 rows) and per-act multipliers (beasts HP
+   x0.75 / 0.9 / 1.05, damage x0.75 / 0.9 / 1.0; elites HP x0.85 / 0.95 / 1.0, damage x0.85 / 1.0 / 1.0).
+   **Elites**: 3 per act, about 1.6x a beast's HP, one trait each (Frenzy, Thick Hide, Filthy Beaks, Marsh Breath,
+   Stubborn, Mending Dust, Thorn Coat, Thief of the Night, Evil Eye).
+4. **Rewards:** every won fight = a card reward (3 cards or Skip for +5 max HP, as before). Elite or stalk Wolf =
+   + one keepsake (tier rolled common 50 / uncommon 33 / rare 17). Act boss = a **rare** card reward + choose 1 of 3
+   **boss keepsakes**.
+5. **Healing:** no "catch your breath" after fights. **Campfire:** rest (heal 30% of max HP) **or** forge (upgrade a
+   card). **After an act boss:** heal all missing HP at tiers 0-1, 75% of it at tiers 2-3. Keepsakes heal too.
+6. **Losing:** to the Wolf (stalk or boss) ends the run. To a beast, elite or rival: an escape (A-018): Red walks on
+   with max(HP, 25% of max HP) and no reward (`lose_ends_run` in acts.json).
+7. **The Wolf watches every fight (A-019, A-023):** beast, elite and rival fights use the run's memory, so their
+   turns feed the Ghost and the intel. After each of them the Ghost does a **light study** (3 training steps, no
+   screen); before each Wolf fight the **full study + intel** screen as before. In non-Wolf fights the Ghost also
+   logs its guess each turn (a "shadow" prediction, never used by the beast) so the experiment can measure it in
+   every fight. Wolf fights are numbered in order (`wolf_fight`) for the analysis.
+
+### 9c. Thread and the Peddler (v1.5, decisions A-026 to A-030; act mode only)
+
+Like Slay the Spire's gold and shop (mechanics only; names and content are ours). Numbers in `engine/data/acts.json`
+(`thread`, `peddler`); code in `engine/run.py` ("Thread and the Peddler"). The old path and the stretch map have no
+thread and no Peddler.
+
+1. **Thread** is the run's money. Red starts each run with **99**. Every **won** fight drops thread (a random amount,
+   inclusive): beast or rival **10-20**, elite or the stalking Wolf **25-35**, an act boss **95-105** (not after the
+   last one: the run is won). A lost fight drops nothing. The drops use their own random stream (`{seed}-thread`).
+   `state.thread`; each act-mode `path_log` entry has `thread`; `fight_log` entries of won fights have `thread`.
+2. **The Peddler** is a map stop (`kind: "peddler"`), weight 5 of the drawn rows (~5% of nodes), never two in a row,
+   and **every act has at least one in rows 7-11** (if the dice gave none there, one beast-fight node there becomes the
+   Peddler, on some lane only). Its stock comes from the node's own generator (`{seed}-peddler-{node}`):
+   - **5 cards** from the class + shared pool (rarity-weighted like a Draft, no two the same). Price: common 45-55,
+     uncommon 68-82, rare 135-165. **One card is on sale at half price.**
+   - **3 keepsakes** (tier rolled 50/33/17 like a chest; owned non-stacking ones are never offered). Price: common
+     143-157, uncommon 238-262, rare 285-315.
+   - **Remove a card:** 75 thread, +25 for every later removal in the run; once per visit; never below 5 cards.
+   - Red may buy as much as she can afford, in any order, then **leave** (leaving without buying is fine).
+   Actions: `{"type": "buy", "item": "card"|"keepsake", "index": i}`, `{"type": "remove", "slot": i}`,
+   `{"type": "leave"}`; `state.peddler` = the stall with today's prices, `sold`, `can_buy`, the removal price.
+   Leaving writes one `path_log` entry (`choice: "peddler"`, `thread_in`, `spent`, `bought`, `removed`, `stock`).
+3. **Thread keepsakes** (data hooks, A-028): **Magpie Feather** (common, stacks): won fights drop 25% more thread;
+   **Spool of Red Thread** (common, stacks): gain 60 thread; **The Peddler's Favour** (uncommon): everything the
+   Peddler sells (removal too) costs 25% less.
+4. **Bots** (synthetic only): walk to the Peddler with 75+ thread; remove the weakest basic card (Hazel Switch /
+   Hold Fast) if they can, else buy the highest-tier affordable keepsake, else the best card that beats their deck's
+   average card, else leave.
+
+### 9d. Mysteries: the ? stops (v1.6, decision A-031; act mode only)
+
+Like Slay the Spire's ? rooms (mechanics only; every event, name and word is ours). Text and choices in
+`engine/data/events.json`, odds in `engine/data/acts.json` (`node_weights.mystery`, `mystery`), code in
+`engine/mysteries.py` (content) and `engine/run.py` ("Mysteries").
+
+1. **The ? node** (`kind: "mystery"`) has weight 30 in the drawn rows (fight went 50 -> 40, campfire 14 -> 12), so
+   about **22% of all nodes** are ?s (Slay the Spire: ~22%). The fixed rows and the elite / campfire / treasure /
+   Peddler rules are unchanged.
+2. **What a ? turns out to be** (the node's own generator, `{seed}-mystery-{node}`): an **event 85%**, a **beast
+   fight 10%**, the **Peddler 3%**, a **chest 2%**. Fixed odds (Slay the Spire raises the fight chance each time it
+   does not happen; we keep it simple). An event comes from this act's pool + the shared pool and is met **at most
+   once per run**; when none is left, the ? is a beast fight.
+3. **12 events** (3 per act + 3 shared), each 2-4 sentences with 2-3 choices. Every event has a choice anyone can
+   take ("walk on"). A choice with `requires` (thread to pay, HP to lose, a card to remove/upgrade) is only
+   selectable when Red can pay; the screen shows it locked otherwise.
+4. **Outcomes are data** (ops done in order): heal (share of max HP), lose HP (never below 1), max HP up or down,
+   gain/pay thread, a random card of a rarity, a card reward (choose 1 of 3, optionally rare only), upgrade a card
+   (Red picks) or random cards, remove a card (Red picks, never below 5 cards), transform a card (Red picks; it becomes
+   a random other card of the class + shared pool), a keepsake (a tier, or rolled 50/33/17), a **debuff for the next
+   fight** (Torn or Weary 2, applied like an elite's Curse; there are no curse cards), a **fight** with a beast or an
+   elite (normal fight rewards), and a **gamble** (`chance`: p, pass ops, fail ops, rolled on the node's generator).
+5. **Logging (experiment):** one `path_log` entry per event: `choice: "event"`, `event` (id), `option` (the choice's
+   id), `outcome` (short strings such as `"hp:-6"`, `"removed:flicker"`, `"chance:pass"`). Every act-mode entry made on
+   a ? node also has `mystery` = what it turned into (`event` / `fight` / `peddler` / `treasure`). A fight started by an
+   event logs its own entry after the event's. `summary.acts.events` lists them all.
+6. **Interface:** phase `"mystery"`; `state.mystery = {id, title, text, choices: [{index, id, label, hint,
+   available}], card_op, card_slots}`; actions `{"type": "mystery", "choice": i}` then (for remove / upgrade /
+   transform) `{"type": "mystery", "slot": i}`. Events `mystery_roll`, `mystery_result` (the text), `mystery_card`,
+   `transform`. Pending debuffs: `state.next_fight_debuffs`.
+7. **Bots** (synthetic): take a ? instead of a beast about half the time (75% when hurt or at the witching hour);
+   in an event they score every offered choice by a rough value of its ops (keepsake > card/remove/upgrade > thread;
+   HP losses count double when hurt; fights only when healthy) and take the best.
+
+### 9e. The night (v1.6, decision A-032; act mode only)
+
+Risk of Rain's timer, fitted to a node map. In a Slay-the-Spire map every path is the same number of stops, so the
+"long way" to the Wolf is the **slow** way: many fights, long fights. The night counts that time.
+
+1. **The night counter** starts at 0 in each act. **+1 for every stop** Red walks to and **+1 for every 2 turns** of
+   every fight (rounded down per fight). Numbers in `acts.json` `night` (`per_stop`, `turns_per_hour`).
+2. **Stages** (`from` = the night value it starts at):
+
+   | Stage | from | Beast/elite HP | Beast/elite damage | Their thread drops |
+   |---|---|---|---|---|
+   | Dusk | 0 | +0% | +0% | +0% |
+   | Dark | 12 | +10% | +5% | +10% |
+   | Deep Night | 18 | +25% | +12% | +25% |
+   | Witching Hour | 24 | +50% | +30% | +50% |
+
+   The bonuses apply when a fight **starts** (on top of the act's multipliers). Rivals are not changed.
+2b. **The night reaches the Wolf (A-034, the student's answer).** The act boss and the stalking Wolf get
+   `boss_hp` more HP and `boss_dmg` more attack damage by the stage Red reaches them, and **campfires burn low**: a
+   rest heals `rest` x max HP at that stage (the campfire screen shows the real amount):
+
+   | Stage | Wolf HP | Wolf damage | Campfire rest |
+   |---|---|---|---|
+   | Dusk | +0% | +0% | 30% |
+   | Dark | +0% | +0% | 30% |
+   | Deep Night | +0% | +0% | 28% |
+   | Witching Hour | +12% | +5% | 24% |
+
+   Most routes reach the boss in Deep Night, so only the Witching Hour (the slow routes) grows the Wolf. To offset,
+   the act 1-2 boss HP multipliers went 1.05 / 1.45 -> 0.95 / 1.35 (act 3 stays 2.6).
+
+   Every Wolf `fight_log` entry records `night`, `night_stage`, `night_hp_bonus`, `night_dmg_bonus`: how late a
+   player met the Wolf is a **new variable between players**, so the experiment must control for it.
+3. **Dawn:** after an act boss the night drops to `carry_over` x its value (**0**: every act starts at dusk). The
+   night at each act boss is logged (`summary.acts.nights`: `act`, `night`, `stage`).
+4. **Logging:** every act-mode `path_log` entry has `night`; beast/elite `fight_log` entries have `night` and
+   `night_stage`; a `night` event fires when a stage begins (`name`, `text`), a `dawn` event after a boss.
+5. **Interface:** `state.night = {value, stage, id, name, text, next_at, stages, hp_bonus, dmg_bonus, thread_bonus}` in
+   every act-mode state; the web map and fight headers show the stage name as text (art: to do).
+6. **Bots:** no optional elite or stalk Wolf at the witching hour; ? stops more often then.
+
+**Heal cards are rarer in act mode (A-033).** Like Slay the Spire keeps healing scarce: in every act-mode card offer
+(opening draft, fight rewards, Draft stops, ? events, the Peddler) a heal-tagged card (Honey Cake, Grandmother's
+Wine) has weight `heal_offer_weight` = 0.15 inside its rarity (other cards 1.0). Card numbers are unchanged; the old
+path and the stretch map pick exactly as before.
+
 ### Difficulty tiers
 
 | Tier | Mnemos HP | Mnemos damage | Training budget (CP4) | Extra |
@@ -353,7 +501,28 @@ Trigger: Mnemos's prediction accuracy over the last 2 fights drops **≥20 point
 | 2 | ×1.30 | ×1.2 | 45 s | Sanctum heals 25% instead of 30% |
 | 3 | ×1.45 | ×1.3 | 60 s | Phase change at 60% HP instead of 50% |
 
+**Act-mode clarifications (rules audit, 2026-11-17; pinned by `tests/test_audit_acts.py`):**
+- The last act boss pays nothing: winning it wins the run (as in Slay the Spire).
+- Class and Mortar-and-Pestle status bonuses also apply to statuses that keepsakes apply (Hexweaver + Nightshade
+  Vial = 4 Poison; + Torn Ribbon = Torn for 2 turns).
+- "Every Nth card" keepsakes stack their effect, not their rhythm (2 Copper Buttons = 8 Block every 4th card).
+- Heal bonuses add before heal penalties (Drop of Honey + Cracked Hand-Mirror = (heal + 2) × 0.5).
+- Mid-turn draws (cards, keepsakes) never reshuffle the discard (stops zero-cost draw loops); only the turn-start
+  draw reshuffles. Open: Slay the Spire does reshuffle mid-turn; revisit with the Phase 2-3 retune.
+- An empty treasure chest still writes a path_log entry (picked: null).
+
 ---
+
+### 9f. Unlocks between runs (v1.7, decision A-035; the web game only)
+
+- 16 items (8 cards, 8 keepsakes) are held back at first and open through 7 milestones in `engine/data/unlocks.json`:
+  1 run finished (any result), Act 2 reached, 3 runs, 3 elites slain (over all runs), Act 3 reached, 5 runs, 8 runs.
+  Every milestone is reachable without winning, so a new player has everything after about 8 runs.
+- **Hunger** (the difficulty tiers 0-3): Hunger N+1 opens after a won run at Hunger N. Chosen on the class screen.
+- The profile is a small dict of counts on the player's device (`wolf_unlocks` in localStorage): no names, no text.
+- Sims, tests and the experiment pass no profile = everything unlocked; older seeds play out exactly as before.
+  A run with a profile records `summary.unlocks` (milestones reached, items held back) in the playtest export.
+  Playtest mode always plays Hunger 0.
 
 ## 10. Juice list
 
