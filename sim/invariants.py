@@ -11,6 +11,7 @@ If any of these fail, the engine has a bug - not a balance problem.
 from __future__ import annotations
 
 from engine import statuses as st
+import engine.combat
 
 MAX_ENERGY = 20      # draw pile (A-015): chains of Catch Your Breath copies can legitimately pass 10
 # Exposed/Sapped are capped by the rules (statuses.MAX_TURNS, v1.1); Staggered is at most 2.
@@ -54,7 +55,7 @@ def check_fight(fight, events) -> None:
         t = e["type"]
         if t == "block_reset":
             if e["who"] == "player":
-                expected = int(e["before"] * 0.25) if p.class_id == "bastion" else 0
+                expected = int(e["before"] * engine.combat.BULWARK_KEEP) if p.class_id == "bastion" else 0   # the engine's own number
             else:
                 expected = 0
             if e["after"] != expected:

@@ -34,7 +34,7 @@ from engine.state import Mnemos, OwnedCard, PlayerFighter
 BASE_ENERGY = 3
 HAND_SIZE = 5           # cards drawn at the start of each turn
 HAND_MAX = 7            # the hand never holds more (the web UI lays out up to 7); extra draws stay in the pile
-BULWARK_KEEP = 0.25
+BULWARK_KEEP = 0.15   # A-046: was 0.25 (the Defender led by 11 points once card rewards could come upgraded)
 MOURNING_VEIL_BLOCK = 12
 MOURNING_VEIL_THRESHOLD = 0.30
 
@@ -241,6 +241,20 @@ class Fight:
                 raise ValueError(f"unknown remedy op {op!r}")
             if self.over:
                 return
+
+    def live_text(self, i: int) -> str:
+        """A-046: the card's text with its damage as it would really land now (Fury, Weary, Torn, Startled), like
+        Slay the Spire. A changed number is wrapped in markers the screen colours: «N» higher, ‹N› lower."""
+        stats, p, m = self.player.slots[i].stats, self.player, self.mnemos
+        out = stats.text
+        for e in stats.effects:
+            if e.get("op") != "damage":
+                continue
+            base = e["amount"]
+            live = st.attack_damage(base, p, m)
+            if live != base:
+                out = out.replace(f"Deal {base}", f"Deal {'«' if live > base else '‹'}{live}{'»' if live > base else '›'}", 1)
+        return out
 
     def can_play(self, slot_idx: int) -> bool:
         if self.over or slot_idx not in self.player.hand:
@@ -1044,7 +1058,7 @@ class Fight:
                 "cards": [
                     {"slot": i, "id": p.slots[i].card.id, "name": p.slots[i].stats.name,
                      "cost": p.slots[i].stats.cost, "type": p.slots[i].card.type, "tag": p.slots[i].card.tag,
-                     "text": p.slots[i].stats.text, "upgraded": p.slots[i].owned.upgraded,
+                     "text": p.slots[i].stats.text, "live_text": self.live_text(i), "upgraded": p.slots[i].owned.upgraded,
                      "cooldown_left": 0, "used_up": False, "playable": self.can_play(i)}
                     for i in p.hand
                 ],

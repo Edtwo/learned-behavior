@@ -478,7 +478,7 @@ function drawFight(g) {
     if (S.cardDrag && S.cardDrag.moved && S.cardDrag.slot === i) return;          // in the player's fingers (drawn below)
     const pos = top ? liftPos(i, n) : fan;
     if (top) hit(pos.x, pos.y, pos.w, pos.h, () => onCard(i), meta);
-    const info = cardInfo(c.id, { name: c.name, cost: c.cost, text: c.text, upgraded: c.name.endsWith("+") });
+    const info = cardInfo(c.id, { name: c.name, cost: c.cost, text: c.live_text || c.text, upgraded: c.name.endsWith("+") });   // A-046: live numbers
     const state = c.used_up ? "used" : c.cooldown_left ? "cd" : !c.playable ? "dim" : "";
     // the chosen card rises from its place in the fan into the scene
     const rise = top ? (calm() ? 1 : easeOut((S.time - (S.ui.selT || 0)) / 0.16)) : 0;
@@ -802,7 +802,8 @@ function drawDraft(g) {
   const x0 = (W - (offers.length * 48 + (offers.length - 1) * 5)) / 2;
   offers.forEach((o, i) => {
     const x = x0 + i * 53;
-    drawCard(g, cardInfo(o.id, {}), x, 32, { selected: S.ui.pick === i, lift: S.ui.pick === i ? 0.6 : 0 });
+    drawCard(g, cardInfo(o.id, { name: o.name, cost: o.cost, text: o.text, upgraded: o.upgraded }), x, 32, { selected: S.ui.pick === i, lift: S.ui.pick === i ? 0.6 : 0 });
+    if (o.upgraded) text(g, "upgraded!", x + 24, 89.5, "heal", { size: 5.2, align: "center", outline: true });   // A-046
     hit(x, 32, 48, 57, () => { S.ui.pick = i; S.ui.replace = null; }, { ap: 1, kind: "offer", slot: i, cid: o.id });
   });
   const full = false;
