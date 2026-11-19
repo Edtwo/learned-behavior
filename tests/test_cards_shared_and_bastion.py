@@ -1,5 +1,6 @@
 """Every shared-pool and Bastion card does what design/GDD.md section 4 says."""
 from engine import statuses as st
+from engine.combat import BULWARK_KEEP
 from tests.conftest import make_fight, play
 from engine.content import classes as _classes
 
@@ -136,7 +137,7 @@ def test_iron_memory_gives_block_each_turn():
     f.end_turn()
     assert f.player.block == 4
     f.end_turn()
-    assert f.player.block == 1 + 4          # Bulwark keeps 1 of 4, then +4
+    assert f.player.block == int(4 * BULWARK_KEEP) + 4   # A-046: Bulwark keeps 15% of 4 (0), then +4
 
 
 def test_unyielding_is_consumed():

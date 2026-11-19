@@ -78,6 +78,7 @@ class PlayerFighter(Combatant):
         self.relic_counts = Counter(relics)
         self.energy = 0
         self.bonus_energy_next = 0        # extra energy promised for next turn
+        self.bonus_draw_next = 0          # extra cards promised for next turn (Woodsman's Rhythm, A-047)
         self.rituals: dict[str, int] = {}  # active Ritual effects -> value
         self.hp_lost_last_enemy_turn = 0  # for Reprisal
         self.veil_used = False            # Mourning Veil (once per fight)

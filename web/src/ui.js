@@ -122,7 +122,8 @@ function cardFace(g, info, state, cd) {
   let body = String(info.text || "");
   if (info.type === "ritual" && !/\bRitual\b/.test(body)) body = "Ritual. " + body;   // say the keyword on the card so it can be explained
   let size = 5.3, lines = [];
-  for (const sz of [6.6, 6, 5.5, 5.1, 4.8, 4.5, 4.2]) { size = sz; lines = wrap(body, 45.6, { size }); if (lines.length * size * 1.1 <= 25.4) break; }
+  for (const sz of [6.6, 6, 5.5, 5.1, 4.8, 4.5, 4.2]) { size = sz; lines = wrap(bare(body), 45.6, { size }); if (lines.length * size * 1.1 <= 25.4) break; }
+  if (/[«‹]/.test(body)) lines = rewrap(lines, body);              // put the live-number markers back into the wrapped lines
   const max = Math.floor(25.4 / (size * 1.1));
   if (lines.length > max) { lines = lines.slice(0, max); lines[max - 1] = lines[max - 1].replace(/[ ,.;:]*\S*$/, "") + "…"; }
   const y0 = 36.6 + Math.max(0, (25.4 - lines.length * size * 1.1) / 2 - 0.6);
@@ -145,26 +146,54 @@ export const KEYWORDS = {
   Echo: "Stays in your hand after you play it, so you can play it again by paying its cost again.",
   Consume: "After you play it, it is gone for the rest of this fight.",
   Ritual: "Play it once: its effect lasts for the rest of the fight.",
+  // A-046: the statuses, explained where they appear on cards
+  Torn: "Takes 50% more damage from attacks. Lasts 2 turns.",
+  Weary: "Deals 25% less damage with attacks. Lasts 2 turns.",
+  Poison: "Loses that much HP at the start of its turn, then the Poison goes down by 1.",
+  Fury: "Every attack deals that much more damage, for the rest of the fight.",
+  Startled: "Takes 50% more damage until its next turn.",
+  Block: "Stops that much damage. It goes away at the start of your next turn.",
 };
 const KW_RE = /\b(Echo|Consume|Ritual)\b/g;
 const kwColor = () => shade("pounce", -0.35);
+// A-046: status words get their own colour, and live numbers (marked «N» higher / ‹N› lower by the engine) go green/red
+const STATUS_COL = { Torn: "damage", Weary: "wolf_1", Poison: "poison", Poisoned: "poison", Fury: "red_1", Startled: "pounce", Block: "block" };
+const RICH_RE = /(\b(?:Echo|Consume|Ritual|Torn|Weary|Poisoned|Poison|Fury|Startled|Block)\b|«\d+»|‹\d+›)/g;
+const bare = (s) => s.replace(/[«»‹›]/g, "");
 // one centred line where keyword words get the keyword colour
 function richLine(g, ln, cx, y, color, size) {
-  const parts = ln.split(KW_RE).filter((s) => s !== "");
-  if (parts.length === 1 && !KEYWORDS[parts[0]]) return text(g, ln, cx, y, color, { align: "center", size, maxW: 46.6 });
-  const total = textW(ln, { size });
+  const parts = ln.split(RICH_RE).filter((s) => s !== "");
+  if (parts.length === 1 && !KEYWORDS[parts[0]] && !STATUS_COL[parts[0]] && !/[«‹]/.test(parts[0])) return text(g, ln, cx, y, color, { align: "center", size, maxW: 46.6 });
+  const total = textW(bare(ln), { size });
   let x = cx - total / 2;
   for (const s of parts) {
-    text(g, s, x, y, KEYWORDS[s] ? kwColor() : color, { size });
-    x += textW(s, { size });
+    const c = s[0] === "«" ? shade("heal", -0.45) : s[0] === "‹" ? shade("damage", -0.35)
+      : STATUS_COL[s] ? shade(STATUS_COL[s], -0.4) : KEYWORDS[s] ? kwColor() : color;
+    text(g, bare(s), x, y, c, { size });
+    x += textW(bare(s), { size });
   }
+}
+// the wrapped lines were measured without markers; walk the marked text alongside to put «» ‹› back in place
+function rewrap(lines, marked) {
+  let k = 0;
+  return lines.map((ln) => {
+    let out = "";
+    for (const ch of ln) {
+      while (k < marked.length && "«»‹›".includes(marked[k]) && marked[k] !== ch) { out += marked[k]; k++; }
+      if (marked[k] === ch) { out += ch; k++; } else out += ch;
+    }
+    while (k < marked.length && "»›".includes(marked[k])) { out += marked[k]; k++; }
+    while (k < marked.length && marked[k] === " ") k++;
+    return out;
+  });
 }
 function cardKeywords(cid) {
   const c = S.content && S.content.cards[cid];
   if (!c) return [];
-  const found = new Set((String(c.text) + " " + String(c.plus_text)).match(KW_RE) || []);
+  const found = new Set((String(c.text) + " " + String(c.plus_text)).match(RICH_RE) || []);
+  if (found.has("Poisoned")) found.add("Poison");
   if (c.type === "ritual") found.add("Ritual");
-  return ["Ritual", "Echo", "Consume"].filter((k) => found.has(k));
+  return ["Ritual", "Echo", "Consume", "Torn", "Weary", "Poison", "Fury", "Startled"].filter((k) => found.has(k)).slice(0, 3);
 }
 // h: the card hit under the mouse, or null; falls back to the selected card in a fight or a draft
 export function drawKeywordTip(g, h) {

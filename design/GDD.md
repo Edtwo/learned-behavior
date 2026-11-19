@@ -41,7 +41,7 @@ Random hands add noise to what Mnemos learns: "she didn't heal" can mean "she ha
 ```
 Fight start
 └─ Repeat:
-   1. Player turn start: player Block resets (Bulwark keeps 25%), Venom ticks, Energy = 3,
+   1. Player turn start: player Block resets (Bulwark keeps 15%, A-046; was 25%), Venom ticks, Energy = 3,
       draw a hand of 5, start-of-turn Rituals trigger
    2. Mnemos chooses its intent (shown to the player)          ← commits BEFORE the player acts
    3. Player plays cards from her hand (any order, energy permitting), then ends turn; the rest of the hand is discarded
@@ -86,7 +86,7 @@ All three classes use the same Mnemos. Each is designed to stress a different pa
 ### 3.1 The Bastion — "the wall that remembers every blow"
 
 - **HP:** 90 (CP4, 2026-11-11: was 76. Against the trained wolf the Bastion won 33% of fights against 47% and 52% for the others, because Poison and the Pounce on a defend turn both ignore Block. Decision A-003 in `design/AUTONOMOUS_DECISIONS.md`)
-- **Passive — Bulwark:** keep 25% of your unused Block (rounded down) at the start of your turn.
+- **Passive — Bulwark:** keep 15% of your unused Block (rounded down; A-046, was 25%) at the start of your turn.
 - **Starting loadout:** Flicker, Hold Fast, Rampart, Answer in Kind, Shield Bash
 - **Identity:** stable, high block, punishes Mnemos for attacking.
 - **Relationship with Mnemos's learning:** the most predictable class. It blocks against Attack intents almost every time, so a learning Mnemos should discover Shatter (anti-block Kairos) and Debuff turns. **Tests: does Mnemos learn to exploit predictable players?**
@@ -523,6 +523,13 @@ path and the stretch map pick exactly as before.
 - Sims, tests and the experiment pass no profile = everything unlocked; older seeds play out exactly as before.
   A run with a profile records `summary.unlocks` (milestones reached, items held back) in the playtest export.
   Playtest mode always plays Hunger 0.
+
+### 9g. Build-variety cards (v1.8, A-047; act mode only)
+
+12 more cards (3 per playstyle + 3 shared), listed with their numbers in `design/AUTONOMOUS_DECISIONS.md` A-047 and in
+`engine/data/cards.json`. Each playstyle gains a third build: Defender "The Heavy Axe" (hold Block for big hits),
+Poisoner "Herbal Remedies" (poison that keeps Red alive), Trickster "Many Small Cuts" (cheap multi-hits that work on
+beasts). The old modes keep the original 36-card pool.
 
 ## 10. Juice list
 
