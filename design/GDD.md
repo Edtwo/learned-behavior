@@ -524,6 +524,13 @@ path and the stretch map pick exactly as before.
   A run with a profile records `summary.unlocks` (milestones reached, items held back) in the playtest export.
   Playtest mode always plays Hunger 0.
 
+### 9g. Build-variety cards (v1.8, A-047; act mode only)
+
+12 more cards (3 per playstyle + 3 shared), listed with their numbers in `design/AUTONOMOUS_DECISIONS.md` A-047 and in
+`engine/data/cards.json`. Each playstyle gains a third build: Defender "The Heavy Axe" (hold Block for big hits),
+Poisoner "Herbal Remedies" (poison that keeps Red alive), Trickster "Many Small Cuts" (cheap multi-hits that work on
+beasts). The old modes keep the original 36-card pool.
+
 ## 10. Juice list
 
 | Moment | Look (320×180, palette only) | Sound |

@@ -124,12 +124,13 @@ def test_old_modes_have_no_night():
 def test_long_fight_heavy_routes_get_darker():
     """The point of the timer: a route with many fights reaches the act boss later in the night."""
     pairs = []
-    for seed in range(6):
+    for seed in range(12):
         run, bot = make_act_run(seed=seed, bot="healer")
         play_until(run, bot, lambda r: r.act == 2 or r.over)
         if run.night_log:
             fights = sum(1 for f in run.fight_log if f.get("act") == 1 and f["enemy"] in ("beast", "elite"))
             pairs.append((fights, run.night_log[0]["night"]))
     pairs.sort()
-    assert pairs[-1][1] > pairs[0][1]
+    third = max(1, len(pairs) // 3)                  # the fight-heaviest third reach the boss later than the lightest third
+    assert sum(n for _, n in pairs[-third:]) / third > sum(n for _, n in pairs[:third]) / third
     random.Random(0)

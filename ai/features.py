@@ -16,7 +16,8 @@ _NUMERIC = (("cost", 3), ("damage", 20), ("block", 20), ("heal", 20),
             ("exposed", 4), ("sapped", 4), ("venom", 8), ("might", 3), ("energy", 2))
 _TYPES = ("strike", "technique", "ritual")
 _SPECIAL_OPS = {"damage_equal_block", "double_venom", "cleanse", "ritual", "reveal_kairos",
-                "obscure", "forget", "kairos_reset"}
+                "obscure", "forget", "kairos_reset",
+                "heal_by_poison", "block_per_card", "draw_next_turn"}    # A-047
 
 CARD_FEATURE_NAMES = (
     [n for n, _ in _NUMERIC]
@@ -45,7 +46,7 @@ def card_features(card, stats, upgraded: bool) -> list[float]:
         if op == "damage":
             raw["damage"] += e["amount"] * e.get("hits", 1)
             if any(k in e for k in ("bonus_if_block", "bonus_if_enemy_status", "plus_hp_lost",
-                                    "per_enemy_status", "per_kairos_miss", "staggered_mult")):
+                                    "per_enemy_status", "per_kairos_miss", "staggered_mult", "hits_if_block")):
                 conditional = 1.0
         elif op == "block":
             raw["block"] += e["amount"]
