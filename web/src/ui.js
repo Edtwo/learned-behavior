@@ -170,7 +170,7 @@ function cardKeywords(cid) {
 export function drawKeywordTip(g, h) {
   if (!h || !h.meta.cid) {
     const sel = S.ui && (S.ui.sel ?? null), pick = S.ui && (S.ui.pick ?? null);
-    h = S.hits.find((q) => q.meta.cid && ((q.meta.kind === "card" && q.meta.slot === sel) || (q.meta.kind === "offer" && q.meta.slot === pick))) || null;
+    h = [...S.hits].reverse().find((q) => q.meta.cid && ((q.meta.kind === "card" && q.meta.slot === sel) || (q.meta.kind === "offer" && q.meta.slot === pick))) || null;
   }
   if (!h || !h.meta.cid) return;
   const kws = cardKeywords(h.meta.cid);

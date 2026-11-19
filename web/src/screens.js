@@ -232,11 +232,27 @@ function intentTag(g, kind, lbl, it) {
 // ---------------------------------------------------------------------------
 // FIGHT
 // ---------------------------------------------------------------------------
-const HAND_Y = 167;
+// The hand is fanned along the bottom of the forest picture, like cards held low (student's note 2026-11-17: the cards
+// live IN the scene). Cards overlap; the chosen one is lifted up into the scene, straight and bigger (liftPos).
+const FAN_Y = 239, CONTROLS_Y = 221;
 function cardPos(i, n) {
-  const compact = n > 6, cw = compact ? 43 : CARD_W, ch = (cw * CARD_H) / CARD_W, cols = compact ? 4 : 3, gap = compact ? 2 : 3;
-  const x0 = (W - (cols * cw + (cols - 1) * gap)) / 2;
-  return { x: x0 + (i % cols) * (cw + gap), y: HAND_Y + Math.floor(i / cols) * (ch + 1), w: cw, h: ch };
+  const cw = CARD_W, ch = CARD_H;
+  const spread = n > 1 ? Math.min(46, (W - 6 - cw) / (n - 1)) : 0;
+  const x0 = (W - (cw + spread * (n - 1))) / 2;
+  const t = n > 1 ? (i / (n - 1)) * 2 - 1 : 0, k = Math.min(1, (n - 1) / 4);     // -1 left edge .. +1 right edge
+  return { x: x0 + i * spread, y: FAN_Y + t * t * 7 * k, w: cw, h: ch, rot: t * 0.11 * k };
+}
+const LIFT_W = 72;
+function liftPos(i, n) {
+  const p = cardPos(i, n), h = (LIFT_W * CARD_H) / CARD_W;
+  return { x: Math.max(40, Math.min(W - LIFT_W - 3, p.x + p.w / 2 - LIFT_W / 2)), y: FAN_Y - h - 8, w: LIFT_W, h, rot: 0 };   // x >= 40: never over Red
+}
+// on desktop the card under the mouse peeks up a little (phones: tap once to lift it)
+function hoveredCard(n) {
+  const q = S.hover;
+  if (!q) return null;
+  for (let i = n - 1; i >= 0; i--) { const p = cardPos(i, n); if (q.x >= p.x && q.x < p.x + p.w && q.y >= p.y - 8 && q.y < p.y + p.h) return i; }
+  return null;
 }
 const TILT = [-0.012, 0.009, -0.006, 0.011, -0.009, 0.007, 0.004, -0.005];
 function qmark(g, x, y) {            // "tap me and I explain myself"
@@ -269,6 +285,7 @@ function drawFight(g) {
   g.save();
   if (ap < 1.4) { const z = 1 + 0.16 * (1 - easeOut(ap / 1.3)); g.translate(90, 100); g.scale(z, z); g.translate(-90, -100); }      // the trees slide past as she walks in
   blit(g, getSprite(hasImage("bg_forest") ? "bg_forest" : "bg_forest_" + band), 0, 0);
+  blit(g, getSprite("bg_floor_" + band), 0, 128);          // the forest keeps going under Red and the hand
   ambient(g, band);
   g.restore();
   const [ox, oy] = anchor("wolf_origin");
@@ -350,27 +367,21 @@ function drawFight(g) {
   paragraph(g, itext, 5, 113.6, 170, kind === "kairos" ? shade("pounce", 0.3) : shade(INTENT_COLOR[kind] || "light_0", 0.25), { maxLines: 2, size: 6.2, lineHeight: 6.7, outline: true });
   g.restore();
 
-  // Red's side of the table
-  blit(g, cached("table", 180, 192, 0, (q) => {
-    fabric(q, 0, 0, 180, 192, mix("night_1", "night_0", 0.5), "linen");
-    vignette(q, 0, 0, 180, 192, 0.5);
-    const gr = q.createLinearGradient(0, 0, 0, 5); gr.addColorStop(0, "rgba(0,0,0,0.5)"); gr.addColorStop(1, "rgba(0,0,0,0)"); q.fillStyle = gr; q.fillRect(0, 0, 180, 5);
-    seam(q, 2, 1.6, 178, 1.6, "wolf_0", { len: 2.2, gap: 1.5, width: 0.45 });
-  }), 0, 128);
+  // Red stands in the same forest (no separate table any more)
   const [rx, ry] = anchor("red_origin");
   const walk = 1 - easeOut(ap / 0.9);
   drawRed(g, p.class, rx - walk * 44, ry - Math.abs(Math.sin(ap * 14)) * 1.6 * (walk > 0.02 ? 1 : 0), { anim: true });
   g.save(); g.globalAlpha *= uiA;
-  bar(g, 38, 131, 88, 9.4, tween("php", p.hp), p.max_hp, p.hp / p.max_hp < 0.3 ? "damage" : "red_1", `${p.hp} / ${p.max_hp}`);
-  icon(g, "icon_block", 130, 131.6); text(g, String(p.block), 139.6, 131.4, p.block ? "block" : "wolf_1", { size: 7 });
+  bar(g, 38, 153, 88, 9.4, tween("php", p.hp), p.max_hp, p.hp / p.max_hp < 0.3 ? "damage" : "red_1", `${p.hp} / ${p.max_hp}`);
+  icon(g, "icon_block", 130, 153.6); text(g, String(p.block), 139.6, 153.4, p.block ? "block" : "wolf_1", { size: 7 });
   const maxE = Math.max(3, p.energy);
-  for (let i = 0; i < maxE; i++) icon(g, i < p.energy ? "icon_energy" : "icon_energy_off", 38 + i * 9.6, 142.6);
-  text(g, `${p.energy} energy`, 38 + maxE * 9.6 + 2, 143, p.energy ? "wolf_eye_1" : "wolf_1", SMALL);
-  p.relics.forEach((r, i) => icon(g, hasSprite("relic_" + r) ? "relic_" + r : "relic_unknown", 167 - (p.relics.length - 1 - i) * 10, 142, 0.6));
+  for (let i = 0; i < maxE; i++) icon(g, i < p.energy ? "icon_energy" : "icon_energy_off", 38 + i * 9.6, 164.6);
+  text(g, `${p.energy} energy`, 38 + maxE * 9.6 + 2, 165, p.energy ? "wolf_eye_1" : "wolf_1", SMALL);
+  p.relics.forEach((r, i) => icon(g, hasSprite("relic_" + r) ? "relic_" + r : "relic_unknown", 167 - (p.relics.length - 1 - i) * 10, 164, 0.6));
   // one line of context: statuses, else rituals, else what this turn counts as
   const sel = S.ui.sel;
   {
-    const y = 153.4, rit = Object.entries(p.rituals || {});
+    const y = 175.4, rit = Object.entries(p.rituals || {});
     if (sel !== null && p.cards[sel] && (p.cards[sel].used_up || p.cards[sel].cooldown_left || !p.cards[sel].playable)) {
       const c = p.cards[sel];
       text(g, c.used_up ? "Used up for this fight." : c.cooldown_left ? `Ready again in ${c.cooldown_left} turn${c.cooldown_left > 1 ? "s" : ""}.` : "Not enough energy for this one.", 38, y, "wolf_eye_0", SMALL);
@@ -388,50 +399,59 @@ function drawFight(g) {
     if (!fast() && !calm()) for (let i = 0; i < n; i++) audio.sfx("card", wait + i * 0.07 + (i % 2) * 0.031);
   }
   const dealt = (i) => (fast() || calm() ? 1 : easeOut((S.time - S.hand.t0 - i * 0.07) / 0.34));
-  const drawOne = (c, i, top) => {
-    const { x, y, w, h } = cardPos(i, n), d = dealt(i);
-    const a = playAct(i);
-    const hh = top ? null : hit(x, y, w, h, () => onCard(i), { ap: a ? 2 + c.cost * 2 : 0.05, kind: "card", slot: i, playable: !!a, cid: c.id });
-    if (d <= 0 || (sel === i && !top)) return;
+  const hov = sel === null ? hoveredCard(n) : null;
+  const drawOne = (c, i, top, peek) => {
+    const fan = cardPos(i, n), d = dealt(i);
+    const a = playAct(i), meta = { ap: a ? 2 + c.cost * 2 : 0.05, kind: "card", slot: i, playable: !!a, cid: c.id };
+    // the fan slot is always tappable; the lifted card registers last, so it wins taps (and the keyword tip) over the fan
+    const hh = top ? null : hit(fan.x, fan.y, fan.w, fan.h, () => onCard(i), meta);
+    if (d <= 0 || (sel === i && !top) || (peek === false && hov === i)) return;
+    const pos = top ? liftPos(i, n) : fan;
+    if (top) hit(pos.x, pos.y, pos.w, pos.h, () => onCard(i), meta);
     const info = cardInfo(c.id, { name: c.name, cost: c.cost, text: c.text, upgraded: c.name.endsWith("+") });
     const state = c.used_up ? "used" : c.cooldown_left ? "cd" : !c.playable ? "dim" : "";
-    const lift = top ? (calm() ? 1 : easeOut((S.time - (S.ui.selT || 0)) / 0.14)) : hh && isPressed(hh) ? 0.35 : 0;
-    let rot = TILT[i % 8] + (1 - d) * -0.8;
+    // the chosen card rises from its place in the fan into the scene
+    const rise = top ? (calm() ? 1 : easeOut((S.time - (S.ui.selT || 0)) / 0.16)) : 0;
+    const bx = rx + 6, by = ry + 14;                 // the basket the cards come out of
+    let x = bx + (fan.x - bx) * d, y = by + (fan.y - by) * d - Math.sin(d * Math.PI) * 10, w = fan.w, rot = fan.rot + (1 - d) * -0.8;
+    if (top) { x = fan.x + (pos.x - fan.x) * rise; y = fan.y + (pos.y - fan.y) * rise; w = fan.w + (pos.w - fan.w) * rise; rot = fan.rot * (1 - rise); }
+    if (peek) { y -= 10; rot *= 0.3; }
     const no = S.ui.nope;
     if (no && no.slot === i && !calm()) { const age = S.time - no.t0; if (age < 0.32) rot += Math.sin(age * 44) * 0.05 * (1 - age / 0.32); else S.ui.nope = null; }
-    const bx = rx + 6, by = ry + 14;                 // the basket the cards come out of
     const float = d < 1 || calm() || top ? 0 : Math.sin(S.time * 1.5 + i * 1.1) * 0.45;       // a held hand is never quite still
-    drawCard(g, info, bx + (x - bx) * d, by + (y - by) * d - Math.sin(d * Math.PI) * 10 + float, { w, state, cd: c.cooldown_left, lift, rot, selected: top, scale: 0.3 + 0.7 * d, alpha: Math.min(1, d * 2.5) });
+    const lift = top ? 0.6 : hh && isPressed(hh) ? 0.35 : 0;
+    drawCard(g, info, x, y + float, { w, state, cd: c.cooldown_left, lift, rot, selected: top, scale: 0.3 + 0.7 * d, alpha: Math.min(1, d * 2.5) });
   };
-  p.cards.forEach((c, i) => drawOne(c, i, false));
-  if (sel !== null && p.cards[sel]) drawOne(p.cards[sel], sel, true);          // the lifted card goes on top
+  p.cards.forEach((c, i) => drawOne(c, i, false, false));
+  if (hov !== null && p.cards[hov]) drawOne(p.cards[hov], hov, false, true);   // the peeking card sits on top of its neighbours
+  if (sel !== null && p.cards[sel]) drawOne(p.cards[sel], sel, true, false);   // the lifted card goes on top of everything
   // bottom row
   g.save(); g.globalAlpha *= uiA;
   const end = findAct((q) => q.type === "end_turn");
   const helps = f.helps || [];
   if (sel !== null && p.cards[sel]) {
     const a = playAct(sel);
-    text(g, a ? "Tap again to play" : "Can't play this now", 5, 306.6, a ? "wolf_eye_1" : "wolf_eye_0", SMALL);
+    text(g, a ? "Tap again to play" : "Can't play this now", 5, CONTROLS_Y + 3, a ? "wolf_eye_1" : "wolf_eye_0", SMALL);
   } else if (helps.length) {
     helps.forEach((h, i) => {
       const a = findAct((q) => q.type === "help" && q.npc === h.npc);
-      button(g, h.name, 4 + i * 45, 303, 43, 14, () => a && S.act(a), { disabled: !a, ap: 1.5, bg: "forest_1", edge: "forest_2", size: 5.8 });
+      button(g, h.name, 4 + i * 36, CONTROLS_Y, 34, 14, () => a && S.act(a), { disabled: !a, ap: 1.5, bg: "forest_1", edge: "forest_2", size: 5.8 });
     });
   } else {
     const piles = p.piles;
     if (piles) {                                       // draw pile (the basket) and the cards already used
       [["basket", piles.draw, "forest_1"], ["used", piles.discard, "wolf_0"]].forEach(([lbl, cnt, c], k) => {
         const x = 5 + k * 42;
-        for (let j = Math.min(2, Math.max(0, cnt - 1)); j >= 0; j--) blit(g, cached("pile|" + c, 6, 8, 2, (q) => paper(q, rr(0, 0, 6, 8, 1), c, { lift: 0.4, blur: 0.8, tone: 0.2, jitter: 0.06, stitch: "folk_1", inset: 0.9, st: { len: 0.8, gap: 0.7, width: 0.22 } })), x + j * 0.9, 301.4 - j * 0.7, cnt ? undefined : { alpha: 0.35 });
-        text(g, `${cnt} ${lbl}`, x + 10, 302, cnt ? "light_0" : "wolf_1", TINY);
+        for (let j = Math.min(2, Math.max(0, cnt - 1)); j >= 0; j--) blit(g, cached("pile|" + c, 6, 8, 2, (q) => paper(q, rr(0, 0, 6, 8, 1), c, { lift: 0.4, blur: 0.8, tone: 0.2, jitter: 0.06, stitch: "folk_1", inset: 0.9, st: { len: 0.8, gap: 0.7, width: 0.22 } })), x + j * 0.9, CONTROLS_Y - 1.6 - j * 0.7, cnt ? undefined : { alpha: 0.35 });
+        text(g, `${cnt} ${lbl}`, x + 10, CONTROLS_Y - 1, cnt ? "light_0" : "wolf_1", TINY);
       });
-      text(g, p.energy > 0 ? "Tap a card to choose it" : "Out of energy: end your turn", 5, 310.6, "wolf_2", { size: 5.4 });
-    } else text(g, p.energy > 0 ? "Tap a card to choose it" : "Out of energy: end your turn", 5, 306.6, "wolf_2", SMALL);
+      text(g, p.energy > 0 ? "Tap a card to choose it" : "Out of energy: end your turn", 5, CONTROLS_Y + 7.6, "wolf_2", { size: 5.4 });
+    } else text(g, p.energy > 0 ? "Tap a card to choose it" : "Out of energy: end your turn", 5, CONTROLS_Y + 3, "wolf_2", SMALL);
   }
-  if (end) button(g, "End turn", 98, 303, 78, 14, () => {
+  if (end) button(g, "End turn", 112, CONTROLS_Y - 1, 64, 15, () => {
     if (!calm() && !fast() && p.piles) p.cards.forEach((c, i) => {          // the rest of the hand is put away
       const info = cardInfo(c.id, { name: c.name, cost: c.cost, text: c.text, upgraded: c.name.endsWith("+") });
-      S.cardFx.push({ info, ...cardPos(i, n), tx: 50, ty: 306, t0: S.time + i * 0.035 });
+      S.cardFx.push({ info, ...cardPos(i, n), tx: 14, ty: CONTROLS_Y + 2, t0: S.time + i * 0.035 });
     });
     S.ui.sel = null; S.act(end);
   }, { ap: 0.4, id: "end", bg: "red_0", edge: p.energy > 0 ? "red_2" : "wolf_eye_0", sfx: "page" });

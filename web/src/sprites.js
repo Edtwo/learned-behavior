@@ -13,7 +13,7 @@ const DEFAULT_ANCHORS = {
   wolf_origin: [42, 8],                         // top-left of the 96x96 wolf on the 180x320 screen
   wolf_base_eyes: [[38, 43], [58, 43]],         // centres of the base eye pair inside the 96x96 sprite
   wolf_habit_eyes: [[-4, 16], [92, 14], [-6, 52], [98, 36], [-8, 76], [104, 78], [-30, 62], [128, 68]],   // pair centres, in the trees around him
-  red_origin: [2, 131],
+  red_origin: [2, 153],
   intent_icon: [4, 16], gaze_icon: [160, 16],
 };
 manifest.anchors = { ...DEFAULT_ANCHORS };
