@@ -18,6 +18,17 @@ Dated summaries of every test cycle: version, what changed, results, open issues
 - **Not run:** browser autoplay (no web code changed; narrowed scope), tier 1 probe.
 - **Open:** run wins 12.3% slightly under the 13-18% goal; Stray 5.7%. `reports/baseline.json` not updated.
 
+## 2026-11-18 — card balance pass (A-043) + remedies (A-042) + Mother's gift (A-041) (branch `roguelike-acts`)
+- **Changed:** 7 cards (Grandmother's Wine, Honey Cake, Heartwood, Timber!+, Bitter Harvest, Settle the Score,
+  While It Stumbles), measured with `reports/balance_cards/probe.py` (pick rate, win share, lift per card).
+  Remedies and Mother's gift are web-game only (off in sims).
+- **Sims** (1,260 runs per probe, tier 0, neural Wolf + Ghost, folk on): 0 errors. Run wins 14.4% -> 13.1%; by
+  class Defender 17.1 / Poisoner 11.4 / Trickster 10.7 (spread 6.4 points, was 8.4).
+- **pytest:** 1,839 passed, 34 skipped. 4 old-mode golden hashes regenerated (runs that draft the changed cards).
+- **Browser:** remedies used in a fight (Ash Powder), Peddler shelf drawn, Mother's gift scene; autoplay 2 runs, 0 errors.
+- **Open:** heal cards still the strongest; rarely-picked setup cards need human data; remedies' balance effect
+  unmeasured (bots don't use them). `reports/baseline.json` not updated.
+
 ## 2026-11-18 — Stray balance pass (A-036) + unlocks (A-035) + shorter How-to page (branch `roguelike-acts`)
 - **Changed:** the Stray's fully blocked blows Startle beasts/elites/rivals; Stray HP 84 -> 90; Duck the Branches
   10/13 Block. Unlocks between runs (7 milestones, Hunger tiers). "How the Wolf Hunts" cut to 3 one-line rows.
