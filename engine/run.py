@@ -199,9 +199,10 @@ class Run:
             self.last_intel["tells"] = self.folk.tells(self)
         self._event("intel", **self.last_intel)
 
-    def _begin_wolf_fight(self, round_no: int, hp: int) -> None:
+    def _begin_wolf_fight(self, round_no: int, hp: int, night_dmg_mult: float = 1.0) -> None:
         player = PlayerFighter(self.class_id, self.max_hp, self.hp, self.deck, tuple(self.relics))
         boss = Mnemos(hp)
+        boss.night_dmg_mult = night_dmg_mult      # A-034 (act mode); set before the first intent is made
         self.fight = Fight(player, boss, self.policy, memory=self.memory, tier=self.tier,
                            round_no=round_no, fight_index=self.round - 1,
                            habits=self.intel.active_habits(), predictor=self.predictor,
@@ -276,7 +277,11 @@ class Run:
             # wolf_fight = 1, 2, 3 ... the Wolf fights in order (the analysis plots by this, analysis/cp6_report.py)
             n = sum(1 for x in self.fight_log if x.get("enemy") == "wolf")
             self.fight_log[-1].update(act=self.act, boss=bool(self.wolf_node.get("boss")),
-                                      wolf_round=self.wolf_node["round"], wolf_fight=n)
+                                      wolf_round=self.wolf_node["round"], wolf_fight=n,
+                                      # A-034: how far the night had made the Wolf grow (the experiment controls for it)
+                                      night=self._fight_night[0], night_stage=self._fight_night[1],
+                                      night_hp_bonus=self._night_bonus_at(self._fight_night[1], "boss_hp"),
+                                      night_dmg_bonus=self._night_bonus_at(self._fight_night[1], "boss_dmg"))
             for r in recs:
                 r["wolf_fight"] = n
         if self.folk is not None:
@@ -654,7 +659,12 @@ class Run:
             self._study_and_intel()
         w = acts_cfg()["wolf"]
         mult = (w["boss_hp_mult"] if node.get("boss") else w["stalk_hp_mult"])[self.act - 1]
-        self._begin_wolf_fight(node["round"], int(round(mnemos_max_hp(node["round"], self.tier) * mult)))
+        # A-034: the night reaches the Wolf. The later Red arrives, the stronger it is (+boss_hp / +boss_dmg of the
+        # stage). This is a new difference BETWEEN players, so the fight log records the stage (_log_wolf_fight).
+        self._fight_night = (self.night, self._night_stage())
+        mult *= 1 + self._night_bonus("boss_hp")
+        self._begin_wolf_fight(node["round"], int(round(mnemos_max_hp(node["round"], self.tier) * mult)),
+                               night_dmg_mult=1 + self._night_bonus("boss_dmg"))   # read by engine.mnemos.make_intent
 
     def _end_act_wolf(self) -> None:
         f = self.fight
@@ -1071,10 +1081,15 @@ class Run:
         return max(i for i, s in enumerate(stages) if self.night >= s["from"])
 
     def _night_bonus(self, key: str) -> float:
-        """hp / dmg / thread bonus (a share) of the current night stage. 0 outside act mode."""
+        """hp / dmg / thread / boss_hp / boss_dmg bonus (a share) of the current night stage. 0 outside act mode."""
         if not self.acts_on:
             return 0.0
-        return acts_cfg()["night"]["stages"][self._night_stage()][key]
+        return self._night_bonus_at(self._night_stage(), key)
+
+    @staticmethod
+    def _night_bonus_at(stage: int, key: str) -> float:
+        """The bonus of one stage (0 when the data file has no such key, e.g. an old acts.json)."""
+        return acts_cfg()["night"]["stages"][stage].get(key, 0.0)
 
     def _advance_night(self, hours: int) -> None:
         if hours <= 0:
@@ -1099,7 +1114,10 @@ class Run:
         nxt = cfg["stages"][i + 1]["from"] if i + 1 < len(cfg["stages"]) else None
         return {"value": self.night, "stage": i, "id": s["id"], "name": s["name"], "text": s["text"],
                 "next_at": nxt, "stages": len(cfg["stages"]), "hp_bonus": s["hp"], "dmg_bonus": s["dmg"],
-                "thread_bonus": s["thread"]}
+                "thread_bonus": s["thread"],
+                # A-034: what the night does to the Wolf and to a campfire rest at this stage
+                "boss_hp_bonus": s.get("boss_hp", 0.0), "boss_dmg_bonus": s.get("boss_dmg", 0.0),
+                "rest_share": self._rest_share()}
 
     def _apply_fight_debuffs(self) -> None:
         """An event's debuff (Torn, Weary, ...): Red starts this fight with it, like an elite's Curse."""
@@ -1124,8 +1142,12 @@ class Run:
             acts.append({"type": "campfire", "choice": "forge"})
         return acts
 
+    def _rest_share(self) -> float:
+        """A-034: campfires burn low at night. The share of max HP a rest heals at the current night stage."""
+        return acts_cfg()["night"]["stages"][self._night_stage()].get("rest", acts_cfg()["campfire"]["rest"])
+
     def _campfire_heal(self) -> int:
-        heal = int(self.max_hp * acts_cfg()["campfire"]["rest"])
+        heal = int(self.max_hp * self._rest_share())
         if self.folk is not None:
             heal += self.folk.sanctum_bonus()      # the Beekeeper's jar works at the fire too
         return heal
@@ -1369,9 +1391,14 @@ class Run:
                                     "eyes": self.last_intel["eyes"], "relearn": self.last_intel["relearn"]}
                 if self.acts_on and self.wolf_node is not None:
                     # which Wolf this is: the act boss or the stalk, and its age (the art draws act 1 young ...)
+                    st = self._fight_night[1]
                     out["wolf"] = {"boss": bool(self.wolf_node.get("boss")), "act": self.act,
                                    "age": self._wolf_age(), "age_index": self.act - 1,
-                                   "round": self.wolf_node["round"]}
+                                   "round": self.wolf_node["round"],
+                                   # A-034: the stage the Wolf was met at and what it added
+                                   "night_stage": st, "night_name": acts_cfg()["night"]["stages"][st]["name"],
+                                   "night_hp_bonus": self._night_bonus_at(st, "boss_hp"),
+                                   "night_dmg_bonus": self._night_bonus_at(st, "boss_dmg")}
         if self.phase == "draft":
             out["opening_picks_left"] = self.opening_left       # > 0 = the opening draft (no Skip)
             if self.map_on:
@@ -1392,7 +1419,9 @@ class Run:
         if self.phase == "campfire":
             can = {a["choice"] for a in self._campfire_actions()}
             out["campfire"] = {"rest_heal": min(self._campfire_heal(), self.max_hp - self.hp),
-                               "can_rest": "rest" in can, "can_forge": "forge" in can}
+                               "can_rest": "rest" in can, "can_forge": "forge" in can,
+                               # A-034: the fire burns low at night (the screen names the stage and the share)
+                               "rest_share": self._rest_share(), "night_name": self._public_night()["name"]}
         if self.phase == "peddler":
             out["peddler"] = self._public_peddler()
         if self.phase == "mystery":

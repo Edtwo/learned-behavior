@@ -86,6 +86,7 @@ class PlayerFighter(Combatant):
 class Mnemos(Combatant):
     enemy = "wolf"        # a rival (engine/rivals.py) overrides this with "rival"
     gimmick = None        # rivals only: {"op": "toll" | "antidote" | "fury_on_break", ...}
+    night_dmg_mult = 1.0  # act mode (A-034): the night makes the Wolf's attacks this much stronger
 
     def __init__(self, max_hp: int):
         super().__init__("Mnemos", max_hp)

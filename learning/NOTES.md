@@ -402,3 +402,11 @@ in `engine/run.py` ("The night") and `engine/data/acts.json` `night`.
 - ? stops with 12 storybook events whose choices are pure data (design/GDD.md 9d), and the night timer that makes
   slow routes riskier (9e). Heal cards are offered less often in act mode (A-033).
 - Measuring an effect needs a **control condition** (concept 43): the night was compared with itself switched off.
+
+### 2026-11-18 — The night reaches the Wolf (A-034)
+- The Wolf now grows at the witching hour and campfires heal less at night, so slow routes really cost more
+  (`engine/run.py` `_start_act_wolf`, `_rest_share`; numbers in `engine/data/acts.json` "night").
+- Experiment note (**confounding variable**, builds on concept 43): two players may now meet a stronger or weaker
+  Wolf depending on how late they arrive. If we compared "did the Wolf beat them" across players without noticing,
+  a slow player's losses could look like the Wolf learning better. So every Wolf fight logs `night_stage` and the
+  analysis must compare players at the same stage (or include the stage as a variable).

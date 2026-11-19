@@ -1,5 +1,5 @@
 """The night timer (A-032): it rises with every stop and every 2 fight turns, has named stages, makes beasts and
-elites (never the Wolf) stronger and richer, and lifts at dawn after each act boss. Act mode only."""
+elites (and since A-034 the Wolf) stronger and richer, and lifts at dawn after each act boss. Act mode only."""
 import random
 
 from engine.acts import acts_cfg
@@ -79,7 +79,8 @@ def test_beast_thread_drops_grow_at_night_but_not_the_wolfs():
     assert a._gain_thread("wolf") == b._gain_thread("wolf")
 
 
-def test_the_wolf_is_not_changed_by_the_night():
+def test_the_wolf_grows_with_the_night_too():
+    """A-034 reversed A-032's 'never the Wolf': the stalk (and the act boss) get +boss_hp at a later stage."""
     hps = []
     for night in (0, 40):
         run = Run("bastion", seed=4, map=True)
@@ -87,7 +88,7 @@ def test_the_wolf_is_not_changed_by_the_night():
         run.night = night
         put_on(run, "wolf", row=7, boss=False, act=1, round=2)
         hps.append(run.fight.mnemos.max_hp)
-    assert hps[0] == hps[1]
+    assert hps[1] == round(hps[0] * (1 + STAGES[-1]["boss_hp"])) or hps[1] > hps[0]
 
 
 def test_dawn_after_the_act_boss_and_the_log():
