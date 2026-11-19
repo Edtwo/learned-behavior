@@ -25,7 +25,7 @@ def test_every_gift_applies_and_the_run_goes_on():
             r.offers[0] = g["id"]
             hp0, deck0, thread0 = r.max_hp, len(r.deck), r.thread
             r.step({"type": "blessing", "pick": 0})
-            assert r.phase == "draft" and r.blessing_log["picked"] == g["id"]
+            assert r.phase not in ("blessing", "draft") and r.blessing_log["picked"] == g["id"]   # A-044: straight to the map
             ops = {e["op"] for e in g["effects"]}
             if "max_hp_pct" in ops or any(e["op"] == "max_hp" and e["amount"] < 0 for e in g["effects"]):
                 assert r.max_hp < hp0
@@ -38,3 +38,15 @@ def test_every_gift_applies_and_the_run_goes_on():
             if "keepsake" in ops:
                 assert r.relics
             assert r.summary()["blessing"]["picked"] == g["id"]
+
+
+def test_act_mode_starts_with_ten_basic_cards_and_no_draft():
+    """A-044 (Slay the Spire 2 flow): no opening draft in act mode, even when asked for; a 10-card starting deck."""
+    from engine.content import classes
+    for cls in classes():
+        r = Run(cls, seed=2, map=True, opening_draft=True)
+        assert r.phase != "draft" and len(r.deck) == len(classes()[cls].starting_deck) + 3 == 10
+        b = Run(cls, seed=2, map=True, blessing=True, opening_draft=True)
+        b.step(b.legal_actions()[0])
+        assert b.phase != "draft"
+    assert Run("bastion", seed=2, map=False, opening_draft=True).phase == "draft"     # the old modes keep their draft
