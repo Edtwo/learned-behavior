@@ -147,8 +147,8 @@ def test_rest_heal_is_decreasing_and_positive_in_data():
 
 # ---------------------------------------------------------------- A-003 class HP
 def test_class_hp_values_and_fresh_runs():
-    assert {k: v.hp for k, v in classes().items()} == {"bastion": 90, "hexweaver": 80, "trickster": 84}
-    for cid, hp in (("bastion", 90), ("hexweaver", 80), ("trickster", 84)):
+    assert {k: v.hp for k, v in classes().items()} == {"bastion": 90, "hexweaver": 80, "trickster": 90}
+    for cid, hp in (("bastion", 90), ("hexweaver", 80), ("trickster", 90)):
         r = Run(cid, seed=1)
         assert r.hp == r.max_hp == hp
         assert r.fight.player.max_hp == hp
@@ -157,7 +157,7 @@ def test_class_hp_values_and_fresh_runs():
 def test_gdd_class_hp_matches_data():
     text = (ROOT / "design" / "GDD.md").read_text(encoding="utf-8")
     hps = re.findall(r"^- \*\*HP:\*\* (\d+)", text, flags=re.M)
-    assert [int(x) for x in hps] == [90, 80, 84]
+    assert [int(x) for x in hps] == [90, 80, 90]   # A-036: Stray HP 84 -> 90
 
 
 def test_gdd_documents_tier_rest_and_it_matches_data():

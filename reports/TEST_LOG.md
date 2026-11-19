@@ -18,6 +18,14 @@ Dated summaries of every test cycle: version, what changed, results, open issues
 - **Not run:** browser autoplay (no web code changed; narrowed scope), tier 1 probe.
 - **Open:** run wins 12.3% slightly under the 13-18% goal; Stray 5.7%. `reports/baseline.json` not updated.
 
+## 2026-11-18 — Stray balance pass (A-036) + unlocks (A-035) + shorter How-to page (Opus, branch `roguelike-acts`)
+- **Changed:** the Stray's fully blocked blows Startle beasts/elites/rivals; Stray HP 84 -> 90; Duck the Branches
+  10/13 Block. Unlocks between runs (7 milestones, Hunger tiers). "How the Wolf Hunts" cut to 3 one-line rows.
+- **Sims** (`reports/balance_stray/`, 1,260 runs/probe, tier 0, neural Wolf + Ghost, folk on): 0 errors, 0 crashes,
+  0 invariant failures. Run wins 14.4%; by class Axe 19.8 / Basket 11.4 / Stray 11.9% (was 22.4 / 13.3 / 6.2 at 630 runs).
+- **Browser:** class screen (Hunger + next goal), end screen (unlocks), How-to page checked; 0 errors.
+- **Open:** the Axe leads by 8 points; independent testers not run on A-035/A-036. `reports/baseline.json` not updated.
+
 ## 2026-11-17 — roguelike Phases 3-4: ? events and the night (Opus, branch `roguelike-acts`; A-031 to A-033)
 - **Changed:** act mode only. ? stops (~22% of nodes; event 85 / beast 10 / Peddler 3 / chest 2%) with 12 data-driven
   storybook events (`engine/data/events.json`, `engine/mysteries.py`); the night timer (+1 per stop, +1 per 2 fight

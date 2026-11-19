@@ -13,7 +13,7 @@ def trick_fight(deck, **kw):
 def test_trickster_hp_and_starting_deck():
     from engine.run import Run
     r = Run("trickster", seed=0)
-    assert r.max_hp == 84                    # decision A-003 (was 80), A-018 (76 -> 84)
+    assert r.max_hp == 90 # A-036 (Stray 84 -> 90);                    # decision A-003 (was 80), A-018 (76 -> 84)
     assert [c.card_id for c in r.deck] == ["flicker", "hold_fast", "quick_cut", "feint", "echoing_blow", "flicker", "hold_fast"]   # A-015: 7 cards
 
 
@@ -62,7 +62,7 @@ def test_unreadable_passive_longer_stagger_and_energy():
 def test_slip_away():
     f = trick_fight(["slip_away"])
     play(f, "slip_away")
-    assert f.player.block == 7
+    assert f.player.block == 10   # A-036 (was 7)
 
 
 def test_obscure_halves_next_prediction_confidence():

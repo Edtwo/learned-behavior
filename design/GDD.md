@@ -105,8 +105,8 @@ All three classes use the same Mnemos. Each is designed to stress a different pa
 
 ### 3.3 The Trickster — "be someone else every turn"
 
-- **HP:** 84 (A-018: was 76; CP4, 2026-11-11: 80 -> 76, decision A-003)
-- **Passive — Unreadable:** when Kairos misses you, Staggered lasts 2 turns instead of 1 and you gain 1 Energy next turn.
+- **HP:** 90 (A-036: was 84; A-018: was 76; CP4, 2026-11-11: 80 -> 76, decision A-003)
+- **Passive — Unreadable:** when Kairos misses you, Staggered lasts 2 turns instead of 1 and you gain 1 Energy next turn. **A-036:** against a beast, elite or rival (they never Pounce), an attack that you fully block (it deals 0 HP) leaves the attacker Staggered for 1 turn (not if it is already Staggered).
 - **Starting loadout:** Flicker, Hold Fast, Quick Cut, Feint, Echoing Blow
 - **Identity:** cheap, flexible cards plus tools that attack Mnemos's model directly.
 - **Relationship with Mnemos's learning:** tries to *resist being modeled*. Obscure and Forget act through defined hooks on Mnemos's memory (see §8). **Tests: can a player deliberately resist being modeled, and does Mnemos learn when NOT to gamble on Kairos?**
@@ -169,7 +169,7 @@ Every card's data also stores features for the Ghost (damage, block, heal, cost,
 |---|---|---|---|---|---|---|---|---|
 | Quick Cut | 0 | Strike | Common (starter) | 1 | attack | Deal 4 | Deal 6 | free damage, cheap category mixing |
 | Feint | 1 | Technique | Common (starter) | 3 | defend | Gain 4 Block. If the intent is Kairos, **reveal which move it predicted** | Cost 0 | seeing the counter and switching your play |
-| Slip Away | 1 | Technique | Common | 1 | defend | Gain 7 Block | 10 Block | reliable defense |
+| Slip Away | 1 | Technique | Common | 1 | defend | Gain 10 Block (A-036: was 7) | 13 Block | reliable defense; fully blocking a beast Startles it |
 | Obscure | 1 | Technique | Uncommon | 2 | setup | Gain 5 Block. Next turn, Mnemos is too unsure of you to use Kairos (its confidence is halved) | 8 Block | makes Kairos a bad gamble |
 | Exploit the Gap | 2 | Strike | Uncommon | 2 | attack | Deal 9; triple damage if Mnemos is Staggered | Deal 12 | Bait payoff |
 | Patient Knife | 1 | Strike | Uncommon | Echo | attack | Deal 3, +3 for each Kairos miss this fight | 4 / +3 | Bait scaling |

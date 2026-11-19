@@ -553,6 +553,21 @@ Honey Cake (the next lever) was not needed. Tier 1 at 0.15: 55 / 42%.
 **Undo.** `acts.json` `heal_offer_weight` = 1.0 (the act-mode pick then equals a uniform pick, though it goes through
 `rng.choices`, so act-mode seeds do not replay older act-mode runs exactly).
 
+## A-036 (2026-11-18): Stray balance pass
+
+**Found** (`reports/balance_stray/probe.py`, act mode, neural Wolf + Ghost, folk on, tier 0, 1,260 runs): the Stray
+won 6.2% of runs (Axe 22%, Basket 13%). Its whole kit works through missed Pounces (Hard to Read, While It
+Stumbles, Whittled Patience, Read the Tracks, Fog), but in act mode about 8 of 11 fights are beasts and elites,
+which never Pounce, so the Stray fought most of the run with no class tools and reached the Wolf low on HP.
+**Changed:** (1) Hard to Read, part 2: a beast, elite or rival whose blow the Stray fully blocks is Startled for 1
+turn (`engine/combat.py` `STRAY_SLIP`; the Wolf is unchanged); (2) Stray HP 84 -> 90; (3) Duck the Branches Block
+7 -> 10 (upgraded 10 -> 13). Each alone did little (slip only: 6.2%; HP 90: 9%; Block 10: 10%); together, 12%.
+Block 9 instead of 10 gave only 8%: 10 is what fully blocks the common beast hits, so the Startle fires.
+**Result** (`s6_final`): Stray 11.9%, Basket 11.4%, Axe 19.8% (spread 8.4 points, target under 10); overall run
+wins 12.3% -> 14.4% (goal 13-18%); Stray beasts won 85% -> 93%, Wolf bosses 47% -> 54%.
+**Watch:** the Axe is now the outlier (20%). Old-mode golden hashes for Stray runs were regenerated (a deliberate
+rules change). **Undo:** `STRAY_SLIP = False`, HP back to 84 in classes.json, slip_away 7/10 in cards.json.
+
 ## A-035 (2026-11-18): unlocks between runs (Phase 5 of A-019)
 
 **What:** `engine/unlocks.py` + `engine/data/unlocks.json`. 7 milestones hold back 8 cards (Clean Slate, Thornwall,

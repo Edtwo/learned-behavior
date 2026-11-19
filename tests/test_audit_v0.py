@@ -860,7 +860,7 @@ UNCOND = {
     "eclipse": ({"might": 2, "ritual": {"eclipse": 1}}, {"might": 3, "ritual": {"eclipse": 1}}),
     "quick_cut": ({"dmg": 4}, {"dmg": 6}),
     "feint": ({"block": 4}, {"block": 4}),
-    "slip_away": ({"block": 7}, {"block": 10}),
+    "slip_away": ({"block": 10}, {"block": 13}),   # A-036 (was 7 / 10)
     "obscure": ({"block": 5}, {"block": 8}),
     "thornwall": ({"ritual": {"thornwall": 3}}, {"ritual": {"thornwall": 5}}),
     "iron_memory": ({"ritual": {"iron_memory": 4}}, {"ritual": {"iron_memory": 6}}),

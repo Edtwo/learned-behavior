@@ -43,6 +43,9 @@ def tier_cfg(tier: int) -> dict:
     return mnemos_cfg()["tiers"][str(tier)]
 
 
+# A-036: the Stray's blocked blows Startle beasts, elites and rivals (False = the old passive, for what-if probes)
+STRAY_SLIP = True
+
 class Fight:
     def __init__(self, player: PlayerFighter, mnemos: Mnemos, policy, *, memory: Memory | None = None,
                  tier: int = 0, round_no: int = 1, fight_index: int = 0, habits: tuple = (),
@@ -606,6 +609,12 @@ class Fight:
         self._after_player_hp_loss()
         if self.over:
             return
+        if (STRAY_SLIP and p.class_id == "trickster" and m.enemy != "wolf" and dmg > 0 and lost == 0
+                and not st.has(m, "staggered")):
+            # A-036 Hard to Read, part 2: beasts, elites and rivals never Pounce, so the Road's trick works on their
+            # blows instead: an attack that is fully blocked leaves the attacker Startled (1 turn).
+            st.add(m, "staggered", 1)
+            self._event("status", target="mnemos", status="staggered", amount=1)
         if lost and m.gimmick and m.gimmick["op"] == "venom_bite":     # an elite's Poisoned Bite
             st.add(p, "venom", m.gimmick["amount"])
             self._event("status", target="player", status="venom", amount=m.gimmick["amount"])
