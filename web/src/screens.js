@@ -16,6 +16,7 @@ import { bandOfRound } from "./art/patterns/scenes.js";
 import { figure } from "./art/patterns/red.js";
 import { audio } from "./audio.js";
 import { pixelRedReady, drawPixelRed } from "./pixelred.js";
+import { pixelWolfReady, drawPixelWolf } from "./pixelwolf.js";
 import { drawTrail } from "./trail.js";
 
 const legal = () => (S.view && S.view.legal_actions) || [];
@@ -89,6 +90,21 @@ function drawWolf(g, st, ox, oy, o = {}) {
     const id = hasSprite("rival_" + st.rival.archetype) ? "rival_" + st.rival.archetype : "rival_gamekeeper";
     drawSprite(g, id, 0, 0);
     if (S.flash.wolf > 0 && !still) blit(g, getFlash(id), 0, 0, { alpha: 0.8 });
+    g.restore();
+    return;
+  }
+  if (pixelWolfReady()) {               // pixel Greymaw (art/pixel/wolf_sheet.png): frames and layers, no tilting
+    g.restore(); g.save();
+    if (o.alpha !== undefined) g.globalAlpha *= o.alpha;
+    g.translate(ox + 48 + dx, oy + 96 + dy); g.scale(sx, sy); g.translate(-48, -96);
+    const lunging = a && !still && !o.calm && a.type === "lunge" && t - a.t0 < 0.4;
+    const pose = o.jaws || lunging ? "jaws" : head > 0.3 ? "idle2" : "idle1";
+    const layers = [pose, "eyes_" + (o.eyes || eyeState("base", 90, 260))];
+    if (o.gown) layers.push("nightcap");
+    const flash = S.flash.wolf > 0 && !still && !o.calm ? 0.75 : 0;
+    drawPixelWolf(g, layers, 0, 0, 1.5, { flash });
+    if (o.crouch && !still) for (const ex of [38, 58]) glow(g, ex, 43.6, 9, "pounce", 0.3 + 0.2 * Math.sin(t * 5.2));
+    if (o.dizzy && !still) for (let i = 0; i < 3; i++) { const an = t * 3.4 + i * 2.1; cross(g, 48 + Math.cos(an) * 20, 20 + Math.sin(an) * 5, 1.5, i === 1 ? "light_0" : "pounce"); }
     g.restore();
     return;
   }

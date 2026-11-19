@@ -561,6 +561,11 @@ what just happened (strike, hit, heal, block); drawRed() (fight, campfire, title
 conversation portraits and the map token use it. In fights she is drawn 1.25x, feet in the same place.
 Only Red changed: the Wolf, folk, scenes and cards keep the stitched-storybook look for now.
 **Undo:** `PIXEL_RED = false` in `web/src/pixelred.js` (the paper Red comes back everywhere).
+**Then the Wolf (same day):** `art/pixel/wolf_pixel.py` -> `art/pixel/wolf_sheet.png` (64x64, drawn at 1.5x in the same
+96 box: idle 1/2, jaws, eye layers open/half/closed for the blink, Grandmother's nightcap for the last fight).
+`web/src/pixelwolf.js`; drawWolf() uses it in fights, the intel page and the defeat screen. Growth stages still
+scale him. Not changed yet: the title and map silhouettes, the side-on `wolf_prowl` on the study screen, rivals and
+beasts. **Undo:** `PIXEL_WOLF = false` in `web/src/pixelwolf.js`.
 
 ## A-036 (2026-11-18): Stray balance pass
 
