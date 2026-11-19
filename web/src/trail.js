@@ -23,17 +23,17 @@ const STOPS = {
   draft: ["path_draft", "Draft", "Add a new card to your basket."],
   forge: ["path_forge", "Forge", "Upgrade one of your cards."],
   sanctum: ["path_sanctum", "Sanctum", "Rest by the candle and heal."],
-  clearing: ["path_clearing", "A Clearing", "Spend the evening with a friend."],
+  clearing: ["path_clearing_lantern", "A Clearing", "Spend the evening with a friend."],
   hunt: ["path_hunt", "The Hunt", "A rival hunter. Win: a Draft."],
   keepsake: ["path_keepsake", "Keepsake", "Something left for you on the path."],
   relic: ["path_keepsake", "Keepsake", "Something left for you on the path."],
   fight: ["intent_attack", "A Fight", "Something smaller than the Wolf."],
   // Act mode (A-019). Placeholder icons reuse existing sprites until Fable draws their own (AUTONOMOUS_PROGRESS.md).
-  elite: ["intent_debuff", "Elite", "A fearsome beast. Win: a card and a keepsake."],
-  treasure: ["path_keepsake", "A Chest", "A keepsake waits here."],
-  campfire: ["path_sanctum", "Campfire", "Rest (heal 30%) or forge a card."],
-  peddler: ["path_keepsake", "The Peddler", "Spend thread: cards, keepsakes, or remove a card."],   // A-027, placeholder icon
-  mystery: ["icon_eye", "A Mystery", "Something strange waits here. Usually a meeting; sometimes a beast, a chest or the Peddler."],   // A-031, placeholder icon
+  elite: ["path_elite", "Elite", "A fearsome beast. Win: a card and a keepsake."],
+  treasure: ["path_treasure", "A Chest", "A keepsake waits here."],
+  campfire: ["path_campfire", "Campfire", "Rest (heal 30%) or forge a card."],
+  peddler: ["path_peddler", "The Peddler", "Spend thread: cards, keepsakes, or remove a card."],   // A-027
+  mystery: ["path_mystery", "A Mystery", "Something strange waits here. Usually a meeting; sometimes a beast, a chest or the Peddler."],   // A-031
   wolf: ["path_wolf", "The Wolf", "The Wolf stalks you here. You may walk around it. Win: a card and a keepsake."],
 };
 const ORDER = ["draft", "forge", "sanctum", "clearing", "hunt"];
@@ -229,7 +229,14 @@ export function drawTrail(g, st, deps) {
   if (!S.trail || S.trail.key !== key) S.trail = { key, t0: t, sel: null, walk: null };
   const T = S.trail, age = still ? 99 : t - T.t0;
   const pan = (1 - easeInOut(age / 1.25)) * ROW * 1.5;
-  const cam = -here.row * ROW - HERE_Y + pan;
+  // look ahead (act mode shows the whole act, like Slay the Spire): drag down / scroll up to see the rows toward the
+  // Wolf. S.ui.scroll counts DOWN from maxLook as the player drags down, so look = maxLook - scroll (0 = at Red).
+  const topRow = Math.max(...G.nodes.map((q) => q.row));
+  const maxLook = Math.max(0, (topRow - here.row) * ROW - (HERE_Y - 80));
+  if (T.lookKey !== key) { T.lookKey = key; S.ui.scroll = maxLook; }
+  S.scrollable = maxLook > 0; S.ui.maxScroll = maxLook;
+  const look = maxLook - Math.max(0, Math.min(maxLook, S.ui.scroll));
+  const cam = -here.row * ROW - HERE_Y + pan - look;
   for (const q of G.nodes) { q.wy = -q.row * ROW + (q.dy || 0); q.sy = q.wy - cam; }
   const sew = clamp01((age - 0.75) / 0.8);
 
@@ -326,6 +333,7 @@ export function drawTrail(g, st, deps) {
   // the night (A-032): a text label until Fable's darkening sky; beasts and elites grow stronger as it deepens
   if (st.night) text(g, `${st.night.name}  ·  night ${st.night.value}` + (st.night.next_at !== null ? ` / ${st.night.next_at}` : ""), 90, 25.4, st.night.stage >= 2 ? "wolf_eye_0" : "light_1", { align: "center", size: 5.6, maxW: 150 });
   text(g, head, 90, 17.6, "light_1", { align: "center", size: 6.2, maxW: 150 });
+  if (maxLook > 0 && look < 4 && !walking) text(g, "drag down to look ahead toward the Wolf", 90, 33, "wolf_2", { align: "center", size: 5.2, maxW: 160 });
 
   drawPanel(g, st, by, walking);
 }
