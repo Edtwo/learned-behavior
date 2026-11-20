@@ -36,8 +36,8 @@
   "level": {"per_act": 3, "rows_per_step": 4},
 
   "_beasts": "Per-act multipliers on beast and elite HP and damage (on top of the level and the tier), tuned by sim.",
-  "beasts": {"hp_mult": [0.75, 0.9, 1.05], "dmg_mult": [0.75, 0.9, 1.0]},
-  "elites": {"hp_mult": [0.85, 0.95, 1.0], "dmg_mult": [0.85, 1.0, 1.0]},
+  "beasts": {"hp_mult": [0.85, 1.0, 1.15], "dmg_mult": [0.75, 0.9, 1.0]},
+  "elites": {"hp_mult": [0.92, 1.02, 1.07], "dmg_mult": [0.85, 1.0, 1.0]},
 
   "campfire": {"rest": 0.30},
   "_boss_heal": "After an act boss: heal this share of MISSING HP (tier 0-1: all of it, tier 2-3: 75%). It replaces the per-fight 'catch your breath' heal (rest_heal) in act mode.",

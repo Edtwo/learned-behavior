@@ -50,6 +50,7 @@ class Slot:
     owned: OwnedCard
     used_up: bool = False       # Consume cards after use, Rituals after their one play (they go to the spent pile)
     plays: int = 0              # times played this fight
+    temp: bool = False          # A-049: a card made during this fight (it is gone after the fight, never in the deck)
 
     @property
     def card(self) -> CardDef:
@@ -82,6 +83,9 @@ class PlayerFighter(Combatant):
         self.rituals: dict[str, int] = {}  # active Ritual effects -> value
         self.hp_lost_last_enemy_turn = 0  # for Reprisal
         self.veil_used = False            # Mourning Veil (once per fight)
+        # A-049 data Rituals ("power" op): id -> {"hook", "filter", "effects", "n" (copies played), "slot"}
+        self.powers: dict[str, dict] = {}
+        self.bonus_block_next = 0         # Block promised for the start of next turn
 
 
 class Mnemos(Combatant):

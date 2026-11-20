@@ -40,6 +40,8 @@ class CardDef:
     starter: bool
     base: CardStats
     plus: CardStats
+    act_only: bool = False      # A-049: only in act mode (the web game); the old modes keep their golden results
+    end_turn: tuple = ()        # A-049 curses: effects that happen if the card is still in the hand at the end of the turn
 
     def stats(self, upgraded: bool) -> CardStats:
         return self.plus if upgraded else self.base
@@ -55,6 +57,19 @@ class CardDef:
     @property
     def is_ritual(self) -> bool:
         return self.type == "ritual"
+
+    # A-049 keywords
+    @property
+    def is_keep(self) -> bool:          # Keep: stays in the hand at the end of the turn (Slay the Spire's Retain)
+        return "keep" in self.keywords
+
+    @property
+    def unplayable(self) -> bool:       # curses (and a few odd cards) can never be played
+        return "unplayable" in self.keywords
+
+    @property
+    def is_curse(self) -> bool:
+        return self.type == "curse"
 
 
 @dataclass(frozen=True, eq=False)
@@ -88,7 +103,7 @@ def _load(name: str) -> dict:
 def _card_from_json(d: dict) -> CardDef:
     base = CardStats(
         name=d["name"],
-        cost=d["cost"],
+        cost=-1 if d["cost"] == "X" else d["cost"],      # A-049: "X" = spend all your Energy (stored as -1)
         effects=tuple(d["effects"]),
         text=d["text"],
     )
@@ -102,7 +117,7 @@ def _card_from_json(d: dict) -> CardDef:
     return CardDef(
         id=d["id"], name=d["name"], owner=d["owner"], type=d["type"], rarity=d["rarity"],
         tag=d["tag"], keywords=tuple(d.get("keywords", [])), starter=d.get("starter", False),
-        base=base, plus=plus,
+        base=base, plus=plus, act_only=bool(d.get("act_only", False)), end_turn=tuple(d.get("end_turn", ())),
     )
 
 
@@ -161,6 +176,13 @@ def remedy_defs() -> dict:
     return {r["id"]: r for r in remedies_cfg()["remedies"]}
 
 
-def draft_pool(class_id: str) -> list[CardDef]:
-    """Cards a class can be offered in a Draft: its own class cards + the shared pool (starters excluded)."""
-    return [c for c in cards().values() if c.owner in ("shared", class_id) and not c.starter]
+def draft_pool(class_id: str, act: bool = False) -> list[CardDef]:
+    """Cards a class can be offered in a Draft: its own class cards + the shared pool (starters excluded).
+    act=False leaves out the act-mode-only cards (A-049), so the old modes, the training env and the bots' random
+    decks stay exactly as they were."""
+    return [c for c in cards().values() if c.owner in ("shared", class_id) and not c.starter and (act or not c.act_only)]
+
+
+def curse_ids() -> list[str]:
+    """A-049: every curse (owner "curse"). Curses are never offered as rewards; events and some keepsakes add them."""
+    return sorted(c.id for c in cards().values() if c.owner == "curse")

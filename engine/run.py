@@ -34,7 +34,7 @@ from engine.acts import act_level, acts_cfg, generate_act
 from engine.beasts import beast_defs, begin_beast_fight, pick_beast, pick_elite
 from engine.combat import Fight, tier_cfg
 from engine import unlocks as unl
-from engine.content import blessings_cfg, remedies_cfg, remedy_defs, cards, classes, draft_pool, mnemos_cfg, relics
+from engine.content import blessings_cfg, remedies_cfg, remedy_defs, cards, classes, draft_pool, curse_ids, mnemos_cfg, relics
 from engine.habits import IntelTracker
 from engine.map import generate_stretch, map_cfg, wolf_id
 from engine.memory import Memory
@@ -1146,6 +1146,11 @@ class Run:
             elif op == "keepsake":
                 rid = self._event_keepsake(rng, e.get("tier"))
                 m["outcome"].append(f"keepsake:{rid}")
+            elif op == "curse":                             # A-049: a curse joins the deck (a named one, or random)
+                cid = e.get("id") or rng.choice(curse_ids())
+                self.deck.append(OwnedCard(cid))
+                m["outcome"].append(f"curse:{cid}")
+                self._event("mystery_card", id=cid, name=cards()[cid].name)
             elif op == "debuff":                            # Red starts her NEXT fight with it
                 self.next_fight_debuffs.append([e["status"], e["amount"]])
                 m["outcome"].append(f"debuff:{e['status']}:{e['amount']}")
@@ -1288,7 +1293,8 @@ class Run:
     def _card_pool(self) -> list:
         """Cards this class can be offered, minus the ones still held back by unlocks (A-035)."""
         act_only = () if self.acts_on else set(acts_cfg().get("act_only_cards", ()))     # A-047
-        return [c for c in draft_pool(self.class_id) if c.id not in self.locked_cards and c.id not in act_only]
+        return [c for c in draft_pool(self.class_id, act=self.acts_on)                         # A-049: act-only flag
+                if c.id not in self.locked_cards and c.id not in act_only]
 
     def _ks_pool(self, tier: str) -> list[str]:
         """Keepsakes of a tier that can be offered, minus the ones still held back by unlocks (A-035)."""

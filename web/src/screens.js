@@ -7,7 +7,7 @@ import {
 } from "./craft.js";
 import { getSprite, getFlash, anchor, drawSprite, hasSprite, hasImage, silhouette } from "./sprites.js";
 import {
-  S, W, H, PANEL, CARD_W, CARD_H, hit, button, panel, bar, icon, cardInfo, drawCard, drawFx, statusName, statusIconId, isPressed, veil, calm, fast, tag,
+  S, W, H, PANEL, CARD_W, CARD_H, hit, button, panel, bar, icon, cardInfo, drawCard, drawFx, statusName, statusIconId, isPressed, veil, calm, fast, tag, costLabel,
 } from "./ui.js";
 import { wolfCenter, redCenter } from "./events.js";
 import { PT, drawConsent, drawSurvey, drawDelete, titleExtras } from "./playtest.js";
@@ -453,7 +453,7 @@ function drawFight(g) {
     if (rs) text(g, `${rs.name}: ${rs.text} Tap again to use.`, 38, y, "wolf_eye_1", { ...SMALL, maxW: 138 });
     else if (sel !== null && p.cards[sel] && (p.cards[sel].used_up || p.cards[sel].cooldown_left || !p.cards[sel].playable)) {
       const c = p.cards[sel];
-      text(g, c.used_up ? "Used up for this fight." : c.cooldown_left ? `Ready again in ${c.cooldown_left} turn${c.cooldown_left > 1 ? "s" : ""}.` : "Not enough energy for this one.", 38, y, "wolf_eye_0", SMALL);
+      text(g, c.type === "curse" ? "A curse: it can't be played." : c.used_up ? "Used up for this fight." : c.cooldown_left ? `Ready again in ${c.cooldown_left} turn${c.cooldown_left > 1 ? "s" : ""}.` : "Not enough energy for this one.", 38, y, "wolf_eye_0", SMALL);
     } else if (chips(g, p.statuses, 38, y, 138)) { /* drawn */ }
     else if (rit.length) text(g, "Rituals: " + rit.map(([k, v]) => `${(S.content.cards[k] ? S.content.cards[k].name : k)} ${v}`).join(", "), 38, y, "pounce", { ...SMALL, maxW: 138 });
     else if (f.turn_counts_as) text(g, f.cards_played_this_turn === 0 ? "An empty turn counts as: defend" : `The Wolf will remember this turn as: ${f.turn_counts_as}`, 38, y, "light_1", { ...SMALL, maxW: 138 });
@@ -814,7 +814,7 @@ function drawDraft(g) {
   } else {
     const o = offers[pick], c = S.content.cards[o.id];
     text(g, o.name, 11, 103, "wolf_eye_1", { size: 7.4, maxW: 100 });
-    text(g, `${o.rarity} ${c.type} · cost ${o.cost}`, 169, 104, "wolf_2", { ...TINY, align: "right" });
+    text(g, `${o.rarity} ${c.type} · cost ${costLabel(o.cost, c.type)}`, 169, 104, "wolf_2", { ...TINY, align: "right" });
     paragraph(g, o.text, 11, 112.6, 158, "light_0", { maxLines: 4, ...SMALL });
   }
   let selectable = null;
@@ -843,7 +843,7 @@ function drawForge(g) {
     const c = st.deck[sel], d = S.content.cards[c.id];
     text(g, c.name, 11, py + 4, "wolf_eye_1", { size: 7.6 });
     text(g, "now", 11, py + 14.6, "wolf_2", SMALL);
-    const n = paragraph(g, `(${d.cost}) ${d.text}`, 30, py + 14.6, 140, "light_0", { maxLines: 3, ...SMALL });
+    const n = paragraph(g, `(${costLabel(d.cost, d.type)}) ${d.text}`, 30, py + 14.6, 140, "light_0", { maxLines: 3, ...SMALL });
     const y2 = py + 17 + n * 6.9;
     text(g, "after", 11, y2, "wolf_eye_0", SMALL);
     paragraph(g, `(${d.plus_cost}) ${d.plus_text}`, 30, y2, 140, "wolf_eye_1", { maxLines: 3, ...SMALL });
@@ -1034,7 +1034,7 @@ function drawPeddler(g) {
   if (!item) paragraph(g, "Tap a card or a keepsake to look at it. You can buy as much as your thread allows, or nothing at all.", 11, top + 5, 158, "light_1", { maxLines: 5, ...SMALL });
   else {
     text(g, item.name, 11, top + 4, "wolf_eye_1", { size: 7.4, maxW: 110 });
-    text(g, pk[0] === "c" ? `${item.rarity} · cost ${item.cost}` : pk[0] === "r" ? "remedy (one use)" : `${item.tier} keepsake`, 169, top + 5, "wolf_2", { ...TINY, align: "right" });
+    text(g, pk[0] === "c" ? `${item.rarity} · cost ${costLabel(item.cost)}` : pk[0] === "r" ? "remedy (one use)" : `${item.tier} keepsake`, 169, top + 5, "wolf_2", { ...TINY, align: "right" });
     paragraph(g, item.text, 11, top + 14, 158, "light_0", { maxLines: 5, ...SMALL });
   }
   const buy = item ? findAct((q) => q.type === "buy" && q.item === ITEM[pk[0]] && q.index === +pk.slice(1)) : null;

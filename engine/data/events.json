@@ -1,10 +1,10 @@
 {
   "_comment": "Mysteries: the ? stops on the act map (Phase 3, decision A-031; Slay the Spire's ? rooms, mechanics only; every name and word is ours). engine/run.py ('Mysteries') plays them. pools: which events can turn up in each act ('shared' ones in every act); an event is met at most once per run. Each event has 2-3 choices; a choice may have 'requires' (it is only offered when Red can pay) and an 'outcome': a list of ops done in order. Ops: heal {pct of max HP | amount}, lose_hp {amount} (never below 1 HP), max_hp {amount, may be negative}, thread {amount, negative = pay}, card {rarity} (a random card of that rarity from the class + shared pool), card_reward {rarity or null} (choose 1 of 3, like a fight reward), upgrade (Red picks a card), upgrade_random {count}, remove (Red picks a card), transform (Red picks a card; it becomes a random other card), keepsake {tier or null = rolled like a chest}, debuff {status, amount} (Red starts her NEXT fight with it), fight {kind: beast | elite} (always last; the normal fight reward), chance {p, pass: [ops], fail: [ops], pass_text, fail_text}. requires: thread N (has at least N), hp_above N (has more than N HP), removable (more cards than the Peddler's min_deck), upgradable (a card left to upgrade).",
   "pools": {
-    "1": ["wishing_well", "bakers_door", "scarecrow"],
-    "2": ["mushroom_ring", "hunters_snare", "hollow_oak"],
-    "3": ["gate_lantern", "den_of_bones", "mirror_pond"],
-    "shared": ["stuck_tinker", "counting_owl", "crossroads_dice"]
+    "1": ["wishing_well", "bakers_door", "scarecrow", "cursed_coin"],
+    "2": ["mushroom_ring", "hunters_snare", "hollow_oak", "weeping_willow"],
+    "3": ["gate_lantern", "den_of_bones", "mirror_pond", "wolfs_old_den"],
+    "shared": ["stuck_tinker", "counting_owl", "crossroads_dice", "lost_shoe", "sleepless_inn"]
   },
   "events": {
     "wishing_well": {
@@ -193,6 +193,11 @@
         {"id": "leave", "label": "Walk on", "hint": "Nothing happens", "outcome": [],
          "result": "\"Coward,\" one of them calls. The other only laughs."}
       ]
-    }
+    },
+    "cursed_coin": {"title": "The Black Penny", "text": "A penny lies in the path, black as a crow's eye. It is warm, as if someone was holding it a moment ago.", "choices": [{"id": "take", "label": "Pocket it", "hint": "+120 thread; gain a curse", "outcome": [{"op": "thread", "amount": 120}, {"op": "curse"}], "result": "Your purse is heavy. So, somehow, is your heart."}, {"id": "leave", "label": "Leave it", "hint": "Nothing happens", "outcome": [], "result": "Behind you, something picks it up."}]},
+    "weeping_willow": {"title": "The Weeping Willow", "text": "A willow drips into a pool that never fills. Its roots are thick with sweet sap, and the branches whisper your name.", "choices": [{"id": "drink", "label": "Drink the sap", "hint": "+10 max HP; gain Heavy Heart", "outcome": [{"op": "max_hp", "amount": 10}, {"op": "curse", "id": "heavy_heart"}], "result": "You feel strong, and very, very sad."}, {"id": "branch", "label": "Cut a branch (8 HP)", "hint": "Lose 8 HP; choose a rare card", "requires": {"hp_above": 8}, "outcome": [{"op": "lose_hp", "amount": 8}, {"op": "card_reward", "rarity": "rare"}], "result": "The willow screams. The branch is still warm in your hand."}, {"id": "leave", "label": "Walk on", "hint": "Nothing happens", "outcome": [], "result": "The whispers follow you a little way."}]},
+    "wolfs_old_den": {"title": "The Wolf's Old Den", "text": "Bones, and among them, things travellers carried: a brooch, a knife, a locket with a red ribbon. He kept them all.", "choices": [{"id": "take", "label": "Take a treasure", "hint": "A rare keepsake; gain The Wolf's Mark", "outcome": [{"op": "keepsake", "tier": "rare"}, {"op": "curse", "id": "wolfs_mark"}], "result": "As your fingers close on it, you smell him. He will know it was you."}, {"id": "leave", "label": "Leave them be", "hint": "Nothing happens", "outcome": [], "result": "You whisper a word for each of them, and go."}]},
+    "lost_shoe": {"title": "A Lost Shoe", "text": "A little red shoe, much like your own, sits on a stump. It is polished, and full of cold water.", "choices": [{"id": "wear", "label": "Try it on", "hint": "Upgrade 2 random cards; gain Cold Feet", "outcome": [{"op": "upgrade_random", "count": 2}, {"op": "curse", "id": "cold_feet"}], "result": "It fits perfectly. You feel quicker, and your toes never warm again."}, {"id": "leave", "label": "Leave it", "hint": "Nothing happens", "outcome": [], "result": "Whoever lost it is not coming back for it."}]},
+    "sleepless_inn": {"title": "The Inn With No Keeper", "text": "A lantern-lit inn, door open, supper still steaming on the table. No one answers when you call.", "choices": [{"id": "rest", "label": "Eat and sleep", "hint": "Heal 35% of max HP; gain Sleepless Night", "outcome": [{"op": "heal", "pct": 0.35}, {"op": "curse", "id": "sleepless"}], "result": "The bed is soft. All night, something walks the hall outside your door."}, {"id": "eat", "label": "Just eat", "hint": "Heal 12 HP", "outcome": [{"op": "heal", "amount": 12}], "result": "You eat quickly, with your back to the wall."}, {"id": "leave", "label": "Keep walking", "hint": "Nothing happens", "outcome": [], "result": "When you look back, the lantern is out."}]}
   }
 }

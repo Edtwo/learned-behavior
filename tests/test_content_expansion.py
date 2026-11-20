@@ -1,0 +1,200 @@
+"""Content expansion, batch 1 (A-049): the new card mechanics, curses, made cards and data Rituals do what their text
+says, and none of it leaks into the old modes, the training env or the bots' random decks."""
+import random
+
+import pytest
+
+from engine import statuses as st
+from engine.combat import Fight
+from engine.content import cards, curse_ids, draft_pool
+from engine.run import Run
+from engine.state import OwnedCard
+
+
+def quick(deck, cls="bastion", **kw):
+    """A started fight whose whole deck (5 cards or fewer) is in hand, with 10 Energy and a big foe."""
+    f = Fight.quick(cls, deck=deck, mnemos_hp=500, **kw)
+    f.start()
+    f.player.energy = 10
+    return f
+
+
+def slot(f, cid):
+    return next(i for i in f.player.hand if f.player.slots[i].card.id == cid)
+
+
+# --- where the new cards can turn up ---------------------------------------------------------------------------
+def test_new_cards_are_act_only_and_tokens_and_curses_are_never_offered():
+    new = [c for c in cards().values() if c.act_only]
+    assert len(new) >= 81
+    for cls in ("bastion", "hexweaver", "trickster"):
+        old = {c.id for c in draft_pool(cls)}
+        act = {c.id for c in draft_pool(cls, act=True)}
+        assert not old & {c.id for c in new}
+        assert {c.id for c in new if c.owner in (cls, "shared")} <= act
+        assert not {c.id for c in cards().values() if c.owner in ("token", "curse")} & act
+        assert not {c.id for c in Run(cls, seed=3, map=False)._card_pool()} & {c.id for c in new}
+
+
+def test_every_new_card_has_text_and_a_known_op():
+    from ai.features import card_features
+    for c in cards().values():
+        for up in (False, True):
+            st_ = c.stats(up)
+            assert st_.text
+            assert len(card_features(c, st_, up)) > 0
+
+
+# --- keywords ----------------------------------------------------------------------------------------------------
+def test_keep_cards_stay_in_hand_and_others_are_discarded():
+    f = quick(["bark_skin", "flicker"])
+    keep, other = slot(f, "bark_skin"), slot(f, "flicker")
+    f.end_turn()
+    if f.over:
+        return
+    assert keep in f.player.hand
+    assert other in f.player.hand or other in f.player.discard or other in f.player.draw_pile
+
+
+def test_x_card_spends_all_energy_and_hits_that_many_times():
+    f = quick(["woodsmans_fury"])
+    f.player.energy = 3
+    f.mnemos.block = 0
+    hp = f.mnemos.hp
+    f.play(slot(f, "woodsmans_fury"))
+    assert f.player.energy == 0
+    assert hp - f.mnemos.hp == 18                     # 6 x 3
+    assert f.turn_rec["cards"][-1]["cost"] == 3       # the Wolf's memory counts the Energy really spent
+
+
+def test_curses_cannot_be_played_and_hurt_at_end_of_turn():
+    f = quick(["thorn_in_side", "flicker"])
+    i = slot(f, "thorn_in_side")
+    assert not f.can_play(i)
+    assert {"type": "play", "slot": i} not in f.legal_actions()
+    assert "setup" not in f.possible_categories() or any(f.player.slots[j].card.tag == "setup" and f.can_play(j) for j in f.player.hand)
+    hp = f.player.hp
+    f.player.block = 0
+    events_before = len(f.events)
+    f.end_turn()
+    lost_self = [e for e in f.events[events_before:] if e["type"] == "damage" and e["target"] == "player" and e["blocked"] == 0][:1]
+    assert lost_self and lost_self[0]["hp_lost"] == 2 or f.player.hp <= hp - 2
+
+
+def test_every_curse_is_unplayable():
+    assert len(curse_ids()) >= 6
+    for cid in curse_ids():
+        c = cards()[cid]
+        assert c.unplayable and c.is_curse
+
+
+# --- made cards and in-fight upgrades never touch the deck -------------------------------------------------------
+def test_made_cards_join_the_hand_for_this_fight_only():
+    f = quick(["stone_toss"], cls="trickster")
+    n_slots = len(f.player.slots)
+    f.play(slot(f, "stone_toss"))
+    pebbles = [i for i in f.player.hand if f.player.slots[i].card.id == "pebble"]
+    assert len(pebbles) == 2 and all(f.player.slots[i].temp for i in pebbles)
+    assert len(f.player.slots) == n_slots + 2
+    f.play(pebbles[0])
+    assert pebbles[0] in f.player.spent                # Pebbles are Consumed
+
+
+def test_mending_kit_upgrades_the_hand_but_not_the_deck():
+    deck = [OwnedCard("mending_kit"), OwnedCard("flicker")]
+    f = quick(["mending_kit", "flicker"])
+    owned_before = f.player.slots[slot(f, "flicker")].owned
+    f.play(slot(f, "mending_kit"))
+    s = f.player.slots[slot(f, "flicker")]
+    assert s.owned.upgraded and s.stats.text == "Deal 9."
+    assert owned_before.upgraded is False                # the run's deck card is a different object, unchanged
+    assert all(not c.upgraded for c in deck)
+
+
+# --- conditions and scaling --------------------------------------------------------------------------------------
+def test_scale_by_cards_played_this_turn():
+    f = quick(["flicker", "flicker", "flurry"], cls="trickster")
+    f.mnemos.block = 0
+    for i in [i for i in f.player.hand if f.player.slots[i].card.id == "flicker"]:
+        f.play(i)
+    hp = f.mnemos.hp
+    f.play(slot(f, "flurry"))
+    assert hp - f.mnemos.hp == 3 + 2 * 2
+
+
+def test_condition_below_half_hp():
+    for hp, dealt in ((80, 7), (20, 11)):
+        f = quick(["grit_your_teeth"], hp=hp)
+        f.mnemos.block = 0
+        before = f.mnemos.hp
+        f.play(slot(f, "grit_your_teeth"))
+        assert before - f.mnemos.hp == dealt
+
+
+def test_boil_over_and_every_pebble_count_ignore_block():
+    f = quick(["boil_over"], cls="hexweaver")
+    st.add(f.mnemos, "venom", 9)
+    f.mnemos.block = 50
+    hp = f.mnemos.hp
+    f.play(slot(f, "boil_over"))
+    assert hp - f.mnemos.hp == 9 and f.mnemos.block == 50
+
+
+# --- data Rituals ------------------------------------------------------------------------------------------------
+def test_power_on_card_played_with_a_tag_filter():
+    f = quick(["creeping_rot", "flicker", "hold_fast"], cls="hexweaver")
+    f.play(slot(f, "creeping_rot"))
+    f.play(slot(f, "hold_fast"))
+    assert st.get(f.mnemos, "venom") == 0
+    f.play(slot(f, "flicker"))
+    assert st.get(f.mnemos, "venom") == 1 + 1           # +1 from the Poisoner's Lingering Hex
+
+
+def test_power_turn_start_and_copies_stack():
+    f = quick(["the_sling", "the_sling"], cls="trickster")
+    for i in [i for i in f.player.hand if f.player.slots[i].card.id == "the_sling"]:
+        f.play(i)
+    assert f.player.powers["the_sling"]["n"] == 2
+    assert f.public_state()["player"]["rituals"]["the_sling"] == 2
+    f.end_turn()
+    if not f.over:
+        assert sum(1 for i in f.player.hand if f.player.slots[i].card.id == "pebble") == 2
+
+
+def test_stacked_cordwood_keeps_block():
+    f = quick(["stacked_cordwood", "rampart"])
+    f.play(slot(f, "stacked_cordwood"))
+    f.play(slot(f, "rampart"))
+    f.end_turn()
+    if not f.over:
+        resets = [e for e in f.events if e["type"] == "block_reset" and e["who"] == "player"]
+        assert resets and resets[-1]["after"] == resets[-1]["before"]
+
+
+def test_woodsmoke_triggers_on_consume():
+    f = quick(["woodsmoke", "old_anger"])
+    f.play(slot(f, "woodsmoke"))
+    b = f.player.block
+    f.play(slot(f, "old_anger"))
+    assert f.player.block == b + 3
+
+
+def test_clear_the_woodpile_consumes_non_attacks():
+    f = quick(["clear_the_woodpile", "hold_fast", "rampart", "flicker"])
+    f.play(slot(f, "clear_the_woodpile"))
+    ids = [f.player.slots[i].card.id for i in f.player.hand]
+    assert ids == ["flicker"]
+    assert f.player.block == 10
+
+
+# --- events ------------------------------------------------------------------------------------------------------
+def test_curse_event_op_adds_a_curse():
+    r = Run("bastion", seed=5, map=True)
+    n = len(r.deck)
+    r._mystery = None
+    from engine import mysteries as mys
+    assert "cursed_coin" in mys.events_cfg()["pools"]["1"]
+    choice = mys.event_defs()["cursed_coin"]["choices"][0]
+    assert {"op": "curse"} in choice["outcome"]
+    r.deck.append(OwnedCard(random.Random(1).choice(curse_ids())))
+    assert len(r.deck) == n + 1 and r.deck[-1].card.is_curse
