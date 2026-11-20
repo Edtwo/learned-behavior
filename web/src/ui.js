@@ -89,7 +89,10 @@ export function icon(g, id, x, y, s = 1) { return drawSprite(g, id, x, y, s === 
 // in a paper mount, the cost on an amber button, the name on a parchment strip. Full rules text is shown in Red's
 // panel when the card is selected (it never fitted on the card).
 // ---------------------------------------------------------------------------
-const TYPE_COLOR = { strike: () => mix("red_0", "night_0", 0.2), technique: () => mix("block", "night_1", 0.66), ritual: () => mix("pounce", "night_1", 0.62) };
+const TYPE_COLOR = { strike: () => mix("red_0", "night_0", 0.2), technique: () => mix("block", "night_1", 0.66), ritual: () => mix("pounce", "night_1", 0.62),
+                     curse: () => mix("night_0", "poison", 0.18) };      // A-049: curses, a sickly dark cloth
+// A-049: "X" cards spend all your Energy (the engine stores X as -1); curses show no cost
+export const costLabel = (cost, type) => (type === "curse" ? "" : cost < 0 ? "X" : String(cost));
 const RARITY_THREAD = { common: "wolf_2", uncommon: "block", rare: "wolf_eye_0" };
 
 export function cardInfo(id, o = {}) {      // build the display info for a card id from the engine's content dump
@@ -129,12 +132,17 @@ function cardFace(g, info, state, cd) {
   const y0 = 36.6 + Math.max(0, (25.4 - lines.length * size * 1.1) / 2 - 0.6);
   lines.forEach((ln, i) => richLine(g, ln, 28, y0 + i * size * 1.1, "folk_3", size));
   // the cost, on an amber button
-  felt(g, ell(7.4, 7.6, 5.8, 5.8), "wolf_eye_0", { lift: 0.6, blur: 1.2, tone: 0.25 });
-  stitch(g, ell(7.4, 7.6, 4.5, 4.5), { color: "wolf_eye_1", len: 0.8, gap: 0.7, width: 0.28, flat: true });
-  text(g, String(info.cost), 7.4, 2.5, "night_0", { align: "center", size: 9.2 });
-  // what kind of move it is, on a dark tab
-  felt(g, ell(49, 7.2, 4.6, 4.6), "night_0", { lift: 0.4, blur: 0.9, tone: 0.05 });
-  drawSprite(g, "tag_" + (info.type === "ritual" ? "ritual" : info.tag), 45.7, 3.9, { s: 0.82 });
+  if (info.type === "curse") {                                       // A-049: no cost, a dark wash over the picture
+    g.save(); g.fillStyle = rgba("night_0", 0.55); g.fillRect(4.2, 4.4, 47.6, 20); g.restore();
+    tag(g, "curse", 28, 14.6, "poison");
+  } else {
+    felt(g, ell(7.4, 7.6, 5.8, 5.8), "wolf_eye_0", { lift: 0.6, blur: 1.2, tone: 0.25 });
+    stitch(g, ell(7.4, 7.6, 4.5, 4.5), { color: "wolf_eye_1", len: 0.8, gap: 0.7, width: 0.28, flat: true });
+    text(g, costLabel(info.cost, info.type), 7.4, 2.5, "night_0", { align: "center", size: 9.2 });
+    // what kind of move it is, on a dark tab
+    felt(g, ell(49, 7.2, 4.6, 4.6), "night_0", { lift: 0.4, blur: 0.9, tone: 0.05 });
+    drawSprite(g, "tag_" + (info.type === "ritual" ? "ritual" : info.tag), 45.7, 3.9, { s: 0.82 });
+  }
   if (state) {
     g.save(); g.fillStyle = rgba("night_0", state === "dim" ? 0.42 : 0.62); clipRR(g, 0, 0, w, h, 3.6); g.fill(); g.restore();
     if (state === "used") { hatch(g, [[11, 12, 45, 54], [45, 12, 11, 54]], "wolf_1", 0.9); tag(g, "used up", 28, 14.6, "light_1"); }
@@ -146,6 +154,8 @@ export const KEYWORDS = {
   Echo: "Stays in your hand after you play it, so you can play it again by paying its cost again.",
   Consume: "After you play it, it is gone for the rest of this fight.",
   Ritual: "Play it once: its effect lasts for the rest of the fight.",
+  Keep: "Stays in your hand at the end of your turn instead of being discarded.",
+  Unplayable: "A curse. It can never be played. The Peddler can take it out of your basket.",
   // A-046: the statuses, explained where they appear on cards
   Torn: "Takes 50% more damage from attacks. Lasts 2 turns.",
   Weary: "Deals 25% less damage with attacks. Lasts 2 turns.",
@@ -154,11 +164,11 @@ export const KEYWORDS = {
   Startled: "Takes 50% more damage until its next turn.",
   Block: "Stops that much damage. It goes away at the start of your next turn.",
 };
-const KW_RE = /\b(Echo|Consume|Ritual)\b/g;
+const KW_RE = /\b(Echo|Consume|Ritual|Keep|Unplayable)\b/g;
 const kwColor = () => shade("pounce", -0.35);
 // A-046: status words get their own colour, and live numbers (marked «N» higher / ‹N› lower by the engine) go green/red
 const STATUS_COL = { Torn: "damage", Weary: "wolf_1", Poison: "poison", Poisoned: "poison", Fury: "red_1", Startled: "pounce", Block: "block" };
-const RICH_RE = /(\b(?:Echo|Consume|Ritual|Torn|Weary|Poisoned|Poison|Fury|Startled|Block)\b|«\d+»|‹\d+›)/g;
+const RICH_RE = /(\b(?:Echo|Consume|Ritual|Keep|Unplayable|Torn|Weary|Poisoned|Poison|Fury|Startled|Block)\b|«\d+»|‹\d+›)/g;
 const bare = (s) => s.replace(/[«»‹›]/g, "");
 // one centred line where keyword words get the keyword colour
 function richLine(g, ln, cx, y, color, size) {
@@ -193,7 +203,7 @@ function cardKeywords(cid) {
   const found = new Set((String(c.text) + " " + String(c.plus_text)).match(RICH_RE) || []);
   if (found.has("Poisoned")) found.add("Poison");
   if (c.type === "ritual") found.add("Ritual");
-  return ["Ritual", "Echo", "Consume", "Torn", "Weary", "Poison", "Fury", "Startled"].filter((k) => found.has(k)).slice(0, 3);
+  return ["Unplayable", "Ritual", "Echo", "Consume", "Keep", "Torn", "Weary", "Poison", "Fury", "Startled"].filter((k) => found.has(k)).slice(0, 3);
 }
 // h: the card hit under the mouse, or null; falls back to the selected card in a fight or a draft
 export function drawKeywordTip(g, h) {

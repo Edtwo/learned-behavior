@@ -757,3 +757,7 @@ changes nothing; old modes never set `night_dmg_mult` (1.0), so their golden has
 ## A-048 (2026-11-19): why the Wolf hunts Red (story, the student asked for a stronger motive)
 
 Long ago Grandmother, then a girl in that same red hood, tricked Greymaw and got away, the only traveler who ever did. He has studied everyone on his road since, so he will never be fooled twice; now Red walks it in that hood. Changed: the comic (Mother gives Red the old hood; panel 3 captions), 9 new Wolf barks in `engine/data/barks.json`, lore note in `design/RETHEME.md` section 3. Text only, no rules. Undo: revert those three files.
+
+## A-049 (2026-11-20): content expansion toward Slay the Spire 2 scale, batch 1 (the student asked for StS2-sized content, curses, more pixel art)
+
+New engine toolkit (conditions, scaling, X cost, Keep, curses, made cards, data Rituals with hooks), 81 new cards (two new builds per playstyle + 12 shared), 3 token cards, 6 curses and 5 curse-trade ? events. All new cards are act-mode only (`act_only` flag; `draft_pool(cls, act=False)` leaves them out), so the old modes, the training env, the bots' random decks and the golden tests are unchanged. Balance: 30 cards retuned to the old curve and act-mode beasts/elites +~10% HP; tier 0 run wins 17.9% (Defender 14.5 / Poisoner 20.7 / Trickster 18.3). Plan and targets: `design/CONTENT_EXPANSION.md`. Undo: remove the `act_only` cards, the curse events and the A-049 ops; restore `acts.json` beasts/elites hp_mult.

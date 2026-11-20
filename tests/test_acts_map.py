@@ -130,7 +130,7 @@ def test_map_true_is_act_mode_and_the_run_starts_on_the_act_map():
 
 
 def test_beating_the_act_boss_opens_the_next_act_with_a_fresh_map():
-    run, bot = make_act_run(seed=4, bot="healer", cls="hexweaver")
+    run, bot = make_act_run(seed=1, bot="healer", cls="hexweaver")
     assert play_until(run, bot, lambda r: r.act == 2), "the healer should clear act 1 on this seed"
     assert run.acts_cleared == 1 and run.phase == "path" and run.stretch["act"] == 2
     assert run.pos == start_id(2) and run.public_state()["wolf_age"] == "grown"

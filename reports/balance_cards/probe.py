@@ -49,7 +49,7 @@ def main():
     by_class = {c: [s for cc, _, s, _ in ok if cc == c] for c in CLASSES}
     rows = []
     for cid, cd in cards().items():
-        if cd.starter:
+        if cd.starter or cd.owner in ("token", "curse"):
             continue
         classes = CLASSES if cd.owner == "shared" else (cd.owner,)
         runs = [s for c in classes for s in by_class[c]]

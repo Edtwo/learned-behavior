@@ -84,6 +84,8 @@ class Bot:
             parts[fight.mnemos.intent["prediction"]] *= 0.1
         s = sum(parts.values())
         cost = p.slots[slot].stats.cost
+        if cost < 0:                       # A-049: an X card costs all the Energy left
+            cost = p.energy
         return s / (cost if cost > 0 else 0.5)
 
     def wants_help(self, fight, npc_id: str) -> bool:
