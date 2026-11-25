@@ -134,17 +134,24 @@ export const CARD_W = 56, CARD_H = 66;
 function clipRR(g, x, y, w, h, r) { const a = rr(x, y, w, h, r); g.beginPath(); g.moveTo(a[0][0], a[0][1]); for (const p of a) g.lineTo(p[0], p[1]); g.closePath(); }
 function cardFace(g, info, state, cd) {
   const w = CARD_W, h = CARD_H, thread = RARITY_THREAD[info.rarity] || "wolf_2";
-  felt(g, rr(0, 0, w, h, 3.6), (TYPE_COLOR[info.type] || TYPE_COLOR.technique)(), { lift: 1, blur: 1.8, tone: 0.16, stitch: thread, inset: 1.5, st: { len: 1.6, gap: 1.1, width: info.rarity === "rare" ? 0.55 : 0.45 } });
-  // the picture, in a paper mount (a wide strip cut from the 32x24 picture)
-  paper(g, rr(3.4, 3.6, 49.2, 21.6, 2.2), "folk_0", { lift: 0.4, blur: 0.9, tone: 0.1, jitter: 0.12 });
+  const cloth = (TYPE_COLOR[info.type] || TYPE_COLOR.technique)();
+  if (PIXEL_UI) {                     // pixel card: a type-coloured box, the rarity's inner line, a dark picture window
+    pixelBox(g, 0, 0, w, h, cloth, shade(cloth, 0.25), shade(cloth, -0.4), info.rarity === "common" ? null : thread);
+    pixelBox(g, 3, 3, 50, 23, "night_0", null, null);
+  } else {
+    felt(g, rr(0, 0, w, h, 3.6), cloth, { lift: 1, blur: 1.8, tone: 0.16, stitch: thread, inset: 1.5, st: { len: 1.6, gap: 1.1, width: info.rarity === "rare" ? 0.55 : 0.45 } });
+    // the picture, in a paper mount (a wide strip cut from the 32x24 picture)
+    paper(g, rr(3.4, 3.6, 49.2, 21.6, 2.2), "folk_0", { lift: 0.4, blur: 0.9, tone: 0.1, jitter: 0.12 });
+  }
   g.save(); clipRR(g, 4.2, 4.4, 47.6, 20, 1.6); g.clip();
   // A-051: a card with its own paper picture keeps it; the rest get the pixel picture for their kind
   const px = hasSprite("card_art_" + info.id) ? null : pixelCardArt(info);
   if (!(px && drawPixelCardArt(g, px, 4.2, 4.4 - 7.85, 47.6 / 32))) paint(g, cardArtId(info), 4.2, 4.4 - 7.85, 47.6 / 32);
   g.restore();
   // name and rules, handwritten on parchment
-  paper(g, rr(3.4, 26.8, 49.2, 35.8, 2), info.upgraded ? "folk_0" : mix("folk_0", "folk_1", 0.18), { lift: 0.4, blur: 0.9, tone: 0, jitter: 0.14 });
-  if (info.upgraded) stitch(g, rr(4.5, 27.9, 47, 33.6, 1.4), { color: "wolf_eye_0", len: 1.1, gap: 0.9, width: 0.34 });
+  if (PIXEL_UI) pixelBox(g, 3, 26, 50, 37, info.upgraded ? "folk_0" : mix("folk_0", "folk_1", 0.18), "light_0", "folk_1", info.upgraded ? "wolf_eye_0" : null);
+  else paper(g, rr(3.4, 26.8, 49.2, 35.8, 2), info.upgraded ? "folk_0" : mix("folk_0", "folk_1", 0.18), { lift: 0.4, blur: 0.9, tone: 0, jitter: 0.14 });
+  if (info.upgraded && !PIXEL_UI) stitch(g, rr(4.5, 27.9, 47, 33.6, 1.4), { color: "wolf_eye_0", len: 1.1, gap: 0.9, width: 0.34 });
   if (info.rarity === "rare") for (const x of [5.6, 50.4]) cross(g, x, 60.4, 0.8, "wolf_eye_0", { flat: true });
   text(g, info.name, 28, 27.4, info.upgraded ? "red_0" : "night_0", { align: "center", size: 6.3, maxW: 46 });
   seam(g, 8, 35.4, 48, 35.4, "folk_2", { len: 1.2, gap: 1, width: 0.28, flat: true });
@@ -162,11 +169,18 @@ function cardFace(g, info, state, cd) {
     g.save(); g.fillStyle = rgba("night_0", 0.55); g.fillRect(4.2, 4.4, 47.6, 20); g.restore();
     tag(g, "curse", 28, 14.6, "poison");
   } else {
-    felt(g, ell(7.4, 7.6, 5.8, 5.8), "wolf_eye_0", { lift: 0.6, blur: 1.2, tone: 0.25 });
-    stitch(g, ell(7.4, 7.6, 4.5, 4.5), { color: "wolf_eye_1", len: 0.8, gap: 0.7, width: 0.28, flat: true });
+    if (PIXEL_UI) {                 // a pixel gem for the cost
+      g.save(); g.fillStyle = rgba("night_0", 1); g.fillRect(2, 3, 11, 9); g.fillRect(3, 2, 9, 11);
+      g.fillStyle = rgba("wolf_eye_0", 1); g.fillRect(3, 4, 9, 7); g.fillRect(4, 3, 7, 9);
+      g.fillStyle = rgba("wolf_eye_1", 1); g.fillRect(4, 4, 3, 1); g.fillRect(4, 4, 1, 3); g.restore();
+    } else {
+      felt(g, ell(7.4, 7.6, 5.8, 5.8), "wolf_eye_0", { lift: 0.6, blur: 1.2, tone: 0.25 });
+      stitch(g, ell(7.4, 7.6, 4.5, 4.5), { color: "wolf_eye_1", len: 0.8, gap: 0.7, width: 0.28, flat: true });
+    }
     text(g, costLabel(info.cost, info.type), 7.4, 2.5, "night_0", { align: "center", size: 9.2 });
     // what kind of move it is, on a dark tab
-    felt(g, ell(49, 7.2, 4.6, 4.6), "night_0", { lift: 0.4, blur: 0.9, tone: 0.05 });
+    if (PIXEL_UI) { g.save(); g.fillStyle = rgba("night_0", 1); g.fillRect(45, 3, 9, 9); g.restore(); }
+    else felt(g, ell(49, 7.2, 4.6, 4.6), "night_0", { lift: 0.4, blur: 0.9, tone: 0.05 });
     drawSprite(g, "tag_" + (info.type === "ritual" ? "ritual" : info.tag), 45.7, 3.9, { s: 0.82 });
   }
   if (state) {
