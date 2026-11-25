@@ -1,5 +1,6 @@
 // ui.js: shared UI state, the tap-target registry and reusable handcrafted widgets (felt buttons, paper panels,
 // ribbon bars, card faces, stitched damage tags, thread sparks).
+import { pixelCardArt, drawPixelCardArt, pixelCardsReady } from "./pixelworld.js";
 import {
   cached, blit, paper, felt, satin, stitch, seam, cross, knot, hatch, text, textW, wrap, rr, ell, shade, mix, rgba, col, rng, hashStr,
   SIZE, clamp01, easeOut, backOut, glow,
@@ -114,7 +115,9 @@ function cardFace(g, info, state, cd) {
   // the picture, in a paper mount (a wide strip cut from the 32x24 picture)
   paper(g, rr(3.4, 3.6, 49.2, 21.6, 2.2), "folk_0", { lift: 0.4, blur: 0.9, tone: 0.1, jitter: 0.12 });
   g.save(); clipRR(g, 4.2, 4.4, 47.6, 20, 1.6); g.clip();
-  paint(g, cardArtId(info), 4.2, 4.4 - 7.85, 47.6 / 32);
+  // A-051: a card with its own paper picture keeps it; the rest get the pixel picture for their kind
+  const px = hasSprite("card_art_" + info.id) ? null : pixelCardArt(info);
+  if (!(px && drawPixelCardArt(g, px, 4.2, 4.4 - 7.85, 47.6 / 32))) paint(g, cardArtId(info), 4.2, 4.4 - 7.85, 47.6 / 32);
   g.restore();
   // name and rules, handwritten on parchment
   paper(g, rr(3.4, 26.8, 49.2, 35.8, 2), info.upgraded ? "folk_0" : mix("folk_0", "folk_1", 0.18), { lift: 0.4, blur: 0.9, tone: 0, jitter: 0.14 });
@@ -236,7 +239,7 @@ export function tag(g, str, cx, cy, color = "damage", size = 6.4) {
 }
 export function cardSprite(info, o = {}) {
   const state = o.state || "";
-  return cached(["card", info.id, info.upgraded, info.cost, info.name, info.text, state, o.cd || 0].join("|"), CARD_W, CARD_H, 4, (g) => cardFace(g, info, state, o.cd), 1.25);
+  return cached(["card", info.id, info.upgraded, info.cost, info.name, info.text, state, o.cd || 0, pixelCardsReady()].join("|"), CARD_W, CARD_H, 4, (g) => cardFace(g, info, state, o.cd), 1.25);
 }
 // o: {w (h follows the card's shape), state, cd, selected, lift (0..1), rot, alpha, scale}
 export function drawCard(g, info, x, y, o = {}) {

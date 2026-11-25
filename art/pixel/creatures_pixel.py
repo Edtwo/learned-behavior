@@ -307,9 +307,97 @@ def npc_mother(p: Pix):
     p.ell(22, 44, 3, 3, "folk_0"); p.ell(42, 44, 3, 3, "folk_0")               # hands folded at the apron
 
 
+# ---------------------------------------------------------------------------------------------- the friendly folk (A-051)
+def npc_lamplighter(p: Pix):
+    """An old lamplighter in a long night-blue coat, a tall hat, a lit pole lantern."""
+    p.line(51, 63, 50, 4, "folk_3", 2)                                          # the pole
+    p.line(50, 4, 56, 4, "folk_3"); p.line(56, 4, 56, 8, "wolf_1")
+    p.rect(53, 9, 59, 17, "wolf_0"); p.rect(54, 10, 58, 16, "wolf_eye_0"); p.rect(55, 12, 57, 14, "wolf_eye_1")
+    person(p, "night_1", "night_0")
+    p.rect(22, 44, 42, 45, "wolf_1")                                            # a belt
+    p.ell(32, 21, 10.5, 10, shade("folk_0", "folk_0", "folk_1", 0.6))
+    p.rect(24, 4, 40, 12, "night_1"); p.rect(20, 12, 44, 13, "night_0")         # tall hat and brim
+    p.rect(24, 10, 40, 11, "wolf_eye_0")                                        # its band
+    for y in range(22, 32):
+        p.set(22, y, "light_1"); p.set(42, y, "light_1")                        # white sideburns
+    p.rect(27, 20, 28, 21, "night_0"); p.rect(36, 20, 37, 21, "night_0")
+    p.path([(27, 27), (32, 30), (37, 27)], "light_1", 2)                        # a white beard
+    p.ell(50, 36, 3, 3, "folk_0")
+
+
+def npc_beekeeper(p: Pix):
+    """A round beekeeper in a straw hat with a veil, holding a skep hive; bees about."""
+    person(p, "folk_1", "folk_2")
+    p.ell(32, 22, 10.5, 10, shade("folk_0", "folk_0", "folk_1", 0.6))
+    p.ell(32, 12, 16, 4, shade("wolf_eye_1", "wolf_eye_0", "folk_2"))          # wide straw hat
+    p.ell(32, 9, 8, 5, shade("wolf_eye_1", "wolf_eye_0", "folk_2"))
+    for x in range(18, 47, 2):                                                  # the veil, see-through
+        for y in range(15, 30, 2):
+            if abs(x - 32) > 7 or y > 26:
+                p.set(x, y, "light_1")
+    p.rect(27, 21, 28, 22, "night_0"); p.rect(36, 21, 37, 22, "night_0")
+    p.line(29, 26, 35, 26, "red_0")
+    p.ell(46, 46, 8, 7, shade("wolf_eye_1", "wolf_eye_0", "folk_2"))            # the skep hive
+    for y in (42, 45, 48, 51):
+        p.line(39, y, 53, y, "folk_2")
+    p.rect(45, 49, 47, 51, "night_0")
+    for (x, y) in ((54, 30), (58, 36), (12, 34), (50, 24)):                     # bees
+        p.set(x, y, "wolf_eye_0"); p.set(x + 1, y, "night_0"); p.set(x, y - 1, "light_0")
+    p.ell(40, 46, 3, 3, "folk_0")
+
+
+def npc_crow(p: Pix):
+    """The Crow Who Counts: a big crow on a stump, counting pebbles with one foot."""
+    p.rect(14, 50, 50, 63, "folk_3"); p.rect(14, 50, 18, 63, "folk_2")            # the stump
+    p.ell(32, 50, 18, 4, "folk_2"); p.ell(32, 50, 12, 2.5, "folk_1")
+    p.ell(30, 34, 12, 13, shade("wolf_1", "night_1", "night_0"))                # body
+    p.ell(36, 20, 8, 7, shade("wolf_1", "night_1", "night_0"))                  # head
+    p.tri((42, 18), (42, 24), (53, 22), "wolf_1"); p.line(43, 22, 52, 22, "night_0")   # beak
+    p.ell(38, 18, 2, 2, "light_0"); p.set(38, 18, "night_0"); p.set(39, 17, "wolf_eye_1")
+    p.tri((16, 30), (24, 40), (8, 46), "night_1")                               # tail feathers
+    for x in (26, 32):
+        p.line(x, 46, x, 50, "wolf_eye_0")
+    for k, x in enumerate((20, 25, 40, 45)):                                    # the counted pebbles
+        p.ell(x, 48, 1.5, 1.2, "light_1" if k % 2 else "wolf_2")
+
+
+def npc_apprentice(p: Pix):
+    """The woodcutter's apprentice: a young lad in a green tunic with a small axe and a cap."""
+    person(p, "forest_1", "forest_0", face_y=24)
+    p.rect(22, 46, 42, 47, "folk_3")
+    p.ell(32, 24, 10, 9.5, shade("folk_0", "folk_0", "folk_1", 0.6))
+    p.ell(32, 16, 11, 5, "red_0")                                               # a red wool cap (the only warm thing)
+    p.rect(21, 17, 43, 18, "red_0"); p.set(43, 12, "light_0")
+    p.rect(22, 19, 24, 24, "folk_2"); p.rect(40, 19, 42, 24, "folk_2")         # hair
+    p.rect(27, 23, 28, 24, "night_0"); p.rect(36, 23, 37, 24, "night_0")
+    for (x, y) in ((26, 27), (38, 27), (27, 28), (37, 28)):
+        p.set(x, y, "folk_2")                                                   # freckles
+    p.line(30, 30, 34, 30, "folk_3")
+    p.line(49, 60, 49, 34, "folk_2", 2)                                         # the small axe
+    p.tri((45, 33), (55, 33), (52, 41), "light_1"); p.line(45, 33, 52, 41, "wolf_1")
+    p.ell(48, 46, 3, 3, "folk_0")
+
+
+def npc_peddler(p: Pix):
+    """The Peddler: a stooped traveller under an enormous pack, a spool of red thread on top."""
+    p.rect(30, 18, 58, 48, "folk_2"); p.rect(30, 18, 33, 48, "folk_1"); p.rect(55, 18, 58, 48, "folk_3")   # the pack
+    for y in (24, 32, 40):
+        p.line(30, y, 58, y, "folk_3")
+    p.ell(44, 14, 7, 5, "red_1"); p.line(38, 14, 50, 14, "red_0"); p.rect(43, 9, 45, 19, "folk_3")   # the red spool
+    p.rect(52, 26, 55, 34, "wolf_eye_0")                                        # a dangling lantern
+    person(p, "folk_2", "folk_3", face_y=26)
+    p.ell(24, 26, 10, 9.5, shade("folk_0", "folk_0", "folk_1", 0.6))
+    p.ell(24, 18, 14, 4, "folk_3"); p.ell(24, 15, 7, 4, "folk_3")               # a battered wide hat
+    p.rect(19, 25, 20, 26, "night_0"); p.rect(27, 25, 28, 26, "night_0")
+    p.set(24, 28, "folk_1"); p.line(20, 31, 28, 31, "light_1")                  # a grey stubbly grin
+    p.line(10, 63, 14, 30, "folk_3", 2)                                         # walking stick
+    p.ell(14, 40, 3, 3, "folk_0")
+
+
 CREATURES = {f.__name__: f for f in (briar_boar, lantern_magpie, thistle_stag, grey_gander, old_badger, crow_court,
                                      mire_toad, stone_ram, moth_queen, briar_bear, barn_owl, hag_cat,
-                                     rival_gamekeeper, rival_hedge_witch, rival_toll_keeper, npc_mother)}
+                                     rival_gamekeeper, rival_hedge_witch, rival_toll_keeper, npc_mother,
+                                     npc_lamplighter, npc_beekeeper, npc_crow, npc_apprentice, npc_peddler)}
 
 
 def main():

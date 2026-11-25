@@ -14,5 +14,10 @@
  "rival_gamekeeper": 12,
  "rival_hedge_witch": 13,
  "rival_toll_keeper": 14,
- "npc_mother": 15
+ "npc_mother": 15,
+ "npc_lamplighter": 16,
+ "npc_beekeeper": 17,
+ "npc_crow": 18,
+ "npc_apprentice": 19,
+ "npc_peddler": 20
 }
