@@ -1,5 +1,6 @@
 // ui.js: shared UI state, the tap-target registry and reusable handcrafted widgets (felt buttons, paper panels,
 // ribbon bars, card faces, stitched damage tags, thread sparks).
+import { PIXEL_UI, pixelBox, drawPixelText } from "./pixelui.js";
 import { pixelCardArt, drawPixelCardArt, pixelCardsReady } from "./pixelworld.js";
 import {
   cached, blit, paper, felt, satin, stitch, seam, cross, knot, hatch, text, textW, wrap, rr, ell, shade, mix, rgba, col, rng, hashStr,
@@ -47,6 +48,24 @@ export function button(g, label, x, y, w, h, fn, o = {}) {
   const disabled = o.disabled;
   const hh = !disabled ? hit(x, y, w, h, fn, { ap: o.ap ?? 1, id: o.id || label, sfx: o.sfx }) : null;
   const pressed = !!hh && isPressed(hh);
+  if (PIXEL_UI) {                                   // pixel-art UI (pixelui.js)
+    const fill = disabled ? mix("night_1", "night_0", 0.3) : (o.bg || "red_1");
+    const down = pressed ? 1 : 0;
+    if (!down) { g.fillStyle = rgba("night_0", 1); g.fillRect(Math.round(x) + 1, Math.round(y + h), Math.round(w) - 1, 1); }
+    const edge = !disabled && o.edge && o.edge !== "red_2" ? o.edge : null;
+    pixelBox(g, x, y + down, w, h, fill, shade(fill, 0.22), shade(fill, -0.35), edge && h >= 14 ? edge : null);
+    const iw = o.icon ? 10 : 0;
+    if (o.icon) drawSprite(g, o.icon, x + 4, y + (h - 8) / 2 + down);
+    if (h >= 18 && !o.icon) {
+      const size = Math.min(12, Math.round(h * 0.56));
+      drawPixelText(g, label, x + w / 2, y + down + (h - size * 1.35) / 2 + 1.5, size,
+        { top: disabled ? "wolf_1" : (o.color || "light_0"), bottom: disabled ? "wolf_0" : "light_1", outline: "night_0", maxW: w - 8 });
+    } else {
+      const size = o.size || (h < 15 ? 6.4 : SIZE);
+      text(g, label, x + iw / 2 + w / 2, y + (h - size) / 2 - 0.7 + down, disabled ? "wolf_1" : (o.color || "light_0"), { align: "center", maxW: w - 7 - iw, size, outline: true });
+    }
+    return hh;
+  }
   const bg = disabled ? mix("night_1", "night_0", 0.3) : (o.bg || "red_0"), edge = disabled ? "wolf_0" : (o.edge || "red_2");
   const c = cached(`btn|${w}|${h}|${bg}|${edge}|${pressed ? 1 : 0}`, w, h, 4, (q) => {
     felt(q, rr(0, pressed ? 0.7 : 0, w, h, Math.min(3.4, h * 0.32)), bg, {
@@ -63,6 +82,10 @@ export function button(g, label, x, y, w, h, fn, o = {}) {
 
 // A piece of dark paper with a sewn border. o: {bg, edge, sel (amber double stitch), r}
 export function panel(g, x, y, w, h, o = {}) {
+  if (PIXEL_UI) {                                   // pixel-art UI: a dark box, amber inner line when selected
+    pixelBox(g, x, y, w, h, o.bg || PANEL(), "wolf_0", null, o.sel ? "wolf_eye_0" : (o.edge && o.edge !== "wolf_1" ? o.edge : null));
+    return;
+  }
   const bg = o.bg || PANEL(), edge = o.sel ? "wolf_eye_0" : (o.edge || "wolf_1");
   const c = cached(`pan|${w}|${h}|${bg}|${edge}|${o.sel ? 1 : 0}`, w, h, 4, (q) => {
     paper(q, rr(0, 0, w, h, o.r ?? 3), bg, { lift: 0.9, blur: 2, tone: 0.1, stitch: edge, inset: 1.6, st: { len: 1.7, gap: 1.2, width: o.sel ? 0.55 : 0.42 } });

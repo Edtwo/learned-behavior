@@ -10,6 +10,7 @@ paper art.
 from __future__ import annotations
 
 import json
+import math
 import random
 
 from PIL import Image
@@ -82,7 +83,7 @@ def forest(stage: int) -> RPix:
     for x in (8, 30, 86, 108):                                                  # near trees, big and dark
         pine(p, x + rng.randrange(-3, 4), 76, 46 + rng.randrange(8), "forest_0" if stage < 3 else "night_1", "night_0")
     for y in range(64, FH):                                                     # the path, winding toward you
-        w = 6 + (y - 64) * 1.3
+        w = 4 + (y - 64) * 0.7
         cx = 60 + int(4 * (1 if (y // 6) % 2 else -1))
         p.rect(int(cx - w), y, int(cx + w), y, "folk_3")
         if y % 3 == 0:
@@ -98,6 +99,44 @@ def forest(stage: int) -> RPix:
     if stage == 3:                                                              # the witching hour: a red-violet glow
         for x in range(0, FW, 2):
             p.set(x, 52, "pounce")
+    return p
+
+
+# ------------------------------------------------------------------------------------------- the forest floor, 5 stages
+# Under Red and the hand: the path from the forest above keeps coming toward you, ferns and toadstools at its sides.
+# 120 x 128, drawn at 1.5x (180 x 192) from y = 128 of a fight.
+GW, GH = 120, 128
+
+
+def floor(stage: int) -> RPix:
+    rng = random.Random(200 + stage)
+    p = RPix(GW, GH)
+    ground = "forest_0" if stage < 3 else "night_1"
+    p.dither(0, 0, GW - 1, GH - 1, ground, "night_0", lambda y: 0.15 + 0.5 * y / GH)
+    for y in range(GH):                                                         # the path, widening toward you
+        w = 19 + y * 0.18
+        cx = 60
+        p.rect(int(cx - w), y, int(cx + w), y, "folk_3")
+        if y % 2 == 0:
+            for _ in range(2):
+                p.set(int(cx - w) + rng.randrange(int(2 * w) + 1), y, "folk_2")
+        p.set(int(cx - w), y, "night_1"); p.set(int(cx + w), y, "night_1")     # its edges
+    for _ in range(18):                                                         # pebbles on the path
+        y = rng.randrange(GH); x = 60 + rng.randrange(-16, 17)
+        p.set(x, y, "wolf_1"); p.set(x + 1, y, "wolf_0")
+    for side in (-1, 1):                                                        # ferns along both sides
+        for k in range(7):
+            bx = 60 + side * (40 + rng.randrange(0, 16)); by = 10 + k * 17 + rng.randrange(-3, 4)
+            for j in range(-3, 4):
+                p.line(bx, by, bx + j * 3, by - 7 + abs(j), "forest_1" if stage < 3 else "forest_0")
+            p.set(bx, by - 7, "forest_2")
+    for _ in range(6):                                                          # toadstools
+        x = rng.choice([rng.randrange(2, 16), rng.randrange(104, 118)]); y = rng.randrange(8, GH - 6)
+        p.rect(x, y, x, y + 2, "light_1"); p.ell(x, y, 2.5, 1.5, "red_1"); p.set(x - 1, y - 1, "light_0")
+    if stage >= 2:                                                              # eyes low in the undergrowth
+        for _ in range(stage):
+            x = rng.choice([rng.randrange(4, 14), rng.randrange(106, 116)]); y = rng.randrange(20, 100)
+            p.set(x, y, "wolf_eye_0"); p.set(x + 2, y, "wolf_eye_0")
     return p
 
 
@@ -184,6 +223,10 @@ def main():
     for i in range(len(SKIES)):
         sheet.paste(forest(i).image(), (0, i * FH))
     sheet.save(HERE / "forest_sheet.png")
+    fl = Image.new("RGBA", (GW, GH * len(SKIES)), (0, 0, 0, 0))
+    for i in range(len(SKIES)):
+        fl.paste(floor(i).image(), (0, i * GH))
+    fl.save(HERE / "floor_sheet.png")
     cards = Image.new("RGBA", (CW, CH * len(CARD_ART)), (0, 0, 0, 0))
     rows = {}
     for i, (cid, fn) in enumerate(CARD_ART.items()):
