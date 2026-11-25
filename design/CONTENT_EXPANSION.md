@@ -8,13 +8,13 @@ what each batch added. Rules and numbers stay in `engine/data/*.json`; decisions
 
 | Content | Spire (per character / total) | Here before | Target | Now |
 |---|---|---|---|---|
-| Cards per playstyle | ~75 | 11 | ~70 | 50 |
+| Cards per playstyle | ~75 | 11 | ~70 | 70 / 70 / 70 |
 | Shared (colorless) cards | ~35 | 15 | ~35 | 35 |
 | Curses | ~14 | 0 | ~12 | 12 |
-| Keepsakes (relics) | ~180 | 30 | ~100 | 62 |
-| Remedies (potions) | ~42 | 9 | ~30 | 20 |
-| ? events | ~50 | 12 | ~40 | 17 |
-| Beasts and elites | ~60 | 12 | ~30 | 12 |
+| Keepsakes (relics) | ~180 | 30 | ~100 | 102 |
+| Remedies (potions) | ~42 | 9 | ~30 | 30 |
+| ? events | ~50 | 12 | ~40 | 37 |
+| Beasts and elites | ~60 | 12 | ~30 | 30 (15 beasts, 15 elites) |
 | Pixel art | everything | Red, Wolf, beasts, rivals, Mother | folk, forest, card art | + folk, forest, 9 card pictures |
 
 Each playstyle should end with 4-5 real build directions, like a Spire character.
@@ -97,7 +97,30 @@ Poisoner 20.7, Trickster 18.3.
   for its kind. `web/src/pixelworld.js`; `PIXEL_WORLD = false` turns it off.
 - Not yet: one picture per card, keepsake and remedy icons, the floor under the hand (still the paper path).
 
-## Next batches
+## Batch 3 (2026-11-25, A-052): beasts, 60 cards, 40 keepsakes, 10 remedies, 20 events
 
-3. Cards to ~70 per playstyle; keepsakes to ~100; events to ~40; beasts and elites to ~30 (new gimmicks).
-4. Pixel art: the friendly folk, the forest backgrounds of each act, and card pictures (one per build first).
+- **Beasts**: 12 new normal beasts (4 per act: Bramble Hare, Mossback Tortoise, Nettle Fox, Burr Sow; Marsh Heron, A
+  Mischief of Rats, The Hollow Scarecrow, Shadow Lynx; The Elder Stag, The Raven Swarm, Bramble Golem, The Witchlight)
+  and 6 elites (The Grey Hound, The Walking Oak; The Bramble King, The Night Mare; The Bear-Mother, The Raven Queen),
+  each with a pixel sprite and speech lines. Act mode only (`act_only`); the old stretch map still meets only the
+  original three (`pick_beast(rng, act=None)`). Beast moves can now also buff (Fury), heal and **shuffle junk cards
+  into Red's draw pile** for that fight: Burrs (1 Energy, Consume, does nothing) and Mud (unplayable).
+- **Cards**: 20 more per playstyle (Defender: retaliation with Bristling Hedge and Tit for Tat, Fury-to-Block with Deep
+  Roots and Toughen Up, Hew the Trunk breaks Block; Poisoner: Weary control with Languor and Slow Rot, The Apothecary
+  and The Witch's Recipe for Vials, Rot to the Root; Trickster: Phantom Strike and Vanishing Point for Startle,
+  Pickpocket, Nimble Fingers, A Thousand Pebbles).
+- **Keepsakes**: 40 more (102 in all): turn-N and every-Nth-card commons, build pieces (Sawhorse, Tinderbox, Witch's
+  Spoon, Corked Bottle, Polished Stone, a made card every turn for each build at rare), and 6 boss keepsakes with a price
+  (The Wolf's Old Collar, The Bramble Crown, The Weeping Doll, The Hungry Purse, Moth-Wing Cloak, The Hag Stone).
+- **Remedies**: 10 more (30), several build-specific (Tinder Flask, A Crate of Vials).
+- **? events**: 20 more (37): 5 per act and 5 shared, with risk/reward choices, curse trades and chance rolls.
+- **Fixed**: two free Echo cards could be replayed forever (now cost 1; a test forbids 0-cost Echo), and a
+  turn-start keepsake heal wrote into the previous turn's closed record.
+- **Balance**: with all of it, bot runs won 23.0% at tier 0. Act-mode beasts and elites got more HP and damage
+  (`acts.json` beasts hp 0.97/1.14/1.3, dmg 0.85/1.0/1.1; elites hp 1.04/1.16/1.22, dmg 0.95/1.1/1.1). Result (1,260
+  runs): **17.0% run wins**; Defender 17.4, Poisoner 15.2, Trickster 18.3.
+
+## Next
+
+- Pixel art: one picture per card, keepsake and remedy icons.
+- Human playtests: the bots' picks say little about whether the new builds are fun.

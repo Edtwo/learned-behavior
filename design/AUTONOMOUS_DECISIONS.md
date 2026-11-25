@@ -769,3 +769,7 @@ New engine toolkit (conditions, scaling, X cost, Keep, curses, made cards, data 
 ## A-051 (2026-11-25): pixel art for the friendly folk, the forest and the card pictures
 
 Five folk sprites (Lamplighter, Beekeeper, Crow, Apprentice, Peddler) in the creature sheet; a pixel forest per stage of the night behind every fight; 9 pixel card pictures used for every card without its own paper picture. All drawn in code from the palette (`art/pixel/world_pixel.py`, `creatures_pixel.py`). Undo: `PIXEL_WORLD = false` in `web/src/pixelworld.js` (forest and cards); the folk fall back to paper if their rows are removed from the creature sheet.
+
+## A-052 (2026-11-25): content expansion batch 3 (beasts, cards, keepsakes, remedies, events) and act-mode beast difficulty
+
+18 beasts and elites (act-only, pixel sprites, barks), junk cards from beast moves (Burrs, Mud), 60 cards, 40 keepsakes, 10 remedies, 20 events (details: `design/CONTENT_EXPANSION.md` Batch 3). Two free Echo cards made cost 1 (infinite replay). Act-mode beasts/elites tougher (`acts.json` hp_mult and dmg_mult). Tier 0: 17.0% run wins (Defender 17.4 / Poisoner 15.2 / Trickster 18.3). Undo: remove the batch-3 entries and restore the beasts/elites multipliers (hp 0.85/1.0/1.15, dmg 0.75/0.9/1.0; elites hp 0.92/1.02/1.07, dmg 0.85/1.0/1.0).
