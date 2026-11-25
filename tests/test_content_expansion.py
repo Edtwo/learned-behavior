@@ -198,3 +198,53 @@ def test_curse_event_op_adds_a_curse():
     assert {"op": "curse"} in choice["outcome"]
     r.deck.append(OwnedCard(random.Random(1).choice(curse_ids())))
     assert len(r.deck) == n + 1 and r.deck[-1].card.is_curse
+
+
+# --- batch 2: keepsakes and remedies ----------------------------------------------------------------------------
+def test_keepsake_card_filters_and_shared_ops():
+    f = quick(["stone_toss"], cls="trickster", relics=("slingshot", "slingshot"))
+    f.play(slot(f, "stone_toss"))
+    b = f.player.block
+    f.play(next(i for i in f.player.hand if f.player.slots[i].card.id == "pebble"))
+    assert f.player.block == b + 4                    # 2 copies x 2 Block
+
+
+def test_keepsake_once_per_fight():
+    f = quick(["flicker"], relics=("old_scar",))
+    for _ in range(3):
+        if f.over:
+            break
+        f.player.block = 0
+        f.end_turn()
+    assert st.get(f.player, "might") <= 1
+
+
+def test_boss_keepsake_curses_and_silver_bell():
+    r = Run("bastion", seed=7, map=True)
+    n = len(r.deck)
+    r._gain_keepsake("black_bell")
+    assert len(r.deck) == n + 2 and all(c.card.is_curse for c in r.deck[-2:])
+    r._gain_keepsake("silver_bell")
+    assert len(r.deck) == n and not any(c.card.is_curse for c in r.deck)
+
+
+def test_witchs_bargain_drops_no_thread():
+    r = Run("bastion", seed=7, map=True)
+    r._gain_keepsake("witchs_bargain")
+    before = r.thread
+    assert r._gain_thread("beast") == 0 and r.thread == before
+
+
+@pytest.mark.parametrize("rid", ["pocket_of_pebbles", "spark_powder", "witchs_brew", "bottled_rot", "pine_resin",
+                                 "strong_coffee", "sleeping_draught", "fright_powder"])
+def test_new_remedies_run(rid):
+    f = quick(["flicker", "hold_fast"])
+    st.add(f.mnemos, "venom", 5)
+    f.remedies = [rid]
+    hp = f.mnemos.hp
+    f.use_remedy(0)
+    assert f.remedies == []
+    if rid == "spark_powder":
+        assert hp - f.mnemos.hp == 15
+    if rid == "pocket_of_pebbles":
+        assert sum(1 for i in f.player.hand if f.player.slots[i].card.id == "pebble") == 3

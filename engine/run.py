@@ -825,6 +825,15 @@ class Run:
                 self.hp = max(1, min(self.max_hp, self.hp + max(0, e["amount"])))
             elif e["op"] == "thread":        # Spool of Red Thread (A-028)
                 self._add_thread(e["amount"], "keepsake")
+            elif e["op"] == "curse":         # A-049: a boss keepsake's price (a named curse, or random ones)
+                for _ in range(e.get("count", 1)):
+                    self.deck.append(OwnedCard(e.get("id") or self.rng_keepsake.choice(curse_ids())))
+            elif e["op"] == "remove_curses":  # A-049: Silver Bell
+                self.deck = [c for c in self.deck if not c.card.is_curse]
+            elif e["op"] == "upgrade_random":  # A-049
+                options = [c for c in self.deck if not c.upgraded and not c.card.is_curse]
+                for c in self.rng_keepsake.sample(options, k=min(e["amount"], len(options))):
+                    c.upgraded = True
 
     def _offer_keepsakes(self, source: str) -> bool:
         """treasure / elite / wolf: one keepsake, tier rolled 50/33/17. boss: choose 1 of 3 boss keepsakes."""
@@ -880,7 +889,7 @@ class Run:
         bonus = ks.passive(ks.counts(self.relics), "thread_mult")
         if kind in ("beast", "elite"):
             bonus += self._night_bonus("thread")     # the night: beasts drop more thread (A-032)
-        amount = int(round(amount * (1 + bonus)))
+        amount = max(0, int(round(amount * (1 + bonus))))     # A-049: the Witch's Bargain can bring it to 0
         self._add_thread(amount, kind)
         self._roll_remedy(kind)
         return amount
