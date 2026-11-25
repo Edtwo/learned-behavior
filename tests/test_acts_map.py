@@ -130,8 +130,13 @@ def test_map_true_is_act_mode_and_the_run_starts_on_the_act_map():
 
 
 def test_beating_the_act_boss_opens_the_next_act_with_a_fresh_map():
-    run, bot = make_act_run(seed=1, bot="healer", cls="hexweaver")
-    assert play_until(run, bot, lambda r: r.act == 2), "the healer should clear act 1 on this seed"
+    # the first seed where the healer clears act 1 (balance changes move which seed that is; the rules checked
+    # below do not depend on it)
+    for seed in range(40):
+        run, bot = make_act_run(seed=seed, bot="healer", cls="hexweaver")
+        if play_until(run, bot, lambda r: r.act == 2 or r.over) and run.act == 2:
+            break
+    assert run.act == 2, "the healer should clear act 1 on some seed"
     assert run.acts_cleared == 1 and run.phase == "path" and run.stretch["act"] == 2
     assert run.pos == start_id(2) and run.public_state()["wolf_age"] == "grown"
     boss = [f for f in run.fight_log if f.get("boss")]
