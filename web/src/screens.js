@@ -19,6 +19,7 @@ import { drawComic } from "./comic.js";
 import { pixelRedReady, drawPixelRed } from "./pixelred.js";
 import { pixelWolfReady, drawPixelWolf, drawPixelCreature } from "./pixelwolf.js";
 import { drawPixelForest } from "./pixelworld.js";
+import { pixelTitleReady, drawPixelTitleScene, drawPixelText, pixelButton } from "./pixeltitle.js";
 import { bark, foeKey, drawBubbles, speech } from "./bubbles.js";
 import { drawTrail } from "./trail.js";
 
@@ -1152,9 +1153,35 @@ function drawLoading(g) {
   }
 }
 
+function beginRun() {
+  let seen = false;
+  try { seen = localStorage.getItem("wolf_howto") === "1"; } catch (e) { /* storage blocked: show it */ }
+  const next = seen && !(S.autoplay && S.runCount === 0) ? "class" : "howto";
+  S.ui.pick = null; PT.back = next;
+  const after = (PT.on && PT.choice === null) ? "consent" : next;
+  if (S.autoplay) S.screen = after;                // A-045: the opening comic plays after every Begin (not in autoplay)
+  else { S.comicAfter = after; S.comic = null; S.screen = "comic"; }
+}
+
+// The title page in pixel art (pixeltitle.js): the scene, pixel lettering, pixel buttons on the rock ledge.
+function drawPixelTitle(g, t) {
+  drawPixelTitleScene(g, t);
+  const rise = calm() ? 0 : Math.round((1 - easeOut(Math.min(1, t / 0.9))) * 8);
+  g.save(); g.globalAlpha *= easeOut(Math.min(1, t / 0.9));
+  drawPixelText(g, "The Wolf", 90, 12 + rise, 27, { top: "light_0", bottom: "light_1", outline: "night_0", shadow: "red_0" });
+  drawPixelText(g, "That Remembers", 90, 45 + rise, 15, { top: "wolf_eye_1", bottom: "wolf_eye_0", outline: "night_0", shadow: "red_0" });
+  g.restore();
+  if (t > 1.6) text(g, "Greymaw watches. Greymaw learns.", 90, 72, "light_1", { align: "center", ...SMALL, outline: true, alpha: Math.min(1, (t - 1.6) * 2) });
+  pixelButton(g, "Begin", 50, 252, 80, 20, beginRun, { ap: 3, id: "begin", sfx: "begin", size: 12 });
+  if (!PT.on) pixelButton(g, "How it works", 46, 279, 88, 17, () => { S.screen = "howto"; }, { ap: 0, id: "howto", quiet: true, size: 11 });
+  titleExtras(g);
+  text(g, "v0.4", 176, 311, "wolf_1", { align: "right", ...TINY });
+}
+
 function drawTitle(g) {
   if (S.titleT0 === undefined || S.titleT0 === null) S.titleT0 = S.time;
   const t = calm() || fast() ? 99 : S.time - S.titleT0;
+  if (pixelTitleReady()) { drawPixelTitle(g, t); return; }
   blit(g, getSprite("scene_title"), 0, 0);
   ambient(g, 1, 110, 150);
   // the Wolf's eyes open slowly in the dark between the trees; then more eyes, one pair after another
@@ -1189,15 +1216,7 @@ function drawTitle(g) {
   text(g, "That Remembers", 90, 50 + (1 - rise) * 6, "wolf_eye_0", { align: "center", font: "title", size: 15.4, stitched: true, shadow: true });
   paragraph(g, "Red walks the long path to Grandmother’s cottage. Greymaw watches. Greymaw learns.", 22, 70, 136, "light_1", { maxLines: 3, align: "center", ...SMALL, outline: true });
   g.restore();
-  button(g, "Begin", 44, 238, 92, 22, () => {
-    let seen = false;
-    try { seen = localStorage.getItem("wolf_howto") === "1"; } catch (e) { /* storage blocked: show it */ }
-    const next = seen && !(S.autoplay && S.runCount === 0) ? "class" : "howto";
-    S.ui.pick = null; PT.back = next;
-    const after = (PT.on && PT.choice === null) ? "consent" : next;
-    if (S.autoplay) S.screen = after;                // A-045: the opening comic plays after every Begin (not in autoplay)
-    else { S.comicAfter = after; S.comic = null; S.screen = "comic"; }
-  }, { ap: 3, id: "begin", edge: "wolf_eye_0", size: 8.4, sfx: "begin" });
+  button(g, "Begin", 44, 238, 92, 22, beginRun, { ap: 3, id: "begin", edge: "wolf_eye_0", size: 8.4, sfx: "begin" });
   if (!PT.on) button(g, "How it works", 56, 266, 68, 14, () => { S.screen = "howto"; }, { ap: 0, id: "howto", bg: PANEL(), edge: "wolf_1", size: 6 });
   titleExtras(g);
   text(g, "v0.4", 176, 311, "wolf_1", { align: "right", ...TINY });
