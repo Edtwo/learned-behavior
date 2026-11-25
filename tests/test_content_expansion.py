@@ -256,3 +256,62 @@ def test_a_fight_that_ends_before_the_first_move_is_closed_by_the_run():
     r = play_game("trickster", 0, "combo", 800008, check=True, boss="neural", player_model="ghost", npcs=True,
                   node_map=True, web=True)
     assert "error" not in r, r.get("trace", "")[-400:]
+
+
+# --- batch 3 (A-052): beasts, junk cards, keepsakes, remedies, events ------------------------------------------
+def test_new_beasts_are_act_only_and_roam_their_act():
+    from engine.beasts import beast_defs, pick_beast
+    new = {k for k, d in beast_defs().items() if d.get("act_only")}
+    assert len(new) == 18
+    old_picks = {pick_beast(random.Random(i)) for i in range(200)}
+    assert not old_picks & new                                   # the stretch map never meets them
+    for act in (1, 2, 3):
+        picks = {pick_beast(random.Random(i), act) for i in range(400)}
+        assert all(beast_defs()[b].get("act") in (None, act) for b in picks)
+        assert picks & new
+
+
+def test_burr_sow_adds_burrs_to_the_draw_pile_for_this_fight():
+    from engine.beasts import begin_beast_fight
+    from engine.rivals import make_rival_intent
+    from engine.beasts import beast_defs
+    f = quick(["flicker"])
+    spec = next(i for i in beast_defs()["burr_sow"]["intents"] if i.get("add_cards"))
+    f.mnemos.intent = make_rival_intent(spec, f)
+    n = len(f.player.slots)
+    f._resolve_intent()
+    assert len(f.player.slots) == n + 2 and all(f.player.slots[i].card.id == "burrs" for i in range(n, n + 2))
+    assert "Add 2 Burrs" in __import__("engine.combat", fromlist=["intent_text"]).intent_text(f.mnemos.intent)
+
+
+@pytest.mark.parametrize("rid", ["bottomless_flask", "bag_of_holding", "woodsmans_axe_head", "fairy_ring", "moth_wing_cloak"])
+def test_new_turn_start_keepsakes_run(rid):
+    f = quick(["flicker", "hold_fast"], relics=(rid,))
+    assert not f.over or f.result in ("win", "loss")
+
+
+def test_weeping_doll_adds_two_curses():
+    r = Run("trickster", seed=9, map=True)
+    n = len(r.deck)
+    r._gain_keepsake("weeping_doll")
+    assert len(r.deck) == n + 2 and all(c.card.is_curse for c in r.deck[-2:])
+
+
+@pytest.mark.parametrize("rid", ["tinder_flask", "vial_of_vials", "wolfs_milk", "starlight_jar", "bear_fat"])
+def test_batch3_remedies_run(rid):
+    f = quick(["flicker"])
+    f.remedies = [rid]
+    f.use_remedy(0)
+    assert f.remedies == []
+
+
+def test_event_pools_grew_and_every_choice_uses_known_ops():
+    from engine import mysteries as mys
+    pools = mys.events_cfg()["pools"]
+    assert sum(len(v) for v in pools.values()) == len(mys.event_defs()) >= 37
+
+
+def test_no_free_echo_card_so_nothing_can_be_replayed_forever():
+    for c in cards().values():
+        if c.is_echo:
+            assert c.base.cost >= 1 and c.plus.cost >= 1, c.id

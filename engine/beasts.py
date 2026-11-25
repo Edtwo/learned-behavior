@@ -55,12 +55,16 @@ class BeastPolicy(RivalPolicy):
         self.archetype = beast_id
 
 
-def pick_beast(rng: random.Random) -> str:
-    return rng.choice(sorted(k for k, d in beast_defs().items() if not d.get("elite")))
+def pick_beast(rng: random.Random, act: int | None = None) -> str:
+    """A normal beast. act=None (the old stretch map): the three original beasts only, as before. Act mode (A-052):
+    the original three (they roam every act) plus this act's own beasts."""
+    if act is None:
+        return rng.choice(sorted(k for k, d in beast_defs().items() if not d.get("elite") and not d.get("act_only")))
+    return rng.choice(sorted(k for k, d in beast_defs().items() if not d.get("elite") and d.get("act") in (None, act)))
 
 
 def pick_elite(rng: random.Random, act: int) -> str:
-    """One of this act's three elites."""
+    """One of this act's elites."""
     return rng.choice(sorted(k for k, d in beast_defs().items() if d.get("elite") and d.get("act") == act))
 
 

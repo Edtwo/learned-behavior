@@ -609,7 +609,7 @@ class Run:
     # Lesser beasts: one fight, a card for the win. Like a Hunt, but a loss ends the run.
     def _start_beast(self, elite: bool = False) -> None:
         pick_rng = random.Random(f"{self.seed}-beast-pick-{self._node['id']}")
-        beast_id = pick_elite(pick_rng, self.act) if elite else pick_beast(pick_rng)
+        beast_id = pick_elite(pick_rng, self.act) if elite else pick_beast(pick_rng, self.act if self.acts_on else None)
         if self.acts_on:
             self.round += 1                          # act mode: round counts every fight
         scale = {}

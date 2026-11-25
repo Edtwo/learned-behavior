@@ -22,10 +22,11 @@ def _elites():
 def test_three_elites_per_act_each_with_one_trait():
     el = _elites()
     for act in (1, 2, 3):
-        assert len([d for d in el.values() if d["act"] == act]) == 3
+        assert len([d for d in el.values() if d["act"] == act and not d.get("act_only")]) == 3
+        assert len([d for d in el.values() if d["act"] == act]) >= 5                # A-052: +2 per act
     for d in el.values():
-        assert d["gimmick"]["op"] in TRAITS and d["gimmick"]["text"]
-        assert {i["cat"] for i in d["intents"]} <= {"attack", "defend", "debuff"}      # never a Pounce
+        assert d["gimmick"]["op"] in TRAITS + ("frenzy", "hide", "regen", "thorns", "toll") and d["gimmick"]["text"]
+        assert {i["cat"] for i in d["intents"]} <= {"attack", "defend", "debuff", "buff"}      # never a Pounce
 
 
 def test_elites_are_about_one_and_a_half_times_a_beast():
