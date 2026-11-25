@@ -20,7 +20,7 @@ import { pixelRedReady, drawPixelRed } from "./pixelred.js";
 import { pixelWolfReady, drawPixelWolf, drawPixelCreature } from "./pixelwolf.js";
 import { drawPixelForest, drawPixelFloor } from "./pixelworld.js";
 import { pixelTitleReady, drawPixelTitleScene, pixelButton } from "./pixeltitle.js";
-import { PIXEL_UI, drawPixelPage, drawPixelText, pixelRule, pixelBox } from "./pixelui.js";
+import { PIXEL_UI, drawPixelPage, drawPixelText, pixelRule, pixelBox, drawPixelPic } from "./pixelui.js";
 import { bark, foeKey, drawBubbles, speech } from "./bubbles.js";
 import { drawTrail } from "./trail.js";
 
@@ -1309,7 +1309,11 @@ function drawClass(g) {
 function drawEnd(g) {
   const sm = S.end;
   let top;
-  if (sm.won) {
+  if (sm.won && PIXEL_UI && drawPixelPage(g) && drawPixelPic(g, "end_victory", 0, 0, 180, 160)) {
+    drawRed(g, sm.class, 74, 112);                                // home: Red at Grandmother's open door, at dawn
+    drawPixelText(g, "Home Safe", 90, 6, 22, { top: "wolf_eye_1", bottom: "wolf_eye_0", outline: "night_0", shadow: "red_0" });
+    top = 164;
+  } else if (sm.won) {
     page(g);
     blit(g, getSprite("scene_victory"), 0, 0);
     ambient(g, 0, 20, 100);
@@ -1317,11 +1321,13 @@ function drawEnd(g) {
     text(g, "Home Safe", 90, 4, "light_0", { align: "center", font: "title", size: 17, stitched: true, shadow: true });
     top = 156;
   } else {
-    blit(g, cached("defeatbg", 180, 320, 0, (q) => { fabric(q, 0, 0, 180, 320, "night_0", "linen"); vignette(q, 0, 0, 180, 320, 0.5, "red_0"); }), 0, 0);
+    if (!(PIXEL_UI && drawPixelPage(g) && drawPixelPic(g, "end_defeat", 0, 0, 180, 160)))
+      blit(g, cached("defeatbg", 180, 320, 0, (q) => { fabric(q, 0, 0, 180, 320, "night_0", "linen"); vignette(q, 0, 0, 180, 320, 0.5, "red_0"); }), 0, 0);
     const [ox] = anchor("wolf_origin");
     for (let i = 0; i < 8; i++) habitPair(g, ox + anchor("wolf_habit_eyes")[i][0], 10 + anchor("wolf_habit_eyes")[i][1], "d" + i, 1.1);
     drawWolf(g, null, ox, 6, { jaws: true, eyes: "open", calm: true });
-    text(g, "The Wolf Remembers You", 90, 110, "damage", { align: "center", font: "title", size: 12.4, stitched: true, shadow: true });
+    if (PIXEL_UI) drawPixelText(g, "The Wolf Remembers You", 90, 110, 14, { top: "damage", bottom: "red_1", outline: "night_0", shadow: "night_1", maxW: 168 });
+    else text(g, "The Wolf Remembers You", 90, 110, "damage", { align: "center", font: "title", size: 12.4, stitched: true, shadow: true });
     top = 132;
   }
   scrollArea(g, top, 288, (gg, y0) => {

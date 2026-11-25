@@ -91,3 +91,14 @@ export function pixelRule(g, x0, x1, y) {
   g.fillStyle = rgba("wolf_eye_1", 1); g.fillRect(cx, Math.round(y) - 1, 1, 1);
   g.restore();
 }
+
+// Any other pixel picture in art/pixel/ by name (loaded once, drawn without smoothing). false until it has loaded.
+const pics = {};
+export function drawPixelPic(g, name, x, y, w, h) {
+  if (!PIXEL_UI) return false;
+  let im = pics[name];
+  if (!im) { im = pics[name] = new Image(); im.onload = () => { im.ok = true; }; im.src = `art/pixel/${name}.png`; }
+  if (!im.ok) return false;
+  g.save(); g.imageSmoothingEnabled = false; g.drawImage(im, x, y, w ?? im.width, h ?? im.height); g.restore();
+  return true;
+}
