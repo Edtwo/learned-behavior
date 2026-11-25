@@ -248,3 +248,11 @@ def test_new_remedies_run(rid):
         assert hp - f.mnemos.hp == 15
     if rid == "pocket_of_pebbles":
         assert sum(1 for i in f.player.hand if f.player.slots[i].card.id == "pebble") == 3
+
+
+def test_a_fight_that_ends_before_the_first_move_is_closed_by_the_run():
+    """Bone Dice (lose 2 HP on turn 1) at 2 HP: Red dies as the fight starts; the run must not wait for a move."""
+    from sim.run import play_game
+    r = play_game("trickster", 0, "combo", 800008, check=True, boss="neural", player_model="ghost", npcs=True,
+                  node_map=True, web=True)
+    assert "error" not in r, r.get("trace", "")[-400:]

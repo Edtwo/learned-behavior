@@ -780,6 +780,10 @@ class Fight:
     def _apply_to_mnemos(self, name: str, amount: int) -> None:
         """Statuses the player applies. Hexweaver's Lingering Hex and the Ink of Ruin relic each add +1."""
         bonus = (1 if self.player.class_id == "hexweaver" else 0) + (1 if "ink_of_ruin" in self.player.relics else 0)
+        if name == "staggered":                 # A-049: Startled never stacks; it lasts until the foe's next turn
+            if st.has(self.mnemos, "staggered"):
+                return
+            amount, bonus = 1, 0
         before = st.get(self.mnemos, name)
         st.add(self.mnemos, name, amount + bonus)
         added = st.get(self.mnemos, name) - before          # after the Exposed/Sapped cap
