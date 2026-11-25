@@ -20,7 +20,7 @@ import { pixelRedReady, drawPixelRed } from "./pixelred.js";
 import { pixelWolfReady, drawPixelWolf, drawPixelCreature } from "./pixelwolf.js";
 import { drawPixelForest, drawPixelFloor } from "./pixelworld.js";
 import { pixelTitleReady, drawPixelTitleScene, pixelButton } from "./pixeltitle.js";
-import { PIXEL_UI, drawPixelPage, drawPixelText, pixelRule } from "./pixelui.js";
+import { PIXEL_UI, drawPixelPage, drawPixelText, pixelRule, pixelBox } from "./pixelui.js";
 import { bark, foeKey, drawBubbles, speech } from "./bubbles.js";
 import { drawTrail } from "./trail.js";
 
@@ -261,6 +261,19 @@ const INTENT_COLOR = { attack: "damage", defend: "block", buff: "wolf_eye_0", de
 const GAZE_WORD = ["lost", "guessing", "knows you", "certain"];      // from certainty 0..3
 
 // The intent hangs from a thread on a paper tag; a new intent swings in.
+// The Gaze in pixel art: a dark box with the Wolf's eye in it, shut (lost), half open (guessing), open (knows you),
+// wide with a burning pupil (certain).
+function pixelEye(g, cx, cy, level) {
+  const x = Math.round(cx) - 11, y = Math.round(cy) - 11, R = (a, b, w, h, c) => { g.fillStyle = rgba(c, 1); g.fillRect(x + a, y + b, w, h); };
+  pixelBox(g, x, y, 22, 22, "night_0", "wolf_0", null, level >= 3 ? "wolf_eye_0" : "wolf_0");
+  if (level === 0) { R(5, 11, 12, 1, "wolf_2"); R(4, 10, 1, 1, "wolf_2"); R(17, 10, 1, 1, "wolf_2"); return; }
+  const h = level === 1 ? 3 : level === 2 ? 6 : 8, top = 11 - Math.floor(h / 2);
+  R(5, top + 1, 12, h - 2, "light_1"); R(7, top, 8, h, "light_1");               // the white of the eye
+  R(8, top + (level === 1 ? 0 : 1), 6, Math.max(2, h - (level === 1 ? 0 : 2)), "wolf_eye_0");   // the amber iris
+  R(10, top + (level === 1 ? 0 : 1), 2, Math.max(2, h - (level === 1 ? 0 : 2)), level >= 3 ? "damage" : "night_0");   // the slit
+  R(8, top + 1, 1, 1, "wolf_eye_1");
+  R(5, top - 1, 12, 1, "wolf_1");                                                 // the brow
+}
 function intentTag(g, kind, lbl, it) {
   const key = kind + "|" + lbl + "|" + (it.name || "");
   if (key !== S.intentKey) { S.intentKey = key; S.intentT0 = S.time; if (kind === "kairos") audio.sfx("charge"); }
@@ -276,7 +289,11 @@ function intentTag(g, kind, lbl, it) {
   g.save();
   g.translate(ix + 12, iy - 4); g.rotate(swing); g.globalAlpha *= clamp01(drop * 1.5);
   g.translate(-12, (drop - 1) * 14);
-  blit(g, body, 0, 0);
+  if (PIXEL_UI) {                                   // a pixel tag on a string, edged in the move's colour
+    g.fillStyle = rgba("folk_0", 1); g.fillRect(11, -4, 1, 9);
+    pixelBox(g, 0, 4, 24, 34, dark ? mix("pounce", "night_0", 0.72) : "folk_0", dark ? null : "light_0", dark ? null : "folk_1", color);
+    g.fillStyle = rgba("night_0", 1); g.fillRect(11, 6, 2, 2);
+  } else blit(g, body, 0, 0);
   if (kind === "kairos") {
     const pulse = calm() ? 0 : Math.sin(S.time * 5.2);
     g.save(); g.translate(12, 19.6); const sc = 1.06 + 0.07 * pulse; g.scale(sc, sc);
@@ -396,9 +413,9 @@ function drawFight(g) {
       paper(q, rr(10.4, -1.6, 3.2, 3, 0.8), "folk_2", { lift: 0.3, blur: 0.6 });
     });
     const cx = gx + 5, cy = gy + 10;
-    blit(g, hoop, cx - 12, cy - 12);
     if (m.certainty >= 3 && !calm()) glow(g, cx, cy, 15 + Math.sin(S.time * 4) * 2, "wolf_eye_0", 0.3);
-    drawSprite(g, "gaze_" + Math.max(0, Math.min(3, m.certainty)), cx - 8, cy - 8);
+    if (PIXEL_UI) pixelEye(g, cx, cy, Math.max(0, Math.min(3, m.certainty)));
+    else { blit(g, hoop, cx - 12, cy - 12); drawSprite(g, "gaze_" + Math.max(0, Math.min(3, m.certainty)), cx - 8, cy - 8); }
     qmark(g, cx - 10.4, cy + 9);
     hit(gx - 12, gy - 4, 32, 46, () => { S.help = "gaze"; }, { ap: 0, id: "help_gaze" });
     text(g, GAZE_WORD[m.certainty] || "", 177, gy + 23.4, m.certainty >= 2 ? "wolf_eye_1" : "light_1", { align: "right", outline: true, size: 6.2 });

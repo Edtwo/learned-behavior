@@ -14,6 +14,8 @@ import { eyePair } from "./art/patterns/wolf.js";
 import { thicket } from "./art/patterns/garden.js";
 import { audio } from "./audio.js";
 import { drawPixelRed } from "./pixelred.js";
+import { pixelMapReady, drawMapTile, drawMapIcon, hasMapIcon, drawMapPine, drawMapCottage } from "./pixelmap.js";
+import { pixelBox, drawPixelText } from "./pixelui.js";
 
 const ROW = 75;                 // world units between two rows of the map
 const HERE_Y = 236;             // where the node Red stands on sits on the screen
@@ -208,10 +210,16 @@ function redToken(g, cls, x, y, hop = 0, flip = false) {
   g.restore();
 }
 function nodeDisc(g, x, y, r, c, edge) {
+  if (pixelMapReady()) { pixelBox(g, x - r, y - r, r * 2, r * 2, c, mix(c, "light_1", 0.25), mix(c, "night_0", 0.5), edge); return; }
   blit(g, cached(`trail|disc|${r}|${c}|${edge}`, r * 2, r * 2, 4, (q) => felt(q, ell(r, r, r, r), c, { lift: 0.9, blur: 1.8, tone: 0.1, stitch: edge, inset: 1.2, st: { len: 1.2, gap: 1, width: 0.36 } })), x - r, y - r);
 }
 function signpost(g, str, x, y, dim) {
   const tw = Math.max(16, str.length * 2.9 + 6);
+  if (pixelMapReady()) {                                // a pixel label under the stop
+    pixelBox(g, x - tw / 2, y, tw, 9, dim ? mix("folk_2", "night_0", 0.4) : "folk_0", dim ? null : "light_0", dim ? null : "folk_1");
+    text(g, str, x, y + 0.6, dim ? "night_0" : "folk_3", { align: "center", size: 5.6, maxW: tw - 5 });
+    return;
+  }
   blit(g, cached(`trail|sign|${str}|${dim ? 1 : 0}`, tw, 9, 3, (q) => {
     paper(q, [[0, 0.6], [tw - 2.6, 0], [tw, 4.2], [tw - 2.4, 8.2], [0.4, 7.8]], dim ? mix("folk_2", "night_0", 0.4) : "folk_0", { lift: 0.5, blur: 1, tone: 0.14, jitter: 0.1 });
     text(q, str, (tw - 2) / 2, 0.4, dim ? "night_0" : "folk_3", { align: "center", size: 5.6, maxW: tw - 5 });
@@ -243,13 +251,17 @@ export function drawTrail(g, st, deps) {
 
   // 1. the forest floor, far tiles first so near trees overlap far ground
   const i0 = Math.floor(-(cam + H + 20) / TILE), i1 = Math.floor(-(cam - 20) / TILE);
-  for (let i = i1; i >= i0; i--) blit(g, tile(i, total), 0, -(i + 1) * TILE - cam);
+  const px = pixelMapReady();
+  for (let i = i1; i >= i0; i--) {
+    if (px) drawMapTile(g, Math.floor(clamp01((i * TILE) / total) * 4), 0, Math.round(-(i + 1) * TILE - cam));
+    else blit(g, tile(i, total), 0, -(i + 1) * TILE - cam);
+  }
 
   // 2. the trails
   const lines = G.edges.map(([a, b, kind], i) => ({ a: by[a], b: by[b], kind, pts: by[a] && by[b] ? curve(by[a], by[b], 77 + i * 13 + by[a].row * 5) : null })).filter((e) => e.pts && Math.max(e.a.sy, e.b.sy) > -30 && Math.min(e.a.sy, e.b.sy) < H + 30);
   for (const e of lines) e.sel = T.sel && (e.b.id === T.sel || e.a.id === T.sel);
   g.save(); g.lineCap = "round"; g.lineJoin = "round";
-  for (const e of lines) {
+  for (const e of (px ? [] : lines)) {
     if (e.kind === "faint" && !e.sel && e.a.state !== "future" && e.b.state === "next" && !still && sew < 1) continue;
     g.globalAlpha = e.kind === "faint" ? 0.22 : 0.5;
     g.strokeStyle = rgba(mix("folk_3", "night_0", 0.3), 1); g.lineWidth = e.kind === "walked" ? 4.2 : 3.4;
@@ -260,6 +272,18 @@ export function drawTrail(g, st, deps) {
   for (const e of lines) {
     const walked = e.kind === "walked", open = e.kind === "open";
     const color = walked ? "red_1" : e.sel ? "wolf_eye_1" : open ? "folk_1" : mix("folk_2", "night_0", 0.45);
+    if (px) {                                           // a dotted pixel trail: 2 x 2 steps every 4 units
+      if (e.kind === "faint" && !e.sel) g.globalAlpha = 0.45;
+      const len = e.pts.reduce((s, p, k) => (k ? s + Math.hypot(p[0] - e.pts[k - 1][0], p[1] - e.pts[k - 1][1]) : 0), 0);
+      const n = Math.max(2, Math.floor(len / 4)), upto = open ? Math.floor(n * sew) : n;
+      for (let k = 0; k <= upto; k++) {
+        const [x, y] = along(e.pts, k / n);
+        g.fillStyle = rgba("night_0", 0.8); g.fillRect(Math.round(x) - 1, Math.round(y), 3, 2);
+        g.fillStyle = rgba(color, 1); g.fillRect(Math.round(x) - 1, Math.round(y) - 1, walked || e.sel ? 3 : 2, 2);
+      }
+      g.globalAlpha = 1;
+      continue;
+    }
     stitch(g, e.pts, { color, closed: false, len: walked ? 2.4 : 2, gap: walked ? 1.2 : 1.6, width: walked || e.sel ? 0.62 : 0.46, progress: open ? sew : 1, flat: !walked && !open && !e.sel });
   }
 
@@ -276,7 +300,7 @@ export function drawTrail(g, st, deps) {
   const walking = T.walk;
   for (const q of nodes) {
     const x = q.x, y = q.sy;
-    if (q.kind === "start") { blit(g, cottage(false), x - 17, y - 22); continue; }
+    if (q.kind === "start") { if (px) drawMapCottage(g, Math.round(x - 17), Math.round(y - 22)); else blit(g, cottage(false), x - 17, y - 22); continue; }
     if (q.kind === "wolf") { drawWolfNode(g, q, x, y, G, st, wolfStage, still, t); continue; }
     const [ic, name] = STOPS[q.kind] || STOPS.fight, open = q.state === "open", sel = T.sel === q.id;
     const pop = q.state === "done" || still ? 1 : backOut((age - 1.2 - (q.order || 0) * 0.09) / 0.32);
@@ -291,9 +315,13 @@ export function drawTrail(g, st, deps) {
     if (q.state === "done") g.globalAlpha *= 0.85; else if (!open) g.globalAlpha *= 0.5; else if (T.sel && !sel) g.globalAlpha *= 0.72;
     if (open && !still) glow(g, 0, 0, r + 6 + Math.sin(t * 3 + (q.order || 0)) * 1.4, sel ? "wolf_eye_1" : "light_1", sel ? 0.42 : 0.16);
     nodeDisc(g, 0, 0, r, q.state === "done" ? mix("forest_0", "night_0", 0.4) : "night_0", sel ? "wolf_eye_1" : q.state === "done" ? "red_1" : "folk_2");
-    icon(g, ic, -8, -8);
+    if (!(px && hasMapIcon(q.kind) && drawMapIcon(g, q.kind, -8, -8))) icon(g, ic, -8, -8);
     if (q.state === "done") cross(g, 7.4, -7, 2, "red_1");
-    if (sel && !still) stitch(g, ell(0, 0, r + 2.6, r + 2.6, t * 0.6), { color: "wolf_eye_1", len: 1.6, gap: 1.8, width: 0.5 });
+    if (sel && px) {                                    // pixel corner brackets that pulse in and out
+      const o = Math.round(r + 2 + (still ? 0 : Math.round((Math.sin(t * 5) + 1))));
+      g.fillStyle = rgba("wolf_eye_1", 1);
+      for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { g.fillRect(sx * o - (sx > 0 ? 3 : 0), sy * o - (sy > 0 ? 1 : 0), 4, 1); g.fillRect(sx * o - (sx > 0 ? 1 : 0), sy * o - (sy > 0 ? 3 : 0), 1, 4); }
+    } else if (sel && !still) stitch(g, ell(0, 0, r + 2.6, r + 2.6, t * 0.6), { color: "wolf_eye_1", len: 1.6, gap: 1.8, width: 0.5 });
     if (q.state !== "done") signpost(g, name, 0, r + 1.6, !open);
     g.restore();
   }
@@ -317,7 +345,7 @@ export function drawTrail(g, st, deps) {
     const yy = y + pan * 1.5;
     if (yy < -10 || yy > H + 40) continue;
     g.save(); g.translate(x, yy); g.rotate(still ? 0 : 0.03 * Math.sin(t * 0.9 + ph) + 0.012 * Math.sin(t * 2.3 + ph)); g.scale(sc, sc);
-    blit(g, swayPine(tone, v), -11, -34);
+    if (px) drawMapPine(g, tone, v, -11, -34); else blit(g, swayPine(tone, v), -11, -34);
     g.restore();
   }
   if (ambient) ambient(g, Math.min(4, tone + 1), 30, 210);
@@ -329,7 +357,8 @@ export function drawTrail(g, st, deps) {
   const top = g.createLinearGradient(0, 0, 0, 44);
   top.addColorStop(0, rgba("night_0", 0.92)); top.addColorStop(0.55, rgba("night_0", 0.6)); top.addColorStop(1, rgba("night_0", 0));
   g.fillStyle = top; g.fillRect(0, 0, W, 44);
-  text(g, "The Path", 90, 4, "wolf_eye_0", { align: "center", font: "title", size: 11.5, maxW: 150, shadow: true });
+  if (px) drawPixelText(g, "The Path", 90, 3, 13, { top: "wolf_eye_1", bottom: "wolf_eye_0", outline: "night_0", shadow: "red_0" });
+  else text(g, "The Path", 90, 4, "wolf_eye_0", { align: "center", font: "title", size: 11.5, maxW: 150, shadow: true });
   const head = st.act ? `${st.act_name}  ·  act ${st.act} of ${st.acts}` : `after ${pathName(st.round)}  ·  next: ${pathName(st.round + 1)}`;
   // the night (A-032): a text label until Fable's darkening sky; beasts and elites grow stronger as it deepens
   if (st.night) text(g, `${st.night.name}  ·  night ${st.night.value}` + (st.night.next_at !== null ? ` / ${st.night.next_at}` : ""), 90, 25.4, st.night.stage >= 2 ? "wolf_eye_0" : "light_1", { align: "center", size: 5.6, maxW: 150 });
