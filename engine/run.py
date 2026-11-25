@@ -113,6 +113,10 @@ class Run:
         self.rng_keepsake = random.Random(f"{seed}-keepsake")   # its own stream: never moves the draft's dice
         # Thread, the run's money (A-026, Slay the Spire's gold). Act mode only; its own random stream for the drops.
         self.thread = acts_cfg()["thread"]["start"] if self.acts_on else 0
+        if self.acts_on:                    # A-049: act mode only, per-playstyle HP to even out the bigger card pool
+            bonus = acts_cfg().get("class_hp_bonus", {}).get(class_id, 0)
+            self.max_hp += bonus
+            self.hp += bonus
         self.thread_earned = 0
         self.thread_spent = 0
         self.rng_thread = random.Random(f"{seed}-thread")
@@ -162,7 +166,10 @@ class Run:
             # A-044 (Slay the Spire 2 flow): act mode never drafts before the first fight. Red starts with a plain
             # 10-card deck (starting cards + acts.json starter_extra basics) and every later card is earned.
             opening_draft = False
-            self.deck += [OwnedCard(cid) for cid in acts_cfg().get("starter_extra", [])]
+            extra = acts_cfg().get("starter_extra", [])
+            if isinstance(extra, dict):                 # A-049: per playstyle
+                extra = extra.get(class_id, extra.get("default", []))
+            self.deck += [OwnedCard(cid) for cid in extra]
         self.blessing_log: dict | None = None
         # Remedies (A-042): Red's pocket (ids), their own random stream, and a log of every one found and used
         self.remedies_on = bool(remedies) and self.acts_on
@@ -292,6 +299,8 @@ class Run:
         self._apply_fight_debuffs()
         self.fight.start()
         self._drain_fight_events()
+        if self.fight.over:                  # A-049: a keepsake or curse can end a fight before the first move
+            self._end_fight()
 
     def _end_fight(self) -> None:
         f = self.fight
@@ -394,6 +403,8 @@ class Run:
         self._apply_fight_debuffs()
         self.fight.start()
         self._drain_fight_events()
+        if self.fight.over:                  # A-049: a keepsake or curse can end a fight before the first move
+            self._end_fight()
 
     def _end_rival_fight(self) -> None:
         f = self.fight
@@ -627,6 +638,8 @@ class Run:
         self._apply_fight_debuffs()
         self.fight.start()
         self._drain_fight_events()
+        if self.fight.over:                  # A-049: a keepsake or curse can end a fight before the first move
+            self._end_fight()
 
     def _end_beast_fight(self) -> None:
         f = self.fight
