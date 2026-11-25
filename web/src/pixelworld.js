@@ -4,11 +4,13 @@
 export const PIXEL_WORLD = true;
 
 const FW = 120, FH = 86, CW = 32, CH = 24;
-const forest = new Image(), cards = new Image();
+const forest = new Image(), cards = new Image(), floor = new Image();
 let cardRows = null;
 if (PIXEL_WORLD) {
   forest.onload = () => { forest.ok = true; };
   forest.src = "art/pixel/forest_sheet.png";
+  floor.onload = () => { floor.ok = true; };
+  floor.src = "art/pixel/floor_sheet.png";
   cards.onload = () => { cards.ok = true; };
   cards.src = "art/pixel/cards_sheet.png";
   fetch("art/pixel/cards_sheet.json").then((r) => (r.ok ? r.json() : null)).then((j) => { cardRows = j; }).catch(() => {});
@@ -22,6 +24,16 @@ export function drawPixelForest(g, band, x = 0, y = 0, s = 1.5) {
   g.save();
   g.imageSmoothingEnabled = false;
   g.drawImage(forest, 0, b * FH, FW, FH, x, y, FW * s, FH * s);
+  g.restore();
+  return true;
+}
+
+// The forest floor under Red and the hand (120 x 128 per stage), drawn at 1.5x from y = 128 of a fight.
+export function drawPixelFloor(g, band, x = 0, y = 128, s = 1.5) {
+  if (!PIXEL_WORLD || !floor.ok) return false;
+  const b = Math.max(0, Math.min(4, band | 0));
+  g.save(); g.imageSmoothingEnabled = false;
+  g.drawImage(floor, 0, b * 128, 120, 128, x, y, 120 * s, 128 * s);
   g.restore();
   return true;
 }

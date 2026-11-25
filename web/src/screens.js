@@ -18,8 +18,9 @@ import { audio } from "./audio.js";
 import { drawComic } from "./comic.js";
 import { pixelRedReady, drawPixelRed } from "./pixelred.js";
 import { pixelWolfReady, drawPixelWolf, drawPixelCreature } from "./pixelwolf.js";
-import { drawPixelForest } from "./pixelworld.js";
-import { pixelTitleReady, drawPixelTitleScene, drawPixelText, pixelButton } from "./pixeltitle.js";
+import { drawPixelForest, drawPixelFloor } from "./pixelworld.js";
+import { pixelTitleReady, drawPixelTitleScene, pixelButton } from "./pixeltitle.js";
+import { PIXEL_UI, drawPixelPage, drawPixelText, pixelRule } from "./pixelui.js";
 import { bark, foeKey, drawBubbles, speech } from "./bubbles.js";
 import { drawTrail } from "./trail.js";
 
@@ -219,13 +220,19 @@ function ambient(g, band, top = 0, height = 128) {
 // ---------------------------------------------------------------------------
 // Shared bits
 // ---------------------------------------------------------------------------
-function page(g) { blit(g, getSprite("scene_page"), 0, 0); }
+function page(g) { if (!drawPixelPage(g)) blit(g, getSprite("scene_page"), 0, 0); }
 function gear(g) {
   const hh = hit(160, 0, 20, 18, () => { S.settingsOpen = true; S.ui.confirmRestart = false; }, { ap: 0, id: "gear" });
   icon(g, "icon_gear", 166.5, 3.5 + (isPressed(hh) ? 0.6 : 0), 1.25);
 }
 function heading(g, title, sub) {
   page(g);
+  if (PIXEL_UI) {                                   // pixel lettering and a pixel rule (pixelui.js)
+    drawPixelText(g, title, 90, 3, 13, { top: "wolf_eye_1", bottom: "wolf_eye_0", outline: "night_0", shadow: "red_0", maxW: 150 });
+    if (sub) text(g, sub, 90, 19.2, "light_1", { align: "center", size: 6, maxW: 164 });
+    pixelRule(g, 14, 166, 27.5);
+    return;
+  }
   text(g, title, 90, 5, "wolf_eye_0", { align: "center", font: "title", size: 11.5, maxW: 150, shadow: true });
   if (sub) text(g, sub, 90, 18.4, "light_1", { align: "center", size: 6.2, maxW: 164 });
   seam(g, 14, 27.4, 166, 27.4, "wolf_1", { len: 2.2, gap: 1.5, width: 0.42 });
@@ -340,7 +347,7 @@ function drawFight(g) {
   g.save();
   if (ap < 1.4) { const z = 1 + 0.16 * (1 - easeOut(ap / 1.3)); g.translate(90, 100); g.scale(z, z); g.translate(-90, -100); }      // the trees slide past as she walks in
   if (!drawPixelForest(g, band, 0, 0, 1.5)) blit(g, getSprite(hasImage("bg_forest") ? "bg_forest" : "bg_forest_" + band), 0, 0);   // A-051
-  blit(g, getSprite("bg_floor_" + band), 0, 128);          // the forest keeps going under Red and the hand
+  if (!drawPixelFloor(g, band)) blit(g, getSprite("bg_floor_" + band), 0, 128);          // the forest keeps going under Red and the hand
   ambient(g, band);
   g.restore();
   const [ox, oy] = anchor("wolf_origin");
@@ -1168,8 +1175,8 @@ function drawPixelTitle(g, t) {
   drawPixelTitleScene(g, t);
   const rise = calm() ? 0 : Math.round((1 - easeOut(Math.min(1, t / 0.9))) * 8);
   g.save(); g.globalAlpha *= easeOut(Math.min(1, t / 0.9));
-  drawPixelText(g, "The Wolf", 90, 12 + rise, 27, { top: "light_0", bottom: "light_1", outline: "night_0", shadow: "red_0" });
-  drawPixelText(g, "That Remembers", 90, 45 + rise, 15, { top: "wolf_eye_1", bottom: "wolf_eye_0", outline: "night_0", shadow: "red_0" });
+  drawPixelText(g, "The Wolf", 90, 15 + rise, 27, { top: "light_0", bottom: "light_1", outline: "night_0", shadow: "red_0" });
+  drawPixelText(g, "That Remembers", 90, 48 + rise, 15, { top: "wolf_eye_1", bottom: "wolf_eye_0", outline: "night_0", shadow: "red_0" });
   g.restore();
   if (t > 1.6) text(g, "Greymaw watches. Greymaw learns.", 90, 72, "light_1", { align: "center", ...SMALL, outline: true, alpha: Math.min(1, (t - 1.6) * 2) });
   pixelButton(g, "Begin", 50, 252, 80, 20, beginRun, { ap: 3, id: "begin", sfx: "begin", size: 12 });
