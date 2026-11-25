@@ -626,6 +626,9 @@ class Fight:
             before = st.get(p, name)
             st.add(p, name, amt, fresh=True)
             self._event("status", target="player", status=name, amount=st.get(p, name) - before)
+        for cid, n in it.get("add_cards", {}).items():  # A-052: junk shuffled into Red's draw pile, for this fight
+            for _ in range(n):
+                self._make_card(cid, "draw")
 
     def _resolve_kairos(self) -> None:
         m, p = self.mnemos, self.player
@@ -774,7 +777,8 @@ class Fight:
             amount = int((amount + ks.heal_bonus(p.relic_counts)) * ks.heal_mult(p.relic_counts))
         healed = max(0, min(amount, p.max_hp - p.hp))
         p.hp += healed
-        self.turn_rec["healed"] += healed
+        if self._rec_open:                         # A-052: a turn-start keepsake heal happens before the record opens
+            self.turn_rec["healed"] += healed
         self._event("heal", amount=healed)
 
     def _apply_to_mnemos(self, name: str, amount: int) -> None:
@@ -1367,6 +1371,9 @@ def intent_text(it: dict, damage_now: int | None = None) -> str:
         parts.append(f"Heal {it['heal']}")
     if it.get("cleanse_self"):
         parts.append("Cleanse her Poison and Torn")
+    for cid, n in it.get("add_cards", {}).items():
+        from engine.content import cards as _cards
+        parts.append(f"Add {n} {_cards()[cid].name} to your deck")
     for name, amt in it.get("apply", {}).items():
         parts.append(f"{st.STATUS_NAMES.get(name, name.capitalize())} {amt} ({STATUS_EXPLAIN.get(name, 'debuff')})")
     text = " + ".join(parts) or it.get("name", "?")

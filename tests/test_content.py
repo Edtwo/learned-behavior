@@ -10,7 +10,7 @@ def test_every_card_has_valid_fields():
         assert -1 <= c.base.cost <= 3, c.id            # -1 = X (A-049)
         assert -1 <= c.plus.cost <= 3, c.id
         if c.is_curse:                                  # A-049: curses do nothing when played (they can't be)
-            assert c.unplayable and c.owner == "curse", c.id
+            assert c.unplayable and c.owner in ("curse", "token"), c.id     # A-052: Mud is a fight-only junk card
         else:
             assert c.base.effects, c.id
 

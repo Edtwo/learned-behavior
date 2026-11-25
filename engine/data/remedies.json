@@ -26,6 +26,16 @@
     {"id": "spark_powder", "name": "Spark Powder", "rarity": "uncommon", "text": "Your foe loses 15 HP (Block does not stop it).", "effects": [{"op": "chip", "amount": 15}]},
     {"id": "witchs_brew", "name": "Witch's Brew", "rarity": "uncommon", "text": "Upgrade every card in your hand for this fight.", "effects": [{"op": "upgrade_hand"}]},
     {"id": "bottled_rot", "name": "Bottled Rot", "rarity": "uncommon", "text": "Your foe loses HP equal to its Poison.", "effects": [{"op": "poison_burst"}]},
-    {"id": "fright_powder", "name": "Fright Powder", "rarity": "uncommon", "text": "Your foe is Startled.", "effects": [{"op": "apply", "status": "staggered", "amount": 1}]}
+    {"id": "fright_powder", "name": "Fright Powder", "rarity": "uncommon", "text": "Your foe is Startled.", "effects": [{"op": "apply", "status": "staggered", "amount": 1}]},
+    {"id": "tinder_flask", "name": "Tinder Flask", "rarity": "common", "text": "Add 3 Splinters to your hand.", "effects": [{"op": "add_card", "card": "splinter", "count": 3}]},
+    {"id": "vial_of_vials", "name": "A Crate of Vials", "rarity": "common", "text": "Add 3 Poison Vials to your hand.", "effects": [{"op": "add_card", "card": "poison_vial", "count": 3}]},
+    {"id": "rosehip_syrup", "name": "Rosehip Syrup", "rarity": "common", "text": "Heal 8 HP. Draw 1 card.", "effects": [{"op": "heal", "amount": 8}, {"op": "draw", "amount": 1}]},
+    {"id": "thorn_tonic", "name": "Thorn Tonic", "rarity": "common", "text": "Apply 3 Torn.", "effects": [{"op": "apply", "status": "exposed", "amount": 3}]},
+    {"id": "acorn_cap", "name": "Acorn Cap of Dew", "rarity": "common", "text": "Gain 1 Energy. Draw 1 card.", "effects": [{"op": "energy", "amount": 1}, {"op": "draw", "amount": 1}]},
+    {"id": "nettle_paste", "name": "Nettle Paste", "rarity": "common", "text": "Apply 4 Poison and 1 Weary.", "effects": [{"op": "apply", "status": "venom", "amount": 4}, {"op": "apply", "status": "sapped", "amount": 1}]},
+    {"id": "bear_fat", "name": "Bear Fat", "rarity": "uncommon", "text": "Gain 20 Block.", "effects": [{"op": "block", "amount": 20}]},
+    {"id": "wolfs_milk", "name": "Wolf's Milk", "rarity": "uncommon", "text": "Gain 3 Fury. Lose 4 HP.", "effects": [{"op": "might", "amount": 3}, {"op": "lose_hp", "amount": 4}]},
+    {"id": "starlight_jar", "name": "Jar of Starlight", "rarity": "uncommon", "text": "Draw 3 cards. Next turn, gain 1 Energy.", "effects": [{"op": "draw", "amount": 3}, {"op": "energy_next_turn", "amount": 1}]},
+    {"id": "grandmothers_drops", "name": "Grandmother's Drops", "rarity": "uncommon", "text": "Heal 20 HP.", "effects": [{"op": "heal", "amount": 20}]}
   ]
 }

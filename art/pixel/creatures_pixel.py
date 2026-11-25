@@ -394,10 +394,217 @@ def npc_peddler(p: Pix):
     p.ell(14, 40, 3, 3, "folk_0")
 
 
+# ---------------------------------------------------------------------------------------------- A-052 beasts and elites
+def quad(p: Pix, cx, cy, rx, ry, fur, leg, legs=(-0.6, 0.6), leg_len=8):
+    """A four-legged body: legs first, then the barrel."""
+    for f in legs:
+        x = int(cx + f * rx)
+        p.rect(x - 2, cy, x + 2, cy + ry + leg_len, leg)
+    p.ell(cx, cy, rx, ry, fur)
+
+
+def bramble_hare(p: Pix):
+    fur = shade("folk_0", "folk_1", "folk_2")
+    p.ell(30, 50, 14, 10, fur); p.ell(44, 56, 6, 4, fur)                        # body, big hind foot
+    p.ell(30, 34, 9, 8, fur)
+    p.tri((24, 30), (28, 30), (22, 8), fur); p.tri((32, 30), (36, 30), (38, 7), fur)   # tall ears
+    p.line(24, 26, 23, 12, "red_2"); p.line(34, 26, 37, 12, "red_2")
+    p.ell(16, 48, 4, 4, "light_0")                                              # tail
+    glow_eye(p, 25, 33); glow_eye(p, 33, 33); p.set(30, 38, "red_1")
+    for x in (40, 46, 52):
+        p.line(x, 36, x + 4, 30, "forest_1"); p.set(x + 4, 30, "forest_2")      # brambles in its fur
+
+
+def mossback_tortoise(p: Pix):
+    p.rect(14, 52, 20, 60, "forest_0"); p.rect(42, 52, 48, 60, "forest_0")
+    p.ell(31, 44, 22, 14, shade("forest_2", "forest_1", "forest_0"))            # the mossy shell
+    for (x, y) in ((22, 38), (32, 34), (42, 40), (28, 48), (38, 48)):
+        p.ell(x, y, 4, 3, "folk_2"); p.set(x, y, "folk_1")
+    p.ell(54, 46, 7, 6, shade("folk_1", "folk_2", "folk_3")); glow_eye(p, 55, 44)
+    p.line(10, 30, 16, 24, "forest_2"); p.set(16, 24, "heal")                   # a sprout on its back
+
+
+def nettle_fox(p: Pix):
+    fur = shade("red_2", "red_1", "red_0")
+    quad(p, 30, 46, 15, 8, fur, "red_0")
+    p.ell(12, 40, 8, 4, fur); p.ell(6, 38, 3, 3, "light_0")                     # tail
+    p.ell(46, 34, 9, 8, fur); p.mirror_tri((40, 28), (45, 28), (40, 18), "red_0", cx=46)
+    p.tri((50, 36), (50, 40), (60, 38), "light_1")                              # snout
+    p.set(59, 38, "night_0"); glow_eye(p, 44, 32); glow_eye(p, 49, 32)
+    for x in range(18, 44, 4):
+        p.line(x, 38, x + 1, 33, "forest_2")                                    # nettles in the fur
+
+
+def burr_sow(p: Pix):
+    fur = shade("red_2", "folk_1", "folk_2")
+    quad(p, 32, 44, 22, 12, fur, "folk_3", leg_len=6)
+    p.ell(54, 40, 7, 6, fur); p.ell(59, 42, 3, 3, "red_2"); p.set(59, 42, "night_0")
+    p.mirror_tri((48, 34), (52, 34), (50, 28), "folk_2", cx=54)
+    glow_eye(p, 52, 38)
+    for (x, y) in ((16, 36), (24, 32), (34, 33), (42, 36), (20, 46), (30, 44), (40, 46)):
+        p.ell(x, y, 2, 2, "forest_1"); p.set(x - 2, y, "forest_2"); p.set(x + 2, y, "forest_2"); p.set(x, y - 2, "forest_2")
+
+
+def marsh_heron(p: Pix):
+    p.line(28, 44, 26, 63, "folk_2"); p.line(34, 44, 36, 63, "folk_2")         # stilt legs
+    p.ell(31, 38, 9, 10, shade("light_0", "light_1", "wolf_2"))
+    p.path([(31, 30), (28, 22), (32, 14)], "light_1", 3)                       # the S-neck
+    p.ell(33, 12, 5, 4, "light_0"); p.line(28, 10, 40, 9, "night_1")            # black crest
+    p.tri((37, 11), (37, 14), (58, 13), "wolf_eye_0")                           # spear beak
+    glow_eye(p, 33, 11, 2, 1)
+    p.rect(0, 60, 63, 63, "block")                                              # marsh water
+
+
+def grave_rats(p: Pix):
+    for k, (x, y) in enumerate(((14, 50), (32, 54), (50, 48), (24, 38), (42, 40))):
+        p.ell(x, y, 8, 5, shade("wolf_2", "wolf_1", "wolf_0"))
+        p.ell(x + 7, y - 2, 3, 3, "wolf_1"); p.set(x + 9, y - 2, "red_2")
+        glow_eye(p, x + 6, y - 3, 1, 1, "red_1")
+        p.line(x - 8, y + 1, x - 14, y + 4 - k % 2 * 4, "red_2")               # tails
+
+
+def hollow_scarecrow(p: Pix):
+    p.rect(30, 30, 33, 63, "folk_3"); p.line(12, 30, 52, 30, "folk_3", 2)      # the cross-pole
+    p.ell(31, 40, 12, 12, "folk_2")                                             # sacking coat
+    for x in range(20, 44, 3):
+        p.line(x, 50, x - 1, 56, "wolf_eye_0")                                  # straw sticking out
+    p.ell(32, 20, 9, 9, shade("folk_0", "folk_1", "folk_2"))                     # sack head
+    p.tri((20, 14), (44, 14), (32, 0), "night_1")                               # pointed hat
+    p.rect(27, 18, 29, 20, "night_0"); p.rect(35, 18, 37, 20, "night_0")
+    p.set(28, 19, "wolf_eye_0"); p.set(36, 19, "wolf_eye_0")
+    p.path([(26, 25), (29, 27), (32, 25), (35, 27), (38, 25)], "night_0")      # stitched grin
+    p.line(52, 30, 58, 46, "light_1", 2); p.tri((54, 44), (62, 44), (58, 52), "light_1")   # rusty sickle
+
+
+def shadow_lynx(p: Pix):
+    fur = shade("wolf_1", "night_1", "night_0")
+    quad(p, 30, 44, 16, 9, fur, "night_1")
+    p.line(14, 42, 6, 50, "night_1", 2)
+    p.ell(46, 32, 9, 8, fur); p.mirror_tri((40, 27), (44, 27), (41, 15), "night_1", cx=46)
+    p.set(41, 15, "light_1"); p.set(51, 15, "light_1")                          # ear tufts
+    glow_eye(p, 42, 31, 3, 2, "wolf_eye_0", pupil=43); glow_eye(p, 48, 31, 3, 2, "wolf_eye_0", pupil=49)
+    for y in (40, 46):
+        p.line(20, y, 36, y, "wolf_0")
+
+
+def elder_stag(p: Pix):
+    fur = shade("folk_1", "folk_2", "folk_3")
+    quad(p, 30, 44, 15, 9, fur, "folk_3", leg_len=10)
+    p.ell(44, 30, 6, 7, fur); p.ell(48, 34, 4, 3, "folk_1")
+    for s in (-1, 1):                                                           # great antlers with hanging moss
+        x0 = 44 + 3 * s
+        p.path([(x0, 24), (x0 + 6 * s, 14), (x0 + 12 * s, 6)], "light_1", 2)
+        p.line(x0 + 6 * s, 14, x0 + 12 * s, 16, "light_1")
+        p.line(x0 + 10 * s, 8, x0 + 10 * s, 14, "forest_2"); p.line(x0 + 4 * s, 18, x0 + 4 * s, 23, "forest_2")
+    glow_eye(p, 42, 29); glow_eye(p, 46, 29)
+
+
+def raven_swarm(p: Pix):
+    import random as _r
+    r = _r.Random(7)
+    for _ in range(11):
+        x, y = r.randrange(8, 56), r.randrange(10, 56)
+        p.tri((x - 9, y - 6), (x, y + 1), (x - 2, y - 1), "wolf_1"); p.tri((x + 9, y - 6), (x, y + 1), (x + 2, y - 1), "night_1")
+        p.ell(x, y, 4, 3, "night_1"); p.set(x + 2, y - 1, "wolf_eye_0"); p.set(x + 4, y, "wolf_2")
+    p.ell(32, 32, 7, 6, "night_1"); glow_eye(p, 29, 30); glow_eye(p, 34, 30)    # the swarm's one face
+    p.tri((30, 34), (35, 34), (32, 40), "wolf_2")
+
+
+def bramble_golem(p: Pix):
+    p.rect(20, 50, 28, 62, "folk_3"); p.rect(36, 50, 44, 62, "folk_3")
+    p.ell(32, 38, 17, 15, shade("wolf_2", "wolf_1", "wolf_0"))                   # stone body
+    p.ell(10, 40, 6, 9, "wolf_1"); p.ell(54, 40, 6, 9, "wolf_1")                # boulder fists
+    p.ell(32, 18, 9, 7, "wolf_1")
+    glow_eye(p, 27, 17, 3, 2, "heal"); glow_eye(p, 34, 17, 3, 2, "heal")
+    for (a, b) in (((16, 30), (48, 46)), ((46, 26), (20, 50)), ((24, 12), (40, 24))):
+        p.line(*a, *b, "forest_1", 2)                                           # roots binding the stones
+        p.set(b[0], b[1], "forest_2")
+
+
+def witchlight(p: Pix):
+    p.ell(32, 38, 12, 16, "block"); p.ell(32, 40, 8, 12, "light_1"); p.ell(32, 44, 4, 6, "light_0")
+    p.tri((24, 30), (40, 30), (32, 6), "block"); p.tri((28, 30), (36, 30), (33, 14), "light_1")
+    glow_eye(p, 28, 36, 2, 2, "night_0"); glow_eye(p, 35, 36, 2, 2, "night_0")
+    p.path([(28, 44), (32, 46), (36, 44)], "night_0")
+    for (x, y) in ((10, 20), (54, 26), (14, 54), (50, 56)):
+        p.set(x, y, "light_1"); p.set(x + 1, y + 1, "block")                    # cold sparks
+
+
+def grey_hound(p: Pix):
+    fur = shade("wolf_2", "wolf_1", "wolf_0")
+    quad(p, 28, 42, 16, 8, fur, "wolf_0", leg_len=12)
+    p.line(12, 40, 4, 32, "wolf_1", 2)
+    p.ell(46, 30, 8, 7, fur); p.tri((48, 30), (48, 36), (62, 34), "wolf_1")     # long snout
+    p.tri((40, 26), (46, 26), (38, 34), "wolf_0")                               # floppy ear
+    p.rect(26, 34, 36, 36, "red_0"); p.set(31, 37, "wolf_eye_0")                # a torn red collar
+    glow_eye(p, 46, 28); p.set(61, 34, "night_0")
+    p.line(50, 37, 60, 37, "light_0")                                            # teeth
+
+
+def hollow_oak_walker(p: Pix):
+    p.rect(22, 20, 42, 56, "folk_3"); p.rect(24, 20, 27, 56, "folk_2")          # the trunk
+    for (a, b) in (((22, 56), (10, 63)), ((42, 56), (54, 63)), ((30, 56), (30, 63))):
+        p.line(*a, *b, "folk_3", 3)                                             # walking roots
+    p.ell(32, 12, 22, 12, shade("forest_2", "forest_1", "forest_0"))            # crown of leaves
+    p.ell(32, 36, 6, 8, "night_0")                                              # hollow mouth
+    glow_eye(p, 26, 28, 3, 2); glow_eye(p, 36, 28, 3, 2)
+    p.line(22, 34, 8, 26, "folk_3", 2); p.line(42, 34, 56, 26, "folk_3", 2)     # branch arms
+
+
+def bramble_king(p: Pix):
+    person(p, "forest_1", "forest_0")
+    p.ell(32, 22, 10.5, 10, shade("forest_2", "forest_1", "forest_0"))         # face of woven brambles
+    for x in range(20, 46, 3):
+        p.line(x, 40, x + 2, 60, "forest_0")
+        p.set(x + 1, 46, "red_1")                                               # thorns and berries
+    p.rect(22, 8, 42, 12, "wolf_eye_0")                                         # crown
+    for x in (22, 28, 32, 36, 42):
+        p.tri((x - 2, 8), (x + 2, 8), (x, 2), "wolf_eye_0")
+    glow_eye(p, 27, 21, 2, 2, "red_1"); glow_eye(p, 35, 21, 2, 2, "red_1")
+    p.line(28, 28, 36, 28, "night_0")
+
+
+def night_mare(p: Pix):
+    fur = shade("wolf_1", "night_1", "night_0")
+    quad(p, 28, 40, 18, 10, fur, "night_1", leg_len=12)
+    p.path([(42, 36), (48, 22), (52, 14)], "night_1", 6)                       # neck
+    p.ell(54, 14, 7, 5, fur); p.tri((52, 10), (56, 10), (54, 3), "night_0")
+    for y in range(10, 34, 3):
+        p.line(44 - (y - 10) // 4, y, 40 - (y - 10) // 4, y + 2, "pounce")     # a mane like smoke
+    glow_eye(p, 54, 12, 2, 2, "damage"); p.set(60, 16, "damage")               # coal eyes and breath
+    p.line(10, 36, 4, 48, "pounce", 2)
+
+
+def bear_mother(p: Pix):
+    fur = shade("folk_2", "folk_3", "night_1")
+    p.ell(32, 44, 22, 18, fur)
+    p.ell(32, 22, 13, 11, fur); p.ell(21, 13, 4, 4, fur); p.ell(43, 13, 4, 4, fur)
+    p.ell(32, 27, 6, 4, "folk_1"); p.ell(32, 25, 2, 1.5, "night_0")
+    glow_eye(p, 26, 20); glow_eye(p, 36, 20)
+    p.ell(14, 46, 6, 8, fur); p.ell(50, 46, 6, 8, fur)
+    for x in (10, 13, 16, 48, 51, 54):
+        p.line(x, 52, x, 55, "light_0")                                         # claws
+    p.ell(52, 58, 5, 4, "folk_2"); glow_eye(p, 52, 57, 1, 1)                    # a cub peeking out
+
+
+def raven_queen(p: Pix):
+    p.tri((10, 62), (54, 62), (32, 20), "night_1")                              # cloak of feathers
+    for y in range(30, 62, 4):
+        for x in range(32 - (y - 20) // 2, 32 + (y - 20) // 2, 4):
+            p.set(x, y, "wolf_1"); p.set(x + 1, y + 1, "block")
+    p.ell(32, 22, 8, 8, "light_1")                                              # pale face
+    p.tri((28, 22), (36, 22), (32, 32), "wolf_2")                               # beak mask
+    glow_eye(p, 28, 19, 2, 2, "wolf_eye_0"); glow_eye(p, 34, 19, 2, 2, "wolf_eye_0")
+    for x in (24, 28, 32, 36, 40):
+        p.line(x, 14, x + (x - 32) // 2, 4, "night_0", 1)                       # a crown of black quills
+    p.set(32, 12, "red_1")
+
+
 CREATURES = {f.__name__: f for f in (briar_boar, lantern_magpie, thistle_stag, grey_gander, old_badger, crow_court,
                                      mire_toad, stone_ram, moth_queen, briar_bear, barn_owl, hag_cat,
                                      rival_gamekeeper, rival_hedge_witch, rival_toll_keeper, npc_mother,
-                                     npc_lamplighter, npc_beekeeper, npc_crow, npc_apprentice, npc_peddler)}
+                                     npc_lamplighter, npc_beekeeper, npc_crow, npc_apprentice, npc_peddler,
+                                     bramble_hare, mossback_tortoise, nettle_fox, burr_sow, marsh_heron, grave_rats, hollow_scarecrow, shadow_lynx, elder_stag, raven_swarm, bramble_golem, witchlight, grey_hound, hollow_oak_walker, bramble_king, night_mare, bear_mother, raven_queen)}
 
 
 def main():

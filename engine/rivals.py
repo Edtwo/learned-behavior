@@ -89,6 +89,9 @@ def make_rival_intent(spec: dict, fight) -> dict:
         it["apply"] = dict(spec["apply"])
     if spec.get("cleanse_self"):
         it["cleanse_self"] = True
+    for k in ("might", "heal", "add_cards"):           # A-052: the new beasts buff, heal, and add junk cards
+        if k in spec:
+            it[k] = spec[k]
     return it
 
 
