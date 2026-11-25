@@ -18,7 +18,10 @@ from collections import Counter
 
 from engine.content import relics
 
-HOOKS = ("turn_start", "card_played", "hit", "hp_hit", "heal", "fight_won", "pickup", "passive")
+HOOKS = ("turn_start", "turn_end", "card_played", "consume", "hit", "hp_hit", "heal", "fight_won", "pickup", "passive")
+# A-049: keepsakes and remedies may also use these card ops (engine/combat.py runs them like a card would)
+SHARED_OPS = ("add_card", "chip", "heal", "lose_hp", "block_next_turn", "energy_next_turn", "upgrade_hand",
+              "poison_burst", "self_status")
 
 
 def counts(owned) -> Counter:

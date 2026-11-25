@@ -237,6 +237,10 @@ class Fight:
                     st.remove(p, name)
             elif op == "obscure":                  # the SAME hook as Fog in the Hollow (CLAUDE.md: AI hooks only)
                 self.memory.scale_next(e["factor"])
+            elif op == "might":
+                st.add(p, "might", e["amount"])
+            elif op in ks.SHARED_OPS:              # A-049: the same op a card would run
+                self._apply_effect(e, None)
             else:
                 raise ValueError(f"unknown remedy op {op!r}")
             if self.over:
@@ -346,7 +350,7 @@ class Fight:
                 return
 
         # 3. Energy and a fresh hand
-        p.energy = BASE_ENERGY + p.bonus_energy_next
+        p.energy = max(0, BASE_ENERGY + p.bonus_energy_next)     # A-049: Sleepless Night can lower it
         p.bonus_energy_next = 0
         if self.turn == 1 and "cracked_hourglass" in p.relics:
             p.energy += 1
@@ -472,9 +476,11 @@ class Fight:
         if p.relic_counts and not self.over:
             self._keepsakes("card_played", card=card)
         if p.powers and not self.over:
-            self._powers("card_played", card=card)
+            self._powers("card_played", card=card, src=s)
             if card.is_consume and not self.over:
                 self._powers("consume", card=card)
+        if card.is_consume and p.relic_counts and not self.over:
+            self._keepsakes("consume", card=card)
 
     def _close_turn_record(self) -> None:
         """Finish this turn's decision record and hand it to Mnemos's memory (exactly once per turn)."""
@@ -489,7 +495,7 @@ class Fight:
         rec["forced"] = len(rec["possible"]) == 1          # only one kind of turn was possible: no real choice
         # Ended the turn with energy AND an affordable card still in hand (for the "unspent energy" habit)
         p = self.player
-        rec["could_spend"] = any(p.slots[i].stats.cost <= p.energy for i in p.hand)
+        rec["could_spend"] = any(p.slots[i].stats.cost <= p.energy and not p.slots[i].card.unplayable for i in p.hand)
         self.memory.record(rec)
         self.turn_log.append(rec)
 
@@ -504,7 +510,11 @@ class Fight:
         if "thousand_faces" in p.rituals and len({c["tag"] for c in rec["cards"]}) >= 3:
             p.bonus_energy_next += 1
 
-        # A-049: data Rituals at the end of the turn, then curses still in the hand do their harm
+        # A-049: keepsakes and data Rituals at the end of the turn, then curses still in the hand do their harm
+        if p.relic_counts:
+            self._keepsakes("turn_end")
+            if self.over:
+                return
         if p.powers:
             self._powers("turn_end")
             if self.over:
@@ -785,17 +795,27 @@ class Fight:
                 return
             if "turn" in e and e["turn"] != self.turn:
                 continue
-            if hook == "card_played":
+            if hook in ("card_played", "consume"):
                 if e.get("card_type") and card.type != e["card_type"]:
                     continue
+                if (e.get("tag") and card.tag != e["tag"]) or (e.get("card_id") and card.id != e["card_id"]):
+                    continue                              # A-049: e.g. "whenever you play a Pebble"
                 if e.get("every"):
                     key = (rid, i)
                     self._keepsake_counters[key] = self._keepsake_counters.get(key, 0) + 1
                     if self._keepsake_counters[key] % e["every"]:
                         continue
-            amt = e["amount"] * n
+            if e.get("once"):                             # A-049: only the first time each fight
+                key = (rid, i, "once")
+                if self._keepsake_counters.get(key):
+                    continue
+                self._keepsake_counters[key] = 1
+            amt = e.get("amount", 0) * n
             op = e["op"]
-            if op == "block":
+            if op in ks.SHARED_OPS:                       # A-049: the same op a card would run, copies multiply it
+                self._apply_effect({**{k: v for k, v in e.items() if k not in ("hook", "every", "turn", "once")},
+                                    "amount": amt, **({"count": e.get("count", 1) * n} if op == "add_card" else {})}, None)
+            elif op == "block":
                 p.block += amt
             elif op == "energy":
                 p.energy += amt
@@ -913,6 +933,8 @@ class Fight:
             return False
         if c.get("first_card") and self._measure("cards_played") != 0:
             return False
+        if c.get("draw_empty") and p.draw_pile:
+            return False
         return True
 
     def _scaled(self, e: dict, key: str = "amount") -> int:
@@ -925,14 +947,15 @@ class Fight:
             amt *= getattr(self, "_x", 0) + e.get("x_plus", 0)
         return amt
 
-    def _powers(self, hook: str, card=None) -> None:
+    def _powers(self, hook: str, card=None, src=None) -> None:
         """Data Rituals (A-049): each one played is {"hook", "filter", "effects"}; copies stack (effects run n times)."""
         p = self.player
         for pid, pw in list(p.powers.items()):
-            if pw["hook"] != hook or self.over:
-                continue
+            if pw["hook"] != hook or self.over or (src is not None and pw["slot"] is src):
+                continue                                   # a Ritual never triggers on the card that made it (Spire)
             f = pw.get("filter") or {}
-            if card is not None and (("tag" in f and card.tag != f["tag"]) or ("type" in f and card.type != f["type"])):
+            if card is not None and (("tag" in f and card.tag != f["tag"]) or ("type" in f and card.type != f["type"])
+                                     or ("card_id" in f and card.id != f["card_id"])):
                 continue
             for _ in range(pw["n"]):
                 for eff in pw["effects"]:
@@ -1017,7 +1040,9 @@ class Fight:
             st.add(p, "might", self._scaled(e))
         # --- A-049 ops ---
         elif op == "lose_hp":                              # Red hurts herself (Block does not help)
-            lost = min(p.hp, e["amount"])
+            lost = min(p.hp, self._scaled(e))
+            if lost <= 0:
+                return
             p.hp -= lost
             self._event("damage", target="player", amount=lost, blocked=0, hp_lost=lost)
             self.last_blow_player = "self"
@@ -1059,12 +1084,12 @@ class Fight:
                 if p.powers and not self.over:
                     self._powers("consume", card=p.slots[i].card)
         elif op == "self_status":                          # curses: a status on Red herself
-            st.add(p, e["status"], e["amount"])
+            st.add(p, e["status"], e["amount"], fresh=True)     # fresh: it lasts into her next turn, not 0 turns
             self._event("status", target="player", status=e["status"], amount=e["amount"])
         elif op == "poison_burst":                         # Boil Over: the foe loses HP equal to its Poison, now
             self._chip(st.get(m, "venom"), slot)
         elif op == "chip":                                 # HP loss that ignores Block and Fury (Every Pebble Counts)
-            self._chip(e["amount"], slot)
+            self._chip(self._scaled(e), slot)
         elif op == "remove_enemy_block":
             m.block = 0
             self._event("break_block")

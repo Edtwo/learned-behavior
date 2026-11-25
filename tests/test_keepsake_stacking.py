@@ -16,7 +16,7 @@ CLASSIC = ["cracked_hourglass", "mourning_veil", "glass_of_lethe", "ink_of_ruin"
 
 def test_about_25_keepsakes_in_four_tiers_with_the_five_originals_first():
     r = relics()
-    assert 25 <= len(r) <= 30
+    assert 60 <= len(r) <= 120                    # A-049: growing toward Slay the Spire's count
     assert list(r)[:5] == CLASSIC and all(r[x].classic for x in CLASSIC)
     tiers = Counter(d.tier for d in r.values())
     assert set(tiers) == {"common", "uncommon", "rare", "boss"} and tiers["boss"] >= 3
