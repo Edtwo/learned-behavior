@@ -764,8 +764,8 @@ def test_rituals_and_consumes_reset_between_fights_in_a_run():
 def _plain_cd_cards():
     out = []
     for cid, c in cards().items():
-        if c.is_echo or c.is_consume or c.is_ritual:
-            continue
+        if c.is_echo or c.is_consume or c.is_ritual or c.act_only or c.owner in ("curse", "token"):
+            continue                                   # A-049 cards are checked in tests/test_content_expansion.py
         out.append(cid)
     return out
 
@@ -831,7 +831,8 @@ SPEC = {
 def test_spec_table_covers_all_36_cards():
     # A-047: the 12 act-only cards (acts.json act_only_cards) are checked in tests/test_new_cards.py
     from engine.acts import acts_cfg
-    assert set(SPEC) == set(cards()) - set(acts_cfg()["act_only_cards"]) and len(SPEC) == 36
+    old = {c for c, d in cards().items() if not d.act_only and d.owner not in ("curse", "token")}   # A-049 flag
+    assert set(SPEC) == old - set(acts_cfg()["act_only_cards"]) and len(SPEC) == 36
 
 
 @pytest.mark.parametrize("cid", sorted(SPEC))

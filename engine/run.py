@@ -34,7 +34,7 @@ from engine.acts import act_level, acts_cfg, generate_act
 from engine.beasts import beast_defs, begin_beast_fight, pick_beast, pick_elite
 from engine.combat import Fight, tier_cfg
 from engine import unlocks as unl
-from engine.content import blessings_cfg, remedies_cfg, remedy_defs, cards, classes, draft_pool, mnemos_cfg, relics
+from engine.content import blessings_cfg, remedies_cfg, remedy_defs, cards, classes, draft_pool, curse_ids, mnemos_cfg, relics
 from engine.habits import IntelTracker
 from engine.map import generate_stretch, map_cfg, wolf_id
 from engine.memory import Memory
@@ -113,6 +113,10 @@ class Run:
         self.rng_keepsake = random.Random(f"{seed}-keepsake")   # its own stream: never moves the draft's dice
         # Thread, the run's money (A-026, Slay the Spire's gold). Act mode only; its own random stream for the drops.
         self.thread = acts_cfg()["thread"]["start"] if self.acts_on else 0
+        if self.acts_on:                    # A-049: act mode only, per-playstyle HP to even out the bigger card pool
+            bonus = acts_cfg().get("class_hp_bonus", {}).get(class_id, 0)
+            self.max_hp += bonus
+            self.hp += bonus
         self.thread_earned = 0
         self.thread_spent = 0
         self.rng_thread = random.Random(f"{seed}-thread")
@@ -162,7 +166,10 @@ class Run:
             # A-044 (Slay the Spire 2 flow): act mode never drafts before the first fight. Red starts with a plain
             # 10-card deck (starting cards + acts.json starter_extra basics) and every later card is earned.
             opening_draft = False
-            self.deck += [OwnedCard(cid) for cid in acts_cfg().get("starter_extra", [])]
+            extra = acts_cfg().get("starter_extra", [])
+            if isinstance(extra, dict):                 # A-049: per playstyle
+                extra = extra.get(class_id, extra.get("default", []))
+            self.deck += [OwnedCard(cid) for cid in extra]
         self.blessing_log: dict | None = None
         # Remedies (A-042): Red's pocket (ids), their own random stream, and a log of every one found and used
         self.remedies_on = bool(remedies) and self.acts_on
@@ -292,6 +299,8 @@ class Run:
         self._apply_fight_debuffs()
         self.fight.start()
         self._drain_fight_events()
+        if self.fight.over:                  # A-049: a keepsake or curse can end a fight before the first move
+            self._end_fight()
 
     def _end_fight(self) -> None:
         f = self.fight
@@ -394,6 +403,8 @@ class Run:
         self._apply_fight_debuffs()
         self.fight.start()
         self._drain_fight_events()
+        if self.fight.over:                  # A-049: a keepsake or curse can end a fight before the first move
+            self._end_fight()
 
     def _end_rival_fight(self) -> None:
         f = self.fight
@@ -598,7 +609,7 @@ class Run:
     # Lesser beasts: one fight, a card for the win. Like a Hunt, but a loss ends the run.
     def _start_beast(self, elite: bool = False) -> None:
         pick_rng = random.Random(f"{self.seed}-beast-pick-{self._node['id']}")
-        beast_id = pick_elite(pick_rng, self.act) if elite else pick_beast(pick_rng)
+        beast_id = pick_elite(pick_rng, self.act) if elite else pick_beast(pick_rng, self.act if self.acts_on else None)
         if self.acts_on:
             self.round += 1                          # act mode: round counts every fight
         scale = {}
@@ -627,6 +638,8 @@ class Run:
         self._apply_fight_debuffs()
         self.fight.start()
         self._drain_fight_events()
+        if self.fight.over:                  # A-049: a keepsake or curse can end a fight before the first move
+            self._end_fight()
 
     def _end_beast_fight(self) -> None:
         f = self.fight
@@ -825,6 +838,15 @@ class Run:
                 self.hp = max(1, min(self.max_hp, self.hp + max(0, e["amount"])))
             elif e["op"] == "thread":        # Spool of Red Thread (A-028)
                 self._add_thread(e["amount"], "keepsake")
+            elif e["op"] == "curse":         # A-049: a boss keepsake's price (a named curse, or random ones)
+                for _ in range(e.get("count", 1)):
+                    self.deck.append(OwnedCard(e.get("id") or self.rng_keepsake.choice(curse_ids())))
+            elif e["op"] == "remove_curses":  # A-049: Silver Bell
+                self.deck = [c for c in self.deck if not c.card.is_curse]
+            elif e["op"] == "upgrade_random":  # A-049
+                options = [c for c in self.deck if not c.upgraded and not c.card.is_curse]
+                for c in self.rng_keepsake.sample(options, k=min(e["amount"], len(options))):
+                    c.upgraded = True
 
     def _offer_keepsakes(self, source: str) -> bool:
         """treasure / elite / wolf: one keepsake, tier rolled 50/33/17. boss: choose 1 of 3 boss keepsakes."""
@@ -880,7 +902,7 @@ class Run:
         bonus = ks.passive(ks.counts(self.relics), "thread_mult")
         if kind in ("beast", "elite"):
             bonus += self._night_bonus("thread")     # the night: beasts drop more thread (A-032)
-        amount = int(round(amount * (1 + bonus)))
+        amount = max(0, int(round(amount * (1 + bonus))))     # A-049: the Witch's Bargain can bring it to 0
         self._add_thread(amount, kind)
         self._roll_remedy(kind)
         return amount
@@ -1146,6 +1168,11 @@ class Run:
             elif op == "keepsake":
                 rid = self._event_keepsake(rng, e.get("tier"))
                 m["outcome"].append(f"keepsake:{rid}")
+            elif op == "curse":                             # A-049: a curse joins the deck (a named one, or random)
+                cid = e.get("id") or rng.choice(curse_ids())
+                self.deck.append(OwnedCard(cid))
+                m["outcome"].append(f"curse:{cid}")
+                self._event("mystery_card", id=cid, name=cards()[cid].name)
             elif op == "debuff":                            # Red starts her NEXT fight with it
                 self.next_fight_debuffs.append([e["status"], e["amount"]])
                 m["outcome"].append(f"debuff:{e['status']}:{e['amount']}")
@@ -1288,7 +1315,8 @@ class Run:
     def _card_pool(self) -> list:
         """Cards this class can be offered, minus the ones still held back by unlocks (A-035)."""
         act_only = () if self.acts_on else set(acts_cfg().get("act_only_cards", ()))     # A-047
-        return [c for c in draft_pool(self.class_id) if c.id not in self.locked_cards and c.id not in act_only]
+        return [c for c in draft_pool(self.class_id, act=self.acts_on)                         # A-049: act-only flag
+                if c.id not in self.locked_cards and c.id not in act_only]
 
     def _ks_pool(self, tier: str) -> list[str]:
         """Keepsakes of a tier that can be offered, minus the ones still held back by unlocks (A-035)."""

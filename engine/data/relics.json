@@ -166,6 +166,387 @@
       "text": "At the start of each turn, gain 4 Block. Your healing cards heal half.",
       "effects": [{"hook": "turn_start", "op": "block", "amount": 4},
                   {"hook": "passive", "op": "heal_mult", "amount": 0.5}]
+    },
+    {
+      "id": "pinecone", "name": "Pinecone", "tier": "common", "stacks": true,
+      "text": "Turn 1 of every fight: your foe loses 3 HP.",
+      "effects": [{"hook": "turn_start", "op": "chip", "amount": 3, "turn": 1}]
+    },
+    {
+      "id": "robins_egg", "name": "Robin's Egg", "tier": "common", "stacks": true,
+      "text": "Turn 2 of every fight: draw 1 extra card.",
+      "effects": [{"hook": "turn_start", "op": "draw", "amount": 1, "turn": 2}]
+    },
+    {
+      "id": "hazelnut", "name": "Hazelnut", "tier": "common", "stacks": true,
+      "text": "Every 6th card you play in a fight: heal 2 HP.",
+      "effects": [{"hook": "card_played", "every": 6, "op": "heal", "amount": 2}]
+    },
+    {
+      "id": "spider_silk", "name": "Spider Silk", "tier": "common", "stacks": true,
+      "text": "Every 3rd technique you play in a fight: gain 3 Block.",
+      "effects": [{"hook": "card_played", "card_type": "technique", "every": 3, "op": "block", "amount": 3}]
+    },
+    {
+      "id": "wool_mittens", "name": "Wool Mittens", "tier": "common", "stacks": true,
+      "text": "At the end of turn 1: gain 6 Block next turn.",
+      "effects": [{"hook": "turn_end", "turn": 1, "op": "block_next_turn", "amount": 6}]
+    },
+    {
+      "id": "bundle_of_kindling", "name": "Bundle of Kindling", "tier": "common", "stacks": true,
+      "text": "Turn 1 of every fight: add 2 Splinters to your hand.",
+      "effects": [{"hook": "turn_start", "op": "add_card", "amount": 0, "turn": 1, "card": "splinter", "count": 2}]
+    },
+    {
+      "id": "glass_vial", "name": "Glass Vial", "tier": "common", "stacks": true,
+      "text": "Turn 1 of every fight: add a Poison Vial to your hand.",
+      "effects": [{"hook": "turn_start", "op": "add_card", "amount": 0, "turn": 1, "card": "poison_vial", "count": 1}]
+    },
+    {
+      "id": "bag_of_marbles", "name": "Bag of Marbles", "tier": "common", "stacks": true,
+      "text": "Turn 1 of every fight: add 2 Pebbles to your hand.",
+      "effects": [{"hook": "turn_start", "op": "add_card", "amount": 0, "turn": 1, "card": "pebble", "count": 2}]
+    },
+    {
+      "id": "chestnut", "name": "Roasted Chestnut", "tier": "common", "stacks": true,
+      "text": "Raise your max HP by 4 and heal 4. Gain 30 thread.",
+      "effects": [{"hook": "pickup", "op": "max_hp", "amount": 4},
+                  {"hook": "pickup", "op": "thread", "amount": 30}]
+    },
+    {
+      "id": "willow_whistle", "name": "Willow Whistle", "tier": "common", "stacks": true,
+      "text": "Turn 3 of every fight: gain 1 Energy.",
+      "effects": [{"hook": "turn_start", "op": "energy", "amount": 1, "turn": 3}]
+    },
+    {
+      "id": "woodsmans_glove", "name": "Woodsman's Glove", "tier": "uncommon", "stacks": true,
+      "text": "Whenever you Consume a card, gain 2 Block.",
+      "effects": [{"hook": "consume", "op": "block", "amount": 2}]
+    },
+    {
+      "id": "hatchet_charm", "name": "Hatchet Charm", "tier": "uncommon", "stacks": true,
+      "text": "Whenever you play a Splinter, your foe loses 2 HP.",
+      "effects": [{"hook": "card_played", "card_id": "splinter", "op": "chip", "amount": 2}]
+    },
+    {
+      "id": "old_scar", "name": "Old Scar", "tier": "uncommon", "stacks": false,
+      "text": "The first time each fight a blow costs you HP, gain 1 Fury.",
+      "effects": [{"hook": "hp_hit", "once": true, "op": "might", "amount": 1}]
+    },
+    {
+      "id": "toadstool_ring", "name": "Toadstool Ring", "tier": "uncommon", "stacks": false,
+      "text": "At the start of each turn, your foe gets 1 Poison.",
+      "effects": [{"hook": "turn_start", "op": "apply", "amount": 1, "status": "venom"}]
+    },
+    {
+      "id": "witchs_thimble", "name": "Witch's Thimble", "tier": "uncommon", "stacks": true,
+      "text": "Whenever you play a Poison Vial, apply 2 more Poison.",
+      "effects": [{"hook": "card_played", "card_id": "poison_vial", "op": "apply", "status": "venom", "amount": 2}]
+    },
+    {
+      "id": "slingshot", "name": "Slingshot", "tier": "uncommon", "stacks": true,
+      "text": "Whenever you play a Pebble, gain 2 Block.",
+      "effects": [{"hook": "card_played", "card_id": "pebble", "op": "block", "amount": 2}]
+    },
+    {
+      "id": "fox_tail", "name": "Fox Tail", "tier": "uncommon", "stacks": true,
+      "text": "Every 8th card you play in a fight: gain 1 Energy.",
+      "effects": [{"hook": "card_played", "every": 8, "op": "energy", "amount": 1}]
+    },
+    {
+      "id": "cuckoo_clock", "name": "Cuckoo Clock", "tier": "uncommon", "stacks": true,
+      "text": "Turn 4 of every fight: gain 2 Energy.",
+      "effects": [{"hook": "turn_start", "op": "energy", "amount": 2, "turn": 4}]
+    },
+    {
+      "id": "bone_dice", "name": "Bone Dice", "tier": "uncommon", "stacks": false,
+      "text": "Turn 1 of every fight: draw 2 extra cards and lose 2 HP.",
+      "effects": [{"hook": "turn_start", "op": "draw", "amount": 2, "turn": 1},
+                  {"hook": "turn_start", "op": "lose_hp", "amount": 2, "turn": 1}]
+    },
+    {
+      "id": "patched_quilt", "name": "Patched Quilt", "tier": "uncommon", "stacks": false,
+      "text": "At the end of your turn, gain 3 Block for next turn.",
+      "effects": [{"hook": "turn_end", "op": "block_next_turn", "amount": 3}]
+    },
+    {
+      "id": "silver_bell", "name": "Silver Bell", "tier": "uncommon", "stacks": false,
+      "text": "Removes every curse from your basket when you find it. Gain 40 thread.",
+      "effects": [{"hook": "pickup", "op": "remove_curses", "amount": 0},
+                  {"hook": "pickup", "op": "thread", "amount": 40}]
+    },
+    {
+      "id": "thistle_brooch", "name": "Thistle Brooch", "tier": "uncommon", "stacks": true,
+      "text": "Every 4th attack you play in a fight: apply Torn 1.",
+      "effects": [{"hook": "card_played", "tag": "attack", "every": 4, "op": "apply", "status": "exposed", "amount": 1}]
+    },
+    {
+      "id": "raven_eye", "name": "Raven's Eye", "tier": "rare", "stacks": false,
+      "text": "Every 3rd setup card you play in a fight: draw 1 card.",
+      "effects": [{"hook": "card_played", "tag": "setup", "every": 3, "op": "draw", "amount": 1}]
+    },
+    {
+      "id": "mask_of_leaves", "name": "Mask of Leaves", "tier": "rare", "stacks": false,
+      "text": "Turn 1 of every fight: your foe is Startled.",
+      "effects": [{"hook": "turn_start", "op": "apply", "amount": 1, "turn": 1, "status": "staggered"}]
+    },
+    {
+      "id": "oak_heart", "name": "Oak Heart", "tier": "rare", "stacks": false,
+      "text": "At the start of each turn, gain 3 Block.",
+      "effects": [{"hook": "turn_start", "op": "block", "amount": 3}]
+    },
+    {
+      "id": "bitter_almond", "name": "Bitter Almond", "tier": "rare", "stacks": false,
+      "text": "At the end of turn 3: your foe loses HP equal to its Poison.",
+      "effects": [{"hook": "turn_end", "turn": 3, "op": "poison_burst", "amount": 0}]
+    },
+    {
+      "id": "mothers_thimble", "name": "Mother's Thimble", "tier": "rare", "stacks": false,
+      "text": "Upgrade 3 random cards when you find it.",
+      "effects": [{"hook": "pickup", "op": "upgrade_random", "amount": 3}]
+    },
+    {
+      "id": "lucky_horseshoe", "name": "Lucky Horseshoe", "tier": "rare", "stacks": false,
+      "text": "The first time each fight a blow costs you HP, heal 8 HP.",
+      "effects": [{"hook": "hp_hit", "once": true, "op": "heal", "amount": 8}]
+    },
+    {
+      "id": "black_bell", "name": "The Black Bell", "tier": "boss", "stacks": false,
+      "text": "+1 Energy every turn. Gain 2 random curses.",
+      "effects": [{"hook": "passive", "op": "energy_per_turn", "amount": 1},
+                  {"hook": "pickup", "op": "curse", "count": 2, "amount": 0}]
+    },
+    {
+      "id": "grandmothers_locket", "name": "Grandmother's Locket", "tier": "boss", "stacks": false,
+      "text": "Draw 1 extra card every turn. Gain Heavy Heart.",
+      "effects": [{"hook": "passive", "op": "hand_size", "amount": 1},
+                  {"hook": "pickup", "op": "curse", "id": "heavy_heart", "amount": 0}]
+    },
+    {
+      "id": "witchs_bargain", "name": "The Witch's Bargain", "tier": "boss", "stacks": false,
+      "text": "+1 Energy every turn. Won fights drop no thread.",
+      "effects": [{"hook": "passive", "op": "energy_per_turn", "amount": 1},
+                  {"hook": "passive", "op": "thread_mult", "amount": -1}]
+    },
+    {
+      "id": "hunters_horn", "name": "The Hunter's Horn", "tier": "boss", "stacks": false,
+      "text": "Turn 1 of every fight: gain 2 Fury. Gain Thorn in Your Side.",
+      "effects": [{"hook": "turn_start", "op": "might", "amount": 2, "turn": 1},
+                  {"hook": "pickup", "op": "curse", "id": "thorn_in_side", "amount": 0}]
+    },
+    {
+      "id": "hawthorn_berry", "name": "Hawthorn Berry", "tier": "common", "stacks": true,
+      "text": "Turn 1 of every fight: heal 3 HP.",
+      "effects": [{"hook": "turn_start", "op": "heal", "amount": 3, "turn": 1}]
+    },
+    {
+      "id": "birch_bark", "name": "Birch Bark Charm", "tier": "common", "stacks": true,
+      "text": "Turn 2 of every fight: gain 6 Block.",
+      "effects": [{"hook": "turn_start", "op": "block", "amount": 6, "turn": 2}]
+    },
+    {
+      "id": "crab_apple", "name": "Crab Apple", "tier": "common", "stacks": true,
+      "text": "Raise your max HP by 7 (and heal 7).",
+      "effects": [{"hook": "pickup", "op": "max_hp", "amount": 7}]
+    },
+    {
+      "id": "tallow_candle", "name": "Tallow Candle", "tier": "common", "stacks": true,
+      "text": "Every 5th card you play in a fight: draw 1 card.",
+      "effects": [{"hook": "card_played", "op": "draw", "amount": 1, "every": 5}]
+    },
+    {
+      "id": "cracked_bowl", "name": "Cracked Bowl", "tier": "common", "stacks": true,
+      "text": "Every 4th attack you play in a fight: your foe loses 3 HP.",
+      "effects": [{"hook": "card_played", "op": "chip", "amount": 3, "tag": "attack", "every": 4}]
+    },
+    {
+      "id": "felt_slippers", "name": "Felt Slippers", "tier": "common", "stacks": true,
+      "text": "At the end of turn 2: gain 8 Block next turn.",
+      "effects": [{"hook": "turn_end", "op": "block_next_turn", "amount": 8, "turn": 2}]
+    },
+    {
+      "id": "lucky_clover", "name": "Lucky Clover", "tier": "common", "stacks": true,
+      "text": "Gain 40 thread. Won fights drop 10% more thread.",
+      "effects": [{"hook": "pickup", "op": "thread", "amount": 40},
+                  {"hook": "passive", "op": "thread_mult", "amount": 0.1}]
+    },
+    {
+      "id": "hollow_reed", "name": "Hollow Reed", "tier": "common", "stacks": true,
+      "text": "Turn 1 of every fight: your foe is Weary for 1 turn.",
+      "effects": [{"hook": "turn_start", "op": "apply", "amount": 1, "turn": 1, "status": "sapped"}]
+    },
+    {
+      "id": "woodpecker_feather", "name": "Woodpecker Feather", "tier": "common", "stacks": true,
+      "text": "Every 3rd attack you play in a fight: gain 3 Block.",
+      "effects": [{"hook": "card_played", "op": "block", "amount": 3, "tag": "attack", "every": 3}]
+    },
+    {
+      "id": "dried_mint", "name": "Dried Mint", "tier": "common", "stacks": true,
+      "text": "After each won fight, heal 2 HP.",
+      "effects": [{"hook": "fight_won", "op": "heal", "amount": 2}]
+    },
+    {
+      "id": "sawhorse", "name": "The Sawhorse", "tier": "uncommon", "stacks": false,
+      "text": "Turn 1 of every fight: add 3 Splinters to your hand.",
+      "effects": [{"hook": "turn_start", "op": "add_card", "amount": 0, "turn": 1, "card": "splinter", "count": 3}]
+    },
+    {
+      "id": "carved_handle", "name": "Carved Axe Handle", "tier": "uncommon", "stacks": true,
+      "text": "Whenever you play a Splinter, gain 1 Block.",
+      "effects": [{"hook": "card_played", "op": "block", "amount": 1, "card_id": "splinter"}]
+    },
+    {
+      "id": "tinderbox", "name": "Tinderbox", "tier": "uncommon", "stacks": true,
+      "text": "Whenever you Consume a card, your foe loses 2 HP.",
+      "effects": [{"hook": "consume", "op": "chip", "amount": 2}]
+    },
+    {
+      "id": "iron_nails", "name": "A Pouch of Iron Nails", "tier": "uncommon", "stacks": true,
+      "text": "Whenever an enemy hits you, it takes 2 damage.",
+      "effects": [{"hook": "hit", "op": "damage", "amount": 2}]
+    },
+    {
+      "id": "brass_buckle", "name": "Brass Buckle", "tier": "uncommon", "stacks": true,
+      "text": "At the end of your turn, gain 2 Block for next turn.",
+      "effects": [{"hook": "turn_end", "op": "block_next_turn", "amount": 2}]
+    },
+    {
+      "id": "witchs_spoon", "name": "The Witch's Spoon", "tier": "uncommon", "stacks": true,
+      "text": "Every 3rd technique you play in a fight: apply 2 Poison.",
+      "effects": [{"hook": "card_played", "op": "apply", "amount": 2, "card_type": "technique", "every": 3, "status": "venom"}]
+    },
+    {
+      "id": "corked_bottle", "name": "Corked Bottle", "tier": "uncommon", "stacks": true,
+      "text": "Turn 2 of every fight: add 2 Poison Vials to your hand.",
+      "effects": [{"hook": "turn_start", "op": "add_card", "amount": 0, "turn": 2, "card": "poison_vial", "count": 2}]
+    },
+    {
+      "id": "hemlock_sprig", "name": "Hemlock Sprig", "tier": "uncommon", "stacks": false,
+      "text": "Turn 1 of every fight: the enemy gets 2 Poison and is Torn for 1 turn.",
+      "effects": [{"hook": "turn_start", "op": "apply", "amount": 2, "turn": 1, "status": "venom"},
+                  {"hook": "turn_start", "op": "apply", "amount": 1, "turn": 1, "status": "exposed"}]
+    },
+    {
+      "id": "sling_pouch", "name": "Sling Pouch", "tier": "uncommon", "stacks": true,
+      "text": "Turn 2 of every fight: add 2 Pebbles to your hand.",
+      "effects": [{"hook": "turn_start", "op": "add_card", "amount": 0, "turn": 2, "card": "pebble", "count": 2}]
+    },
+    {
+      "id": "polished_stone", "name": "Polished Stone", "tier": "uncommon", "stacks": true,
+      "text": "Whenever you play a Pebble, your foe loses 1 HP.",
+      "effects": [{"hook": "card_played", "op": "chip", "amount": 1, "card_id": "pebble"}]
+    },
+    {
+      "id": "dancing_shoes", "name": "Dancing Shoes", "tier": "uncommon", "stacks": false,
+      "text": "Every 6th card you play in a fight: gain 1 Energy.",
+      "effects": [{"hook": "card_played", "op": "energy", "amount": 1, "every": 6}]
+    },
+    {
+      "id": "hourglass_sand", "name": "Hourglass Sand", "tier": "uncommon", "stacks": true,
+      "text": "Turn 3 of every fight: draw 2 extra cards.",
+      "effects": [{"hook": "turn_start", "op": "draw", "amount": 2, "turn": 3}]
+    },
+    {
+      "id": "bandage_roll", "name": "Bandage Roll", "tier": "uncommon", "stacks": true,
+      "text": "The first time each fight a blow costs you HP, gain 8 Block.",
+      "effects": [{"hook": "hp_hit", "once": true, "op": "block", "amount": 8}]
+    },
+    {
+      "id": "goose_feather", "name": "Goose Feather Pillow", "tier": "uncommon", "stacks": true,
+      "text": "After each won fight, heal 5% of your max HP.",
+      "effects": [{"hook": "fight_won", "op": "heal_pct", "amount": 0.05}]
+    },
+    {
+      "id": "sharpening_stone", "name": "Sharpening Stone", "tier": "uncommon", "stacks": true,
+      "text": "Upgrade 2 random cards when you find it.",
+      "effects": [{"hook": "pickup", "op": "upgrade_random", "amount": 2}]
+    },
+    {
+      "id": "heartwood_amulet", "name": "Heartwood Amulet", "tier": "rare", "stacks": false,
+      "text": "Turns 2 and 4 of every fight: gain 1 Fury.",
+      "effects": [{"hook": "turn_start", "op": "might", "amount": 1, "turn": 2},
+                  {"hook": "turn_start", "op": "might", "amount": 1, "turn": 4}]
+    },
+    {
+      "id": "mothers_needle", "name": "Mother's Needle", "tier": "rare", "stacks": false,
+      "text": "Every 4th card you play in a fight: draw 1 card and gain 2 Block.",
+      "effects": [{"hook": "card_played", "op": "draw", "amount": 1, "every": 4},
+                  {"hook": "card_played", "op": "block", "amount": 2, "every": 4}]
+    },
+    {
+      "id": "bottomless_flask", "name": "Bottomless Flask", "tier": "rare", "stacks": false,
+      "text": "At the start of each turn, add a Poison Vial to your hand.",
+      "effects": [{"hook": "turn_start", "op": "add_card", "amount": 0, "card": "poison_vial", "count": 1}]
+    },
+    {
+      "id": "bag_of_holding", "name": "The Endless Pocket", "tier": "rare", "stacks": false,
+      "text": "At the start of each turn, add a Pebble to your hand.",
+      "effects": [{"hook": "turn_start", "op": "add_card", "amount": 0, "card": "pebble", "count": 1}]
+    },
+    {
+      "id": "woodsmans_axe_head", "name": "The Old Axe Head", "tier": "rare", "stacks": false,
+      "text": "At the start of each turn, add a Splinter to your hand.",
+      "effects": [{"hook": "turn_start", "op": "add_card", "amount": 0, "card": "splinter", "count": 1}]
+    },
+    {
+      "id": "owl_pellet", "name": "Owl Pellet", "tier": "rare", "stacks": false,
+      "text": "At the end of turn 2 and turn 4: your foe loses HP equal to its Poison.",
+      "effects": [{"hook": "turn_end", "op": "poison_burst", "amount": 0, "turn": 2},
+                  {"hook": "turn_end", "op": "poison_burst", "amount": 0, "turn": 4}]
+    },
+    {
+      "id": "golden_acorn", "name": "The Golden Acorn", "tier": "rare", "stacks": false,
+      "text": "Raise your max HP by 12 (and heal 12). Gain 60 thread.",
+      "effects": [{"hook": "pickup", "op": "max_hp", "amount": 12},
+                  {"hook": "pickup", "op": "thread", "amount": 60}]
+    },
+    {
+      "id": "stag_antler", "name": "Stag Antler", "tier": "rare", "stacks": false,
+      "text": "Turn 1 of every fight: gain 1 Fury and 6 Block.",
+      "effects": [{"hook": "turn_start", "op": "might", "amount": 1, "turn": 1},
+                  {"hook": "turn_start", "op": "block", "amount": 6, "turn": 1}]
+    },
+    {
+      "id": "fairy_ring", "name": "Fairy Ring", "tier": "rare", "stacks": false,
+      "text": "Turn 1 of every fight: upgrade every card in your hand for this fight.",
+      "effects": [{"hook": "turn_start", "op": "upgrade_hand", "amount": 0, "turn": 1}]
+    },
+    {
+      "id": "wolfs_collar", "name": "The Wolf's Old Collar", "tier": "boss", "stacks": false,
+      "text": "+1 Energy every turn. Turn 1 of every fight: you are Torn for 2 turns.",
+      "effects": [{"hook": "passive", "op": "energy_per_turn", "amount": 1},
+                  {"hook": "turn_start", "op": "self_status", "amount": 2, "turn": 1, "status": "exposed"}]
+    },
+    {
+      "id": "cursed_crown", "name": "The Bramble Crown", "tier": "boss", "stacks": false,
+      "text": "+1 Energy every turn. Gain The Wolf's Mark.",
+      "effects": [{"hook": "passive", "op": "energy_per_turn", "amount": 1},
+                  {"hook": "pickup", "op": "curse", "amount": 0, "id": "wolfs_mark"}]
+    },
+    {
+      "id": "weeping_doll", "name": "The Weeping Doll", "tier": "boss", "stacks": false,
+      "text": "Draw 2 extra cards every turn. Gain 2 random curses.",
+      "effects": [{"hook": "passive", "op": "hand_size", "amount": 2},
+                  {"hook": "pickup", "op": "curse", "amount": 0, "count": 2}]
+    },
+    {
+      "id": "hungry_purse", "name": "The Hungry Purse", "tier": "boss", "stacks": false,
+      "text": "+1 Energy every turn. Lose 8 max HP.",
+      "effects": [{"hook": "passive", "op": "energy_per_turn", "amount": 1},
+                  {"hook": "pickup", "op": "max_hp", "amount": -8}]
+    },
+    {
+      "id": "moth_wing_cloak", "name": "Moth-Wing Cloak", "tier": "boss", "stacks": false,
+      "text": "At the start of each turn, gain 6 Block. Turn 1 of every fight: lose 4 HP.",
+      "effects": [{"hook": "turn_start", "op": "block", "amount": 6},
+                  {"hook": "turn_start", "op": "lose_hp", "amount": 4, "turn": 1}]
+    },
+    {
+      "id": "hag_stone", "name": "The Hag Stone", "tier": "boss", "stacks": false,
+      "text": "Draw 1 extra card every turn and +1 Energy on turn 1. Gain Doubt.",
+      "effects": [{"hook": "passive", "op": "hand_size", "amount": 1},
+                  {"hook": "turn_start", "op": "energy", "amount": 1, "turn": 1},
+                  {"hook": "pickup", "op": "curse", "amount": 0, "id": "doubt"}]
     }
   ]
 }

@@ -1,0 +1,11 @@
+{
+ "attack": 0,
+ "defend": 1,
+ "heal": 2,
+ "setup": 3,
+ "ritual": 4,
+ "curse": 5,
+ "pebble": 6,
+ "splinter": 7,
+ "poison_vial": 8
+}

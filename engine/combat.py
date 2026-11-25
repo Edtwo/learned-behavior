@@ -29,7 +29,7 @@ from engine import keepsakes as ks
 from engine import statuses as st
 from engine.content import TAGS, classes, mnemos_cfg, relics
 from engine.memory import Memory, hp_band
-from engine.state import Mnemos, OwnedCard, PlayerFighter
+from engine.state import Mnemos, OwnedCard, PlayerFighter, Slot
 
 BASE_ENERGY = 3
 HAND_SIZE = 5           # cards drawn at the start of each turn
@@ -237,6 +237,10 @@ class Fight:
                     st.remove(p, name)
             elif op == "obscure":                  # the SAME hook as Fog in the Hollow (CLAUDE.md: AI hooks only)
                 self.memory.scale_next(e["factor"])
+            elif op == "might":
+                st.add(p, "might", e["amount"])
+            elif op in ks.SHARED_OPS:              # A-049: the same op a card would run
+                self._apply_effect(e, None)
             else:
                 raise ValueError(f"unknown remedy op {op!r}")
             if self.over:
@@ -260,6 +264,8 @@ class Fight:
         if self.over or slot_idx not in self.player.hand:
             return False
         s = self.player.slots[slot_idx]
+        if s.card.unplayable:                      # A-049: curses
+            return False
         return (not s.used_up) and s.stats.cost <= self.player.energy
 
     # ------------------------------------------------------------------
@@ -329,6 +335,8 @@ class Fight:
 
         # 1. Block resets (Bastion's Bulwark keeps 25%)
         kept = int(p.block * BULWARK_KEEP) if p.class_id == "bastion" else 0
+        if any(pw["hook"] == "keep_block" for pw in p.powers.values()):     # A-049 Stacked Cordwood: Block stays
+            kept = p.block
         self._event("block_reset", who="player", before=p.block, after=kept)
         p.block = kept
 
@@ -342,7 +350,7 @@ class Fight:
                 return
 
         # 3. Energy and a fresh hand
-        p.energy = BASE_ENERGY + p.bonus_energy_next
+        p.energy = max(0, BASE_ENERGY + p.bonus_energy_next)     # A-049: Sleepless Night can lower it
         p.bonus_energy_next = 0
         if self.turn == 1 and "cracked_hourglass" in p.relics:
             p.energy += 1
@@ -365,6 +373,13 @@ class Fight:
         if "witchs_garden" in p.rituals:             # A-047: Witch's Garden: Poison and Weary every turn
             self._apply_to_mnemos("venom", p.rituals["witchs_garden"])
             self._apply_to_mnemos("sapped", 1)
+        if p.bonus_block_next:                       # A-049: Block promised last turn
+            p.block += p.bonus_block_next
+            p.bonus_block_next = 0
+        if p.powers:
+            self._powers("turn_start")               # A-049 data Rituals
+            if self.over:
+                return
 
         # 5. Mnemos commits to its intent BEFORE the player acts
         self.kairos_revealed = False
@@ -431,7 +446,9 @@ class Fight:
         p = self.player
         s = p.slots[slot_idx]
         card, stats = s.card, s.stats
-        p.energy -= stats.cost
+        spent_energy = p.energy if stats.cost < 0 else stats.cost      # A-049: an X card spends all your Energy
+        self._x = spent_energy
+        p.energy -= spent_energy
         # Where the card goes: out of the hand now; a normal card joins the discard pile after its effects
         if card.is_ritual or card.is_consume:
             s.used_up = True
@@ -442,8 +459,8 @@ class Fight:
         s.plays += 1
 
         rec = self.turn_rec
-        rec["cards"].append({"id": card.id, "tag": card.tag, "cost": stats.cost, "type": card.type})
-        rec["energy_by_tag"][card.tag] += stats.cost if stats.cost > 0 else 0.5
+        rec["cards"].append({"id": card.id, "tag": card.tag, "cost": spent_energy, "type": card.type})
+        rec["energy_by_tag"][card.tag] += spent_energy if spent_energy > 0 else 0.5
         if rec["first_tag"] is None:
             rec["first_tag"] = card.tag
         self._event("play", card=stats.name, slot=slot_idx)
@@ -458,6 +475,12 @@ class Fight:
             p.discard.append(slot_idx)
         if p.relic_counts and not self.over:
             self._keepsakes("card_played", card=card)
+        if p.powers and not self.over:
+            self._powers("card_played", card=card, src=s)
+            if card.is_consume and not self.over:
+                self._powers("consume", card=card)
+        if card.is_consume and p.relic_counts and not self.over:
+            self._keepsakes("consume", card=card)
 
     def _close_turn_record(self) -> None:
         """Finish this turn's decision record and hand it to Mnemos's memory (exactly once per turn)."""
@@ -472,7 +495,7 @@ class Fight:
         rec["forced"] = len(rec["possible"]) == 1          # only one kind of turn was possible: no real choice
         # Ended the turn with energy AND an affordable card still in hand (for the "unspent energy" habit)
         p = self.player
-        rec["could_spend"] = any(p.slots[i].stats.cost <= p.energy for i in p.hand)
+        rec["could_spend"] = any(p.slots[i].stats.cost <= p.energy and not p.slots[i].card.unplayable for i in p.hand)
         self.memory.record(rec)
         self.turn_log.append(rec)
 
@@ -487,9 +510,24 @@ class Fight:
         if "thousand_faces" in p.rituals and len({c["tag"] for c in rec["cards"]}) >= 3:
             p.bonus_energy_next += 1
 
-        # The rest of the hand is discarded
-        p.discard.extend(p.hand)
-        p.hand = []
+        # A-049: keepsakes and data Rituals at the end of the turn, then curses still in the hand do their harm
+        if p.relic_counts:
+            self._keepsakes("turn_end")
+            if self.over:
+                return
+        if p.powers:
+            self._powers("turn_end")
+            if self.over:
+                return
+        for i in list(p.hand):
+            for eff in p.slots[i].card.end_turn:
+                self._apply_effect(eff, p.slots[i])
+                if self.over:
+                    return
+        # The rest of the hand is discarded (Keep cards stay, A-049)
+        kept = [i for i in p.hand if p.slots[i].card.is_keep]
+        p.discard.extend(i for i in p.hand if i not in kept)
+        p.hand = kept
         self._end_of_turn_ticks("player")
         self._mnemos_turn()
 
@@ -588,6 +626,9 @@ class Fight:
             before = st.get(p, name)
             st.add(p, name, amt, fresh=True)
             self._event("status", target="player", status=name, amount=st.get(p, name) - before)
+        for cid, n in it.get("add_cards", {}).items():  # A-052: junk shuffled into Red's draw pile, for this fight
+            for _ in range(n):
+                self._make_card(cid, "draw")
 
     def _resolve_kairos(self) -> None:
         m, p = self.mnemos, self.player
@@ -695,6 +736,10 @@ class Fight:
         if lost and m.gimmick and m.gimmick["op"] == "venom_bite":     # an elite's Poisoned Bite
             st.add(p, "venom", m.gimmick["amount"])
             self._event("status", target="player", status="venom", amount=m.gimmick["amount"])
+        if lost and p.powers and not self.over:
+            self._powers("hit_taken")
+            if self.over:
+                return
         if p.relic_counts:
             self._keepsakes("hit")
             if lost and not self.over:
@@ -732,12 +777,17 @@ class Fight:
             amount = int((amount + ks.heal_bonus(p.relic_counts)) * ks.heal_mult(p.relic_counts))
         healed = max(0, min(amount, p.max_hp - p.hp))
         p.hp += healed
-        self.turn_rec["healed"] += healed
+        if self._rec_open:                         # A-052: a turn-start keepsake heal happens before the record opens
+            self.turn_rec["healed"] += healed
         self._event("heal", amount=healed)
 
     def _apply_to_mnemos(self, name: str, amount: int) -> None:
         """Statuses the player applies. Hexweaver's Lingering Hex and the Ink of Ruin relic each add +1."""
         bonus = (1 if self.player.class_id == "hexweaver" else 0) + (1 if "ink_of_ruin" in self.player.relics else 0)
+        if name == "staggered":                 # A-049: Startled never stacks; it lasts until the foe's next turn
+            if st.has(self.mnemos, "staggered"):
+                return
+            amount, bonus = 1, 0
         before = st.get(self.mnemos, name)
         st.add(self.mnemos, name, amount + bonus)
         added = st.get(self.mnemos, name) - before          # after the Exposed/Sapped cap
@@ -753,17 +803,27 @@ class Fight:
                 return
             if "turn" in e and e["turn"] != self.turn:
                 continue
-            if hook == "card_played":
+            if hook in ("card_played", "consume"):
                 if e.get("card_type") and card.type != e["card_type"]:
                     continue
+                if (e.get("tag") and card.tag != e["tag"]) or (e.get("card_id") and card.id != e["card_id"]):
+                    continue                              # A-049: e.g. "whenever you play a Pebble"
                 if e.get("every"):
                     key = (rid, i)
                     self._keepsake_counters[key] = self._keepsake_counters.get(key, 0) + 1
                     if self._keepsake_counters[key] % e["every"]:
                         continue
-            amt = e["amount"] * n
+            if e.get("once"):                             # A-049: only the first time each fight
+                key = (rid, i, "once")
+                if self._keepsake_counters.get(key):
+                    continue
+                self._keepsake_counters[key] = 1
+            amt = e.get("amount", 0) * n
             op = e["op"]
-            if op == "block":
+            if op in ks.SHARED_OPS:                       # A-049: the same op a card would run, copies multiply it
+                self._apply_effect({**{k: v for k, v in e.items() if k not in ("hook", "every", "turn", "once")},
+                                    "amount": amt, **({"count": e.get("count", 1) * n} if op == "add_card" else {})}, None)
+            elif op == "block":
                 p.block += amt
             elif op == "energy":
                 p.energy += amt
@@ -834,11 +894,117 @@ class Fight:
     # ------------------------------------------------------------------
     # Card effects
     # ------------------------------------------------------------------
+    # ------------------------------------------------------------------
+    # A-049: conditions ("if") and scaling ("scale", "x") for any card effect, and data Rituals ("power")
+    # ------------------------------------------------------------------
+    def _measure(self, what: str) -> int:
+        p, m = self.player, self.mnemos
+        cards_now = (self.turn_rec or {}).get("cards", [])
+        if what == "cards_played":       # cards played this turn BEFORE this one
+            return max(0, len(cards_now) - 1)
+        if what == "attacks_played":
+            return sum(1 for c in cards_now[:-1] if c["tag"] == "attack")
+        if what == "fury":
+            return st.get(p, "might")
+        if what == "enemy_poison":
+            return st.get(m, "venom")
+        if what == "enemy_debuffs":
+            return sum(1 for d in st.DEBUFFS if st.has(m, d))
+        if what == "block":
+            return p.block
+        if what == "spent":              # cards Consumed (and Rituals played) this fight
+            return len(p.spent)
+        if what == "hand":
+            return len(p.hand)
+        if what == "missing_hp_10":      # every 10 HP Red is missing
+            return (p.max_hp - p.hp) // 10
+        if what == "curses":
+            return sum(1 for i in p.hand + p.draw_pile + p.discard if p.slots[i].card.is_curse)
+        raise ValueError(f"unknown scale {what!r}")
+
+    def _cond_ok(self, e: dict) -> bool:
+        c = e.get("if")
+        if not c:
+            return True
+        p, m = self.player, self.mnemos
+        if "hp_below" in c and not p.hp_pct < c["hp_below"]:
+            return False
+        if "enemy_has" in c and not st.has(m, c["enemy_has"]):
+            return False
+        if "intent" in c and not (m.intent and m.intent["cat"] == c["intent"]):
+            return False
+        if "block_at_least" in c and p.block < c["block_at_least"]:
+            return False
+        if "played_at_least" in c and self._measure("cards_played") < c["played_at_least"]:
+            return False
+        if "fury_at_least" in c and st.get(p, "might") < c["fury_at_least"]:
+            return False
+        if c.get("first_card") and self._measure("cards_played") != 0:
+            return False
+        if c.get("draw_empty") and p.draw_pile:
+            return False
+        return True
+
+    def _scaled(self, e: dict, key: str = "amount") -> int:
+        amt = e.get(key, 0)
+        sc = e.get("scale")
+        if sc:
+            extra = sc["amount"] * self._measure(sc["per"])
+            amt += min(extra, sc["cap"]) if "cap" in sc else extra
+        if e.get("x") == "amount":
+            amt *= getattr(self, "_x", 0) + e.get("x_plus", 0)
+        return amt
+
+    def _powers(self, hook: str, card=None, src=None) -> None:
+        """Data Rituals (A-049): each one played is {"hook", "filter", "effects"}; copies stack (effects run n times)."""
+        p = self.player
+        for pid, pw in list(p.powers.items()):
+            if pw["hook"] != hook or self.over or (src is not None and pw["slot"] is src):
+                continue                                   # a Ritual never triggers on the card that made it (Spire)
+            f = pw.get("filter") or {}
+            if card is not None and (("tag" in f and card.tag != f["tag"]) or ("type" in f and card.type != f["type"])
+                                     or ("card_id" in f and card.id != f["card_id"])):
+                continue
+            for _ in range(pw["n"]):
+                for eff in pw["effects"]:
+                    self._apply_effect(eff, pw["slot"])
+                    if self.over:
+                        return
+            self._event("power", power=pid)
+
+    def _chip(self, amount: int, slot) -> None:
+        """A-049: the foe loses HP directly (no Block, no Fury, no Torn), like Poison."""
+        m = self.mnemos
+        lost = min(m.hp, max(0, amount))
+        if not lost:
+            return
+        m.hp -= lost
+        self.last_blow_enemy = slot.card.id if slot is not None else "chip"
+        if self.turn_rec:
+            self.turn_rec["damage_dealt"] += lost
+        self._event("damage", target="mnemos", amount=lost, blocked=0, hp_lost=lost)
+        self._after_mnemos_hp_loss()
+
+    def _make_card(self, card_id: str, to: str = "hand", upgraded: bool = False) -> None:
+        """A-049: a card made for this fight only (it never joins the deck)."""
+        p = self.player
+        p.slots.append(Slot(owned=OwnedCard(card_id, upgraded), temp=True))
+        i = len(p.slots) - 1
+        if to == "hand" and len(p.hand) < HAND_MAX:
+            p.hand.append(i)
+        elif to == "draw":
+            p.draw_pile.insert(self.rng.randrange(len(p.draw_pile) + 1), i)
+        else:
+            p.discard.append(i)
+        self._event("made", card=card_id, to=to)
+
     def _apply_effect(self, e: dict, slot) -> None:
         p, m = self.player, self.mnemos
         op = e["op"]
+        if not self._cond_ok(e):
+            return
         if op == "damage":
-            base = e["amount"]
+            base = self._scaled(e)
             if e.get("bonus_if_block") and p.block >= e.get("block_min", 1):     # block_min: A-047 (Old Oak)
                 base += e["bonus_if_block"]
             if e.get("bonus_if_enemy_status") and any(st.has(m, d) for d in st.DEBUFFS):
@@ -854,6 +1020,8 @@ class Fight:
             hib = e.get("hits_if_block")                   # A-047 Splitting Maul: more hits while holding Block
             if hib and p.block >= hib["min"]:
                 hits = hib["hits"]
+            if e.get("x") == "hits":                       # A-049: hit once per Energy spent on an X card
+                hits = getattr(self, "_x", 0) + e.get("x_plus", 0)
             for _ in range(hits):
                 self._player_attack(base, slot, mult)
                 if self.over:
@@ -861,21 +1029,78 @@ class Fight:
         elif op == "damage_equal_block":                  # Timber!: + an optional flat bonus (its upgrade, A-043)
             self._player_attack(p.block + e.get("bonus", 0), slot)
         elif op == "block":
-            amt = e["amount"]
+            amt = self._scaled(e)
             if e.get("bonus_if_attack_intent") and self.mnemos.intent and self.mnemos.intent["cat"] == "attack":
                 amt += e["bonus_if_attack_intent"]
             p.block += amt
             self._event("block", who="player", amount=amt)
         elif op == "heal":
-            self._heal_player(e["amount"])
+            self._heal_player(self._scaled(e))
         elif op == "apply":
-            self._apply_to_mnemos(e["status"], e["amount"])
+            amt = self._scaled(e)
+            if amt > 0:
+                self._apply_to_mnemos(e["status"], amt)
         elif op == "energy":
-            p.energy += e["amount"]
+            p.energy += self._scaled(e)
         elif op == "draw":
-            self.draw(e["amount"], reshuffle=False)
+            self.draw(self._scaled(e), reshuffle=False)
         elif op == "might":
-            st.add(p, "might", e["amount"])
+            st.add(p, "might", self._scaled(e))
+        # --- A-049 ops ---
+        elif op == "lose_hp":                              # Red hurts herself (Block does not help)
+            lost = min(p.hp, self._scaled(e))
+            if lost <= 0:
+                return
+            p.hp -= lost
+            self._event("damage", target="player", amount=lost, blocked=0, hp_lost=lost)
+            self.last_blow_player = "self"
+            self._after_player_hp_loss()
+        elif op == "add_card":
+            n = getattr(self, "_x", 0) + e.get("x_plus", 0) if e.get("x") == "count" else e.get("count", 1)
+            for _ in range(n):
+                self._make_card(e["card"], e.get("to", "hand"), e.get("upgraded", False))
+        elif op == "upgrade_hand":                         # for this fight only: the deck card stays as it was
+            for i in p.hand:
+                s = p.slots[i]
+                if not s.owned.upgraded and not s.card.is_curse:
+                    s.owned = OwnedCard(s.owned.card_id, True)
+        elif op == "power":
+            pid = e["id"]
+            if pid in p.powers:
+                p.powers[pid]["n"] += 1
+            else:
+                p.powers[pid] = {"hook": e["hook"], "filter": e.get("filter"), "effects": tuple(e.get("effects", ())),
+                                 "n": 1, "slot": slot}
+        elif op == "block_next_turn":
+            p.bonus_block_next += self._scaled(e)
+        elif op == "energy_next_turn":
+            p.bonus_energy_next += e["amount"]
+        elif op == "discard_draw":                         # throw the rest of the hand away, draw that many (+amount)
+            others = [i for i in p.hand if p.slots[i] is not slot and not p.slots[i].card.is_keep]
+            for i in others:
+                p.hand.remove(i)
+                p.discard.append(i)
+            self.draw(len(others) + e.get("amount", 0), reshuffle=False)
+        elif op == "consume_hand":                         # Consume every other card in hand not tagged keep_tag
+            for i in [i for i in p.hand if p.slots[i] is not slot and p.slots[i].card.tag != e.get("keep_tag")]:
+                p.hand.remove(i)
+                p.slots[i].used_up = True
+                p.spent.append(i)
+                if e.get("block_each"):
+                    p.block += e["block_each"]
+                    self._event("block", who="player", amount=e["block_each"])
+                if p.powers and not self.over:
+                    self._powers("consume", card=p.slots[i].card)
+        elif op == "self_status":                          # curses: a status on Red herself
+            st.add(p, e["status"], e["amount"], fresh=True)     # fresh: it lasts into her next turn, not 0 turns
+            self._event("status", target="player", status=e["status"], amount=e["amount"])
+        elif op == "poison_burst":                         # Boil Over: the foe loses HP equal to its Poison, now
+            self._chip(st.get(m, "venom"), slot)
+        elif op == "chip":                                 # HP loss that ignores Block and Fury (Every Pebble Counts)
+            self._chip(self._scaled(e), slot)
+        elif op == "remove_enemy_block":
+            m.block = 0
+            self._event("break_block")
         elif op == "cleanse":
             for name in ("exposed", "sapped", "venom"):
                 st.remove(p, name)
@@ -991,8 +1216,10 @@ class Fight:
         out = {"damage": 0, "block": 0, "heal": 0, "applies": {}, "setup": 0}
         for e in s.stats.effects:
             op = e["op"]
+            if not self._cond_ok(e):
+                continue
             if op == "damage":
-                base = e["amount"]
+                base = self._scaled(e)
                 if e.get("bonus_if_block") and (p.block + out["block"]) >= e.get("block_min", 1):
                     base += e["bonus_if_block"]
                 if e.get("bonus_if_enemy_status") and any(st.has(m, d) for d in st.DEBUFFS):
@@ -1007,11 +1234,13 @@ class Fight:
                 hits = e.get("hits", 1)
                 if e.get("hits_if_block") and p.block + out["block"] >= e["hits_if_block"]["min"]:
                     hits = e["hits_if_block"]["hits"]
+                if e.get("x") == "hits":
+                    hits = p.energy + e.get("x_plus", 0)
                 out["damage"] += st.attack_damage(base, p, m) * mult * hits
             elif op == "damage_equal_block":
                 out["damage"] += st.attack_damage(p.block + e.get("bonus", 0), p, m)
             elif op == "block":
-                amt = e["amount"]
+                amt = self._scaled(e)
                 if e.get("bonus_if_attack_intent") and m.intent and m.intent["cat"] == "attack":
                     amt += e["bonus_if_attack_intent"]
                 out["block"] += amt
@@ -1032,6 +1261,14 @@ class Fight:
                 out["block"] += e["amount"] * len(self.turn_rec.get("cards", []))
             elif op == "draw_next_turn":
                 out["setup"] += 2 * e["amount"]
+            elif op == "block_next_turn":
+                out["block"] += e["amount"] // 2
+            elif op == "lose_hp":
+                out["setup"] -= e["amount"]
+            elif op == "add_card":
+                out["setup"] += 2 * e.get("count", 1)
+            elif op == "power":
+                out["setup"] += 4
             else:  # energy, might, ritual, reveal, obscure, forget
                 out["setup"] += e.get("amount", 2) if op != "ritual" else 4
         return out
@@ -1078,7 +1315,8 @@ class Fight:
             "turn": self.turn, "round": self.round_no, "tier": self.tier,
             "player": {
                 "class": p.class_id, "hp": p.hp, "max_hp": p.max_hp, "block": p.block,
-                "energy": p.energy, "statuses": dict(p.statuses), "rituals": dict(p.rituals),
+                "energy": p.energy, "statuses": dict(p.statuses),
+                "rituals": {**p.rituals, **{k: v["n"] for k, v in p.powers.items()}},      # A-049: + data Rituals
                 "relics": sorted(p.relics),
                 # Only the HAND (A-015). "slot" is the deck card's number, used by {"type": "play", "slot": i}.
                 # (cooldown_left stays, always 0, so older front ends keep working.)
@@ -1133,6 +1371,9 @@ def intent_text(it: dict, damage_now: int | None = None) -> str:
         parts.append(f"Heal {it['heal']}")
     if it.get("cleanse_self"):
         parts.append("Cleanse her Poison and Torn")
+    for cid, n in it.get("add_cards", {}).items():
+        from engine.content import cards as _cards
+        parts.append(f"Add {n} {_cards()[cid].name} to your deck")
     for name, amt in it.get("apply", {}).items():
         parts.append(f"{st.STATUS_NAMES.get(name, name.capitalize())} {amt} ({STATUS_EXPLAIN.get(name, 'debuff')})")
     text = " + ".join(parts) or it.get("name", "?")

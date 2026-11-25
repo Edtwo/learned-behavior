@@ -1,0 +1,15 @@
+{
+ "fight": 0,
+ "elite": 1,
+ "campfire": 2,
+ "peddler": 3,
+ "mystery": 4,
+ "treasure": 5,
+ "keepsake": 6,
+ "draft": 7,
+ "forge": 8,
+ "sanctum": 9,
+ "clearing": 10,
+ "hunt": 11,
+ "wolf": 12
+}

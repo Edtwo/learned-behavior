@@ -29,7 +29,7 @@ def test_using_a_remedy_is_free_and_not_a_card():
         assert acts == [{"type": "remedy", "index": 0}], rid
         r.step(acts[0])
         assert r.remedies == []                                   # gone for the run
-        if rid != "nettle_tea":
+        if not any(e["op"] == "energy" for e in remedy_defs()[rid]["effects"]):   # Nettle Tea, Acorn Cap give Energy
             assert f.player.energy == energy                      # costs nothing
         assert len(f.turn_rec.get("cards", [])) == cards_played and f.turn == turn    # not a card: the turn's category is untouched
         assert r.remedy_log[-1]["event"] == "used" and r.remedy_log[-1]["id"] == rid

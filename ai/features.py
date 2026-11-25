@@ -17,7 +17,9 @@ _NUMERIC = (("cost", 3), ("damage", 20), ("block", 20), ("heal", 20),
 _TYPES = ("strike", "technique", "ritual")
 _SPECIAL_OPS = {"damage_equal_block", "double_venom", "cleanse", "ritual", "reveal_kairos",
                 "obscure", "forget", "kairos_reset",
-                "heal_by_poison", "block_per_card", "draw_next_turn"}    # A-047
+                "heal_by_poison", "block_per_card", "draw_next_turn",    # A-047
+                "lose_hp", "add_card", "upgrade_hand", "power", "block_next_turn", "energy_next_turn",
+                "discard_draw", "consume_hand", "remove_enemy_block", "self_status", "poison_burst", "chip"}    # A-049
 
 CARD_FEATURE_NAMES = (
     [n for n, _ in _NUMERIC]
@@ -40,9 +42,11 @@ def card_features(card, stats, upgraded: bool) -> list[float]:
     """Describe one card version by what it does."""
     raw = {n: 0.0 for n, _ in _NUMERIC}
     conditional = 0.0
-    raw["cost"] = stats.cost
+    raw["cost"] = stats.cost if stats.cost >= 0 else 3      # A-049: an X card counts as costly
     for e in stats.effects:
         op = e["op"]
+        if "if" in e or "scale" in e or "x" in e:
+            conditional = 1.0
         if op == "damage":
             raw["damage"] += e["amount"] * e.get("hits", 1)
             if any(k in e for k in ("bonus_if_block", "bonus_if_enemy_status", "plus_hp_lost",
@@ -55,7 +59,10 @@ def card_features(card, stats, upgraded: bool) -> list[float]:
         elif op == "heal":
             raw["heal"] += e["amount"]
         elif op == "apply":
-            raw[e["status"]] += e["amount"]
+            if e["status"] in raw:
+                raw[e["status"]] += e.get("amount", 0)
+            else:                                   # Startled (A-049 cards): no column of its own
+                conditional = 1.0
         elif op == "might":
             raw["might"] += e["amount"]
         elif op == "energy":

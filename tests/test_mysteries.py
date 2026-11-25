@@ -11,7 +11,7 @@ from engine.run import Run
 from sim.play_cli import render_choice
 from tests.act_helpers import make_act_run, play_until
 
-KNOWN_OPS = {"heal", "lose_hp", "max_hp", "thread", "card", "card_reward", "upgrade", "upgrade_random", "remove",
+KNOWN_OPS = {"curse", "heal", "lose_hp", "max_hp", "thread", "card", "card_reward", "upgrade", "upgrade_random", "remove",
              "transform", "keepsake", "debuff", "fight", "chance"}
 
 
@@ -89,14 +89,15 @@ def test_a_mystery_turns_into_an_event_most_of_the_time():
 def test_events_never_repeat_and_come_from_the_act_pool():
     run = Run("bastion", seed=3, map=True)
     seen = []
-    for k in range(6):
+    pool = events_cfg()["pools"]["1"] + events_cfg()["pools"]["shared"]
+    for k in range(len(pool)):
         run._node = {"id": f"x{k}", "row": 3, "col": 0, "kind": "mystery"}
         from engine.mysteries import pick_event
         e = pick_event(random.Random(k), 1, run.events_seen)
         run.events_seen.append(e)
         seen.append(e)
-    assert len(set(seen)) == 6
-    assert set(seen) == set(events_cfg()["pools"]["1"] + events_cfg()["pools"]["shared"])
+    assert len(set(seen)) == len(pool)
+    assert set(seen) == set(pool)
     assert pick_event(random.Random(9), 1, run.events_seen) is None      # all met: the ? becomes a beast
 
 

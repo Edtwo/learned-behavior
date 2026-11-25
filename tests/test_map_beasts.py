@@ -38,7 +38,7 @@ def _run_to_a_beast(seed_range=range(80), **kw):
 
 
 def test_three_original_beasts_with_data_driven_numbers():
-    d = {k: v for k, v in beast_defs().items() if not v.get("elite")}    # elites are tested in test_elites.py
+    d = {k: v for k, v in beast_defs().items() if not v.get("elite") and not v.get("act_only")}   # A-052 ones: below
     assert len(d) == 3
     for bid, b in d.items():
         assert b["hp"] > 0 and b["gimmick"]["op"] in ("toll", "fury_on_break", "thorns")

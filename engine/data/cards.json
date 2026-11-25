@@ -1343,6 +1343,7114 @@
         "text": "Ritual. At the start of your turn, draw 1 more card.",
         "cost": 1
       }
+    },
+    {
+      "id": "splinter",
+      "name": "Splinter",
+      "owner": "token",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "attack",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 3
+        }
+      ],
+      "text": "Consume. Deal 3.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 5
+          }
+        ],
+        "text": "Consume. Deal 5."
+      }
+    },
+    {
+      "id": "pebble",
+      "name": "Pebble",
+      "owner": "token",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "attack",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 4
+        }
+      ],
+      "text": "Consume. Deal 4.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 6
+          }
+        ],
+        "text": "Consume. Deal 6."
+      }
+    },
+    {
+      "id": "poison_vial",
+      "name": "Poison Vial",
+      "owner": "token",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "setup",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 3
+        }
+      ],
+      "text": "Consume. Apply 3 Poison.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 5
+          }
+        ],
+        "text": "Consume. Apply 5 Poison."
+      }
+    },
+    {
+      "id": "thorn_in_side",
+      "name": "Thorn in Your Side",
+      "owner": "curse",
+      "type": "curse",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "setup",
+      "keywords": [
+        "unplayable"
+      ],
+      "effects": [],
+      "text": "Unplayable. At the end of your turn, if this is in your hand, lose 2 HP.",
+      "plus": {},
+      "end_turn": [
+        {
+          "op": "lose_hp",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "heavy_heart",
+      "name": "Heavy Heart",
+      "owner": "curse",
+      "type": "curse",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "setup",
+      "keywords": [
+        "unplayable"
+      ],
+      "effects": [],
+      "text": "Unplayable. It only takes up room.",
+      "plus": {},
+      "end_turn": []
+    },
+    {
+      "id": "wolfs_mark",
+      "name": "The Wolf's Mark",
+      "owner": "curse",
+      "type": "curse",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "setup",
+      "keywords": [
+        "unplayable"
+      ],
+      "effects": [],
+      "text": "Unplayable. At the end of your turn, if this is in your hand, you become Torn 1.",
+      "plus": {},
+      "end_turn": [
+        {
+          "op": "self_status",
+          "status": "exposed",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "cold_feet",
+      "name": "Cold Feet",
+      "owner": "curse",
+      "type": "curse",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "setup",
+      "keywords": [
+        "unplayable"
+      ],
+      "effects": [],
+      "text": "Unplayable. At the end of your turn, if this is in your hand, you become Weary 1.",
+      "plus": {},
+      "end_turn": [
+        {
+          "op": "self_status",
+          "status": "sapped",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "rotten_basket",
+      "name": "Rotten Basket",
+      "owner": "curse",
+      "type": "curse",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "setup",
+      "keywords": [
+        "unplayable",
+        "keep"
+      ],
+      "effects": [],
+      "text": "Unplayable. Keep: it never leaves your hand.",
+      "plus": {},
+      "end_turn": []
+    },
+    {
+      "id": "sleepless",
+      "name": "Sleepless Night",
+      "owner": "curse",
+      "type": "curse",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "setup",
+      "keywords": [
+        "unplayable"
+      ],
+      "effects": [],
+      "text": "Unplayable. At the end of your turn, if this is in your hand, gain 1 less Energy next turn.",
+      "plus": {},
+      "end_turn": [
+        {
+          "op": "energy_next_turn",
+          "amount": -1
+        }
+      ]
+    },
+    {
+      "id": "kindling_kick",
+      "name": "Kindling Kick",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 2
+        },
+        {
+          "op": "block",
+          "amount": 2
+        }
+      ],
+      "text": "Deal 2. Gain 2 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 4
+          },
+          {
+            "op": "block",
+            "amount": 3
+          }
+        ],
+        "text": "Deal 4. Gain 3 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "brace_for_it",
+      "name": "Brace for It",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 5
+        },
+        {
+          "op": "block_next_turn",
+          "amount": 3
+        }
+      ],
+      "text": "Gain 5 Block. Next turn, gain 3 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 7
+          },
+          {
+            "op": "block_next_turn",
+            "amount": 4
+          }
+        ],
+        "text": "Gain 7 Block. Next turn, gain 4 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "split_the_log",
+      "name": "Split the Log",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 4,
+          "hits": 2
+        }
+      ],
+      "text": "Deal 4, twice.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 5,
+            "hits": 2
+          }
+        ],
+        "text": "Deal 5, twice."
+      },
+      "act_only": true
+    },
+    {
+      "id": "bark_skin",
+      "name": "Bark Skin",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "defend",
+      "keywords": [
+        "keep"
+      ],
+      "effects": [
+        {
+          "op": "block",
+          "amount": 5
+        }
+      ],
+      "text": "Keep. Gain 5 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 8
+          }
+        ],
+        "text": "Keep. Gain 8 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "grit_your_teeth",
+      "name": "Grit Your Teeth",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 7
+        },
+        {
+          "op": "damage",
+          "amount": 4,
+          "if": {
+            "hp_below": 0.5
+          }
+        }
+      ],
+      "text": "Deal 7. Below half HP, deal 4 more.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 9
+          },
+          {
+            "op": "damage",
+            "amount": 5,
+            "if": {
+              "hp_below": 0.5
+            }
+          }
+        ],
+        "text": "Deal 9. Below half HP, deal 5 more."
+      },
+      "act_only": true
+    },
+    {
+      "id": "stack_the_woodpile",
+      "name": "Stack the Woodpile",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 4
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ],
+      "text": "Gain 4 Block. Draw 1 card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 6
+          },
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ],
+        "text": "Gain 6 Block. Draw 1 card."
+      },
+      "act_only": true
+    },
+    {
+      "id": "shoulder_shove",
+      "name": "Shoulder Shove",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 5
+        },
+        {
+          "op": "apply",
+          "status": "sapped",
+          "amount": 1
+        }
+      ],
+      "text": "Deal 5. Apply Weary 1.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 7
+          },
+          {
+            "op": "apply",
+            "status": "sapped",
+            "amount": 1
+          }
+        ],
+        "text": "Deal 7. Apply Weary 1."
+      },
+      "act_only": true
+    },
+    {
+      "id": "counter_swing",
+      "name": "Counter Swing",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 5
+        },
+        {
+          "op": "damage",
+          "amount": 3,
+          "if": {
+            "intent": "attack"
+          }
+        }
+      ],
+      "text": "Deal 5. If your foe intends to attack, deal 3 more.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 7
+          },
+          {
+            "op": "damage",
+            "amount": 4,
+            "if": {
+              "intent": "attack"
+            }
+          }
+        ],
+        "text": "Deal 7. If your foe intends to attack, deal 4 more."
+      },
+      "act_only": true
+    },
+    {
+      "id": "splinter_guard",
+      "name": "Splinter Guard",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 5
+        },
+        {
+          "op": "add_card",
+          "card": "splinter",
+          "count": 1
+        }
+      ],
+      "text": "Gain 5 Block. Add a Splinter to your hand.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 7
+          },
+          {
+            "op": "add_card",
+            "card": "splinter",
+            "count": 1
+          }
+        ],
+        "text": "Gain 7 Block. Add a Splinter to your hand."
+      },
+      "act_only": true
+    },
+    {
+      "id": "hold_the_line",
+      "name": "Hold the Line",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 2,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 11
+        },
+        {
+          "op": "block_next_turn",
+          "amount": 5
+        }
+      ],
+      "text": "Gain 11 Block. Next turn, gain 5 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 14
+          },
+          {
+            "op": "block_next_turn",
+            "amount": 7
+          }
+        ],
+        "text": "Gain 14 Block. Next turn, gain 7 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "bloodied_axe",
+      "name": "Bloodied Axe",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "lose_hp",
+          "amount": 2
+        },
+        {
+          "op": "damage",
+          "amount": 11
+        }
+      ],
+      "text": "Lose 2 HP. Deal 11.",
+      "plus": {
+        "effects": [
+          {
+            "op": "lose_hp",
+            "amount": 2
+          },
+          {
+            "op": "damage",
+            "amount": 14
+          }
+        ],
+        "text": "Lose 2 HP. Deal 14."
+      },
+      "act_only": true
+    },
+    {
+      "id": "old_anger",
+      "name": "Old Anger",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "lose_hp",
+          "amount": 4
+        },
+        {
+          "op": "might",
+          "amount": 2
+        }
+      ],
+      "text": "Consume. Lose 4 HP. Gain 2 Fury.",
+      "plus": {
+        "effects": [
+          {
+            "op": "lose_hp",
+            "amount": 4
+          },
+          {
+            "op": "might",
+            "amount": 3
+          }
+        ],
+        "text": "Consume. Lose 4 HP. Gain 3 Fury."
+      },
+      "act_only": true
+    },
+    {
+      "id": "clear_the_woodpile",
+      "name": "Clear the Woodpile",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "consume_hand",
+          "keep_tag": "attack",
+          "block_each": 5
+        }
+      ],
+      "text": "Consume every other card in your hand that is not an attack. Gain 5 Block for each.",
+      "plus": {
+        "effects": [
+          {
+            "op": "consume_hand",
+            "keep_tag": "attack",
+            "block_each": 7
+          }
+        ],
+        "text": "Consume every other card in your hand that is not an attack. Gain 7 Block for each."
+      },
+      "act_only": true
+    },
+    {
+      "id": "ashes_remember",
+      "name": "Ashes Remember",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 5,
+          "scale": {
+            "per": "spent",
+            "amount": 2
+          }
+        }
+      ],
+      "text": "Deal 5, +2 for each card spent this fight (Consumed or Ritual).",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 7,
+            "scale": {
+              "per": "spent",
+              "amount": 3
+            }
+          }
+        ],
+        "text": "Deal 7, +3 for each card spent this fight (Consumed or Ritual)."
+      },
+      "act_only": true
+    },
+    {
+      "id": "tough_as_roots",
+      "name": "Tough as Roots",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 6
+        },
+        {
+          "op": "heal",
+          "amount": 3
+        }
+      ],
+      "text": "Gain 6 Block. Heal 3.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 8
+          },
+          {
+            "op": "heal",
+            "amount": 4
+          }
+        ],
+        "text": "Gain 8 Block. Heal 4."
+      },
+      "act_only": true
+    },
+    {
+      "id": "thick_skin",
+      "name": "Thick Skin",
+      "owner": "bastion",
+      "type": "ritual",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "thick_skin",
+          "hook": "hit_taken",
+          "effects": [
+            {
+              "op": "block",
+              "amount": 3
+            }
+          ]
+        }
+      ],
+      "text": "Ritual. Whenever a blow costs you HP, gain 3 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "power",
+            "id": "thick_skin",
+            "hook": "hit_taken",
+            "effects": [
+              {
+                "op": "block",
+                "amount": 5
+              }
+            ]
+          }
+        ],
+        "text": "Ritual. Whenever a blow costs you HP, gain 5 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "chopping_block",
+      "name": "Chopping Block",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 2,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 8
+        },
+        {
+          "op": "block",
+          "amount": 8
+        }
+      ],
+      "text": "Deal 8. Gain 8 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 10
+          },
+          {
+            "op": "block",
+            "amount": 10
+          }
+        ],
+        "text": "Deal 10. Gain 10 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "woodsmoke",
+      "name": "Woodsmoke",
+      "owner": "bastion",
+      "type": "ritual",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "woodsmoke",
+          "hook": "consume",
+          "effects": [
+            {
+              "op": "block",
+              "amount": 3
+            }
+          ]
+        }
+      ],
+      "text": "Ritual. Whenever you Consume a card, gain 3 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "power",
+            "id": "woodsmoke",
+            "hook": "consume",
+            "effects": [
+              {
+                "op": "block",
+                "amount": 4
+              }
+            ]
+          }
+        ],
+        "text": "Ritual. Whenever you Consume a card, gain 4 Block.",
+        "cost": 0
+      },
+      "act_only": true
+    },
+    {
+      "id": "stacked_cordwood",
+      "name": "Stacked Cordwood",
+      "owner": "bastion",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 3,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "stacked_cordwood",
+          "hook": "keep_block",
+          "effects": []
+        }
+      ],
+      "text": "Ritual. Your Block no longer goes away at the start of your turn.",
+      "plus": {
+        "cost": 2,
+        "text": "Ritual. Your Block no longer goes away at the start of your turn."
+      },
+      "act_only": true
+    },
+    {
+      "id": "last_stand",
+      "name": "Last Stand",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 10,
+          "scale": {
+            "per": "missing_hp_10",
+            "amount": 5
+          }
+        }
+      ],
+      "text": "Deal 10, +5 for every 10 HP you are missing.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 14,
+            "scale": {
+              "per": "missing_hp_10",
+              "amount": 6
+            }
+          }
+        ],
+        "text": "Deal 14, +6 for every 10 HP you are missing."
+      },
+      "act_only": true
+    },
+    {
+      "id": "burning_grudge",
+      "name": "Burning Grudge",
+      "owner": "bastion",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "burning_grudge",
+          "hook": "hit_taken",
+          "effects": [
+            {
+              "op": "might",
+              "amount": 1
+            }
+          ]
+        }
+      ],
+      "text": "Ritual. Whenever a blow costs you HP, gain 1 Fury.",
+      "plus": {
+        "cost": 0,
+        "text": "Ritual. Whenever a blow costs you HP, gain 1 Fury."
+      },
+      "act_only": true
+    },
+    {
+      "id": "woodsmans_fury",
+      "name": "Woodsman's Fury",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "rare",
+      "cost": "X",
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 6,
+          "x": "hits"
+        }
+      ],
+      "text": "Spend all your Energy. Deal 6 that many times.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 8,
+            "x": "hits"
+          }
+        ],
+        "text": "Spend all your Energy. Deal 8 that many times."
+      },
+      "act_only": true
+    },
+    {
+      "id": "hearth_heart",
+      "name": "Heart of the Hearth",
+      "owner": "bastion",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 3,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "hearth_heart",
+          "hook": "turn_start",
+          "effects": [
+            {
+              "op": "might",
+              "amount": 1
+            }
+          ]
+        }
+      ],
+      "text": "Ritual. At the start of your turn, gain 1 Fury.",
+      "plus": {
+        "cost": 2,
+        "text": "Ritual. At the start of your turn, gain 1 Fury."
+      },
+      "act_only": true
+    },
+    {
+      "id": "bitter_root",
+      "name": "Bitter Root",
+      "owner": "hexweaver",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 3
+        },
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 2
+        }
+      ],
+      "text": "Deal 3. Apply 2 Poison.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 5
+          },
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 3
+          }
+        ],
+        "text": "Deal 5. Apply 3 Poison."
+      },
+      "act_only": true
+    },
+    {
+      "id": "spore_puff",
+      "name": "Spore Puff",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 2
+        }
+      ],
+      "text": "Apply 2 Poison.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 3
+          }
+        ],
+        "text": "Apply 3 Poison."
+      },
+      "act_only": true
+    },
+    {
+      "id": "bramble_wrap",
+      "name": "Bramble Wrap",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 6
+        },
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 1
+        }
+      ],
+      "text": "Gain 6 Block. Apply 1 Poison.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 8
+          },
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 2
+          }
+        ],
+        "text": "Gain 8 Block. Apply 2 Poison."
+      },
+      "act_only": true
+    },
+    {
+      "id": "nettle_sting",
+      "name": "Nettle Sting",
+      "owner": "hexweaver",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 2,
+          "hits": 2
+        },
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 1
+        }
+      ],
+      "text": "Deal 2, twice. Apply 1 Poison.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 3,
+            "hits": 2
+          },
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 2
+          }
+        ],
+        "text": "Deal 3, twice. Apply 2 Poison."
+      },
+      "act_only": true
+    },
+    {
+      "id": "slow_tonic",
+      "name": "Slow Tonic",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 5
+        },
+        {
+          "op": "apply",
+          "status": "sapped",
+          "amount": 1
+        }
+      ],
+      "text": "Gain 5 Block. Apply Weary 1.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 7
+          },
+          {
+            "op": "apply",
+            "status": "sapped",
+            "amount": 2
+          }
+        ],
+        "text": "Gain 7 Block. Apply Weary 2."
+      },
+      "act_only": true
+    },
+    {
+      "id": "bottle_it",
+      "name": "Bottle It",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "add_card",
+          "card": "poison_vial",
+          "count": 2
+        }
+      ],
+      "text": "Add 2 Poison Vials to your hand.",
+      "plus": {
+        "effects": [
+          {
+            "op": "add_card",
+            "card": "poison_vial",
+            "count": 3
+          }
+        ],
+        "text": "Add 3 Poison Vials to your hand."
+      },
+      "act_only": true
+    },
+    {
+      "id": "rotten_apple",
+      "name": "Rotten Apple",
+      "owner": "hexweaver",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 4,
+          "scale": {
+            "per": "enemy_poison",
+            "amount": 1,
+            "cap": 8
+          }
+        }
+      ],
+      "text": "Deal 4, +1 for each Poison on your foe (at most +8).",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 6,
+            "scale": {
+              "per": "enemy_poison",
+              "amount": 1,
+              "cap": 10
+            }
+          }
+        ],
+        "text": "Deal 6, +1 for each Poison on your foe (at most +10)."
+      },
+      "act_only": true
+    },
+    {
+      "id": "root_snare",
+      "name": "Root Snare",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "defend",
+      "keywords": [
+        "keep"
+      ],
+      "effects": [
+        {
+          "op": "block",
+          "amount": 6
+        }
+      ],
+      "text": "Keep. Gain 6 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 9
+          }
+        ],
+        "text": "Keep. Gain 9 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "witch_hazel",
+      "name": "Witch Hazel",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "heal",
+      "effects": [
+        {
+          "op": "heal",
+          "amount": 3
+        },
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 2
+        }
+      ],
+      "text": "Heal 3. Apply 2 Poison.",
+      "plus": {
+        "effects": [
+          {
+            "op": "heal",
+            "amount": 5
+          },
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 2
+          }
+        ],
+        "text": "Heal 5. Apply 2 Poison."
+      },
+      "act_only": true
+    },
+    {
+      "id": "hemlock",
+      "name": "Hemlock",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 7
+        }
+      ],
+      "text": "Apply 7 Poison.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 10
+          }
+        ],
+        "text": "Apply 10 Poison."
+      },
+      "act_only": true
+    },
+    {
+      "id": "sickly_sweet",
+      "name": "Sickly Sweet",
+      "owner": "hexweaver",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 6
+        },
+        {
+          "op": "apply",
+          "status": "sapped",
+          "amount": 2,
+          "if": {
+            "enemy_has": "venom"
+          }
+        }
+      ],
+      "text": "Deal 6. If your foe is Poisoned, apply Weary 2.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 9
+          },
+          {
+            "op": "apply",
+            "status": "sapped",
+            "amount": 2,
+            "if": {
+              "enemy_has": "venom"
+            }
+          }
+        ],
+        "text": "Deal 9. If your foe is Poisoned, apply Weary 2."
+      },
+      "act_only": true
+    },
+    {
+      "id": "mortar_and_pestle",
+      "name": "Mortar and Pestle",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "keywords": [
+        "keep"
+      ],
+      "effects": [
+        {
+          "op": "add_card",
+          "card": "poison_vial",
+          "count": 1
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ],
+      "text": "Keep. Add a Poison Vial to your hand. Draw 1 card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "add_card",
+            "card": "poison_vial",
+            "count": 1,
+            "upgraded": true
+          },
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ],
+        "text": "Keep. Add a Poison Vial+ to your hand. Draw 1 card."
+      },
+      "act_only": true
+    },
+    {
+      "id": "toxic_bloom",
+      "name": "Toxic Bloom",
+      "owner": "hexweaver",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 2,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 6,
+          "scale": {
+            "per": "enemy_poison",
+            "amount": 1
+          }
+        }
+      ],
+      "text": "Deal 6, +1 for each Poison on your foe.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 9,
+            "scale": {
+              "per": "enemy_poison",
+              "amount": 1
+            }
+          }
+        ],
+        "text": "Deal 9, +1 for each Poison on your foe."
+      },
+      "act_only": true
+    },
+    {
+      "id": "wilting_hex",
+      "name": "Wilting Hex",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "apply",
+          "status": "sapped",
+          "amount": 2
+        },
+        {
+          "op": "apply",
+          "status": "exposed",
+          "amount": 2
+        }
+      ],
+      "text": "Consume. Apply Weary 2 and Torn 2.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "sapped",
+            "amount": 3
+          },
+          {
+            "op": "apply",
+            "status": "exposed",
+            "amount": 3
+          }
+        ],
+        "text": "Consume. Apply Weary 3 and Torn 3."
+      },
+      "act_only": true
+    },
+    {
+      "id": "herb_pouch",
+      "name": "Herb Pouch",
+      "owner": "hexweaver",
+      "type": "ritual",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "herb_pouch",
+          "hook": "turn_start",
+          "effects": [
+            {
+              "op": "add_card",
+              "card": "poison_vial",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "text": "Ritual. At the start of your turn, add a Poison Vial to your hand.",
+      "plus": {
+        "cost": 0,
+        "text": "Ritual. At the start of your turn, add a Poison Vial to your hand."
+      },
+      "act_only": true
+    },
+    {
+      "id": "moth_dust",
+      "name": "Moth Dust",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 4,
+          "scale": {
+            "per": "enemy_poison",
+            "amount": 1,
+            "cap": 10
+          }
+        }
+      ],
+      "text": "Gain 4 Block, +1 for each Poison on your foe (at most +10).",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 6,
+            "scale": {
+              "per": "enemy_poison",
+              "amount": 1,
+              "cap": 12
+            }
+          }
+        ],
+        "text": "Gain 6 Block, +1 for each Poison on your foe (at most +12)."
+      },
+      "act_only": true
+    },
+    {
+      "id": "bleed_it_out",
+      "name": "Bleed It Out",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "heal",
+      "effects": [
+        {
+          "op": "heal",
+          "amount": 3,
+          "scale": {
+            "per": "enemy_debuffs",
+            "amount": 2
+          }
+        }
+      ],
+      "text": "Heal 3, +2 for each different status on your foe.",
+      "plus": {
+        "effects": [
+          {
+            "op": "heal",
+            "amount": 5,
+            "scale": {
+              "per": "enemy_debuffs",
+              "amount": 2
+            }
+          }
+        ],
+        "text": "Heal 5, +2 for each different status on your foe."
+      },
+      "act_only": true
+    },
+    {
+      "id": "thicken_the_brew",
+      "name": "Thicken the Brew",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "exposed",
+          "amount": 1
+        },
+        {
+          "op": "apply",
+          "status": "sapped",
+          "amount": 1
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ],
+      "text": "Apply Torn 1 and Weary 1. Draw 1 card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "exposed",
+            "amount": 2
+          },
+          {
+            "op": "apply",
+            "status": "sapped",
+            "amount": 2
+          },
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ],
+        "text": "Apply Torn 2 and Weary 2. Draw 1 card."
+      },
+      "act_only": true
+    },
+    {
+      "id": "boil_over",
+      "name": "Boil Over",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 2,
+      "tag": "setup",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "poison_burst"
+        }
+      ],
+      "text": "Consume. Your foe loses HP equal to its Poison.",
+      "plus": {
+        "cost": 1,
+        "text": "Consume. Your foe loses HP equal to its Poison."
+      },
+      "act_only": true
+    },
+    {
+      "id": "creeping_rot",
+      "name": "Creeping Rot",
+      "owner": "hexweaver",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "creeping_rot",
+          "hook": "card_played",
+          "effects": [
+            {
+              "op": "apply",
+              "status": "venom",
+              "amount": 1
+            }
+          ],
+          "filter": {
+            "tag": "attack"
+          }
+        }
+      ],
+      "text": "Ritual. Whenever you play an attack, apply 1 Poison.",
+      "plus": {
+        "cost": 1,
+        "text": "Ritual. Whenever you play an attack, apply 1 Poison."
+      },
+      "act_only": true
+    },
+    {
+      "id": "blight",
+      "name": "Blight",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "rare",
+      "cost": "X",
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 2,
+          "x": "amount"
+        }
+      ],
+      "text": "Spend all your Energy. Apply 2 Poison for each.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 3,
+            "x": "amount"
+          }
+        ],
+        "text": "Spend all your Energy. Apply 3 Poison for each."
+      },
+      "act_only": true
+    },
+    {
+      "id": "deathcap",
+      "name": "Deathcap",
+      "owner": "hexweaver",
+      "type": "strike",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 10
+        },
+        {
+          "op": "double_venom"
+        }
+      ],
+      "text": "Deal 10. Double your foe's Poison.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 14
+          },
+          {
+            "op": "double_venom"
+          }
+        ],
+        "text": "Deal 14. Double your foe's Poison."
+      },
+      "act_only": true
+    },
+    {
+      "id": "recipe_book",
+      "name": "Grandmother's Recipe Book",
+      "owner": "hexweaver",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "recipe_book",
+          "hook": "card_played",
+          "effects": [
+            {
+              "op": "block",
+              "amount": 2
+            }
+          ],
+          "filter": {
+            "type": "technique"
+          }
+        }
+      ],
+      "text": "Ritual. Whenever you play a technique, gain 2 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "power",
+            "id": "recipe_book",
+            "hook": "card_played",
+            "effects": [
+              {
+                "op": "block",
+                "amount": 3
+              }
+            ],
+            "filter": {
+              "type": "technique"
+            }
+          }
+        ],
+        "text": "Ritual. Whenever you play a technique, gain 3 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "stone_toss",
+      "name": "Stone Toss",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "add_card",
+          "card": "pebble",
+          "count": 2
+        }
+      ],
+      "text": "Add 2 Pebbles to your hand.",
+      "plus": {
+        "effects": [
+          {
+            "op": "add_card",
+            "card": "pebble",
+            "count": 3
+          }
+        ],
+        "text": "Add 3 Pebbles to your hand."
+      },
+      "act_only": true
+    },
+    {
+      "id": "quick_feet",
+      "name": "Quick Feet",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 4
+        },
+        {
+          "op": "draw",
+          "amount": 2
+        }
+      ],
+      "text": "Gain 4 Block. Draw 2 cards.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 6
+          },
+          {
+            "op": "draw",
+            "amount": 2
+          }
+        ],
+        "text": "Gain 6 Block. Draw 2 cards."
+      },
+      "act_only": true
+    },
+    {
+      "id": "twig_jab",
+      "name": "Twig Jab",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 2
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ],
+      "text": "Deal 2. Draw 1 card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 4
+          },
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ],
+        "text": "Deal 4. Draw 1 card."
+      },
+      "act_only": true
+    },
+    {
+      "id": "roll_aside",
+      "name": "Roll Aside",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "defend",
+      "keywords": [
+        "keep"
+      ],
+      "effects": [
+        {
+          "op": "block",
+          "amount": 6
+        }
+      ],
+      "text": "Keep. Gain 6 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 9
+          }
+        ],
+        "text": "Keep. Gain 9 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "ankle_kick",
+      "name": "Ankle Kick",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 5
+        },
+        {
+          "op": "damage",
+          "amount": 3,
+          "if": {
+            "played_at_least": 2
+          }
+        }
+      ],
+      "text": "Deal 5. If you played 2+ other cards this turn, deal 3 more.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 7
+          },
+          {
+            "op": "damage",
+            "amount": 4,
+            "if": {
+              "played_at_least": 2
+            }
+          }
+        ],
+        "text": "Deal 7. If you played 2+ other cards this turn, deal 4 more."
+      },
+      "act_only": true
+    },
+    {
+      "id": "flurry",
+      "name": "Flurry",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 3,
+          "scale": {
+            "per": "cards_played",
+            "amount": 2
+          }
+        }
+      ],
+      "text": "Deal 3, +2 for each other card you played this turn.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 5,
+            "scale": {
+              "per": "cards_played",
+              "amount": 2
+            }
+          }
+        ],
+        "text": "Deal 5, +2 for each other card you played this turn."
+      },
+      "act_only": true
+    },
+    {
+      "id": "pocket_sand",
+      "name": "Pocket Sand",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "sapped",
+          "amount": 1
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ],
+      "text": "Apply Weary 1. Draw 1 card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "sapped",
+            "amount": 2
+          },
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ],
+        "text": "Apply Weary 2. Draw 1 card."
+      },
+      "act_only": true
+    },
+    {
+      "id": "tumble",
+      "name": "Tumble",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 4
+        },
+        {
+          "op": "add_card",
+          "card": "pebble",
+          "count": 1
+        }
+      ],
+      "text": "Gain 4 Block. Add a Pebble to your hand.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 7
+          },
+          {
+            "op": "add_card",
+            "card": "pebble",
+            "count": 1
+          }
+        ],
+        "text": "Gain 7 Block. Add a Pebble to your hand."
+      },
+      "act_only": true
+    },
+    {
+      "id": "wild_guess",
+      "name": "Wild Guess",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "discard_draw",
+          "amount": 1
+        }
+      ],
+      "text": "Discard the rest of your hand, then draw that many cards +1.",
+      "plus": {
+        "cost": 0,
+        "text": "Discard the rest of your hand, then draw that many cards +1."
+      },
+      "act_only": true
+    },
+    {
+      "id": "throw_your_voice",
+      "name": "Throw Your Voice",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "apply",
+          "status": "staggered",
+          "amount": 1
+        }
+      ],
+      "text": "Consume. Your foe is Startled.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "staggered",
+            "amount": 1
+          },
+          {
+            "op": "block",
+            "amount": 4
+          }
+        ],
+        "text": "Consume. Your foe is Startled. Gain 4 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "stone_rain",
+      "name": "Stone Rain",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 2,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 3,
+          "hits": 4
+        }
+      ],
+      "text": "Deal 3, four times.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 4,
+            "hits": 4
+          }
+        ],
+        "text": "Deal 4, four times."
+      },
+      "act_only": true
+    },
+    {
+      "id": "the_sling",
+      "name": "The Sling",
+      "owner": "trickster",
+      "type": "ritual",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "the_sling",
+          "hook": "turn_start",
+          "effects": [
+            {
+              "op": "add_card",
+              "card": "pebble",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "text": "Ritual. At the start of your turn, add a Pebble to your hand.",
+      "plus": {
+        "cost": 0,
+        "text": "Ritual. At the start of your turn, add a Pebble to your hand."
+      },
+      "act_only": true
+    },
+    {
+      "id": "light_on_your_feet",
+      "name": "Light on Your Feet",
+      "owner": "trickster",
+      "type": "ritual",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "light_on_your_feet",
+          "hook": "card_played",
+          "effects": [
+            {
+              "op": "block",
+              "amount": 1
+            }
+          ]
+        }
+      ],
+      "text": "Ritual. Whenever you play a card, gain 1 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "power",
+            "id": "light_on_your_feet",
+            "hook": "card_played",
+            "effects": [
+              {
+                "op": "block",
+                "amount": 2
+              }
+            ]
+          }
+        ],
+        "text": "Ritual. Whenever you play a card, gain 2 Block.",
+        "cost": 2
+      },
+      "act_only": true
+    },
+    {
+      "id": "bag_of_tricks",
+      "name": "Bag of Tricks",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "draw",
+          "amount": 3
+        }
+      ],
+      "text": "Draw 3 cards.",
+      "plus": {
+        "effects": [
+          {
+            "op": "draw",
+            "amount": 4
+          }
+        ],
+        "text": "Draw 4 cards."
+      },
+      "act_only": true
+    },
+    {
+      "id": "cartwheel",
+      "name": "Cartwheel",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 5,
+          "scale": {
+            "per": "cards_played",
+            "amount": 2,
+            "cap": 10
+          }
+        }
+      ],
+      "text": "Gain 5 Block, +2 for each other card you played this turn (at most +10).",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 8,
+            "scale": {
+              "per": "cards_played",
+              "amount": 2,
+              "cap": 12
+            }
+          }
+        ],
+        "text": "Gain 8 Block, +2 for each other card you played this turn (at most +12)."
+      },
+      "act_only": true
+    },
+    {
+      "id": "finishing_cut",
+      "name": "Finishing Cut",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 2,
+          "scale": {
+            "per": "attacks_played",
+            "amount": 4
+          }
+        }
+      ],
+      "text": "Deal 2, +4 for each other attack you played this turn.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 3,
+            "scale": {
+              "per": "attacks_played",
+              "amount": 5
+            }
+          }
+        ],
+        "text": "Deal 3, +5 for each other attack you played this turn."
+      },
+      "act_only": true
+    },
+    {
+      "id": "vanishing_trick",
+      "name": "Vanishing Trick",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 2,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 12
+        },
+        {
+          "op": "energy_next_turn",
+          "amount": 1
+        }
+      ],
+      "text": "Gain 12 Block. Next turn, gain 1 Energy.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 16
+          },
+          {
+            "op": "energy_next_turn",
+            "amount": 1
+          }
+        ],
+        "text": "Gain 16 Block. Next turn, gain 1 Energy."
+      },
+      "act_only": true
+    },
+    {
+      "id": "echo_step",
+      "name": "Echo Step",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "attack",
+      "keywords": [
+        "echo"
+      ],
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 4
+        },
+        {
+          "op": "block",
+          "amount": 2
+        }
+      ],
+      "text": "Echo. Deal 4. Gain 2 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 6
+          },
+          {
+            "op": "block",
+            "amount": 3
+          }
+        ],
+        "text": "Echo. Deal 6. Gain 3 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "avalanche_of_pebbles",
+      "name": "Avalanche of Pebbles",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "rare",
+      "cost": "X",
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "add_card",
+          "card": "pebble",
+          "count": 1,
+          "x": "count"
+        }
+      ],
+      "text": "Spend all your Energy. Add that many Pebbles to your hand.",
+      "plus": {
+        "effects": [
+          {
+            "op": "add_card",
+            "card": "pebble",
+            "count": 1,
+            "x": "count",
+            "x_plus": 1
+          }
+        ],
+        "text": "Spend all your Energy. Add that many Pebbles +1 to your hand."
+      },
+      "act_only": true
+    },
+    {
+      "id": "right_between_the_eyes",
+      "name": "Right Between the Eyes",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "attack",
+      "keywords": [
+        "keep"
+      ],
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 14
+        }
+      ],
+      "text": "Keep. Deal 14.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 19
+          }
+        ],
+        "text": "Keep. Deal 19."
+      },
+      "act_only": true
+    },
+    {
+      "id": "every_pebble_counts",
+      "name": "Every Pebble Counts",
+      "owner": "trickster",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "every_pebble_counts",
+          "hook": "card_played",
+          "effects": [
+            {
+              "op": "chip",
+              "amount": 2
+            }
+          ],
+          "filter": {
+            "tag": "attack"
+          }
+        }
+      ],
+      "text": "Ritual. Whenever you play an attack, your foe loses 2 HP.",
+      "plus": {
+        "effects": [
+          {
+            "op": "power",
+            "id": "every_pebble_counts",
+            "hook": "card_played",
+            "effects": [
+              {
+                "op": "chip",
+                "amount": 3
+              }
+            ],
+            "filter": {
+              "tag": "attack"
+            }
+          }
+        ],
+        "text": "Ritual. Whenever you play an attack, your foe loses 3 HP."
+      },
+      "act_only": true
+    },
+    {
+      "id": "tricks_of_the_trade",
+      "name": "Tricks of the Trade",
+      "owner": "trickster",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "tricks_of_the_trade",
+          "hook": "turn_start",
+          "effects": [
+            {
+              "op": "draw",
+              "amount": 1
+            },
+            {
+              "op": "block",
+              "amount": 3
+            }
+          ]
+        }
+      ],
+      "text": "Ritual. At the start of your turn, draw 1 card and gain 3 Block.",
+      "plus": {
+        "cost": 1,
+        "text": "Ritual. At the start of your turn, draw 1 card and gain 3 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "rush_of_luck",
+      "name": "Rush of Luck",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "rare",
+      "cost": 0,
+      "tag": "setup",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "energy",
+          "amount": 1
+        },
+        {
+          "op": "draw",
+          "amount": 2
+        }
+      ],
+      "text": "Consume. Gain 1 Energy. Draw 2 cards.",
+      "plus": {
+        "effects": [
+          {
+            "op": "energy",
+            "amount": 2
+          },
+          {
+            "op": "draw",
+            "amount": 2
+          }
+        ],
+        "text": "Consume. Gain 2 Energy. Draw 2 cards."
+      },
+      "act_only": true
+    },
+    {
+      "id": "lantern_light",
+      "name": "Lantern Light",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "draw",
+          "amount": 2
+        }
+      ],
+      "text": "Draw 2 cards.",
+      "plus": {
+        "effects": [
+          {
+            "op": "draw",
+            "amount": 3
+          }
+        ],
+        "text": "Draw 3 cards."
+      },
+      "act_only": true
+    },
+    {
+      "id": "hop_back",
+      "name": "Hop Back",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 2
+        }
+      ],
+      "text": "Gain 2 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 4
+          }
+        ],
+        "text": "Gain 4 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "kick_up_dirt",
+      "name": "Kick Up Dirt",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "exposed",
+          "amount": 1
+        },
+        {
+          "op": "apply",
+          "status": "sapped",
+          "amount": 1
+        }
+      ],
+      "text": "Apply Torn 1 and Weary 1.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "exposed",
+            "amount": 2
+          },
+          {
+            "op": "apply",
+            "status": "sapped",
+            "amount": 2
+          }
+        ],
+        "text": "Apply Torn 2 and Weary 2."
+      },
+      "act_only": true
+    },
+    {
+      "id": "wild_swing",
+      "name": "Wild Swing",
+      "owner": "shared",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 2,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "lose_hp",
+          "amount": 3
+        },
+        {
+          "op": "damage",
+          "amount": 14
+        }
+      ],
+      "text": "Lose 3 HP. Deal 14.",
+      "plus": {
+        "effects": [
+          {
+            "op": "lose_hp",
+            "amount": 3
+          },
+          {
+            "op": "damage",
+            "amount": 19
+          }
+        ],
+        "text": "Lose 3 HP. Deal 19."
+      },
+      "act_only": true
+    },
+    {
+      "id": "stout_boots",
+      "name": "Stout Boots",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 4
+        },
+        {
+          "op": "block_next_turn",
+          "amount": 4
+        }
+      ],
+      "text": "Gain 4 Block. Next turn, gain 4 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 6
+          },
+          {
+            "op": "block_next_turn",
+            "amount": 6
+          }
+        ],
+        "text": "Gain 6 Block. Next turn, gain 6 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "deep_breath",
+      "name": "Deep Breath",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "energy_next_turn",
+          "amount": 2
+        }
+      ],
+      "text": "Consume. Next turn, gain 2 Energy.",
+      "plus": {
+        "cost": 0,
+        "text": "Consume. Next turn, gain 2 Energy."
+      },
+      "act_only": true
+    },
+    {
+      "id": "mending_kit",
+      "name": "Mending Kit",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "upgrade_hand"
+        }
+      ],
+      "text": "Consume. Upgrade every card in your hand for this fight.",
+      "plus": {
+        "cost": 0,
+        "text": "Consume. Upgrade every card in your hand for this fight."
+      },
+      "act_only": true
+    },
+    {
+      "id": "steady_aim",
+      "name": "Steady Aim",
+      "owner": "shared",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "attack",
+      "keywords": [
+        "keep"
+      ],
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 8
+        }
+      ],
+      "text": "Keep. Deal 8.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 11
+          }
+        ],
+        "text": "Keep. Deal 11."
+      },
+      "act_only": true
+    },
+    {
+      "id": "hunk_of_bread",
+      "name": "Hunk of Bread",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "heal",
+      "effects": [
+        {
+          "op": "heal",
+          "amount": 4
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ],
+      "text": "Heal 4. Draw 1 card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "heal",
+            "amount": 6
+          },
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ],
+        "text": "Heal 6. Draw 1 card."
+      },
+      "act_only": true
+    },
+    {
+      "id": "grandmothers_lantern",
+      "name": "Grandmother's Lantern",
+      "owner": "shared",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 3,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "grandmothers_lantern",
+          "hook": "turn_start",
+          "effects": [
+            {
+              "op": "energy",
+              "amount": 1
+            }
+          ]
+        }
+      ],
+      "text": "Ritual. At the start of your turn, gain 1 Energy.",
+      "plus": {
+        "cost": 2,
+        "text": "Ritual. At the start of your turn, gain 1 Energy."
+      },
+      "act_only": true
+    },
+    {
+      "id": "fairy_tale_ending",
+      "name": "Fairy-Tale Ending",
+      "owner": "shared",
+      "type": "strike",
+      "rarity": "rare",
+      "cost": 3,
+      "tag": "attack",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 24
+        }
+      ],
+      "text": "Consume. Deal 24.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 32
+          }
+        ],
+        "text": "Consume. Deal 32."
+      },
+      "act_only": true
+    },
+    {
+      "id": "storytellers_gift",
+      "name": "Storyteller's Gift",
+      "owner": "shared",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "storytellers_gift",
+          "hook": "card_played",
+          "effects": [
+            {
+              "op": "block",
+              "amount": 3
+            }
+          ],
+          "filter": {
+            "tag": "setup"
+          }
+        }
+      ],
+      "text": "Ritual. Whenever you play a setup card, gain 3 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "power",
+            "id": "storytellers_gift",
+            "hook": "card_played",
+            "effects": [
+              {
+                "op": "block",
+                "amount": 4
+              }
+            ],
+            "filter": {
+              "tag": "setup"
+            }
+          }
+        ],
+        "text": "Ritual. Whenever you play a setup card, gain 4 Block.",
+        "cost": 0
+      },
+      "act_only": true
+    },
+    {
+      "id": "measured_swing",
+      "name": "Measured Swing",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 6
+        },
+        {
+          "op": "block",
+          "amount": 3,
+          "if": {
+            "block_at_least": 5
+          }
+        }
+      ],
+      "text": "Deal 6. If you have 5+ Block, gain 3 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 8
+          },
+          {
+            "op": "block",
+            "amount": 4,
+            "if": {
+              "block_at_least": 5
+            }
+          }
+        ],
+        "text": "Deal 8. If you have 5+ Block, gain 4 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "lean_in",
+      "name": "Lean In",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 5,
+          "scale": {
+            "per": "missing_hp_10",
+            "amount": 2
+          }
+        }
+      ],
+      "text": "Gain 5 Block, +2 for every 10 HP you are missing.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 7,
+            "scale": {
+              "per": "missing_hp_10",
+              "amount": 3
+            }
+          }
+        ],
+        "text": "Gain 7 Block, +3 for every 10 HP you are missing."
+      },
+      "act_only": true
+    },
+    {
+      "id": "whet_the_axe",
+      "name": "Whet the Axe",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "setup",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "lose_hp",
+          "amount": 2
+        },
+        {
+          "op": "might",
+          "amount": 1
+        }
+      ],
+      "text": "Consume. Lose 2 HP. Gain 1 Fury.",
+      "plus": {
+        "effects": [
+          {
+            "op": "lose_hp",
+            "amount": 2
+          },
+          {
+            "op": "might",
+            "amount": 2
+          }
+        ],
+        "text": "Consume. Lose 2 HP. Gain 2 Fury."
+      },
+      "act_only": true
+    },
+    {
+      "id": "ironbark",
+      "name": "Ironbark",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 2,
+      "tag": "defend",
+      "keywords": [
+        "keep"
+      ],
+      "effects": [
+        {
+          "op": "block",
+          "amount": 11
+        }
+      ],
+      "text": "Keep. Gain 11 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 15
+          }
+        ],
+        "text": "Keep. Gain 15 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "heavy_chop",
+      "name": "Heavy Chop",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 2,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 11
+        },
+        {
+          "op": "apply",
+          "status": "exposed",
+          "amount": 1
+        }
+      ],
+      "text": "Deal 11. Apply Torn 1.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 14
+          },
+          {
+            "op": "apply",
+            "status": "exposed",
+            "amount": 2
+          }
+        ],
+        "text": "Deal 14. Apply Torn 2."
+      },
+      "act_only": true
+    },
+    {
+      "id": "thorny_bark",
+      "name": "Thorny Bark",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 6
+        },
+        {
+          "op": "chip",
+          "amount": 3
+        }
+      ],
+      "text": "Gain 6 Block. Your foe loses 3 HP.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 8
+          },
+          {
+            "op": "chip",
+            "amount": 4
+          }
+        ],
+        "text": "Gain 8 Block. Your foe loses 4 HP."
+      },
+      "act_only": true
+    },
+    {
+      "id": "pain_into_power",
+      "name": "Pain Into Power",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 0,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "lose_hp",
+          "amount": 3
+        },
+        {
+          "op": "energy",
+          "amount": 2
+        }
+      ],
+      "text": "Lose 3 HP. Gain 2 Energy.",
+      "plus": {
+        "effects": [
+          {
+            "op": "lose_hp",
+            "amount": 3
+          },
+          {
+            "op": "energy",
+            "amount": 3
+          }
+        ],
+        "text": "Lose 3 HP. Gain 3 Energy."
+      },
+      "act_only": true
+    },
+    {
+      "id": "woodsmans_patience",
+      "name": "Woodsman's Patience",
+      "owner": "bastion",
+      "type": "ritual",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "woodsmans_patience",
+          "hook": "turn_end",
+          "effects": [
+            {
+              "op": "block_next_turn",
+              "amount": 4
+            }
+          ]
+        }
+      ],
+      "text": "Ritual. At the end of your turn, gain 4 Block for next turn.",
+      "plus": {
+        "effects": [
+          {
+            "op": "power",
+            "id": "woodsmans_patience",
+            "hook": "turn_end",
+            "effects": [
+              {
+                "op": "block_next_turn",
+                "amount": 6
+              }
+            ]
+          }
+        ],
+        "text": "Ritual. At the end of your turn, gain 6 Block for next turn."
+      },
+      "act_only": true
+    },
+    {
+      "id": "bulwark_bash",
+      "name": "Bulwark Bash",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 2,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 5,
+          "scale": {
+            "per": "block",
+            "amount": 1,
+            "cap": 15
+          }
+        }
+      ],
+      "text": "Deal 5, +1 for each Block you have (at most +15).",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 8,
+            "scale": {
+              "per": "block",
+              "amount": 1,
+              "cap": 20
+            }
+          }
+        ],
+        "text": "Deal 8, +1 for each Block you have (at most +20)."
+      },
+      "act_only": true
+    },
+    {
+      "id": "brace_the_door",
+      "name": "Brace the Door",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "defend",
+      "keywords": [
+        "echo"
+      ],
+      "effects": [
+        {
+          "op": "block",
+          "amount": 4
+        }
+      ],
+      "text": "Echo. Gain 4 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 6
+          }
+        ],
+        "text": "Echo. Gain 6 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "kindling_pile",
+      "name": "Kindling Pile",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "add_card",
+          "card": "splinter",
+          "count": 3
+        }
+      ],
+      "text": "Add 3 Splinters to your hand.",
+      "plus": {
+        "effects": [
+          {
+            "op": "add_card",
+            "card": "splinter",
+            "count": 3,
+            "upgraded": true
+          }
+        ],
+        "text": "Add 3 Splinters+ to your hand."
+      },
+      "act_only": true
+    },
+    {
+      "id": "stoke_the_fire",
+      "name": "Stoke the Fire",
+      "owner": "bastion",
+      "type": "ritual",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "stoke_the_fire",
+          "hook": "card_played",
+          "effects": [
+            {
+              "op": "block",
+              "amount": 2
+            }
+          ],
+          "filter": {
+            "card_id": "splinter"
+          }
+        }
+      ],
+      "text": "Ritual. Whenever you play a Splinter, gain 2 Block.",
+      "plus": {
+        "cost": 0,
+        "text": "Ritual. Whenever you play a Splinter, gain 2 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "unbreakable",
+      "name": "Unbreakable",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 0,
+          "scale": {
+            "per": "block",
+            "amount": 1
+          }
+        }
+      ],
+      "text": "Double your Block.",
+      "plus": {
+        "cost": 1,
+        "text": "Double your Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "oath_of_the_axe",
+      "name": "Oath of the Axe",
+      "owner": "bastion",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "oath_of_the_axe",
+          "hook": "card_played",
+          "effects": [
+            {
+              "op": "block",
+              "amount": 2
+            }
+          ],
+          "filter": {
+            "tag": "attack"
+          }
+        }
+      ],
+      "text": "Ritual. Whenever you play an attack, gain 2 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "power",
+            "id": "oath_of_the_axe",
+            "hook": "card_played",
+            "effects": [
+              {
+                "op": "block",
+                "amount": 3
+              }
+            ],
+            "filter": {
+              "tag": "attack"
+            }
+          }
+        ],
+        "text": "Ritual. Whenever you play an attack, gain 3 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "rage_of_the_woods",
+      "name": "Rage of the Woods",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "rare",
+      "cost": 1,
+      "tag": "setup",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "might",
+          "amount": 0,
+          "scale": {
+            "per": "fury",
+            "amount": 1
+          }
+        }
+      ],
+      "text": "Consume. Double your Fury.",
+      "plus": {
+        "cost": 0,
+        "text": "Consume. Double your Fury."
+      },
+      "act_only": true
+    },
+    {
+      "id": "felling_blow",
+      "name": "Felling Blow",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "rare",
+      "cost": 3,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 16,
+          "scale": {
+            "per": "fury",
+            "amount": 2
+          }
+        }
+      ],
+      "text": "Deal 16. Fury counts three times.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 21,
+            "scale": {
+              "per": "fury",
+              "amount": 3
+            }
+          }
+        ],
+        "text": "Deal 21. Fury counts four times."
+      },
+      "act_only": true
+    },
+    {
+      "id": "bramble_barb",
+      "name": "Bramble Barb",
+      "owner": "hexweaver",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 5
+        },
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 2,
+          "if": {
+            "enemy_has": "exposed"
+          }
+        }
+      ],
+      "text": "Deal 5. If your foe is Torn, apply 2 Poison.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 7
+          },
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 3,
+            "if": {
+              "enemy_has": "exposed"
+            }
+          }
+        ],
+        "text": "Deal 7. If your foe is Torn, apply 3 Poison."
+      },
+      "act_only": true
+    },
+    {
+      "id": "sour_milk",
+      "name": "Sour Milk",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "sapped",
+          "amount": 1
+        },
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 1
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ],
+      "text": "Apply Weary 1 and 1 Poison. Draw 1 card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "sapped",
+            "amount": 2
+          },
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 2
+          },
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ],
+        "text": "Apply Weary 2 and 2 Poison. Draw 1 card."
+      },
+      "act_only": true
+    },
+    {
+      "id": "ivy_shield",
+      "name": "Ivy Shield",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 4,
+          "scale": {
+            "per": "enemy_debuffs",
+            "amount": 2
+          }
+        }
+      ],
+      "text": "Gain 4 Block, +2 for each different status on your foe.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 6,
+            "scale": {
+              "per": "enemy_debuffs",
+              "amount": 3
+            }
+          }
+        ],
+        "text": "Gain 6 Block, +3 for each different status on your foe."
+      },
+      "act_only": true
+    },
+    {
+      "id": "deadly_dose",
+      "name": "Deadly Dose",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 5
+        },
+        {
+          "op": "apply",
+          "status": "exposed",
+          "amount": 1
+        }
+      ],
+      "text": "Apply 5 Poison and Torn 1.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 7
+          },
+          {
+            "op": "apply",
+            "status": "exposed",
+            "amount": 1
+          }
+        ],
+        "text": "Apply 7 Poison and Torn 1."
+      },
+      "act_only": true
+    },
+    {
+      "id": "pick_mushrooms",
+      "name": "Pick Mushrooms",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 4
+        },
+        {
+          "op": "add_card",
+          "card": "poison_vial",
+          "count": 1
+        }
+      ],
+      "text": "Gain 4 Block. Add a Poison Vial to your hand.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 6
+          },
+          {
+            "op": "add_card",
+            "card": "poison_vial",
+            "count": 1
+          }
+        ],
+        "text": "Gain 6 Block. Add a Poison Vial to your hand."
+      },
+      "act_only": true
+    },
+    {
+      "id": "bramble_patch",
+      "name": "Bramble Patch",
+      "owner": "hexweaver",
+      "type": "ritual",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "bramble_patch",
+          "hook": "card_played",
+          "effects": [
+            {
+              "op": "apply",
+              "status": "venom",
+              "amount": 1
+            }
+          ],
+          "filter": {
+            "type": "technique"
+          }
+        }
+      ],
+      "text": "Ritual. Whenever you play a technique, apply 1 Poison.",
+      "plus": {
+        "cost": 0,
+        "text": "Ritual. Whenever you play a technique, apply 1 Poison."
+      },
+      "act_only": true
+    },
+    {
+      "id": "weakening_brew",
+      "name": "Weakening Brew",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 2,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 10
+        },
+        {
+          "op": "apply",
+          "status": "sapped",
+          "amount": 2
+        }
+      ],
+      "text": "Gain 10 Block. Apply Weary 2.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 13
+          },
+          {
+            "op": "apply",
+            "status": "sapped",
+            "amount": 2
+          }
+        ],
+        "text": "Gain 13 Block. Apply Weary 2."
+      },
+      "act_only": true
+    },
+    {
+      "id": "hex_mark",
+      "name": "Hex Mark",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "exposed",
+          "amount": 2
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ],
+      "text": "Apply Torn 2. Draw 1 card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "exposed",
+            "amount": 3
+          },
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ],
+        "text": "Apply Torn 3. Draw 1 card."
+      },
+      "act_only": true
+    },
+    {
+      "id": "fever",
+      "name": "Fever",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 3
+        },
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 3,
+          "if": {
+            "enemy_has": "sapped"
+          }
+        }
+      ],
+      "text": "Apply 3 Poison. If your foe is Weary, apply 3 more.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 4
+          },
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 4,
+            "if": {
+              "enemy_has": "sapped"
+            }
+          }
+        ],
+        "text": "Apply 4 Poison. If your foe is Weary, apply 4 more."
+      },
+      "act_only": true
+    },
+    {
+      "id": "rotting_ground",
+      "name": "Rotting Ground",
+      "owner": "hexweaver",
+      "type": "ritual",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "rotting_ground",
+          "hook": "turn_end",
+          "effects": [
+            {
+              "op": "apply",
+              "status": "venom",
+              "amount": 1
+            }
+          ]
+        }
+      ],
+      "text": "Ritual. At the end of your turn, apply 1 Poison.",
+      "plus": {
+        "effects": [
+          {
+            "op": "power",
+            "id": "rotting_ground",
+            "hook": "turn_end",
+            "effects": [
+              {
+                "op": "apply",
+                "status": "venom",
+                "amount": 2
+              }
+            ]
+          }
+        ],
+        "text": "Ritual. At the end of your turn, apply 2 Poison."
+      },
+      "act_only": true
+    },
+    {
+      "id": "witchs_cauldron",
+      "name": "Witch's Cauldron",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "add_card",
+          "card": "poison_vial",
+          "count": 3
+        }
+      ],
+      "text": "Add 3 Poison Vials to your hand.",
+      "plus": {
+        "effects": [
+          {
+            "op": "add_card",
+            "card": "poison_vial",
+            "count": 3,
+            "upgraded": true
+          }
+        ],
+        "text": "Add 3 Poison Vials+ to your hand."
+      },
+      "act_only": true
+    },
+    {
+      "id": "purifying_smoke",
+      "name": "Purifying Smoke",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "heal",
+      "effects": [
+        {
+          "op": "cleanse"
+        },
+        {
+          "op": "heal",
+          "amount": 4
+        }
+      ],
+      "text": "Remove your Torn, Weary and Poison. Heal 4.",
+      "plus": {
+        "effects": [
+          {
+            "op": "cleanse"
+          },
+          {
+            "op": "heal",
+            "amount": 6
+          }
+        ],
+        "text": "Remove your Torn, Weary and Poison. Heal 6."
+      },
+      "act_only": true
+    },
+    {
+      "id": "corpse_flower",
+      "name": "Corpse Flower",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "setup",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "double_venom"
+        },
+        {
+          "op": "double_venom"
+        }
+      ],
+      "text": "Consume. Double your foe's Poison, twice.",
+      "plus": {
+        "cost": 1,
+        "text": "Consume. Double your foe's Poison, twice."
+      },
+      "act_only": true
+    },
+    {
+      "id": "grandmothers_remedy",
+      "name": "Grandmother's Remedy",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "heal",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "heal",
+          "amount": 10
+        },
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 4
+        }
+      ],
+      "text": "Consume. Heal 10. Apply 4 Poison.",
+      "plus": {
+        "effects": [
+          {
+            "op": "heal",
+            "amount": 14
+          },
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 5
+          }
+        ],
+        "text": "Consume. Heal 14. Apply 5 Poison."
+      },
+      "act_only": true
+    },
+    {
+      "id": "seething_hex",
+      "name": "Seething Hex",
+      "owner": "hexweaver",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 3,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "seething_hex",
+          "hook": "turn_start",
+          "effects": [
+            {
+              "op": "chip",
+              "amount": 0,
+              "scale": {
+                "per": "enemy_debuffs",
+                "amount": 3
+              }
+            }
+          ]
+        }
+      ],
+      "text": "Ritual. At the start of your turn, your foe loses 3 HP for each different status on it.",
+      "plus": {
+        "cost": 2,
+        "text": "Ritual. At the start of your turn, your foe loses 3 HP for each different status on it."
+      },
+      "act_only": true
+    },
+    {
+      "id": "witching_hour",
+      "name": "Witching Hour",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "rare",
+      "cost": "X",
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "exposed",
+          "amount": 1,
+          "x": "amount"
+        },
+        {
+          "op": "apply",
+          "status": "sapped",
+          "amount": 1,
+          "x": "amount"
+        }
+      ],
+      "text": "Spend all your Energy. Apply that much Torn and Weary.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "exposed",
+            "amount": 1,
+            "x": "amount",
+            "x_plus": 1
+          },
+          {
+            "op": "apply",
+            "status": "sapped",
+            "amount": 1,
+            "x": "amount",
+            "x_plus": 1
+          }
+        ],
+        "text": "Spend all your Energy. Apply that much +1 Torn and Weary."
+      },
+      "act_only": true
+    },
+    {
+      "id": "knife_juggle",
+      "name": "Knife Juggle",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 4
+        },
+        {
+          "op": "add_card",
+          "card": "pebble",
+          "count": 1
+        }
+      ],
+      "text": "Deal 4. Add a Pebble to your hand.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 6
+          },
+          {
+            "op": "add_card",
+            "card": "pebble",
+            "count": 1
+          }
+        ],
+        "text": "Deal 6. Add a Pebble to your hand."
+      },
+      "act_only": true
+    },
+    {
+      "id": "sidestep",
+      "name": "Sidestep",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "defend",
+      "keywords": [
+        "keep"
+      ],
+      "effects": [
+        {
+          "op": "block",
+          "amount": 3
+        }
+      ],
+      "text": "Keep. Gain 3 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 5
+          }
+        ],
+        "text": "Keep. Gain 5 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "plan_ahead",
+      "name": "Plan Ahead",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "draw",
+          "amount": 1
+        },
+        {
+          "op": "draw_next_turn",
+          "amount": 2
+        }
+      ],
+      "text": "Draw 1 card. Next turn, draw 2 more.",
+      "plus": {
+        "effects": [
+          {
+            "op": "draw",
+            "amount": 2
+          },
+          {
+            "op": "draw_next_turn",
+            "amount": 2
+          }
+        ],
+        "text": "Draw 2 cards. Next turn, draw 2 more."
+      },
+      "act_only": true
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "attack",
+      "keywords": [
+        "echo"
+      ],
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 3
+        }
+      ],
+      "text": "Echo. Deal 3.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 5
+          }
+        ],
+        "text": "Echo. Deal 5."
+      },
+      "act_only": true
+    },
+    {
+      "id": "feign_weakness",
+      "name": "Feign Weakness",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 6
+        },
+        {
+          "op": "draw",
+          "amount": 1,
+          "if": {
+            "intent": "attack"
+          }
+        }
+      ],
+      "text": "Gain 6 Block. If your foe intends to attack, draw 1 card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 9
+          },
+          {
+            "op": "draw",
+            "amount": 1,
+            "if": {
+              "intent": "attack"
+            }
+          }
+        ],
+        "text": "Gain 9 Block. If your foe intends to attack, draw 1 card."
+      },
+      "act_only": true
+    },
+    {
+      "id": "smoke_bomb",
+      "name": "Smoke Bomb",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 2,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 11
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ],
+      "text": "Gain 11 Block. Draw 1 card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 14
+          },
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ],
+        "text": "Gain 14 Block. Draw 1 card."
+      },
+      "act_only": true
+    },
+    {
+      "id": "dance_of_blades",
+      "name": "Dance of Blades",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": "X",
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 4,
+          "x": "hits",
+          "x_plus": 1
+        }
+      ],
+      "text": "Spend all your Energy. Deal 4 that many times +1.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 5,
+            "x": "hits",
+            "x_plus": 1
+          }
+        ],
+        "text": "Spend all your Energy. Deal 5 that many times +1."
+      },
+      "act_only": true
+    },
+    {
+      "id": "trick_shot",
+      "name": "Trick Shot",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 7
+        },
+        {
+          "op": "draw",
+          "amount": 2,
+          "if": {
+            "enemy_has": "staggered"
+          }
+        }
+      ],
+      "text": "Deal 7. If your foe is Startled, draw 2 cards.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 10
+          },
+          {
+            "op": "draw",
+            "amount": 2,
+            "if": {
+              "enemy_has": "staggered"
+            }
+          }
+        ],
+        "text": "Deal 10. If your foe is Startled, draw 2 cards."
+      },
+      "act_only": true
+    },
+    {
+      "id": "pebble_pouch",
+      "name": "Pebble Pouch",
+      "owner": "trickster",
+      "type": "ritual",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "pebble_pouch",
+          "hook": "card_played",
+          "effects": [
+            {
+              "op": "draw",
+              "amount": 1
+            }
+          ],
+          "filter": {
+            "card_id": "pebble"
+          }
+        }
+      ],
+      "text": "Ritual. Whenever you play a Pebble, draw 1 card.",
+      "plus": {
+        "cost": 0,
+        "text": "Ritual. Whenever you play a Pebble, draw 1 card."
+      },
+      "act_only": true
+    },
+    {
+      "id": "rapid_footwork",
+      "name": "Rapid Footwork",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 3,
+          "scale": {
+            "per": "attacks_played",
+            "amount": 3,
+            "cap": 12
+          }
+        }
+      ],
+      "text": "Gain 3 Block, +3 for each attack you played this turn (at most +12).",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 5,
+            "scale": {
+              "per": "attacks_played",
+              "amount": 3,
+              "cap": 15
+            }
+          }
+        ],
+        "text": "Gain 5 Block, +3 for each attack you played this turn (at most +15)."
+      },
+      "act_only": true
+    },
+    {
+      "id": "flick",
+      "name": "Flick",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 0,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 3
+        },
+        {
+          "op": "energy",
+          "amount": 1,
+          "if": {
+            "played_at_least": 3
+          }
+        }
+      ],
+      "text": "Deal 3. If you played 3+ other cards this turn, gain 1 Energy.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 4
+          },
+          {
+            "op": "energy",
+            "amount": 1,
+            "if": {
+              "played_at_least": 3
+            }
+          }
+        ],
+        "text": "Deal 4. If you played 3+ other cards this turn, gain 1 Energy."
+      },
+      "act_only": true
+    },
+    {
+      "id": "read_them",
+      "name": "Read Them",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "keywords": [
+        "keep"
+      ],
+      "effects": [
+        {
+          "op": "draw",
+          "amount": 2
+        }
+      ],
+      "text": "Keep. Draw 2 cards.",
+      "plus": {
+        "effects": [
+          {
+            "op": "draw",
+            "amount": 3
+          }
+        ],
+        "text": "Keep. Draw 3 cards."
+      },
+      "act_only": true
+    },
+    {
+      "id": "grand_finale",
+      "name": "Grand Finale",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "rare",
+      "cost": 0,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 30,
+          "if": {
+            "draw_empty": true
+          }
+        }
+      ],
+      "text": "Deal 30, but only if your draw pile is empty.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 40,
+            "if": {
+              "draw_empty": true
+            }
+          }
+        ],
+        "text": "Deal 40, but only if your draw pile is empty."
+      },
+      "act_only": true
+    },
+    {
+      "id": "hail_of_pebbles",
+      "name": "Hail of Pebbles",
+      "owner": "trickster",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "hail_of_pebbles",
+          "hook": "turn_start",
+          "effects": [
+            {
+              "op": "add_card",
+              "card": "pebble",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "text": "Ritual. At the start of your turn, add 2 Pebbles to your hand.",
+      "plus": {
+        "cost": 1,
+        "text": "Ritual. At the start of your turn, add 2 Pebbles to your hand."
+      },
+      "act_only": true
+    },
+    {
+      "id": "perfect_read",
+      "name": "Perfect Read",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "rare",
+      "cost": 1,
+      "tag": "setup",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "draw",
+          "amount": 4
+        },
+        {
+          "op": "energy",
+          "amount": 1
+        }
+      ],
+      "text": "Consume. Draw 4 cards. Gain 1 Energy.",
+      "plus": {
+        "effects": [
+          {
+            "op": "draw",
+            "amount": 5
+          },
+          {
+            "op": "energy",
+            "amount": 1
+          }
+        ],
+        "text": "Consume. Draw 5 cards. Gain 1 Energy."
+      },
+      "act_only": true
+    },
+    {
+      "id": "shadow_step",
+      "name": "Shadow Step",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "rare",
+      "cost": 1,
+      "tag": "defend",
+      "keywords": [
+        "keep",
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "block",
+          "amount": 10
+        }
+      ],
+      "text": "Keep. Consume. Gain 10 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 14
+          }
+        ],
+        "text": "Keep. Consume. Gain 14 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "apple_core",
+      "name": "Apple Core",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "heal",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "heal",
+          "amount": 2
+        }
+      ],
+      "text": "Consume. Heal 2.",
+      "plus": {
+        "effects": [
+          {
+            "op": "heal",
+            "amount": 4
+          }
+        ],
+        "text": "Consume. Heal 4."
+      },
+      "act_only": true
+    },
+    {
+      "id": "walking_stick",
+      "name": "Walking Stick",
+      "owner": "shared",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 4
+        },
+        {
+          "op": "block",
+          "amount": 3
+        }
+      ],
+      "text": "Deal 4. Gain 3 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 6
+          },
+          {
+            "op": "block",
+            "amount": 4
+          }
+        ],
+        "text": "Deal 6. Gain 4 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "crows_warning",
+      "name": "Crow's Warning",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "draw",
+          "amount": 1
+        },
+        {
+          "op": "block",
+          "amount": 6,
+          "if": {
+            "intent": "attack"
+          }
+        }
+      ],
+      "text": "Draw 1 card. If your foe intends to attack, gain 6 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "draw",
+            "amount": 1
+          },
+          {
+            "op": "block",
+            "amount": 9,
+            "if": {
+              "intent": "attack"
+            }
+          }
+        ],
+        "text": "Draw 1 card. If your foe intends to attack, gain 9 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "wooden_shield",
+      "name": "Wooden Shield",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 2,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 12
+        }
+      ],
+      "text": "Gain 12 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 16
+          }
+        ],
+        "text": "Gain 16 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "second_thoughts",
+      "name": "Second Thoughts",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 0,
+      "tag": "setup",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "discard_draw",
+          "amount": 0
+        }
+      ],
+      "text": "Consume. Discard the rest of your hand, then draw that many cards.",
+      "plus": {
+        "effects": [
+          {
+            "op": "discard_draw",
+            "amount": 1
+          }
+        ],
+        "text": "Consume. Discard the rest of your hand, then draw that many cards +1."
+      },
+      "act_only": true
+    },
+    {
+      "id": "old_map",
+      "name": "Old Map",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "keywords": [
+        "keep"
+      ],
+      "effects": [
+        {
+          "op": "draw",
+          "amount": 2
+        }
+      ],
+      "text": "Keep. Draw 2 cards.",
+      "plus": {
+        "effects": [
+          {
+            "op": "draw",
+            "amount": 3
+          }
+        ],
+        "text": "Keep. Draw 3 cards."
+      },
+      "act_only": true
+    },
+    {
+      "id": "midnight_oil",
+      "name": "Midnight Oil",
+      "owner": "shared",
+      "type": "technique",
+      "rarity": "rare",
+      "cost": 0,
+      "tag": "setup",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "lose_hp",
+          "amount": 3
+        },
+        {
+          "op": "energy",
+          "amount": 2
+        }
+      ],
+      "text": "Consume. Lose 3 HP. Gain 2 Energy.",
+      "plus": {
+        "effects": [
+          {
+            "op": "lose_hp",
+            "amount": 3
+          },
+          {
+            "op": "energy",
+            "amount": 3
+          }
+        ],
+        "text": "Consume. Lose 3 HP. Gain 3 Energy."
+      },
+      "act_only": true
+    },
+    {
+      "id": "huntsmans_lesson",
+      "name": "The Huntsman's Lesson",
+      "owner": "shared",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 2,
+      "tag": "attack",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 9
+        },
+        {
+          "op": "might",
+          "amount": 1
+        }
+      ],
+      "text": "Consume. Deal 9. Gain 1 Fury.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 12
+          },
+          {
+            "op": "might",
+            "amount": 1
+          }
+        ],
+        "text": "Consume. Deal 12. Gain 1 Fury."
+      },
+      "act_only": true
+    },
+    {
+      "id": "bad_omen",
+      "name": "Bad Omen",
+      "owner": "curse",
+      "type": "curse",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "setup",
+      "keywords": [
+        "unplayable"
+      ],
+      "effects": [],
+      "text": "Unplayable. At the end of your turn, if this is in your hand, lose 1 HP for each curse you carry.",
+      "plus": {},
+      "end_turn": [
+        {
+          "op": "lose_hp",
+          "amount": 0,
+          "scale": {
+            "per": "curses",
+            "amount": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "burr_in_your_shoe",
+      "name": "Burr in Your Shoe",
+      "owner": "curse",
+      "type": "curse",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "setup",
+      "keywords": [
+        "unplayable"
+      ],
+      "effects": [],
+      "text": "Unplayable. At the end of your turn, if this is in your hand, lose 1 HP.",
+      "plus": {},
+      "end_turn": [
+        {
+          "op": "lose_hp",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "wolfs_howl",
+      "name": "The Wolf's Howl",
+      "owner": "curse",
+      "type": "curse",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "setup",
+      "keywords": [
+        "unplayable"
+      ],
+      "effects": [],
+      "text": "Unplayable. At the end of your turn, if this is in your hand, you get 2 Poison.",
+      "plus": {},
+      "end_turn": [
+        {
+          "op": "self_status",
+          "status": "venom",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "doubt",
+      "name": "Doubt",
+      "owner": "curse",
+      "type": "curse",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "setup",
+      "keywords": [
+        "unplayable"
+      ],
+      "effects": [],
+      "text": "Unplayable. At the end of your turn, if this is in your hand, draw 1 card fewer next turn.",
+      "plus": {},
+      "end_turn": [
+        {
+          "op": "draw_next_turn",
+          "amount": -1
+        }
+      ]
+    },
+    {
+      "id": "old_grudge",
+      "name": "Old Grudge",
+      "owner": "curse",
+      "type": "curse",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "setup",
+      "keywords": [
+        "unplayable",
+        "keep"
+      ],
+      "effects": [],
+      "text": "Unplayable. Keep. At the end of your turn, lose 1 HP.",
+      "plus": {},
+      "end_turn": [
+        {
+          "op": "lose_hp",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "forgotten_promise",
+      "name": "A Forgotten Promise",
+      "owner": "curse",
+      "type": "curse",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "setup",
+      "keywords": [
+        "unplayable"
+      ],
+      "effects": [],
+      "text": "Unplayable. It only takes up room.",
+      "plus": {},
+      "end_turn": []
+    },
+    {
+      "id": "burrs",
+      "name": "Burrs",
+      "owner": "token",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "setup",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "draw",
+          "amount": 0
+        }
+      ],
+      "text": "Consume. You pick the burrs out of your stockings. Nothing else happens.",
+      "plus": {
+        "cost": 0,
+        "text": "Consume. You pick the burrs out of your stockings. Nothing else happens."
+      }
+    },
+    {
+      "id": "mud",
+      "name": "Mud",
+      "owner": "token",
+      "type": "curse",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "setup",
+      "keywords": [
+        "unplayable"
+      ],
+      "effects": [],
+      "text": "Unplayable. It is gone after this fight.",
+      "plus": {}
+    },
+    {
+      "id": "chop_and_guard",
+      "name": "Chop and Guard",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 4
+        },
+        {
+          "op": "block",
+          "amount": 4
+        }
+      ],
+      "text": "Deal 4. Gain 4 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 6
+          },
+          {
+            "op": "block",
+            "amount": 5
+          }
+        ],
+        "text": "Deal 6. Gain 5 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "planted_feet",
+      "name": "Planted Feet",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 6
+        },
+        {
+          "op": "block",
+          "amount": 2,
+          "if": {
+            "block_at_least": 1
+          }
+        }
+      ],
+      "text": "Gain 6 Block. If you already had Block, gain 2 more.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 8
+          },
+          {
+            "op": "block",
+            "amount": 3,
+            "if": {
+              "block_at_least": 1
+            }
+          }
+        ],
+        "text": "Gain 8 Block. If you already had Block, gain 3 more."
+      },
+      "act_only": true
+    },
+    {
+      "id": "bark_and_bite",
+      "name": "Bark and Bite",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 5
+        },
+        {
+          "op": "chip",
+          "amount": 2
+        }
+      ],
+      "text": "Deal 5. Your foe loses 2 HP.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 7
+          },
+          {
+            "op": "chip",
+            "amount": 3
+          }
+        ],
+        "text": "Deal 7. Your foe loses 3 HP."
+      },
+      "act_only": true
+    },
+    {
+      "id": "woodsmans_grip",
+      "name": "Woodsman's Grip",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "setup",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "might",
+          "amount": 1
+        },
+        {
+          "op": "block",
+          "amount": 3
+        }
+      ],
+      "text": "Consume. Gain 1 Fury. Gain 3 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "might",
+            "amount": 1
+          },
+          {
+            "op": "block",
+            "amount": 6
+          }
+        ],
+        "text": "Consume. Gain 1 Fury. Gain 6 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "haul_logs",
+      "name": "Haul Logs",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 2,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 9
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ],
+      "text": "Gain 9 Block. Draw 1 card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 12
+          },
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ],
+        "text": "Gain 12 Block. Draw 1 card."
+      },
+      "act_only": true
+    },
+    {
+      "id": "tit_for_tat",
+      "name": "Tit for Tat",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 4,
+          "plus_hp_lost": true
+        }
+      ],
+      "text": "Deal 4 + the HP you lost during your foe's last turn.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 7,
+            "plus_hp_lost": true
+          }
+        ],
+        "text": "Deal 7 + the HP you lost during your foe's last turn."
+      },
+      "act_only": true
+    },
+    {
+      "id": "splinter_storm",
+      "name": "Splinter Storm",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 4
+        },
+        {
+          "op": "add_card",
+          "card": "splinter",
+          "count": 2
+        }
+      ],
+      "text": "Deal 4. Add 2 Splinters to your hand.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 6
+          },
+          {
+            "op": "add_card",
+            "card": "splinter",
+            "count": 2
+          }
+        ],
+        "text": "Deal 6. Add 2 Splinters to your hand."
+      },
+      "act_only": true
+    },
+    {
+      "id": "bristling_hedge",
+      "name": "Bristling Hedge",
+      "owner": "bastion",
+      "type": "ritual",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "bristling_hedge",
+          "hook": "hit_taken",
+          "effects": [
+            {
+              "op": "chip",
+              "amount": 3
+            }
+          ]
+        }
+      ],
+      "text": "Ritual. Whenever a blow costs you HP, your foe loses 3 HP.",
+      "plus": {
+        "effects": [
+          {
+            "op": "power",
+            "id": "bristling_hedge",
+            "hook": "hit_taken",
+            "effects": [
+              {
+                "op": "chip",
+                "amount": 5
+              }
+            ]
+          }
+        ],
+        "text": "Ritual. Whenever a blow costs you HP, your foe loses 5 HP."
+      },
+      "act_only": true
+    },
+    {
+      "id": "shoulder_the_blow",
+      "name": "Shoulder the Blow",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 9,
+          "if": {
+            "intent": "attack"
+          }
+        },
+        {
+          "op": "block",
+          "amount": 4
+        }
+      ],
+      "text": "Gain 4 Block. If your foe intends to attack, gain 9 more.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 11,
+            "if": {
+              "intent": "attack"
+            }
+          },
+          {
+            "op": "block",
+            "amount": 5
+          }
+        ],
+        "text": "Gain 5 Block. If your foe intends to attack, gain 11 more."
+      },
+      "act_only": true
+    },
+    {
+      "id": "deep_roots",
+      "name": "Deep Roots",
+      "owner": "bastion",
+      "type": "ritual",
+      "rarity": "uncommon",
+      "cost": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "deep_roots",
+          "hook": "turn_start",
+          "effects": [
+            {
+              "op": "block",
+              "amount": 0,
+              "scale": {
+                "per": "fury",
+                "amount": 2
+              }
+            }
+          ]
+        }
+      ],
+      "text": "Ritual. At the start of your turn, gain 2 Block for each Fury.",
+      "plus": {
+        "cost": 1,
+        "text": "Ritual. At the start of your turn, gain 2 Block for each Fury."
+      },
+      "act_only": true
+    },
+    {
+      "id": "whirling_axe",
+      "name": "Whirling Axe",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 2,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 5,
+          "hits": 3
+        }
+      ],
+      "text": "Deal 5, three times.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 7,
+            "hits": 3
+          }
+        ],
+        "text": "Deal 7, three times."
+      },
+      "act_only": true
+    },
+    {
+      "id": "toughen_up",
+      "name": "Toughen Up",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 5,
+          "scale": {
+            "per": "fury",
+            "amount": 2
+          }
+        }
+      ],
+      "text": "Gain 5 Block, +2 for each Fury.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 8,
+            "scale": {
+              "per": "fury",
+              "amount": 3
+            }
+          }
+        ],
+        "text": "Gain 8 Block, +3 for each Fury."
+      },
+      "act_only": true
+    },
+    {
+      "id": "rough_bark",
+      "name": "Rough Bark",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "defend",
+      "keywords": [
+        "echo"
+      ],
+      "effects": [
+        {
+          "op": "block",
+          "amount": 5
+        }
+      ],
+      "text": "Echo. Gain 5 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 7
+          }
+        ],
+        "text": "Echo. Gain 7 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "blood_oath",
+      "name": "Blood Oath",
+      "owner": "bastion",
+      "type": "ritual",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "lose_hp",
+          "amount": 4
+        },
+        {
+          "op": "power",
+          "id": "blood_oath",
+          "hook": "turn_start",
+          "effects": [
+            {
+              "op": "block",
+              "amount": 3
+            }
+          ]
+        }
+      ],
+      "text": "Ritual. Lose 4 HP. At the start of your turn, gain 3 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "lose_hp",
+            "amount": 4
+          },
+          {
+            "op": "power",
+            "id": "blood_oath",
+            "hook": "turn_start",
+            "effects": [
+              {
+                "op": "block",
+                "amount": 5
+              }
+            ]
+          }
+        ],
+        "text": "Ritual. Lose 4 HP. At the start of your turn, gain 5 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "hew_the_trunk",
+      "name": "Hew the Trunk",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 2,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "remove_enemy_block"
+        },
+        {
+          "op": "damage",
+          "amount": 13
+        }
+      ],
+      "text": "Break your foe's Block. Deal 13.",
+      "plus": {
+        "effects": [
+          {
+            "op": "remove_enemy_block"
+          },
+          {
+            "op": "damage",
+            "amount": 17
+          }
+        ],
+        "text": "Break your foe's Block. Deal 17."
+      },
+      "act_only": true
+    },
+    {
+      "id": "counterweight",
+      "name": "Counterweight",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "rare",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 0,
+          "scale": {
+            "per": "missing_hp_10",
+            "amount": 4
+          }
+        },
+        {
+          "op": "block",
+          "amount": 4
+        }
+      ],
+      "text": "Gain 4 Block, +4 for every 10 HP you are missing.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 0,
+            "scale": {
+              "per": "missing_hp_10",
+              "amount": 5
+            }
+          },
+          {
+            "op": "block",
+            "amount": 6
+          }
+        ],
+        "text": "Gain 6 Block, +5 for every 10 HP you are missing."
+      },
+      "act_only": true
+    },
+    {
+      "id": "fortress_of_logs",
+      "name": "Fortress of Logs",
+      "owner": "bastion",
+      "type": "technique",
+      "rarity": "rare",
+      "cost": 3,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 28
+        }
+      ],
+      "text": "Gain 28 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 36
+          }
+        ],
+        "text": "Gain 36 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "rising_anger",
+      "name": "Rising Anger",
+      "owner": "bastion",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "rising_anger",
+          "hook": "card_played",
+          "effects": [
+            {
+              "op": "might",
+              "amount": 1
+            }
+          ],
+          "filter": {
+            "card_id": "splinter"
+          }
+        }
+      ],
+      "text": "Ritual. Whenever you play a Splinter, gain 1 Fury.",
+      "plus": {
+        "cost": 1,
+        "text": "Ritual. Whenever you play a Splinter, gain 1 Fury."
+      },
+      "act_only": true
+    },
+    {
+      "id": "payback",
+      "name": "Payback",
+      "owner": "bastion",
+      "type": "strike",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 8,
+          "scale": {
+            "per": "missing_hp_10",
+            "amount": 4
+          },
+          "hits": 2
+        }
+      ],
+      "text": "Deal 8, +4 for every 10 HP you are missing, twice.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 11,
+            "scale": {
+              "per": "missing_hp_10",
+              "amount": 4
+            },
+            "hits": 2
+          }
+        ],
+        "text": "Deal 11, +4 for every 10 HP you are missing, twice."
+      },
+      "act_only": true
+    },
+    {
+      "id": "the_last_tree",
+      "name": "The Last Tree Standing",
+      "owner": "bastion",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 3,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "the_last_tree",
+          "hook": "turn_end",
+          "effects": [
+            {
+              "op": "block",
+              "amount": 0,
+              "scale": {
+                "per": "block",
+                "amount": 1,
+                "cap": 20
+              }
+            }
+          ]
+        }
+      ],
+      "text": "Ritual. At the end of your turn, double your Block (up to +20).",
+      "plus": {
+        "cost": 2,
+        "text": "Ritual. At the end of your turn, double your Block (up to +20)."
+      },
+      "act_only": true
+    },
+    {
+      "id": "thorny_tea",
+      "name": "Thorny Tea",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 3
+        }
+      ],
+      "text": "Apply 3 Poison.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 5
+          }
+        ],
+        "text": "Apply 5 Poison."
+      },
+      "act_only": true
+    },
+    {
+      "id": "stinging_slap",
+      "name": "Stinging Slap",
+      "owner": "hexweaver",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 5
+        },
+        {
+          "op": "apply",
+          "status": "exposed",
+          "amount": 1
+        }
+      ],
+      "text": "Deal 5. Apply Torn 1.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 7
+          },
+          {
+            "op": "apply",
+            "status": "exposed",
+            "amount": 1
+          }
+        ],
+        "text": "Deal 7. Apply Torn 1."
+      },
+      "act_only": true
+    },
+    {
+      "id": "herbal_poultice",
+      "name": "Herbal Poultice",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 5
+        },
+        {
+          "op": "heal",
+          "amount": 2
+        }
+      ],
+      "text": "Gain 5 Block. Heal 2.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 7
+          },
+          {
+            "op": "heal",
+            "amount": 3
+          }
+        ],
+        "text": "Gain 7 Block. Heal 3."
+      },
+      "act_only": true
+    },
+    {
+      "id": "drowsy_dust",
+      "name": "Drowsy Dust",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "sapped",
+          "amount": 1
+        }
+      ],
+      "text": "Apply Weary 1.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "sapped",
+            "amount": 2
+          }
+        ],
+        "text": "Apply Weary 2."
+      },
+      "act_only": true
+    },
+    {
+      "id": "poke_the_wound",
+      "name": "Poke the Wound",
+      "owner": "hexweaver",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 4
+        },
+        {
+          "op": "damage",
+          "amount": 4,
+          "if": {
+            "enemy_has": "exposed"
+          }
+        }
+      ],
+      "text": "Deal 4. If your foe is Torn, deal 4 more.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 6
+          },
+          {
+            "op": "damage",
+            "amount": 5,
+            "if": {
+              "enemy_has": "exposed"
+            }
+          }
+        ],
+        "text": "Deal 6. If your foe is Torn, deal 5 more."
+      },
+      "act_only": true
+    },
+    {
+      "id": "bitter_brew",
+      "name": "Bitter Brew",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 2
+        },
+        {
+          "op": "add_card",
+          "card": "poison_vial",
+          "count": 1
+        }
+      ],
+      "text": "Apply 2 Poison. Add a Poison Vial to your hand.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 3
+          },
+          {
+            "op": "add_card",
+            "card": "poison_vial",
+            "count": 1
+          }
+        ],
+        "text": "Apply 3 Poison. Add a Poison Vial to your hand."
+      },
+      "act_only": true
+    },
+    {
+      "id": "languor",
+      "name": "Languor",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 6
+        },
+        {
+          "op": "block",
+          "amount": 6,
+          "if": {
+            "enemy_has": "sapped"
+          }
+        }
+      ],
+      "text": "Gain 6 Block. If your foe is Weary, gain 6 more.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 8
+          },
+          {
+            "op": "block",
+            "amount": 8,
+            "if": {
+              "enemy_has": "sapped"
+            }
+          }
+        ],
+        "text": "Gain 8 Block. If your foe is Weary, gain 8 more."
+      },
+      "act_only": true
+    },
+    {
+      "id": "venom_strike",
+      "name": "Adder's Bite",
+      "owner": "hexweaver",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 2,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 9
+        },
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 4
+        }
+      ],
+      "text": "Deal 9. Apply 4 Poison.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 12
+          },
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 5
+          }
+        ],
+        "text": "Deal 12. Apply 5 Poison."
+      },
+      "act_only": true
+    },
+    {
+      "id": "slow_rot",
+      "name": "Slow Rot",
+      "owner": "hexweaver",
+      "type": "ritual",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "slow_rot",
+          "hook": "turn_start",
+          "effects": [
+            {
+              "op": "apply",
+              "status": "sapped",
+              "amount": 1
+            }
+          ]
+        }
+      ],
+      "text": "Ritual. At the start of your turn, apply Weary 1.",
+      "plus": {
+        "cost": 0,
+        "text": "Ritual. At the start of your turn, apply Weary 1."
+      },
+      "act_only": true
+    },
+    {
+      "id": "nightshade_needle",
+      "name": "Nightshade Needle",
+      "owner": "hexweaver",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "attack",
+      "keywords": [
+        "echo"
+      ],
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 3
+        },
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 3
+        }
+      ],
+      "text": "Echo. Deal 3. Apply 3 Poison.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 4
+          },
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 4
+          }
+        ],
+        "text": "Echo. Deal 4. Apply 4 Poison."
+      },
+      "act_only": true
+    },
+    {
+      "id": "gather_herbs",
+      "name": "Gather Herbs",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "draw",
+          "amount": 2
+        },
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 1
+        }
+      ],
+      "text": "Draw 2 cards. Apply 1 Poison.",
+      "plus": {
+        "effects": [
+          {
+            "op": "draw",
+            "amount": 3
+          },
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 1
+          }
+        ],
+        "text": "Draw 3 cards. Apply 1 Poison."
+      },
+      "act_only": true
+    },
+    {
+      "id": "spreading_blight",
+      "name": "Spreading Blight",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 0,
+          "scale": {
+            "per": "enemy_debuffs",
+            "amount": 2
+          }
+        },
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 2
+        }
+      ],
+      "text": "Apply 2 Poison, +2 for each different status on your foe.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 0,
+            "scale": {
+              "per": "enemy_debuffs",
+              "amount": 3
+            }
+          },
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 3
+          }
+        ],
+        "text": "Apply 3 Poison, +3 for each different status on your foe."
+      },
+      "act_only": true
+    },
+    {
+      "id": "brewing_storm",
+      "name": "Brewing Storm",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 2,
+      "tag": "setup",
+      "keywords": [
+        "keep"
+      ],
+      "effects": [
+        {
+          "op": "add_card",
+          "card": "poison_vial",
+          "count": 2
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ],
+      "text": "Keep. Add 2 Poison Vials to your hand. Draw 1 card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "add_card",
+            "card": "poison_vial",
+            "count": 2,
+            "upgraded": true
+          },
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ],
+        "text": "Keep. Add 2 Poison Vials+ to your hand. Draw 1 card."
+      },
+      "act_only": true
+    },
+    {
+      "id": "feverish_dance",
+      "name": "Feverish Dance",
+      "owner": "hexweaver",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 3,
+          "hits": 2
+        },
+        {
+          "op": "apply",
+          "status": "sapped",
+          "amount": 1
+        }
+      ],
+      "text": "Deal 3, twice. Apply Weary 1.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 4,
+            "hits": 2
+          },
+          {
+            "op": "apply",
+            "status": "sapped",
+            "amount": 2
+          }
+        ],
+        "text": "Deal 4, twice. Apply Weary 2."
+      },
+      "act_only": true
+    },
+    {
+      "id": "milk_thistle",
+      "name": "Milk Thistle",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "heal",
+      "effects": [
+        {
+          "op": "cleanse"
+        },
+        {
+          "op": "heal",
+          "amount": 3
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ],
+      "text": "Remove your Torn, Weary and Poison. Heal 3. Draw 1 card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "cleanse"
+          },
+          {
+            "op": "heal",
+            "amount": 5
+          },
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ],
+        "text": "Remove your Torn, Weary and Poison. Heal 5. Draw 1 card."
+      },
+      "act_only": true
+    },
+    {
+      "id": "hexed_ground",
+      "name": "Hexed Ground",
+      "owner": "hexweaver",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "hexed_ground",
+          "hook": "turn_start",
+          "effects": [
+            {
+              "op": "apply",
+              "status": "exposed",
+              "amount": 1
+            }
+          ]
+        }
+      ],
+      "text": "Ritual. At the start of your turn, apply Torn 1.",
+      "plus": {
+        "cost": 1,
+        "text": "Ritual. At the start of your turn, apply Torn 1."
+      },
+      "act_only": true
+    },
+    {
+      "id": "poison_garden",
+      "name": "The Poison Garden",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "rare",
+      "cost": 3,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 12
+        },
+        {
+          "op": "apply",
+          "status": "exposed",
+          "amount": 1
+        },
+        {
+          "op": "apply",
+          "status": "sapped",
+          "amount": 1
+        }
+      ],
+      "text": "Apply 12 Poison, Torn 1 and Weary 1.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 16
+          },
+          {
+            "op": "apply",
+            "status": "exposed",
+            "amount": 2
+          },
+          {
+            "op": "apply",
+            "status": "sapped",
+            "amount": 2
+          }
+        ],
+        "text": "Apply 16 Poison, Torn 2 and Weary 2."
+      },
+      "act_only": true
+    },
+    {
+      "id": "rot_to_the_root",
+      "name": "Rot to the Root",
+      "owner": "hexweaver",
+      "type": "strike",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "attack",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 6
+        },
+        {
+          "op": "poison_burst"
+        }
+      ],
+      "text": "Consume. Deal 6. Your foe loses HP equal to its Poison.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 10
+          },
+          {
+            "op": "poison_burst"
+          }
+        ],
+        "text": "Consume. Deal 10. Your foe loses HP equal to its Poison."
+      },
+      "act_only": true
+    },
+    {
+      "id": "apothecary",
+      "name": "The Apothecary",
+      "owner": "hexweaver",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "apothecary",
+          "hook": "card_played",
+          "effects": [
+            {
+              "op": "draw",
+              "amount": 1
+            }
+          ],
+          "filter": {
+            "card_id": "poison_vial"
+          }
+        }
+      ],
+      "text": "Ritual. Whenever you play a Poison Vial, draw 1 card.",
+      "plus": {
+        "cost": 1,
+        "text": "Ritual. Whenever you play a Poison Vial, draw 1 card."
+      },
+      "act_only": true
+    },
+    {
+      "id": "witchs_recipe",
+      "name": "The Witch's Recipe",
+      "owner": "hexweaver",
+      "type": "technique",
+      "rarity": "rare",
+      "cost": "X",
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "add_card",
+          "card": "poison_vial",
+          "count": 1,
+          "x": "count"
+        },
+        {
+          "op": "apply",
+          "status": "venom",
+          "amount": 1,
+          "x": "amount"
+        }
+      ],
+      "text": "Spend all your Energy. Add that many Poison Vials to your hand and apply that much Poison.",
+      "plus": {
+        "effects": [
+          {
+            "op": "add_card",
+            "card": "poison_vial",
+            "count": 1,
+            "upgraded": true,
+            "x": "count"
+          },
+          {
+            "op": "apply",
+            "status": "venom",
+            "amount": 1,
+            "x": "amount",
+            "x_plus": 1
+          }
+        ],
+        "text": "Spend all your Energy. Add that many Poison Vials+ to your hand and apply that much +1 Poison."
+      },
+      "act_only": true
+    },
+    {
+      "id": "quick_jab",
+      "name": "Quick Jab",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 3
+        }
+      ],
+      "text": "Deal 3.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 5
+          }
+        ],
+        "text": "Deal 5."
+      },
+      "act_only": true
+    },
+    {
+      "id": "hop_skip",
+      "name": "Hop, Skip",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "defend",
+      "keywords": [
+        "keep"
+      ],
+      "effects": [
+        {
+          "op": "block",
+          "amount": 5
+        },
+        {
+          "op": "add_card",
+          "card": "pebble",
+          "count": 1
+        }
+      ],
+      "text": "Keep. Gain 5 Block. Add a Pebble to your hand.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 7
+          },
+          {
+            "op": "add_card",
+            "card": "pebble",
+            "count": 1
+          }
+        ],
+        "text": "Keep. Gain 7 Block. Add a Pebble to your hand."
+      },
+      "act_only": true
+    },
+    {
+      "id": "glance_off",
+      "name": "Glance Off",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 7
+        }
+      ],
+      "text": "Gain 7 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 10
+          }
+        ],
+        "text": "Gain 10 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "pocket_knife_flurry",
+      "name": "Knife Flurry",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 2,
+          "hits": 3
+        }
+      ],
+      "text": "Deal 2, three times.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 3,
+            "hits": 3
+          }
+        ],
+        "text": "Deal 3, three times."
+      },
+      "act_only": true
+    },
+    {
+      "id": "misdirect",
+      "name": "Misdirect",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 1,
+      "tag": "setup",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "apply",
+          "status": "staggered",
+          "amount": 1
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ],
+      "text": "Consume. Your foe is Startled. Draw 1 card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "apply",
+            "status": "staggered",
+            "amount": 1
+          },
+          {
+            "op": "draw",
+            "amount": 2
+          }
+        ],
+        "text": "Consume. Your foe is Startled. Draw 2 cards."
+      },
+      "act_only": true
+    },
+    {
+      "id": "sprint",
+      "name": "Sprint",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "common",
+      "cost": 0,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ],
+      "text": "Draw 1 card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "draw",
+            "amount": 2
+          }
+        ],
+        "text": "Draw 2 cards."
+      },
+      "act_only": true
+    },
+    {
+      "id": "feint_left",
+      "name": "Feint Left",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 6
+        },
+        {
+          "op": "block",
+          "amount": 4,
+          "if": {
+            "enemy_has": "staggered"
+          }
+        }
+      ],
+      "text": "Deal 6. If your foe is Startled, gain 4 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 9
+          },
+          {
+            "op": "block",
+            "amount": 6,
+            "if": {
+              "enemy_has": "staggered"
+            }
+          }
+        ],
+        "text": "Deal 9. If your foe is Startled, gain 6 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "pebble_storm",
+      "name": "Pebble Storm",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "add_card",
+          "card": "pebble",
+          "count": 4
+        }
+      ],
+      "text": "Add 4 Pebbles to your hand.",
+      "plus": {
+        "effects": [
+          {
+            "op": "add_card",
+            "card": "pebble",
+            "count": 4,
+            "upgraded": true
+          }
+        ],
+        "text": "Add 4 Pebbles+ to your hand."
+      },
+      "act_only": true
+    },
+    {
+      "id": "stalk_the_stalker",
+      "name": "Stalk the Stalker",
+      "owner": "trickster",
+      "type": "ritual",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "stalk_the_stalker",
+          "hook": "turn_start",
+          "effects": [
+            {
+              "op": "block",
+              "amount": 2
+            }
+          ]
+        }
+      ],
+      "text": "Ritual. At the start of your turn, gain 2 Block.",
+      "plus": {
+        "effects": [
+          {
+            "op": "power",
+            "id": "stalk_the_stalker",
+            "hook": "turn_start",
+            "effects": [
+              {
+                "op": "block",
+                "amount": 4
+              }
+            ]
+          }
+        ],
+        "text": "Ritual. At the start of your turn, gain 4 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "cutpurse",
+      "name": "Cutpurse",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 5
+        },
+        {
+          "op": "draw",
+          "amount": 1,
+          "if": {
+            "played_at_least": 2
+          }
+        }
+      ],
+      "text": "Deal 5. If you played 2+ other cards this turn, draw 1 card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 8
+          },
+          {
+            "op": "draw",
+            "amount": 1,
+            "if": {
+              "played_at_least": 2
+            }
+          }
+        ],
+        "text": "Deal 8. If you played 2+ other cards this turn, draw 1 card."
+      },
+      "act_only": true
+    },
+    {
+      "id": "tightrope",
+      "name": "Tightrope",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 4
+        },
+        {
+          "op": "block_next_turn",
+          "amount": 4
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ],
+      "text": "Gain 4 Block. Next turn, gain 4 Block. Draw 1 card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 6
+          },
+          {
+            "op": "block_next_turn",
+            "amount": 5
+          },
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ],
+        "text": "Gain 6 Block. Next turn, gain 5 Block. Draw 1 card."
+      },
+      "act_only": true
+    },
+    {
+      "id": "wild_card",
+      "name": "Wild Card",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "attack",
+      "keywords": [
+        "keep"
+      ],
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 7
+        },
+        {
+          "op": "draw",
+          "amount": 1
+        }
+      ],
+      "text": "Keep. Deal 7. Draw 1 card.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 10
+          },
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ],
+        "text": "Keep. Deal 10. Draw 1 card."
+      },
+      "act_only": true
+    },
+    {
+      "id": "blur",
+      "name": "Blur",
+      "owner": "trickster",
+      "type": "ritual",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "blur",
+          "hook": "card_played",
+          "effects": [
+            {
+              "op": "block",
+              "amount": 2
+            }
+          ],
+          "filter": {
+            "tag": "attack"
+          }
+        }
+      ],
+      "text": "Ritual. Whenever you play an attack, gain 2 Block.",
+      "plus": {
+        "cost": 0,
+        "text": "Ritual. Whenever you play an attack, gain 2 Block."
+      },
+      "act_only": true
+    },
+    {
+      "id": "pickpocket",
+      "name": "Pickpocket",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "uncommon",
+      "cost": 0,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 2
+        },
+        {
+          "op": "energy",
+          "amount": 1,
+          "if": {
+            "first_card": true
+          }
+        }
+      ],
+      "text": "Deal 2. If this is the first card you play this turn, gain 1 Energy.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 4
+          },
+          {
+            "op": "energy",
+            "amount": 1,
+            "if": {
+              "first_card": true
+            }
+          }
+        ],
+        "text": "Deal 4. If this is the first card you play this turn, gain 1 Energy."
+      },
+      "act_only": true
+    },
+    {
+      "id": "tumbleweed",
+      "name": "Tumbleweed",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "uncommon",
+      "cost": 1,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 3,
+          "scale": {
+            "per": "hand",
+            "amount": 1
+          }
+        }
+      ],
+      "text": "Gain 3 Block, +1 for each card in your hand.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 5,
+            "scale": {
+              "per": "hand",
+              "amount": 2
+            }
+          }
+        ],
+        "text": "Gain 5 Block, +2 for each card in your hand."
+      },
+      "act_only": true
+    },
+    {
+      "id": "phantom_strike",
+      "name": "Phantom Strike",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "rare",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 7,
+          "hits": 2,
+          "staggered_mult": 2
+        }
+      ],
+      "text": "Deal 7, twice. Double damage if your foe is Startled.",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 9,
+            "hits": 2,
+            "staggered_mult": 2
+          }
+        ],
+        "text": "Deal 9, twice. Double damage if your foe is Startled."
+      },
+      "act_only": true
+    },
+    {
+      "id": "nimble_fingers",
+      "name": "Nimble Fingers",
+      "owner": "trickster",
+      "type": "ritual",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "setup",
+      "effects": [
+        {
+          "op": "power",
+          "id": "nimble_fingers",
+          "hook": "turn_start",
+          "effects": [
+            {
+              "op": "add_card",
+              "card": "pebble",
+              "count": 1
+            },
+            {
+              "op": "draw",
+              "amount": 1
+            }
+          ]
+        }
+      ],
+      "text": "Ritual. At the start of your turn, add a Pebble to your hand and draw 1 card.",
+      "plus": {
+        "cost": 1,
+        "text": "Ritual. At the start of your turn, add a Pebble to your hand and draw 1 card."
+      },
+      "act_only": true
+    },
+    {
+      "id": "vanishing_point",
+      "name": "Vanishing Point",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "rare",
+      "cost": 2,
+      "tag": "defend",
+      "effects": [
+        {
+          "op": "block",
+          "amount": 14
+        },
+        {
+          "op": "apply",
+          "status": "staggered",
+          "amount": 1
+        }
+      ],
+      "text": "Gain 14 Block. Your foe is Startled.",
+      "plus": {
+        "effects": [
+          {
+            "op": "block",
+            "amount": 18
+          },
+          {
+            "op": "apply",
+            "status": "staggered",
+            "amount": 1
+          }
+        ],
+        "text": "Gain 18 Block. Your foe is Startled."
+      },
+      "act_only": true
+    },
+    {
+      "id": "one_more_trick",
+      "name": "One More Trick",
+      "owner": "trickster",
+      "type": "technique",
+      "rarity": "rare",
+      "cost": 0,
+      "tag": "setup",
+      "keywords": [
+        "consume"
+      ],
+      "effects": [
+        {
+          "op": "energy",
+          "amount": 2
+        }
+      ],
+      "text": "Consume. Gain 2 Energy.",
+      "plus": {
+        "effects": [
+          {
+            "op": "energy",
+            "amount": 3
+          }
+        ],
+        "text": "Consume. Gain 3 Energy."
+      },
+      "act_only": true
+    },
+    {
+      "id": "thousand_pebbles",
+      "name": "A Thousand Pebbles",
+      "owner": "trickster",
+      "type": "strike",
+      "rarity": "rare",
+      "cost": 1,
+      "tag": "attack",
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 2,
+          "scale": {
+            "per": "spent",
+            "amount": 2
+          }
+        }
+      ],
+      "text": "Deal 2, +2 for each card spent this fight (Consumed or Ritual).",
+      "plus": {
+        "effects": [
+          {
+            "op": "damage",
+            "amount": 4,
+            "scale": {
+              "per": "spent",
+              "amount": 3
+            }
+          }
+        ],
+        "text": "Deal 4, +3 for each card spent this fight (Consumed or Ritual)."
+      },
+      "act_only": true
     }
   ]
 }

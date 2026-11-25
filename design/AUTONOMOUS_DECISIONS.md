@@ -758,3 +758,19 @@ changes nothing; old modes never set `night_dmg_mult` (1.0), so their golden has
 ## A-048 (2026-11-19): why the Wolf hunts Red (story, the student asked for a stronger motive)
 
 Long ago Grandmother, then a girl in that same red hood, tricked Greymaw and got away, the only traveler who ever did. He has studied everyone on his road since, so he will never be fooled twice; now Red walks it in that hood. Changed: the comic (Mother gives Red the old hood; panel 3 captions), 9 new Wolf barks in `engine/data/barks.json`, lore note in `design/RETHEME.md` section 3. Text only, no rules. Undo: revert those three files.
+
+## A-049 (2026-11-20): content expansion toward Slay the Spire 2 scale, batch 1 (the student asked for StS2-sized content, curses, more pixel art)
+
+New engine toolkit (conditions, scaling, X cost, Keep, curses, made cards, data Rituals with hooks), 81 new cards (two new builds per playstyle + 12 shared), 3 token cards, 6 curses and 5 curse-trade ? events. All new cards are act-mode only (`act_only` flag; `draft_pool(cls, act=False)` leaves them out), so the old modes, the training env, the bots' random decks and the golden tests are unchanged. Balance: 30 cards retuned to the old curve and act-mode beasts/elites +~10% HP; tier 0 run wins 17.9% (Defender 14.5 / Poisoner 20.7 / Trickster 18.3). Plan and targets: `design/CONTENT_EXPANSION.md`. Undo: remove the `act_only` cards, the curse events and the A-049 ops; restore `acts.json` beasts/elites hp_mult.
+
+## A-050 (2026-11-25): content expansion batch 2 (keepsakes, remedies, 62 cards) and act-mode class balance
+
+32 keepsakes, 11 remedies, 16 cards per playstyle, 8 shared, 6 curses (details: `design/CONTENT_EXPANSION.md` Batch 2). Audit fixes (curses and could_spend, Cold Feet, Sleepless Night below 0, Startled stacking, a fight ending before the first move). Rituals do not trigger on their own card (like the Spire). Act-mode balance: `acts.json` `class_hp_bonus` (Defender +18, Trickster +8), per-playstyle `starter_extra`, Bloodied Axe 3 -> 2 HP. Tier 0: 15.3% run wins (Defender 15.5 / Poisoner 17.4 / Trickster 13.1). Undo: drop `class_hp_bonus`, set `starter_extra` back to the list, remove the batch-2 entries.
+
+## A-051 (2026-11-25): pixel art for the friendly folk, the forest and the card pictures
+
+Five folk sprites (Lamplighter, Beekeeper, Crow, Apprentice, Peddler) in the creature sheet; a pixel forest per stage of the night behind every fight; 9 pixel card pictures used for every card without its own paper picture. All drawn in code from the palette (`art/pixel/world_pixel.py`, `creatures_pixel.py`). Undo: `PIXEL_WORLD = false` in `web/src/pixelworld.js` (forest and cards); the folk fall back to paper if their rows are removed from the creature sheet.
+
+## A-052 (2026-11-25): content expansion batch 3 (beasts, cards, keepsakes, remedies, events) and act-mode beast difficulty
+
+18 beasts and elites (act-only, pixel sprites, barks), junk cards from beast moves (Burrs, Mud), 60 cards, 40 keepsakes, 10 remedies, 20 events (details: `design/CONTENT_EXPANSION.md` Batch 3). Two free Echo cards made cost 1 (infinite replay). Act-mode beasts/elites tougher (`acts.json` hp_mult and dmg_mult). Tier 0: 17.0% run wins (Defender 17.4 / Poisoner 15.2 / Trickster 18.3). Undo: remove the batch-3 entries and restore the beasts/elites multipliers (hp 0.85/1.0/1.15, dmg 0.75/0.9/1.0; elites hp 0.92/1.02/1.07, dmg 0.85/1.0/1.0).
