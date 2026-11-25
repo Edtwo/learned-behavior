@@ -1,5 +1,7 @@
 // ui.js: shared UI state, the tap-target registry and reusable handcrafted widgets (felt buttons, paper panels,
 // ribbon bars, card faces, stitched damage tags, thread sparks).
+import { PIXEL_UI, pixelBox, drawPixelText } from "./pixelui.js";
+import { pixelCardArt, drawPixelCardArt, pixelCardsReady } from "./pixelworld.js";
 import {
   cached, blit, paper, felt, satin, stitch, seam, cross, knot, hatch, text, textW, wrap, rr, ell, shade, mix, rgba, col, rng, hashStr,
   SIZE, clamp01, easeOut, backOut, glow,
@@ -46,6 +48,24 @@ export function button(g, label, x, y, w, h, fn, o = {}) {
   const disabled = o.disabled;
   const hh = !disabled ? hit(x, y, w, h, fn, { ap: o.ap ?? 1, id: o.id || label, sfx: o.sfx }) : null;
   const pressed = !!hh && isPressed(hh);
+  if (PIXEL_UI) {                                   // pixel-art UI (pixelui.js)
+    const fill = disabled ? mix("night_1", "night_0", 0.3) : (o.bg || "red_1");
+    const down = pressed ? 1 : 0;
+    if (!down) { g.fillStyle = rgba("night_0", 1); g.fillRect(Math.round(x) + 1, Math.round(y + h), Math.round(w) - 1, 1); }
+    const edge = !disabled && o.edge && o.edge !== "red_2" ? o.edge : null;
+    pixelBox(g, x, y + down, w, h, fill, shade(fill, 0.22), shade(fill, -0.35), edge && h >= 14 ? edge : null);
+    const iw = o.icon ? 10 : 0;
+    if (o.icon) drawSprite(g, o.icon, x + 4, y + (h - 8) / 2 + down);
+    if (h >= 18 && !o.icon) {
+      const size = Math.min(12, Math.round(h * 0.56));
+      drawPixelText(g, label, x + w / 2, y + down + (h - size * 1.35) / 2 + 1.5, size,
+        { top: disabled ? "wolf_1" : (o.color || "light_0"), bottom: disabled ? "wolf_0" : "light_1", outline: "night_0", maxW: w - 8 });
+    } else {
+      const size = o.size || (h < 15 ? 6.4 : SIZE);
+      text(g, label, x + iw / 2 + w / 2, y + (h - size) / 2 - 0.7 + down, disabled ? "wolf_1" : (o.color || "light_0"), { align: "center", maxW: w - 7 - iw, size, outline: true });
+    }
+    return hh;
+  }
   const bg = disabled ? mix("night_1", "night_0", 0.3) : (o.bg || "red_0"), edge = disabled ? "wolf_0" : (o.edge || "red_2");
   const c = cached(`btn|${w}|${h}|${bg}|${edge}|${pressed ? 1 : 0}`, w, h, 4, (q) => {
     felt(q, rr(0, pressed ? 0.7 : 0, w, h, Math.min(3.4, h * 0.32)), bg, {
@@ -62,6 +82,10 @@ export function button(g, label, x, y, w, h, fn, o = {}) {
 
 // A piece of dark paper with a sewn border. o: {bg, edge, sel (amber double stitch), r}
 export function panel(g, x, y, w, h, o = {}) {
+  if (PIXEL_UI) {                                   // pixel-art UI: a dark box, amber inner line when selected
+    pixelBox(g, x, y, w, h, o.bg || PANEL(), "wolf_0", null, o.sel ? "wolf_eye_0" : (o.edge && o.edge !== "wolf_1" ? o.edge : null));
+    return;
+  }
   const bg = o.bg || PANEL(), edge = o.sel ? "wolf_eye_0" : (o.edge || "wolf_1");
   const c = cached(`pan|${w}|${h}|${bg}|${edge}|${o.sel ? 1 : 0}`, w, h, 4, (q) => {
     paper(q, rr(0, 0, w, h, o.r ?? 3), bg, { lift: 0.9, blur: 2, tone: 0.1, stitch: edge, inset: 1.6, st: { len: 1.7, gap: 1.2, width: o.sel ? 0.55 : 0.42 } });
@@ -89,7 +113,10 @@ export function icon(g, id, x, y, s = 1) { return drawSprite(g, id, x, y, s === 
 // in a paper mount, the cost on an amber button, the name on a parchment strip. Full rules text is shown in Red's
 // panel when the card is selected (it never fitted on the card).
 // ---------------------------------------------------------------------------
-const TYPE_COLOR = { strike: () => mix("red_0", "night_0", 0.2), technique: () => mix("block", "night_1", 0.66), ritual: () => mix("pounce", "night_1", 0.62) };
+const TYPE_COLOR = { strike: () => mix("red_0", "night_0", 0.2), technique: () => mix("block", "night_1", 0.66), ritual: () => mix("pounce", "night_1", 0.62),
+                     curse: () => mix("night_0", "poison", 0.18) };      // A-049: curses, a sickly dark cloth
+// A-049: "X" cards spend all your Energy (the engine stores X as -1); curses show no cost
+export const costLabel = (cost, type) => (type === "curse" ? "" : cost < 0 ? "X" : String(cost));
 const RARITY_THREAD = { common: "wolf_2", uncommon: "block", rare: "wolf_eye_0" };
 
 export function cardInfo(id, o = {}) {      // build the display info for a card id from the engine's content dump
@@ -107,15 +134,24 @@ export const CARD_W = 56, CARD_H = 66;
 function clipRR(g, x, y, w, h, r) { const a = rr(x, y, w, h, r); g.beginPath(); g.moveTo(a[0][0], a[0][1]); for (const p of a) g.lineTo(p[0], p[1]); g.closePath(); }
 function cardFace(g, info, state, cd) {
   const w = CARD_W, h = CARD_H, thread = RARITY_THREAD[info.rarity] || "wolf_2";
-  felt(g, rr(0, 0, w, h, 3.6), (TYPE_COLOR[info.type] || TYPE_COLOR.technique)(), { lift: 1, blur: 1.8, tone: 0.16, stitch: thread, inset: 1.5, st: { len: 1.6, gap: 1.1, width: info.rarity === "rare" ? 0.55 : 0.45 } });
-  // the picture, in a paper mount (a wide strip cut from the 32x24 picture)
-  paper(g, rr(3.4, 3.6, 49.2, 21.6, 2.2), "folk_0", { lift: 0.4, blur: 0.9, tone: 0.1, jitter: 0.12 });
+  const cloth = (TYPE_COLOR[info.type] || TYPE_COLOR.technique)();
+  if (PIXEL_UI) {                     // pixel card: a type-coloured box, the rarity's inner line, a dark picture window
+    pixelBox(g, 0, 0, w, h, cloth, shade(cloth, 0.25), shade(cloth, -0.4), info.rarity === "common" ? null : thread);
+    pixelBox(g, 3, 3, 50, 23, "night_0", null, null);
+  } else {
+    felt(g, rr(0, 0, w, h, 3.6), cloth, { lift: 1, blur: 1.8, tone: 0.16, stitch: thread, inset: 1.5, st: { len: 1.6, gap: 1.1, width: info.rarity === "rare" ? 0.55 : 0.45 } });
+    // the picture, in a paper mount (a wide strip cut from the 32x24 picture)
+    paper(g, rr(3.4, 3.6, 49.2, 21.6, 2.2), "folk_0", { lift: 0.4, blur: 0.9, tone: 0.1, jitter: 0.12 });
+  }
   g.save(); clipRR(g, 4.2, 4.4, 47.6, 20, 1.6); g.clip();
-  paint(g, cardArtId(info), 4.2, 4.4 - 7.85, 47.6 / 32);
+  // A-051: a card with its own paper picture keeps it; the rest get the pixel picture for their kind
+  const px = hasSprite("card_art_" + info.id) ? null : pixelCardArt(info);
+  if (!(px && drawPixelCardArt(g, px, 4.2, 4.4 - 7.85, 47.6 / 32))) paint(g, cardArtId(info), 4.2, 4.4 - 7.85, 47.6 / 32);
   g.restore();
   // name and rules, handwritten on parchment
-  paper(g, rr(3.4, 26.8, 49.2, 35.8, 2), info.upgraded ? "folk_0" : mix("folk_0", "folk_1", 0.18), { lift: 0.4, blur: 0.9, tone: 0, jitter: 0.14 });
-  if (info.upgraded) stitch(g, rr(4.5, 27.9, 47, 33.6, 1.4), { color: "wolf_eye_0", len: 1.1, gap: 0.9, width: 0.34 });
+  if (PIXEL_UI) pixelBox(g, 3, 26, 50, 37, info.upgraded ? "folk_0" : mix("folk_0", "folk_1", 0.18), "light_0", "folk_1", info.upgraded ? "wolf_eye_0" : null);
+  else paper(g, rr(3.4, 26.8, 49.2, 35.8, 2), info.upgraded ? "folk_0" : mix("folk_0", "folk_1", 0.18), { lift: 0.4, blur: 0.9, tone: 0, jitter: 0.14 });
+  if (info.upgraded && !PIXEL_UI) stitch(g, rr(4.5, 27.9, 47, 33.6, 1.4), { color: "wolf_eye_0", len: 1.1, gap: 0.9, width: 0.34 });
   if (info.rarity === "rare") for (const x of [5.6, 50.4]) cross(g, x, 60.4, 0.8, "wolf_eye_0", { flat: true });
   text(g, info.name, 28, 27.4, info.upgraded ? "red_0" : "night_0", { align: "center", size: 6.3, maxW: 46 });
   seam(g, 8, 35.4, 48, 35.4, "folk_2", { len: 1.2, gap: 1, width: 0.28, flat: true });
@@ -129,12 +165,24 @@ function cardFace(g, info, state, cd) {
   const y0 = 36.6 + Math.max(0, (25.4 - lines.length * size * 1.1) / 2 - 0.6);
   lines.forEach((ln, i) => richLine(g, ln, 28, y0 + i * size * 1.1, "folk_3", size));
   // the cost, on an amber button
-  felt(g, ell(7.4, 7.6, 5.8, 5.8), "wolf_eye_0", { lift: 0.6, blur: 1.2, tone: 0.25 });
-  stitch(g, ell(7.4, 7.6, 4.5, 4.5), { color: "wolf_eye_1", len: 0.8, gap: 0.7, width: 0.28, flat: true });
-  text(g, String(info.cost), 7.4, 2.5, "night_0", { align: "center", size: 9.2 });
-  // what kind of move it is, on a dark tab
-  felt(g, ell(49, 7.2, 4.6, 4.6), "night_0", { lift: 0.4, blur: 0.9, tone: 0.05 });
-  drawSprite(g, "tag_" + (info.type === "ritual" ? "ritual" : info.tag), 45.7, 3.9, { s: 0.82 });
+  if (info.type === "curse") {                                       // A-049: no cost, a dark wash over the picture
+    g.save(); g.fillStyle = rgba("night_0", 0.55); g.fillRect(4.2, 4.4, 47.6, 20); g.restore();
+    tag(g, "curse", 28, 14.6, "poison");
+  } else {
+    if (PIXEL_UI) {                 // a pixel gem for the cost
+      g.save(); g.fillStyle = rgba("night_0", 1); g.fillRect(2, 3, 11, 9); g.fillRect(3, 2, 9, 11);
+      g.fillStyle = rgba("wolf_eye_0", 1); g.fillRect(3, 4, 9, 7); g.fillRect(4, 3, 7, 9);
+      g.fillStyle = rgba("wolf_eye_1", 1); g.fillRect(4, 4, 3, 1); g.fillRect(4, 4, 1, 3); g.restore();
+    } else {
+      felt(g, ell(7.4, 7.6, 5.8, 5.8), "wolf_eye_0", { lift: 0.6, blur: 1.2, tone: 0.25 });
+      stitch(g, ell(7.4, 7.6, 4.5, 4.5), { color: "wolf_eye_1", len: 0.8, gap: 0.7, width: 0.28, flat: true });
+    }
+    text(g, costLabel(info.cost, info.type), 7.4, 2.5, "night_0", { align: "center", size: 9.2 });
+    // what kind of move it is, on a dark tab
+    if (PIXEL_UI) { g.save(); g.fillStyle = rgba("night_0", 1); g.fillRect(45, 3, 9, 9); g.restore(); }
+    else felt(g, ell(49, 7.2, 4.6, 4.6), "night_0", { lift: 0.4, blur: 0.9, tone: 0.05 });
+    drawSprite(g, "tag_" + (info.type === "ritual" ? "ritual" : info.tag), 45.7, 3.9, { s: 0.82 });
+  }
   if (state) {
     g.save(); g.fillStyle = rgba("night_0", state === "dim" ? 0.42 : 0.62); clipRR(g, 0, 0, w, h, 3.6); g.fill(); g.restore();
     if (state === "used") { hatch(g, [[11, 12, 45, 54], [45, 12, 11, 54]], "wolf_1", 0.9); tag(g, "used up", 28, 14.6, "light_1"); }
@@ -146,6 +194,8 @@ export const KEYWORDS = {
   Echo: "Stays in your hand after you play it, so you can play it again by paying its cost again.",
   Consume: "After you play it, it is gone for the rest of this fight.",
   Ritual: "Play it once: its effect lasts for the rest of the fight.",
+  Keep: "Stays in your hand at the end of your turn instead of being discarded.",
+  Unplayable: "A curse. It can never be played. The Peddler can take it out of your basket.",
   // A-046: the statuses, explained where they appear on cards
   Torn: "Takes 50% more damage from attacks. Lasts 2 turns.",
   Weary: "Deals 25% less damage with attacks. Lasts 2 turns.",
@@ -154,11 +204,11 @@ export const KEYWORDS = {
   Startled: "Takes 50% more damage until its next turn.",
   Block: "Stops that much damage. It goes away at the start of your next turn.",
 };
-const KW_RE = /\b(Echo|Consume|Ritual)\b/g;
+const KW_RE = /\b(Echo|Consume|Ritual|Keep|Unplayable)\b/g;
 const kwColor = () => shade("pounce", -0.35);
 // A-046: status words get their own colour, and live numbers (marked «N» higher / ‹N› lower by the engine) go green/red
 const STATUS_COL = { Torn: "damage", Weary: "wolf_1", Poison: "poison", Poisoned: "poison", Fury: "red_1", Startled: "pounce", Block: "block" };
-const RICH_RE = /(\b(?:Echo|Consume|Ritual|Torn|Weary|Poisoned|Poison|Fury|Startled|Block)\b|«\d+»|‹\d+›)/g;
+const RICH_RE = /(\b(?:Echo|Consume|Ritual|Keep|Unplayable|Torn|Weary|Poisoned|Poison|Fury|Startled|Block)\b|«\d+»|‹\d+›)/g;
 const bare = (s) => s.replace(/[«»‹›]/g, "");
 // one centred line where keyword words get the keyword colour
 function richLine(g, ln, cx, y, color, size) {
@@ -193,7 +243,7 @@ function cardKeywords(cid) {
   const found = new Set((String(c.text) + " " + String(c.plus_text)).match(RICH_RE) || []);
   if (found.has("Poisoned")) found.add("Poison");
   if (c.type === "ritual") found.add("Ritual");
-  return ["Ritual", "Echo", "Consume", "Torn", "Weary", "Poison", "Fury", "Startled"].filter((k) => found.has(k)).slice(0, 3);
+  return ["Unplayable", "Ritual", "Echo", "Consume", "Keep", "Torn", "Weary", "Poison", "Fury", "Startled"].filter((k) => found.has(k)).slice(0, 3);
 }
 // h: the card hit under the mouse, or null; falls back to the selected card in a fight or a draft
 export function drawKeywordTip(g, h) {
@@ -226,7 +276,7 @@ export function tag(g, str, cx, cy, color = "damage", size = 6.4) {
 }
 export function cardSprite(info, o = {}) {
   const state = o.state || "";
-  return cached(["card", info.id, info.upgraded, info.cost, info.name, info.text, state, o.cd || 0].join("|"), CARD_W, CARD_H, 4, (g) => cardFace(g, info, state, o.cd), 1.25);
+  return cached(["card", info.id, info.upgraded, info.cost, info.name, info.text, state, o.cd || 0, pixelCardsReady()].join("|"), CARD_W, CARD_H, 4, (g) => cardFace(g, info, state, o.cd), 1.25);
 }
 // o: {w (h follows the card's shape), state, cd, selected, lift (0..1), rot, alpha, scale}
 export function drawCard(g, info, x, y, o = {}) {

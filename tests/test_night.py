@@ -124,7 +124,7 @@ def test_old_modes_have_no_night():
 def test_long_fight_heavy_routes_get_darker():
     """The point of the timer: a route with many fights reaches the act boss later in the night."""
     pairs = []
-    for seed in range(12):
+    for seed in range(30):                           # A-049: more seeds, the bigger card pool adds noise
         run, bot = make_act_run(seed=seed, bot="healer")
         play_until(run, bot, lambda r: r.act == 2 or r.over)
         if run.night_log:

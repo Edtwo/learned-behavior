@@ -11,6 +11,8 @@ import { drawPixelRed } from "./pixelred.js";
 import { drawPixelWolf, drawPixelCreature } from "./pixelwolf.js";
 import { speech } from "./bubbles.js";
 import { audio } from "./audio.js";
+import { PIXEL_UI, pixelBox, drawPixelText } from "./pixelui.js";
+import { drawPixelForest } from "./pixelworld.js";
 
 const PANELS = [
   [[6, 8], [174, 8], [174, 102], [6, 94]],
@@ -22,8 +24,17 @@ function poly(g, pts) { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(
 
 // halftone: a grid of dots that grow toward one corner, the printed-comic shading
 function halftone(w, h, color, alpha) {
-  return cached(`comic|ht|${w}|${h}|${color}|${alpha}`, w, h, 0, (q) => {
+  return cached(`comic|ht|${w}|${h}|${color}|${alpha}|${PIXEL_UI}`, w, h, 0, (q) => {
     q.fillStyle = rgba(color, alpha);
+    if (PIXEL_UI) {                                   // pixel shading: 1-px dots on a 3-px grid, denser toward a corner
+      for (let y = 0; y < h; y += 3) for (let x = (y / 3) % 2 ? 1 : 0; x < w; x += 3) {
+        const k = (x / w + y / h) / 2;
+        if (k > 0.25) q.fillRect(x, y, 1, 1);
+        if (k > 0.55) q.fillRect(x + 1, y, 1, 1);
+        if (k > 0.8) q.fillRect(x, y + 1, 1, 1);
+      }
+      return;
+    }
     for (let y = 0; y < h; y += 3) for (let x = (y / 3) % 2 ? 1.5 : 0; x < w; x += 3) {
       const r = 0.15 + 1.05 * Math.min(1, (x / w + y / h) / 2);
       q.beginPath(); q.arc(x, y, r, 0, 6.29); q.fill();
@@ -34,6 +45,11 @@ function halftone(w, h, color, alpha) {
 // a yellow caption box with ink edge and capital lettering
 function caption(g, str, x, y, w) {
   const o = { size: 5.4 }, ls = wrap(str.toUpperCase(), w - 6, o), h = ls.length * 6.2 + 4;
+  if (PIXEL_UI) {                                     // a pixel caption box: hard outline, a light top row
+    pixelBox(g, x, y, w, h + 1, "wolf_eye_1", "light_0", "wolf_eye_0");
+    ls.forEach((ln, i) => text(g, ln, x + 3, y + 2.4 + i * 6.2, "night_0", o));
+    return;
+  }
   g.fillStyle = rgba("night_0", 1); g.fillRect(x + 1.2, y + 1.2, w, h);                   // drop shadow
   g.fillStyle = rgba("wolf_eye_1", 1); g.fillRect(x, y, w, h);
   g.strokeStyle = rgba("night_0", 1); g.lineWidth = 0.9; g.strokeRect(x, y, w, h);
@@ -42,6 +58,12 @@ function caption(g, str, x, y, w) {
 
 // big sound-effect lettering, tilted, with a thick ink outline
 function sfx(g, str, x, y, size, rot, color, pop) {
+  if (PIXEL_UI) {                                     // pixel lettering, kept straight so the pixels stay crisp
+    g.save(); g.translate(x, y); g.scale(pop, pop);
+    drawPixelText(g, str, 0, -size * 0.5, Math.round(size * 1.2), { top: color, bottom: color, outline: "night_0", shadow: "night_0" });
+    g.restore();
+    return;
+  }
   g.save(); g.translate(x, y); g.rotate(rot); g.scale(pop, pop);
   text(g, str, 1.4, 1.4, "night_0", { font: "title", size, align: "center" });
   text(g, str, 0, 0, color, { font: "title", size, align: "center", outline: "night_0" });
@@ -67,7 +89,7 @@ function panelHome(g, t0) {
 }
 
 function panelRoad(g, t0) {
-  blit(g, getSprite("bg_forest_2"), 0, 94, { w: 180, h: 128 });
+  if (!drawPixelForest(g, 2, 0, 94, 1.5)) blit(g, getSprite("bg_forest_2"), 0, 94, { w: 180, h: 128 });
   g.fillStyle = rgba("night_0", 0.35); g.fillRect(0, 96, W, 110);
   blit(g, halftone(180, 50, "night_0", 0.35), 0, 156);
   for (const [ex, ey] of [[30, 150], [150, 140]]) {                                          // something watches

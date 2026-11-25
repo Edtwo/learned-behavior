@@ -7,7 +7,7 @@ import {
 } from "./craft.js";
 import { getSprite, getFlash, anchor, drawSprite, hasSprite, hasImage, silhouette } from "./sprites.js";
 import {
-  S, W, H, PANEL, CARD_W, CARD_H, hit, button, panel, bar, icon, cardInfo, drawCard, drawFx, statusName, statusIconId, isPressed, veil, calm, fast, tag,
+  S, W, H, PANEL, CARD_W, CARD_H, hit, button, panel, bar, icon, cardInfo, drawCard, drawFx, statusName, statusIconId, isPressed, veil, calm, fast, tag, costLabel,
 } from "./ui.js";
 import { wolfCenter, redCenter } from "./events.js";
 import { PT, drawConsent, drawSurvey, drawDelete, titleExtras } from "./playtest.js";
@@ -18,6 +18,9 @@ import { audio } from "./audio.js";
 import { drawComic } from "./comic.js";
 import { pixelRedReady, drawPixelRed } from "./pixelred.js";
 import { pixelWolfReady, drawPixelWolf, drawPixelCreature } from "./pixelwolf.js";
+import { drawPixelForest, drawPixelFloor } from "./pixelworld.js";
+import { pixelTitleReady, drawPixelTitleScene, pixelButton } from "./pixeltitle.js";
+import { PIXEL_UI, drawPixelPage, drawPixelText, pixelRule, pixelBox, drawPixelPic } from "./pixelui.js";
 import { bark, foeKey, drawBubbles, speech } from "./bubbles.js";
 import { drawTrail } from "./trail.js";
 
@@ -217,13 +220,19 @@ function ambient(g, band, top = 0, height = 128) {
 // ---------------------------------------------------------------------------
 // Shared bits
 // ---------------------------------------------------------------------------
-function page(g) { blit(g, getSprite("scene_page"), 0, 0); }
+function page(g) { if (!drawPixelPage(g)) blit(g, getSprite("scene_page"), 0, 0); }
 function gear(g) {
   const hh = hit(160, 0, 20, 18, () => { S.settingsOpen = true; S.ui.confirmRestart = false; }, { ap: 0, id: "gear" });
   icon(g, "icon_gear", 166.5, 3.5 + (isPressed(hh) ? 0.6 : 0), 1.25);
 }
 function heading(g, title, sub) {
   page(g);
+  if (PIXEL_UI) {                                   // pixel lettering and a pixel rule (pixelui.js)
+    drawPixelText(g, title, 90, 3, 13, { top: "wolf_eye_1", bottom: "wolf_eye_0", outline: "night_0", shadow: "red_0", maxW: 150 });
+    if (sub) text(g, sub, 90, 19.2, "light_1", { align: "center", size: 6, maxW: 164 });
+    pixelRule(g, 14, 166, 27.5);
+    return;
+  }
   text(g, title, 90, 5, "wolf_eye_0", { align: "center", font: "title", size: 11.5, maxW: 150, shadow: true });
   if (sub) text(g, sub, 90, 18.4, "light_1", { align: "center", size: 6.2, maxW: 164 });
   seam(g, 14, 27.4, 166, 27.4, "wolf_1", { len: 2.2, gap: 1.5, width: 0.42 });
@@ -252,6 +261,19 @@ const INTENT_COLOR = { attack: "damage", defend: "block", buff: "wolf_eye_0", de
 const GAZE_WORD = ["lost", "guessing", "knows you", "certain"];      // from certainty 0..3
 
 // The intent hangs from a thread on a paper tag; a new intent swings in.
+// The Gaze in pixel art: a dark box with the Wolf's eye in it, shut (lost), half open (guessing), open (knows you),
+// wide with a burning pupil (certain).
+function pixelEye(g, cx, cy, level) {
+  const x = Math.round(cx) - 11, y = Math.round(cy) - 11, R = (a, b, w, h, c) => { g.fillStyle = rgba(c, 1); g.fillRect(x + a, y + b, w, h); };
+  pixelBox(g, x, y, 22, 22, "night_0", "wolf_0", null, level >= 3 ? "wolf_eye_0" : "wolf_0");
+  if (level === 0) { R(5, 11, 12, 1, "wolf_2"); R(4, 10, 1, 1, "wolf_2"); R(17, 10, 1, 1, "wolf_2"); return; }
+  const h = level === 1 ? 3 : level === 2 ? 6 : 8, top = 11 - Math.floor(h / 2);
+  R(5, top + 1, 12, h - 2, "light_1"); R(7, top, 8, h, "light_1");               // the white of the eye
+  R(8, top + (level === 1 ? 0 : 1), 6, Math.max(2, h - (level === 1 ? 0 : 2)), "wolf_eye_0");   // the amber iris
+  R(10, top + (level === 1 ? 0 : 1), 2, Math.max(2, h - (level === 1 ? 0 : 2)), level >= 3 ? "damage" : "night_0");   // the slit
+  R(8, top + 1, 1, 1, "wolf_eye_1");
+  R(5, top - 1, 12, 1, "wolf_1");                                                 // the brow
+}
 function intentTag(g, kind, lbl, it) {
   const key = kind + "|" + lbl + "|" + (it.name || "");
   if (key !== S.intentKey) { S.intentKey = key; S.intentT0 = S.time; if (kind === "kairos") audio.sfx("charge"); }
@@ -267,7 +289,11 @@ function intentTag(g, kind, lbl, it) {
   g.save();
   g.translate(ix + 12, iy - 4); g.rotate(swing); g.globalAlpha *= clamp01(drop * 1.5);
   g.translate(-12, (drop - 1) * 14);
-  blit(g, body, 0, 0);
+  if (PIXEL_UI) {                                   // a pixel tag on a string, edged in the move's colour
+    g.fillStyle = rgba("folk_0", 1); g.fillRect(11, -4, 1, 9);
+    pixelBox(g, 0, 4, 24, 34, dark ? mix("pounce", "night_0", 0.72) : "folk_0", dark ? null : "light_0", dark ? null : "folk_1", color);
+    g.fillStyle = rgba("night_0", 1); g.fillRect(11, 6, 2, 2);
+  } else blit(g, body, 0, 0);
   if (kind === "kairos") {
     const pulse = calm() ? 0 : Math.sin(S.time * 5.2);
     g.save(); g.translate(12, 19.6); const sc = 1.06 + 0.07 * pulse; g.scale(sc, sc);
@@ -337,8 +363,8 @@ function drawFight(g) {
   const band = bandOfRound(st.round, st.rounds), stage = wolfStage(st.round, st.rounds);
   g.save();
   if (ap < 1.4) { const z = 1 + 0.16 * (1 - easeOut(ap / 1.3)); g.translate(90, 100); g.scale(z, z); g.translate(-90, -100); }      // the trees slide past as she walks in
-  blit(g, getSprite(hasImage("bg_forest") ? "bg_forest" : "bg_forest_" + band), 0, 0);
-  blit(g, getSprite("bg_floor_" + band), 0, 128);          // the forest keeps going under Red and the hand
+  if (!drawPixelForest(g, band, 0, 0, 1.5)) blit(g, getSprite(hasImage("bg_forest") ? "bg_forest" : "bg_forest_" + band), 0, 0);   // A-051
+  if (!drawPixelFloor(g, band)) blit(g, getSprite("bg_floor_" + band), 0, 128);          // the forest keeps going under Red and the hand
   ambient(g, band);
   g.restore();
   const [ox, oy] = anchor("wolf_origin");
@@ -387,9 +413,9 @@ function drawFight(g) {
       paper(q, rr(10.4, -1.6, 3.2, 3, 0.8), "folk_2", { lift: 0.3, blur: 0.6 });
     });
     const cx = gx + 5, cy = gy + 10;
-    blit(g, hoop, cx - 12, cy - 12);
     if (m.certainty >= 3 && !calm()) glow(g, cx, cy, 15 + Math.sin(S.time * 4) * 2, "wolf_eye_0", 0.3);
-    drawSprite(g, "gaze_" + Math.max(0, Math.min(3, m.certainty)), cx - 8, cy - 8);
+    if (PIXEL_UI) pixelEye(g, cx, cy, Math.max(0, Math.min(3, m.certainty)));
+    else { blit(g, hoop, cx - 12, cy - 12); drawSprite(g, "gaze_" + Math.max(0, Math.min(3, m.certainty)), cx - 8, cy - 8); }
     qmark(g, cx - 10.4, cy + 9);
     hit(gx - 12, gy - 4, 32, 46, () => { S.help = "gaze"; }, { ap: 0, id: "help_gaze" });
     text(g, GAZE_WORD[m.certainty] || "", 177, gy + 23.4, m.certainty >= 2 ? "wolf_eye_1" : "light_1", { align: "right", outline: true, size: 6.2 });
@@ -453,7 +479,7 @@ function drawFight(g) {
     if (rs) text(g, `${rs.name}: ${rs.text} Tap again to use.`, 38, y, "wolf_eye_1", { ...SMALL, maxW: 138 });
     else if (sel !== null && p.cards[sel] && (p.cards[sel].used_up || p.cards[sel].cooldown_left || !p.cards[sel].playable)) {
       const c = p.cards[sel];
-      text(g, c.used_up ? "Used up for this fight." : c.cooldown_left ? `Ready again in ${c.cooldown_left} turn${c.cooldown_left > 1 ? "s" : ""}.` : "Not enough energy for this one.", 38, y, "wolf_eye_0", SMALL);
+      text(g, c.type === "curse" ? "A curse: it can't be played." : c.used_up ? "Used up for this fight." : c.cooldown_left ? `Ready again in ${c.cooldown_left} turn${c.cooldown_left > 1 ? "s" : ""}.` : "Not enough energy for this one.", 38, y, "wolf_eye_0", SMALL);
     } else if (chips(g, p.statuses, 38, y, 138)) { /* drawn */ }
     else if (rit.length) text(g, "Rituals: " + rit.map(([k, v]) => `${(S.content.cards[k] ? S.content.cards[k].name : k)} ${v}`).join(", "), 38, y, "pounce", { ...SMALL, maxW: 138 });
     else if (f.turn_counts_as) text(g, f.cards_played_this_turn === 0 ? "An empty turn counts as: defend" : `The Wolf will remember this turn as: ${f.turn_counts_as}`, 38, y, "light_1", { ...SMALL, maxW: 138 });
@@ -814,7 +840,7 @@ function drawDraft(g) {
   } else {
     const o = offers[pick], c = S.content.cards[o.id];
     text(g, o.name, 11, 103, "wolf_eye_1", { size: 7.4, maxW: 100 });
-    text(g, `${o.rarity} ${c.type} · cost ${o.cost}`, 169, 104, "wolf_2", { ...TINY, align: "right" });
+    text(g, `${o.rarity} ${c.type} · cost ${costLabel(o.cost, c.type)}`, 169, 104, "wolf_2", { ...TINY, align: "right" });
     paragraph(g, o.text, 11, 112.6, 158, "light_0", { maxLines: 4, ...SMALL });
   }
   let selectable = null;
@@ -843,7 +869,7 @@ function drawForge(g) {
     const c = st.deck[sel], d = S.content.cards[c.id];
     text(g, c.name, 11, py + 4, "wolf_eye_1", { size: 7.6 });
     text(g, "now", 11, py + 14.6, "wolf_2", SMALL);
-    const n = paragraph(g, `(${d.cost}) ${d.text}`, 30, py + 14.6, 140, "light_0", { maxLines: 3, ...SMALL });
+    const n = paragraph(g, `(${costLabel(d.cost, d.type)}) ${d.text}`, 30, py + 14.6, 140, "light_0", { maxLines: 3, ...SMALL });
     const y2 = py + 17 + n * 6.9;
     text(g, "after", 11, y2, "wolf_eye_0", SMALL);
     paragraph(g, `(${d.plus_cost}) ${d.plus_text}`, 30, y2, 140, "wolf_eye_1", { maxLines: 3, ...SMALL });
@@ -989,6 +1015,7 @@ function drawPeddler(g) {
   const st = S.view.state, p = st.peddler;
   heading(g, "The Peddler", `You have ${p.thread} thread`);
   icon(g, "path_peddler", 6, 4);                          // the spool of red thread: what the Peddler takes
+  drawPixelCreature(g, "npc_peddler", !calm() && Math.sin(S.time * 1.3) > 0.4, 146, 0, 0.44);   // A-051: the Peddler himself
   const removing = S.ui.replace === "remove";
   if (removing) {
     text(g, `Remove which card? (${p.remove.price} thread)`, 90, 33, "wolf_eye_0", { align: "center", ...SMALL });
@@ -1034,7 +1061,7 @@ function drawPeddler(g) {
   if (!item) paragraph(g, "Tap a card or a keepsake to look at it. You can buy as much as your thread allows, or nothing at all.", 11, top + 5, 158, "light_1", { maxLines: 5, ...SMALL });
   else {
     text(g, item.name, 11, top + 4, "wolf_eye_1", { size: 7.4, maxW: 110 });
-    text(g, pk[0] === "c" ? `${item.rarity} · cost ${item.cost}` : pk[0] === "r" ? "remedy (one use)" : `${item.tier} keepsake`, 169, top + 5, "wolf_2", { ...TINY, align: "right" });
+    text(g, pk[0] === "c" ? `${item.rarity} · cost ${costLabel(item.cost)}` : pk[0] === "r" ? "remedy (one use)" : `${item.tier} keepsake`, 169, top + 5, "wolf_2", { ...TINY, align: "right" });
     paragraph(g, item.text, 11, top + 14, 158, "light_0", { maxLines: 5, ...SMALL });
   }
   const buy = item ? findAct((q) => q.type === "buy" && q.item === ITEM[pk[0]] && q.index === +pk.slice(1)) : null;
@@ -1112,14 +1139,14 @@ function drawClearing(g) {
   if (!c.folk.length) return;
   const who = Math.min(S.ui.speaker || 0, c.folk.length - 1), n = c.folk[who];
   if (!calm()) glow(g, 90, 190, 70 + Math.sin(S.time * 6) * 3, "wolf_eye_0", 0.12);        // firelight between them
-  const age = portraitStage(g, "clear|" + st.round + "|" + n.id, st.class, n.rapport > 0 ? "happy" : "calm", (x, y) => drawSprite(g, folkId(n), x - 20, y - 12, { s: 3.2 }), false);
+  const age = portraitStage(g, "clear|" + st.round + "|" + n.id, st.class, n.rapport > 0 ? "happy" : "calm", (x, y) => drawPixelCreature(g, "npc_" + n.id, !calm() && Math.sin(S.time * 1.7) > 0.3, x - 20, y - 12, 0.8) || drawSprite(g, folkId(n), x - 20, y - 12, { s: 3.2 }), false);   // A-051: pixel folk
   // who else is at the fire: tap to turn to them
   c.folk.forEach((f, i) => {
     if (c.folk.length < 2) return;
     const x = 150 - (c.folk.length - 1 - i) * 22, hh = hit(x - 2, 30, 20, 20, () => { S.ui.speaker = i; }, { ap: 0, id: "speaker" + i, sfx: "click" });
     g.save(); if (i !== who) g.globalAlpha *= 0.55;
     disc(g, x + 8, 40 + (isPressed(hh) ? 0.6 : 0), 9, "night_0");
-    drawSprite(g, hasSprite("folk_" + f.id) ? "folk_" + f.id : "folk_unknown", x, 32, { s: 0.5 });
+    if (!drawPixelCreature(g, "npc_" + f.id, false, x - 1, 29, 0.32)) drawSprite(g, hasSprite("folk_" + f.id) ? "folk_" + f.id : "folk_unknown", x, 32, { s: 0.5 });
     g.restore();
   });
   const acts = legal().filter((a) => a.npc === n.id), others = legal().filter((a) => a.npc !== n.id);
@@ -1150,9 +1177,35 @@ function drawLoading(g) {
   }
 }
 
+function beginRun() {
+  let seen = false;
+  try { seen = localStorage.getItem("wolf_howto") === "1"; } catch (e) { /* storage blocked: show it */ }
+  const next = seen && !(S.autoplay && S.runCount === 0) ? "class" : "howto";
+  S.ui.pick = null; PT.back = next;
+  const after = (PT.on && PT.choice === null) ? "consent" : next;
+  if (S.autoplay) S.screen = after;                // A-045: the opening comic plays after every Begin (not in autoplay)
+  else { S.comicAfter = after; S.comic = null; S.screen = "comic"; }
+}
+
+// The title page in pixel art (pixeltitle.js): the scene, pixel lettering, pixel buttons on the rock ledge.
+function drawPixelTitle(g, t) {
+  drawPixelTitleScene(g, t);
+  const rise = calm() ? 0 : Math.round((1 - easeOut(Math.min(1, t / 0.9))) * 8);
+  g.save(); g.globalAlpha *= easeOut(Math.min(1, t / 0.9));
+  drawPixelText(g, "The Wolf", 90, 15 + rise, 27, { top: "light_0", bottom: "light_1", outline: "night_0", shadow: "red_0" });
+  drawPixelText(g, "That Remembers", 90, 48 + rise, 15, { top: "wolf_eye_1", bottom: "wolf_eye_0", outline: "night_0", shadow: "red_0" });
+  g.restore();
+  if (t > 1.6) text(g, "Greymaw watches. Greymaw learns.", 90, 72, "light_1", { align: "center", ...SMALL, outline: true, alpha: Math.min(1, (t - 1.6) * 2) });
+  pixelButton(g, "Begin", 50, 252, 80, 20, beginRun, { ap: 3, id: "begin", sfx: "begin", size: 12 });
+  if (!PT.on) pixelButton(g, "How it works", 46, 279, 88, 17, () => { S.screen = "howto"; }, { ap: 0, id: "howto", quiet: true, size: 11 });
+  titleExtras(g);
+  text(g, "v0.4", 176, 311, "wolf_1", { align: "right", ...TINY });
+}
+
 function drawTitle(g) {
   if (S.titleT0 === undefined || S.titleT0 === null) S.titleT0 = S.time;
   const t = calm() || fast() ? 99 : S.time - S.titleT0;
+  if (pixelTitleReady()) { drawPixelTitle(g, t); return; }
   blit(g, getSprite("scene_title"), 0, 0);
   ambient(g, 1, 110, 150);
   // the Wolf's eyes open slowly in the dark between the trees; then more eyes, one pair after another
@@ -1187,15 +1240,7 @@ function drawTitle(g) {
   text(g, "That Remembers", 90, 50 + (1 - rise) * 6, "wolf_eye_0", { align: "center", font: "title", size: 15.4, stitched: true, shadow: true });
   paragraph(g, "Red walks the long path to Grandmother’s cottage. Greymaw watches. Greymaw learns.", 22, 70, 136, "light_1", { maxLines: 3, align: "center", ...SMALL, outline: true });
   g.restore();
-  button(g, "Begin", 44, 238, 92, 22, () => {
-    let seen = false;
-    try { seen = localStorage.getItem("wolf_howto") === "1"; } catch (e) { /* storage blocked: show it */ }
-    const next = seen && !(S.autoplay && S.runCount === 0) ? "class" : "howto";
-    S.ui.pick = null; PT.back = next;
-    const after = (PT.on && PT.choice === null) ? "consent" : next;
-    if (S.autoplay) S.screen = after;                // A-045: the opening comic plays after every Begin (not in autoplay)
-    else { S.comicAfter = after; S.comic = null; S.screen = "comic"; }
-  }, { ap: 3, id: "begin", edge: "wolf_eye_0", size: 8.4, sfx: "begin" });
+  button(g, "Begin", 44, 238, 92, 22, beginRun, { ap: 3, id: "begin", edge: "wolf_eye_0", size: 8.4, sfx: "begin" });
   if (!PT.on) button(g, "How it works", 56, 266, 68, 14, () => { S.screen = "howto"; }, { ap: 0, id: "howto", bg: PANEL(), edge: "wolf_1", size: 6 });
   titleExtras(g);
   text(g, "v0.4", 176, 311, "wolf_1", { align: "right", ...TINY });
@@ -1264,7 +1309,11 @@ function drawClass(g) {
 function drawEnd(g) {
   const sm = S.end;
   let top;
-  if (sm.won) {
+  if (sm.won && PIXEL_UI && drawPixelPage(g) && drawPixelPic(g, "end_victory", 0, 0, 180, 160)) {
+    drawRed(g, sm.class, 74, 112);                                // home: Red at Grandmother's open door, at dawn
+    drawPixelText(g, "Home Safe", 90, 6, 22, { top: "wolf_eye_1", bottom: "wolf_eye_0", outline: "night_0", shadow: "red_0" });
+    top = 164;
+  } else if (sm.won) {
     page(g);
     blit(g, getSprite("scene_victory"), 0, 0);
     ambient(g, 0, 20, 100);
@@ -1272,11 +1321,13 @@ function drawEnd(g) {
     text(g, "Home Safe", 90, 4, "light_0", { align: "center", font: "title", size: 17, stitched: true, shadow: true });
     top = 156;
   } else {
-    blit(g, cached("defeatbg", 180, 320, 0, (q) => { fabric(q, 0, 0, 180, 320, "night_0", "linen"); vignette(q, 0, 0, 180, 320, 0.5, "red_0"); }), 0, 0);
+    if (!(PIXEL_UI && drawPixelPage(g) && drawPixelPic(g, "end_defeat", 0, 0, 180, 160)))
+      blit(g, cached("defeatbg", 180, 320, 0, (q) => { fabric(q, 0, 0, 180, 320, "night_0", "linen"); vignette(q, 0, 0, 180, 320, 0.5, "red_0"); }), 0, 0);
     const [ox] = anchor("wolf_origin");
     for (let i = 0; i < 8; i++) habitPair(g, ox + anchor("wolf_habit_eyes")[i][0], 10 + anchor("wolf_habit_eyes")[i][1], "d" + i, 1.1);
     drawWolf(g, null, ox, 6, { jaws: true, eyes: "open", calm: true });
-    text(g, "The Wolf Remembers You", 90, 110, "damage", { align: "center", font: "title", size: 12.4, stitched: true, shadow: true });
+    if (PIXEL_UI) drawPixelText(g, "The Wolf Remembers You", 90, 110, 14, { top: "damage", bottom: "red_1", outline: "night_0", shadow: "night_1", maxW: 168 });
+    else text(g, "The Wolf Remembers You", 90, 110, "damage", { align: "center", font: "title", size: 12.4, stitched: true, shadow: true });
     top = 132;
   }
   scrollArea(g, top, 288, (gg, y0) => {

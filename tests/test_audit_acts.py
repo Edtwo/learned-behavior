@@ -163,25 +163,28 @@ def test_wolf_fights_get_no_light_study_afterwards_only_the_full_one_before():
 
 def test_escape_hp_uses_current_max_hp_after_game_bag():
     run, _ = make_act_run(seed=1)
+    start = run.max_hp                              # A-049: act mode adds a per-playstyle HP bonus
     run._gain_keepsake("game_bag")
     put_on(run, "fight", row=1)
     lose_now(run)
-    assert run.max_hp == 80 and run.hp == math.ceil(0.25 * 80)
+    assert run.max_hp == start - 10 and run.hp == math.ceil(0.25 * (start - 10))
 
 
 # ---------------------------------------------------------------- keepsake pickups and rewards
 def test_game_bag_at_full_hp_clamps_hp_to_the_new_max():
     run, _ = make_act_run(seed=1)
+    start = run.max_hp
     run._gain_keepsake("game_bag")
-    assert run.max_hp == 80 and run.hp == 80
+    assert run.max_hp == start - 10 and run.hp == start - 10
 
 
 def test_rosemary_stacks_max_hp_and_heals_per_copy():
     run, _ = make_act_run(seed=1)
+    start = run.max_hp
     run.hp = 50
     run._gain_keepsake("rosemary_sprig")
     run._gain_keepsake("rosemary_sprig")
-    assert run.max_hp == 102 and run.hp == 62
+    assert run.max_hp == start + 12 and run.hp == 62
 
 
 def test_heel_of_bread_x2_and_rowan_heal_exact_amounts_after_a_win():

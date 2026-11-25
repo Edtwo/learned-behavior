@@ -96,5 +96,23 @@
     "start": ["Toll, girl. Everyone pays.", "One eye is plenty to count coins."],
     "attack": ["Payment due!", "Pay up!"], "defend": ["Interest. With interest."], "debuff": ["That will cost you."],
     "hurt": ["You will pay for that. Literally.", "Hrk!"], "low": ["Keep the change..."], "red_low": ["Your purse looks light."]
-  }
+  },
+  "bramble_hare": {"start": ["Thump-thump! Can't catch me!"], "attack": ["Kick! Kick!", "Too slow!"], "defend": ["Zip!"], "hurt": ["Eep!"], "low": ["My ears, my poor ears..."], "red_low": ["Tired already?"]},
+  "mossback_tortoise": {"start": ["Hmm... a visitor... how... rare..."], "attack": ["...Snap."], "defend": ["Back... into... the shell..."], "hurt": ["Ooof... slowly... ouch."], "low": ["A hundred winters... and now this..."], "red_low": ["Rest... little one... rest..."]},
+  "nettle_fox": {"start": ["Ooh, soft red cloth. Let me rub my fur on it."], "attack": ["Nip!", "Sting sting!"], "debuff": ["Itchy, isn't it?"], "hurt": ["Yip!"], "low": ["Not the tail!"], "red_low": ["Scratch, scratch, little Red."]},
+  "burr_sow": {"start": ["Hrrmph. You smell clean. Let's fix that."], "attack": ["Barge!"], "debuff": ["Burrs for you! Burrs for everyone!"], "defend": ["Wallow time."], "hurt": ["Oink! Rude."], "low": ["Mud... I need my mud..."], "red_low": ["Down in the brambles you go."]},
+  "marsh_heron": {"start": ["..."], "attack": ["Stab.", "Spear."], "defend": ["Still. Still."], "hurt": ["Krawk!"], "low": ["The water... calls..."], "red_low": ["Small fish. Easy fish."]},
+  "grave_rats": {"start": ["Squeak! Fresh! Fresh!", "Share! Share!"], "attack": ["Bite bite bite!"], "debuff": ["Muck for the red one!"], "hurt": ["SQUEE!"], "low": ["Run! Run!"], "red_low": ["Supper soon!"]},
+  "hollow_scarecrow": {"start": ["...", "Nobody... planted... this... field."], "attack": ["Reap.", "Harvest."], "buff": ["More... straw..."], "hurt": ["Straw... everywhere..."], "low": ["The crows... will... laugh..."], "red_low": ["Stand... still... like... me."]},
+  "shadow_lynx": {"start": ["Prrr. Did you see me? No."], "attack": ["Here.", "Now here."], "defend": ["Gone."], "hurt": ["Hssss!"], "low": ["The shadows... thin..."], "red_low": ["Nine lives. You have one."]},
+  "elder_stag": {"start": ["You walk where kings once walked, child."], "attack": ["Bow your head.", "The forest strikes."], "defend": ["The old wood holds."], "hurt": ["Hm. Strong roots."], "low": ["Even old trees fall..."], "red_low": ["Return to the soil."]},
+  "raven_swarm": {"start": ["WE SEE YOU. WE ALL SEE YOU."], "attack": ["PECK.", "TEAR."], "debuff": ["YOUR EYES. GIVE US YOUR EYES."], "hurt": ["SCATTER!"], "low": ["FEWER... WE ARE FEWER..."], "red_low": ["SOON. VERY SOON."]},
+  "bramble_golem": {"start": ["GRRRIND."], "attack": ["CRUSH.", "SLAM."], "defend": ["GROW."], "debuff": ["THORNS. FOR. YOU."], "hurt": ["CRACK."], "low": ["CRUMBLE..."], "red_low": ["STAY. DOWN."]},
+  "witchlight": {"start": ["Follow me, Red... the path is this way...", "Lost? I can help."], "attack": ["Burn, burn."], "debuff": ["Off the path, off the path..."], "buff": ["Brighter... brighter..."], "hurt": ["Flicker!"], "low": ["I'm going out..."], "red_low": ["Just a little further into the bog..."]},
+  "grey_hound": {"start": ["GRRRR. Hunter's dog. Your scent. MINE."], "attack": ["Bite! Shake!", "GRRAH!"], "debuff": ["AROOOO!"], "hurt": ["Yelp!"], "low": ["Master... where is master..."], "red_low": ["Down. STAY down."]},
+  "hollow_oak_walker": {"start": ["I have stood here four hundred years. I can walk a little."], "attack": ["Branch.", "Root."], "debuff": ["Acorns. Many acorns."], "hurt": ["You cut my rings..."], "low": ["Timber... me..."], "red_low": ["Become leaf-mould, little one."]},
+  "bramble_king": {"start": ["Kneel to the King of Thorns!"], "attack": ["Thorns for the peasant!", "Bow!"], "buff": ["My crown grows!"], "hurt": ["Treason!"], "low": ["My kingdom... of brambles..."], "red_low": ["Kneel. As you should."]},
+  "night_mare": {"start": ["*a scream like wind through a chimney*"], "attack": ["*hooves like thunder*", "NEIGH!"], "debuff": ["*SCREEEAM*"], "hurt": ["*snort*"], "low": ["*the coals in its eyes dim*"], "red_low": ["*it paws the ground, waiting*"]},
+  "bear_mother": {"start": ["You are near my cubs. That was your mistake."], "attack": ["For my cubs!", "ROAR!"], "defend": ["Not past me."], "hurt": ["Ngh. Brave."], "low": ["My cubs... run..."], "red_low": ["Go home, little girl. Go HOME."]},
+  "raven_queen": {"start": ["Such a pretty red. It will look lovely on me."], "attack": ["Talons, my dears.", "Judgment!"], "debuff": ["Feathers for the fallen."], "hurt": ["You dare?!"], "low": ["My court... abandons me..."], "red_low": ["Your hood will make a fine plume."]}
 }

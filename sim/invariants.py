@@ -56,6 +56,8 @@ def check_fight(fight, events) -> None:
         if t == "block_reset":
             if e["who"] == "player":
                 expected = int(e["before"] * engine.combat.BULWARK_KEEP) if p.class_id == "bastion" else 0   # the engine's own number
+                if any(pw["hook"] == "keep_block" for pw in p.powers.values()):   # A-049 Stacked Cordwood
+                    expected = e["before"]
             else:
                 expected = 0
             if e["after"] != expected:
@@ -70,7 +72,7 @@ def check_fight(fight, events) -> None:
     if not fight.over:
         listed = {a["slot"] for a in fight.legal_actions() if a["type"] == "play"}
         for i, s in enumerate(p.slots):
-            truly = i in p.hand and (not s.used_up) and s.stats.cost <= p.energy
+            truly = i in p.hand and (not s.used_up) and s.stats.cost <= p.energy and not s.card.unplayable
             if truly != (i in listed):
                 _fail(f"mask wrong for slot {i} ({s.card.id}): playable={truly}, listed={i in listed}")
         # draw pile (A-015): every card is in exactly one pile, spent cards are used up, the hand is not too big
