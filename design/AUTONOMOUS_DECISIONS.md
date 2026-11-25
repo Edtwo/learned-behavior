@@ -766,3 +766,7 @@ New engine toolkit (conditions, scaling, X cost, Keep, curses, made cards, data 
 ## A-050 (2026-11-25): content expansion batch 2 (keepsakes, remedies, 62 cards) and act-mode class balance
 
 32 keepsakes, 11 remedies, 16 cards per playstyle, 8 shared, 6 curses (details: `design/CONTENT_EXPANSION.md` Batch 2). Audit fixes (curses and could_spend, Cold Feet, Sleepless Night below 0, Startled stacking, a fight ending before the first move). Rituals do not trigger on their own card (like the Spire). Act-mode balance: `acts.json` `class_hp_bonus` (Defender +18, Trickster +8), per-playstyle `starter_extra`, Bloodied Axe 3 -> 2 HP. Tier 0: 15.3% run wins (Defender 15.5 / Poisoner 17.4 / Trickster 13.1). Undo: drop `class_hp_bonus`, set `starter_extra` back to the list, remove the batch-2 entries.
+
+## A-051 (2026-11-25): pixel art for the friendly folk, the forest and the card pictures
+
+Five folk sprites (Lamplighter, Beekeeper, Crow, Apprentice, Peddler) in the creature sheet; a pixel forest per stage of the night behind every fight; 9 pixel card pictures used for every card without its own paper picture. All drawn in code from the palette (`art/pixel/world_pixel.py`, `creatures_pixel.py`). Undo: `PIXEL_WORLD = false` in `web/src/pixelworld.js` (forest and cards); the folk fall back to paper if their rows are removed from the creature sheet.

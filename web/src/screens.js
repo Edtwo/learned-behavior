@@ -18,6 +18,7 @@ import { audio } from "./audio.js";
 import { drawComic } from "./comic.js";
 import { pixelRedReady, drawPixelRed } from "./pixelred.js";
 import { pixelWolfReady, drawPixelWolf, drawPixelCreature } from "./pixelwolf.js";
+import { drawPixelForest } from "./pixelworld.js";
 import { bark, foeKey, drawBubbles, speech } from "./bubbles.js";
 import { drawTrail } from "./trail.js";
 
@@ -337,7 +338,7 @@ function drawFight(g) {
   const band = bandOfRound(st.round, st.rounds), stage = wolfStage(st.round, st.rounds);
   g.save();
   if (ap < 1.4) { const z = 1 + 0.16 * (1 - easeOut(ap / 1.3)); g.translate(90, 100); g.scale(z, z); g.translate(-90, -100); }      // the trees slide past as she walks in
-  blit(g, getSprite(hasImage("bg_forest") ? "bg_forest" : "bg_forest_" + band), 0, 0);
+  if (!drawPixelForest(g, band, 0, 0, 1.5)) blit(g, getSprite(hasImage("bg_forest") ? "bg_forest" : "bg_forest_" + band), 0, 0);   // A-051
   blit(g, getSprite("bg_floor_" + band), 0, 128);          // the forest keeps going under Red and the hand
   ambient(g, band);
   g.restore();
@@ -989,6 +990,7 @@ function drawPeddler(g) {
   const st = S.view.state, p = st.peddler;
   heading(g, "The Peddler", `You have ${p.thread} thread`);
   icon(g, "path_peddler", 6, 4);                          // the spool of red thread: what the Peddler takes
+  drawPixelCreature(g, "npc_peddler", !calm() && Math.sin(S.time * 1.3) > 0.4, 146, 0, 0.44);   // A-051: the Peddler himself
   const removing = S.ui.replace === "remove";
   if (removing) {
     text(g, `Remove which card? (${p.remove.price} thread)`, 90, 33, "wolf_eye_0", { align: "center", ...SMALL });
@@ -1112,14 +1114,14 @@ function drawClearing(g) {
   if (!c.folk.length) return;
   const who = Math.min(S.ui.speaker || 0, c.folk.length - 1), n = c.folk[who];
   if (!calm()) glow(g, 90, 190, 70 + Math.sin(S.time * 6) * 3, "wolf_eye_0", 0.12);        // firelight between them
-  const age = portraitStage(g, "clear|" + st.round + "|" + n.id, st.class, n.rapport > 0 ? "happy" : "calm", (x, y) => drawSprite(g, folkId(n), x - 20, y - 12, { s: 3.2 }), false);
+  const age = portraitStage(g, "clear|" + st.round + "|" + n.id, st.class, n.rapport > 0 ? "happy" : "calm", (x, y) => drawPixelCreature(g, "npc_" + n.id, !calm() && Math.sin(S.time * 1.7) > 0.3, x - 20, y - 12, 0.8) || drawSprite(g, folkId(n), x - 20, y - 12, { s: 3.2 }), false);   // A-051: pixel folk
   // who else is at the fire: tap to turn to them
   c.folk.forEach((f, i) => {
     if (c.folk.length < 2) return;
     const x = 150 - (c.folk.length - 1 - i) * 22, hh = hit(x - 2, 30, 20, 20, () => { S.ui.speaker = i; }, { ap: 0, id: "speaker" + i, sfx: "click" });
     g.save(); if (i !== who) g.globalAlpha *= 0.55;
     disc(g, x + 8, 40 + (isPressed(hh) ? 0.6 : 0), 9, "night_0");
-    drawSprite(g, hasSprite("folk_" + f.id) ? "folk_" + f.id : "folk_unknown", x, 32, { s: 0.5 });
+    if (!drawPixelCreature(g, "npc_" + f.id, false, x - 1, 29, 0.32)) drawSprite(g, hasSprite("folk_" + f.id) ? "folk_" + f.id : "folk_unknown", x, 32, { s: 0.5 });
     g.restore();
   });
   const acts = legal().filter((a) => a.npc === n.id), others = legal().filter((a) => a.npc !== n.id);

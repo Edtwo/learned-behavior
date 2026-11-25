@@ -15,7 +15,7 @@ what each batch added. Rules and numbers stay in `engine/data/*.json`; decisions
 | Remedies (potions) | ~42 | 9 | ~30 | 20 |
 | ? events | ~50 | 12 | ~40 | 17 |
 | Beasts and elites | ~60 | 12 | ~30 | 12 |
-| Pixel art | everything | Red, Wolf, beasts, rivals, Mother | folk, forest, card art | same |
+| Pixel art | everything | Red, Wolf, beasts, rivals, Mother | folk, forest, card art | + folk, forest, 9 card pictures |
 
 Each playstyle should end with 4-5 real build directions, like a Spire character.
 
@@ -83,6 +83,19 @@ Poisoner 20.7, Trickster 18.3.
   `class_hp_bonus`: Defender +18, Trickster +8), the Defender and Trickster start with an extra Hazel Switch instead of a
   second Pull the Hood Tight (`starter_extra` per playstyle), Bloodied Axe costs 2 HP. Result (tier 0, 1,259 runs):
   **15.3% run wins**; Defender 15.5, Poisoner 17.4, Trickster 13.1.
+
+## Pixel art (2026-11-25, A-051)
+
+- **The friendly folk** (`art/pixel/creatures_pixel.py`): the Lamplighter, the Beekeeper, the Crow Who Counts, the
+  Woodcutter's Apprentice, and the Peddler. Shown in the Clearing (portrait and the small speaker icons) and on the
+  Peddler's page.
+- **The forest** (`art/pixel/world_pixel.py` -> `forest_sheet.png`): one pixel forest for each stage of the night
+  (dusk, night, deep night with eyes in the trees, the witching hour, Grandmother's cottage far down the path), behind
+  every fight at 1.5x.
+- **Card pictures** (`cards_sheet.png`): attack, defend, heal, setup, Ritual, curse, Pebble, Splinter, Poison Vial.
+  A card that already has its own paper picture keeps it; every other card (all the new ones) gets the pixel picture
+  for its kind. `web/src/pixelworld.js`; `PIXEL_WORLD = false` turns it off.
+- Not yet: one picture per card, keepsake and remedy icons, the floor under the hand (still the paper path).
 
 ## Next batches
 
