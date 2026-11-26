@@ -42,10 +42,10 @@ below are from an interview with Giovannetti himself.
 
 Before the opening draft, Red's mother offers four gifts, one from each row of `engine/data/blessings.json`:
 
-- **Two small gifts** (free): +8 max HP, +60 thread, upgrade 2 cards, take a basic card out, a common keepsake,
-  an uncommon card.
-- **A trade**: lose 6-8 max HP for a rare card, +100 thread, or an uncommon keepsake.
-- **A gamble**: lose 15% of max HP for a random boss keepsake (strong, each with its own price).
+**Reworked in A-053:** the gifts are rolled fresh each run from a bigger pool (9 small, 7 trades, 5 gambles, each
+trade or gamble paired with a random price) and shown as concrete things: the named card, keepsake or curse and the
+exact numbers. Small gifts include choose 1 of 3 commons and two named remedies; trades include choose 1 of 3 rares;
+gambles include a named boss keepsake or two rare cards, paid with max HP, HP, or curses.
 
 Web game only (sims and the experiment's old modes are unchanged); the pick is logged in the run summary
 (`summary.blessing`) so the analysis can account for it.
