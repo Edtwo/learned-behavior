@@ -171,6 +171,8 @@ class Run:
                 extra = extra.get(class_id, extra.get("default", []))
             self.deck += [OwnedCard(cid) for cid in extra]
         self.blessing_log: dict | None = None
+        self.gifts: list[dict] = []                     # A-053: Mother's rolled gifts (blessing phase only)
+        self._gift_draft = False                        # A-053: the 1-of-3 card pick a gift gives
         # Remedies (A-042): Red's pocket (ids), their own random stream, and a log of every one found and used
         self.remedies_on = bool(remedies) and self.acts_on
         self.remedies: list[str] = []
@@ -186,7 +188,9 @@ class Run:
             self.rng_blessing = random.Random(f"{seed}-blessing")
             self._opening_after_gift = bool(opening_draft)
             self.opening_left = 0
-            self.offers = [self.rng_blessing.choice(row)["id"] for row in blessings_cfg()["rows"]]
+            self.gifts = self._roll_gifts()                     # A-053: rolled fresh each run, down to the named card
+            self.offers = [gf["id"] for gf in self.gifts]
+            self.gift_greeting = self.rng_blessing.choice(blessings_cfg()["greetings"])
             self.phase = "blessing"
             self._event("phase", phase="blessing")
             return
@@ -201,47 +205,175 @@ class Run:
         else:
             self._first_stop()
 
-    def _gift(self, gid: str) -> dict:
-        return next(g for row in blessings_cfg()["rows"] for g in row if g["id"] == gid)
+    # ---- Mother's Parting Gift (A-041, reworked A-053: rolled gifts, like Slay the Spire's Neow) ----
+    def _roll_gifts(self) -> list[dict]:
+        """One gift per slot of blessings.json: two different small gifts, a trade and a gamble, each rolled down to
+        concrete things (the named card, keepsake, remedy or curse and the exact numbers) so the screen can show them."""
+        cfg, rng = blessings_cfg(), self.rng_blessing
+        used, out = set(), []
+        for slot in cfg["slots"]:
+            kind = slot["kind"]
+            options = [b for b in cfg["boons"][kind] if b["id"] not in used]
+            rng.shuffle(options)
+            boon = gain = None
+            for b in options:
+                gain = self._roll_gift_effects(b["effects"], rng)
+                if gain is not None:
+                    boon = b
+                    break
+            if boon is None:
+                continue
+            used.add(boon["id"])
+            price, cost = None, []
+            if cfg["prices"].get(kind):
+                price = rng.choice(cfg["prices"][kind])
+                cost = self._roll_gift_effects(price["effects"], rng) or []
+            out.append({"id": boon["id"] + ("/" + price["id"] if price else ""), "kind": kind, "label": slot["label"],
+                        "name": boon["name"], "say": boon["say"],
+                        "gain": gain, "cost": cost})
+        return out
+
+    def _roll_gift_effects(self, effects: list[dict], rng: random.Random) -> list[dict] | None:
+        """Concrete effects for one gift or price; None when it cannot be offered in this run."""
+        out = []
+        for e in effects:
+            e = {k: (rng.randint(*v) if isinstance(v, list) else v) for k, v in e.items()}
+            op = e["op"]
+            if op == "card":
+                pool = [c for c in self._card_pool() if c.rarity == e["rarity"] and all(x.get("id") != c.id for x in out)]
+                if not pool:
+                    return None
+                e = {"op": "card", "id": self._pick_card(rng, pool).id}
+            elif op == "choose_card":
+                if len([c for c in self._card_pool() if c.rarity == e["rarity"]]) < 2:
+                    return None
+            elif op == "keepsake":
+                pool = [r for r in self._ks_pool(e["tier"]) if all(x.get("id") != r for x in out)]
+                if not pool:
+                    return None
+                e = {"op": "keepsake", "id": rng.choice(pool)}
+            elif op == "remedy":
+                if not self.remedies_on:
+                    return None
+                e = {"op": "remedy", "ids": [self._random_remedy(rng) for _ in range(e["count"])]}
+            elif op == "curse" and not e.get("hidden"):
+                e = {"op": "curse", "id": rng.choice(curse_ids())}
+            elif op == "max_hp_pct":                       # shown as a number: Red's max HP can't move before she picks
+                e = {"op": "max_hp", "amount": -int(round(self.max_hp * e["amount"]))}
+            elif op == "hurt_pct":
+                e = {"op": "hurt", "amount": int(round(self.max_hp * e["amount"]))}
+            out.append(e)
+        return out
+
+    @staticmethod
+    def _gift_lines(effects: list[dict], long: bool = False) -> list[str]:
+        """Plain words for each rolled effect (what the gift screen lists; long=True names the basic cards)."""
+        basic = " (" + " or ".join(cards()[c].name for c in blessings_cfg()["basics"]) + ")" if long else ""
+        lines = []
+        for e in effects:
+            op, n = e["op"], e.get("amount", e.get("n", 0))
+            plural = "s" if n != 1 else ""
+            if op == "max_hp":
+                lines.append(f"+{n} max HP" if n > 0 else f"Lose {-n} max HP")
+            elif op == "hurt":
+                lines.append(f"Lose {n} HP")
+            elif op == "thread":
+                lines.append(f"+{n} thread")
+            elif op == "upgrade":
+                lines.append(f"Upgrade {n} random card{plural}")
+            elif op == "remove_basic":
+                lines.append(f"Remove {n} basic card{plural}{basic}")
+            elif op == "transform":
+                lines.append(f"Change {n} basic card{plural}{basic} into random new card{plural}")
+            elif op == "card":
+                c = cards()[e["id"]]
+                lines.append(f"{c.name} ({c.rarity} card)")
+            elif op == "choose_card":
+                lines.append(f"Choose 1 of {e['n']} {e['rarity']} cards")
+            elif op == "keepsake":
+                d = relics()[e["id"]]
+                lines.append(f"{d.name} ({d.tier} keepsake)")
+            elif op == "remedy":
+                lines.append("Remedies: " + " and ".join(remedy_defs()[r]["name"] for r in e["ids"]))
+            elif op == "curse":
+                lines.append(f"{e['count']} random curses" if e.get("hidden") else f"Curse: {cards()[e['id']].name}")
+            elif op == "weary":
+                lines.append(f"Start your first fight Weary for {n} turns")
+        return lines
+
+    def _gift_public(self, i: int, gf: dict) -> dict:
+        """One gift as the screen sees it: plain-word lines plus the named things it can draw (cards, keepsakes...)."""
+        rem = remedy_defs()
+        return {"index": i, "id": gf["id"], "kind": gf["kind"], "label": gf["label"], "name": gf["name"],
+                "say": gf["say"], "gain": self._gift_lines(gf["gain"]), "cost": self._gift_lines(gf["cost"]),
+                "text": ". ".join(self._gift_lines(gf["gain"] + gf["cost"], long=True)) + ".",
+                "cards": [e["id"] for e in gf["gain"] if e["op"] == "card"],
+                "keepsakes": [{"id": e["id"], "name": relics()[e["id"]].name, "text": relics()[e["id"]].text,
+                               "tier": relics()[e["id"]].tier} for e in gf["gain"] if e["op"] == "keepsake"],
+                "remedies": [{"name": rem[r]["name"], "text": rem[r]["text"]}
+                             for e in gf["gain"] if e["op"] == "remedy" for r in e["ids"]],
+                "curses": [e["id"] for e in gf["cost"] if e["op"] == "curse" and e.get("id")]}
 
     def _take_blessing(self, gid: str) -> None:
-        """Apply one of Mother's gifts (engine/data/blessings.json), then the opening draft or the first stop."""
-        g, rng = self._gift(gid), self.rng_blessing
-        got = []
-        for e in g["effects"]:
+        """Apply the picked gift (gain, then price), then its card choice if it gives one, else the first stop."""
+        gf, rng = next(x for x in self.gifts if x["id"] == gid), self.rng_blessing
+        got, choose = [], None
+        for e in gf["gain"] + gf["cost"]:
             op = e["op"]
             if op == "max_hp":
                 self.max_hp = max(1, self.max_hp + e["amount"])
                 self.hp = max(1, min(self.max_hp, self.hp + max(0, e["amount"])))
-            elif op == "max_hp_pct":
-                self.max_hp = max(1, self.max_hp - int(round(self.max_hp * e["amount"])))
-                self.hp = min(self.hp, self.max_hp)
+            elif op == "hurt":
+                self.hp = max(1, self.hp - e["amount"])
             elif op == "thread":
                 self._add_thread(e["amount"], "blessing")
             elif op == "upgrade":
-                todo = [c for c in self.deck if not c.upgraded]
+                todo = [c for c in self.deck if not c.upgraded and not c.card.is_curse]
                 for c in rng.sample(todo, k=min(e["n"], len(todo))):
                     c.upgraded = True
                     got.append(c.card_id + "+")
-            elif op == "remove_basic":
-                basics = [i for i, c in enumerate(self.deck) if c.card_id in blessings_cfg()["basics"]]
-                if basics:
+            elif op in ("remove_basic", "transform"):
+                for _ in range(e["n"]):
+                    basics = [i for i, c in enumerate(self.deck) if c.card_id in blessings_cfg()["basics"]]
+                    if not basics:
+                        break
                     got.append("-" + self.deck.pop(rng.choice(basics)).card_id)
+                    if op == "transform":
+                        pool = [c for c in self._card_pool() if c.rarity in ("common", "uncommon")]
+                        cid = self._pick_card(rng, pool).id
+                        self.deck.append(OwnedCard(cid))
+                        got.append(cid)
             elif op == "card":
-                pool = [c for c in self._card_pool() if c.rarity == e["rarity"]]
-                if pool:
-                    cid = self._pick_card(rng, pool).id
+                self.deck.append(OwnedCard(e["id"]))
+                got.append(e["id"])
+            elif op == "choose_card":
+                choose = e
+            elif op == "keepsake":
+                self._gain_keepsake(e["id"])
+                got.append(e["id"])
+            elif op == "remedy":
+                for rid in e["ids"]:
+                    if len(self.remedies) < remedies_cfg()["slots"]:
+                        self.remedies.append(rid)
+                        got.append(rid)
+            elif op == "curse":
+                for _ in range(e.get("count", 1)):
+                    cid = e.get("id") or rng.choice(curse_ids())
                     self.deck.append(OwnedCard(cid))
                     got.append(cid)
-            elif op == "keepsake":
-                pool = self._ks_pool(e["tier"])
-                if pool:
-                    rid = rng.choice(pool)
-                    self._gain_keepsake(rid)
-                    got.append(rid)
+            elif op == "weary":
+                self.next_fight_debuffs.append(["sapped", e["amount"]])
         self.blessing_log = {"offers": list(self.offers), "picked": gid, "got": got}
-        self._event("blessing", id=gid, name=g["name"], got=got)
-        self.offers = []
+        self._event("blessing", id=gid, name=gf["name"], got=got)
+        self.offers, self.gifts = [], []
+        if choose:                                         # The Recipe Book / Grandmother's Pages: pick 1 of n, no Skip
+            pool = [c for c in self._card_pool() if c.rarity == choose["rarity"]]
+            self.offers = [c.id for c in rng.sample(pool, k=min(choose["n"], len(pool)))]
+            self.offer_upgraded = []
+            self.opening_left, self._gift_draft = 1, True
+            self.phase = "draft"
+            self._event("phase", phase="draft", opening=True)
+            return
         self._begin_opening(self._opening_after_gift)
 
     def _first_stop(self) -> None:
@@ -1453,11 +1585,12 @@ class Run:
             # The opening draft: not a path choice, so it goes to draft_log only (source "opening")
             cid = self.offers[action["pick"]]
             self.deck.append(OwnedCard(cid))
-            entry = {"round": 0, "choice": "draft", "source": "opening", "hp_pct": hp_pct,
+            entry = {"round": 0, "choice": "draft", "source": "gift" if self._gift_draft else "opening", "hp_pct": hp_pct,
                      "offers": list(self.offers), "skipped": False, "picked": cid, "replaced": None}
             self.draft_log.append(entry)
             self._event("draft", **{k: v for k, v in entry.items() if k != "round"})
             self.opening_left -= 1
+            self._gift_draft = False
             if self.opening_left:
                 self.offers = self._draft_offers()
                 self._event("phase", phase="draft", opening=True)
@@ -1559,9 +1692,8 @@ class Run:
                                for i, rid in enumerate(self.remedies)]
             out["remedy_slots"] = remedies_cfg()["slots"]
         if self.phase == "blessing":
-            out["gifts"] = [{"index": i, **{k: self._gift(gid).get(k, "") for k in ("id", "name", "text", "say")}, "row": r}
-                            for i, (r, gid) in enumerate(zip(range(4), self.offers))]
-            out["greeting"] = blessings_cfg().get("greeting", "")
+            out["gifts"] = [self._gift_public(i, gf) for i, gf in enumerate(self.gifts)]
+            out["greeting"] = self.gift_greeting
         if self.rivals is not None or self.map_on:
             out["enemy"] = self.enemy_kind
         if self.acts_on:
@@ -1600,6 +1732,7 @@ class Run:
                                    "night_dmg_bonus": self._night_bonus_at(st, "boss_dmg")}
         if self.phase == "draft":
             out["opening_picks_left"] = self.opening_left       # > 0 = the opening draft (no Skip)
+            out["gift_pick"] = self._gift_draft                # A-053: Mother's Recipe Book / Grandmother's Pages
             if self.map_on:
                 # where this offer comes from: "opening" | "reward" (won Wolf fight) | "beast" | "hunt" | "node"
                 # act mode adds "elite", "wolf" (the stalk) and "boss" (rare cards after an act boss)

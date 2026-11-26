@@ -1,153 +1,59 @@
 {
- "_comment": "Mother's Parting Gift (A-041; Slay the Spire's Neow): before the first fight Red picks 1 of 4 gifts, one rolled from each row. Rows 1-2 are small and free, row 3 trades something for something better, row 4 is a big gamble. Effects: max_hp (+/- amount), max_hp_pct (lose a share), thread, upgrade (n random cards), remove_basic (1 random Hazel Switch / Pull the Hood Tight), card (a random card of that rarity), keepsake (a random keepsake of that tier). Act mode only, and only when the Run is made with blessing=True (the web game). say: what Mother says when you look at it; greeting: her first line.",
- "basics": [
-  "flicker",
-  "hold_fast"
+ "_comment": "Mother's Parting Gift (A-041, reworked A-053; Slay the Spire's Neow). Before the first fight Red picks 1 of 4 gifts. Each run Mother rolls them fresh: slots 1-2 are two different small gifts (free), slot 3 a trade (a bigger gift with a price), slot 4 a gamble (a big gift with a big price). Every gift is rolled down to concrete things when offered: the exact card, keepsake, remedy or curse and the exact numbers, so the player sees what they get. Ranges like [6, 9] roll a whole number in that range. Ops: max_hp (+/-), max_hp_pct (lose a share), hurt (lose HP now), thread, upgrade (n random cards), remove_basic (n Hazel Switch / Pull the Hood Tight), transform (n basics become random cards of your playstyle), card (a named card of that rarity), choose_card (pick 1 of n cards of that rarity, right after), keepsake (a named keepsake of that tier), remedy (n named remedies; only when remedies are on), curse (a named curse, or count random ones when hidden is true), weary (Red starts her first fight Weary). A gift whose op cannot be offered in this run (no remedies, an empty pool) is skipped. Act mode with blessing=True only (the web game).",
+ "basics": ["flicker", "hold_fast"],
+ "greetings": [
+  "It's a long way to Grandmother's. Take something for the road.",
+  "Wait! Don't go empty-handed. Pick one, love.",
+  "The woods are darker than you remember. Take one of these.",
+  "I packed what I could. Choose, and then go quickly."
  ],
- "rows": [
-  [
-   {
-    "id": "shawl",
-    "name": "A Warm Shawl",
-    "text": "+8 max HP.",
-    "effects": [
-     {
-      "op": "max_hp",
-      "amount": 8
-     }
-    ],
-    "say": "My old shawl. The nights are cold past the stream."
-   },
-   {
-    "id": "hem_coins",
-    "name": "Coins in the Hem",
-    "text": "+60 thread.",
-    "effects": [
-     {
-      "op": "thread",
-      "amount": 60
-     }
-    ],
-    "say": "I sewed coins into your hem. For the Peddler."
-   },
-   {
-    "id": "whetted",
-    "name": "Sharpened by the Fire",
-    "text": "Upgrade 2 random cards.",
-    "effects": [
-     {
-      "op": "upgrade",
-      "n": 2
-     }
-    ],
-    "say": "I sharpened your things by the fire last night."
-   }
+ "slots": [
+  {"kind": "small", "label": "A small gift"},
+  {"kind": "small", "label": "A small gift"},
+  {"kind": "trade", "label": "A trade"},
+  {"kind": "gamble", "label": "A gamble"}
+ ],
+ "boons": {
+  "small": [
+   {"id": "shawl", "name": "A Warm Shawl", "effects": [{"op": "max_hp", "amount": [6, 9]}], "say": "My old shawl. The nights are cold past the stream."},
+   {"id": "hem_coins", "name": "Coins in the Hem", "effects": [{"op": "thread", "amount": [50, 75]}], "say": "I sewed coins into your hem. For the Peddler."},
+   {"id": "whetted", "name": "Sharpened by the Fire", "effects": [{"op": "upgrade", "n": 2}], "say": "I sharpened your things by the fire last night."},
+   {"id": "travel_light", "name": "Travel Light", "effects": [{"op": "remove_basic", "n": 1}], "say": "Leave something behind. A light basket is a quick one."},
+   {"id": "trinket", "name": "Mother's Trinket", "effects": [{"op": "keepsake", "tier": "common"}], "say": "Your father found this in the woods. Keep it close."},
+   {"id": "lesson", "name": "An Old Lesson", "effects": [{"op": "card", "rarity": "uncommon"}], "say": "Remember what your grandmother taught you?"},
+   {"id": "recipe_book", "name": "The Recipe Book", "effects": [{"op": "choose_card", "rarity": "common", "n": 3}], "say": "Her old book of tricks. Take one page, just one."},
+   {"id": "medicine_box", "name": "The Medicine Box", "effects": [{"op": "remedy", "count": 2}], "say": "Two from the medicine box. Don't drink them all at once."},
+   {"id": "swap", "name": "A Swap at the Market", "effects": [{"op": "transform", "n": 1}], "say": "I traded one of your old things for something new."}
   ],
-  [
-   {
-    "id": "travel_light",
-    "name": "Travel Light",
-    "text": "Take 1 basic card (Hazel Switch or Pull the Hood Tight) out of your basket.",
-    "effects": [
-     {
-      "op": "remove_basic"
-     }
-    ],
-    "say": "Leave something behind. A light basket is a quick one."
-   },
-   {
-    "id": "trinket",
-    "name": "Mother's Trinket",
-    "text": "A random common keepsake.",
-    "effects": [
-     {
-      "op": "keepsake",
-      "tier": "common"
-     }
-    ],
-    "say": "Your father found this in the woods. Keep it close."
-   },
-   {
-    "id": "lesson",
-    "name": "An Old Lesson",
-    "text": "A random uncommon card.",
-    "effects": [
-     {
-      "op": "card",
-      "rarity": "uncommon"
-     }
-    ],
-    "say": "Remember what your grandmother taught you?"
-   }
+  "trade": [
+   {"id": "heirloom", "name": "The Family Heirloom", "effects": [{"op": "card", "rarity": "rare"}], "say": "It is old, and heavy. But it was always meant for you."},
+   {"id": "secret", "name": "A Secret Kept", "effects": [{"op": "keepsake", "tier": "uncommon"}], "say": "Something I never told you about. It will cost you to carry."},
+   {"id": "pawned", "name": "Pawned Boots", "effects": [{"op": "thread", "amount": [110, 140]}], "say": "Sell your good boots? Well... thread is thread."},
+   {"id": "grandmothers_pages", "name": "Grandmother's Pages", "effects": [{"op": "choose_card", "rarity": "rare", "n": 3}], "say": "Pages from her book. The ones she never let me read."},
+   {"id": "clean_basket", "name": "An Empty Basket", "effects": [{"op": "remove_basic", "n": 2}], "say": "Take out the old things. You won't need them."},
+   {"id": "whetstone", "name": "The Whetstone", "effects": [{"op": "upgrade", "n": 4}], "say": "Your father's whetstone. Everything you carry will cut."},
+   {"id": "fur_cloak", "name": "A Fur-Lined Cloak", "effects": [{"op": "max_hp", "amount": [14, 18]}], "say": "Lined with rabbit fur. You'll be warm, at least."}
   ],
-  [
-   {
-    "id": "heirloom",
-    "name": "The Family Heirloom",
-    "text": "Lose 8 max HP. A random rare card.",
-    "effects": [
-     {
-      "op": "max_hp",
-      "amount": -8
-     },
-     {
-      "op": "card",
-      "rarity": "rare"
-     }
-    ],
-    "say": "It is old, and heavy. But it was always meant for you."
-   },
-   {
-    "id": "pawned",
-    "name": "Pawned Boots",
-    "text": "Lose 6 max HP. +100 thread.",
-    "effects": [
-     {
-      "op": "max_hp",
-      "amount": -6
-     },
-     {
-      "op": "thread",
-      "amount": 100
-     }
-    ],
-    "say": "Sell your good boots? Well... thread is thread."
-   },
-   {
-    "id": "secret",
-    "name": "A Secret Kept",
-    "text": "Lose 8 max HP. A random uncommon keepsake.",
-    "effects": [
-     {
-      "op": "max_hp",
-      "amount": -8
-     },
-     {
-      "op": "keepsake",
-      "tier": "uncommon"
-     }
-    ],
-    "say": "Something I never told you. It will cost you to carry."
-   }
-  ],
-  [
-   {
-    "id": "grandmothers_charm",
-    "name": "Grandmother's Old Charm",
-    "text": "Lose 15% of your max HP. A random boss keepsake (strong, with a price).",
-    "effects": [
-     {
-      "op": "max_hp_pct",
-      "amount": 0.15
-     },
-     {
-      "op": "keepsake",
-      "tier": "boss"
-     }
-    ],
-    "say": "Her old charm. It is strong, love. Too strong, maybe."
-   }
+  "gamble": [
+   {"id": "grandmothers_charm", "name": "Grandmother's Old Charm", "effects": [{"op": "keepsake", "tier": "boss"}], "say": "Her old charm. It is strong, love. Too strong, maybe."},
+   {"id": "hunters_cache", "name": "The Hunter's Cache", "effects": [{"op": "keepsake", "tier": "rare"}], "say": "The hunter hid this under our floor. I never asked why."},
+   {"id": "two_heirlooms", "name": "Two Heirlooms", "effects": [{"op": "card", "rarity": "rare"}, {"op": "card", "rarity": "rare"}], "say": "Both of them. They were your grandfather's."},
+   {"id": "everything_new", "name": "Everything New", "effects": [{"op": "transform", "n": 3}, {"op": "upgrade", "n": 1}], "say": "Throw out the old things. Start again, start fresh."},
+   {"id": "savings", "name": "All Our Savings", "effects": [{"op": "thread", "amount": [220, 260]}], "say": "Everything in the jar. Spend it well."}
   ]
- ],
- "greeting": "It's a long way to Grandmother's. Take something for the road."
+ },
+ "prices": {
+  "trade": [
+   {"id": "thin", "effects": [{"op": "max_hp", "amount": [-9, -6]}]},
+   {"id": "curse", "effects": [{"op": "curse"}]},
+   {"id": "scrape", "effects": [{"op": "hurt", "amount": [12, 16]}]},
+   {"id": "tired", "effects": [{"op": "weary", "amount": 3}]}
+  ],
+  "gamble": [
+   {"id": "pct", "effects": [{"op": "max_hp_pct", "amount": 0.15}]},
+   {"id": "two_curses", "effects": [{"op": "curse", "count": 2, "hidden": true}]},
+   {"id": "curse_thin", "effects": [{"op": "curse"}, {"op": "max_hp", "amount": [-6, -4]}]},
+   {"id": "half", "effects": [{"op": "hurt_pct", "amount": 0.4}]}
+  ]
+ }
 }

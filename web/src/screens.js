@@ -824,7 +824,8 @@ function drawDraft(g) {
   const st = S.view.state, offers = st.offers;
   // Draw pile (A-015): no deck cap, a pick is always added; the opening draft (3 picks) has no Skip.
   const opening = st.opening_picks_left || 0;
-  heading(g, opening ? "Pack Your Basket" : "Draft a Card", opening ? `pick ${4 - opening} of 3` : `basket ${st.deck.length} cards`);
+  if (st.gift_pick) heading(g, "Mother's Gift", "choose 1 card to take");                            // A-053
+  else heading(g, opening ? "Pack Your Basket" : "Draft a Card", opening ? `pick ${4 - opening} of 3` : `basket ${st.deck.length} cards`);
   const x0 = (W - (offers.length * 48 + (offers.length - 1) * 5)) / 2;
   offers.forEach((o, i) => {
     const x = x0 + i * 53;
@@ -836,7 +837,7 @@ function drawDraft(g) {
   const pick = S.ui.pick;
   panel(g, 6, 100, 168, 46);
   if (pick === null) {
-    paragraph(g, opening ? "Tap a card to look at it. Pick 3 cards to fill your basket before the first fight." : "Tap a card to look at it. Skipping is a real choice: +5 max HP, a bigger draft next time, and your best cards come up more often.", 11, 104, 158, "light_1", { maxLines: 5, ...SMALL });
+    paragraph(g, st.gift_pick ? "Tap a card to look at it. Mother lets you take one." : opening ? "Tap a card to look at it. Pick 3 cards to fill your basket before the first fight." : "Tap a card to look at it. Skipping is a real choice: +5 max HP, a bigger draft next time, and your best cards come up more often.", 11, 104, 158, "light_1", { maxLines: 5, ...SMALL });
   } else {
     const o = offers[pick], c = S.content.cards[o.id];
     text(g, o.name, 11, 103, "wolf_eye_1", { size: 7.4, maxW: 100 });
@@ -878,55 +879,96 @@ function drawForge(g) {
   button(g, sel === null ? "Pick a card" : "Forge it", 8, 295, 164, 18, () => a && S.act(a), { disabled: !a, ap: 3, id: "forge_it", edge: "wolf_eye_0", sfx: "block" });
 }
 
-// Mother's Parting Gift (A-041, like Slay the Spire's Neow), staged as a scene: Mother in the lit cottage doorway,
-// Red on the step, Mother talking in a speech bubble, and the four gifts laid out below as wrapped parcels.
-const GIFT_KIND = ["A small gift", "A small gift", "A trade", "A gamble"];
+// Mother's Parting Gift (A-041, reworked A-053 like Slay the Spire's Neow): Mother in the lit doorway, Red on the step,
+// and four gifts the engine rolls fresh every run (two small gifts, a trade, a gamble). Each row says exactly what Red
+// gets (green) and what it costs (red). The gift Red looks at is held out in the scene (the card itself, the keepsake,
+// or a wrapped parcel) and explained in full in the panel below.
+const GIFT_STYLE = { small: { row: 0, col: "heal" }, trade: { row: 2, col: "wolf_eye_0" }, gamble: { row: 3, col: "damage" } };
 const GIFT_COL = ["heal", "heal", "wolf_eye_0", "damage"];
-function parcel(g, cx, cy, row, lift) {
+function parcel(g, cx, cy, row, lift, s = 1) {
   const cloth = ["folk_0", "folk_0", "folk_2", "night_1"][row] || "folk_0", string = GIFT_COL[row] || "heal";
-  const R = (x, y, w, h, c) => { g.fillStyle = rgba(c, 1); g.fillRect(Math.round(cx + x), Math.round(cy + y - lift), w, h); };
+  const R = (x, y, w, h, c) => { g.fillStyle = rgba(c, 1); g.fillRect(Math.round(cx + x * s), Math.round(cy + (y - lift) * s), w * s, h * s); };
   R(-9, -6, 18, 13, "night_0");                          // outline
   R(-8, -5, 16, 11, cloth); R(-8, 3, 16, 3, mix(cloth, "night_0", 0.3));
   R(-1, -5, 2, 11, string); R(-8, -1, 16, 2, string);    // the string, tied in a bow
   R(-4, -8, 3, 3, string); R(1, -8, 3, 3, string); R(-1, -7, 2, 2, "night_0");
 }
+// The full words for the gift Red is looking at: every named card, keepsake, remedy and curse in it.
+function giftDetail(o) {
+  const out = [];
+  for (const id of o.cards || []) { const c = S.content.cards[id]; out.push(`${c.name} (${c.rarity}, cost ${costLabel(c.cost, c.type)}): ${c.text}`); }
+  for (const k of o.keepsakes || []) out.push(`${k.name}: ${k.text}`);
+  for (const r of o.remedies || []) out.push(`${r.name}: ${r.text}`);
+  for (const id of o.curses || []) { const c = S.content.cards[id]; out.push(`${c.name} (curse): ${c.text}`); }
+  if (!out.length) return o.text;
+  return out.join("  ") + ((o.cost || []).length ? `  Price: ${o.cost.join(", ")}.` : "");
+}
+// A keepsake with no picture of its own: a pixel pendant on a cord, its stone in the keepsake tier's colour.
+function trinket(g, cx, cy, stone) {
+  const R = (x, y, w, h, c) => { g.fillStyle = rgba(c, 1); g.fillRect(Math.round(cx + x), Math.round(cy + y), w, h); };
+  for (let i = -7; i <= 7; i++) R(i, -14 + Math.round(Math.abs(i) * 0.9) - 6 + 6, 1, 1, "folk_1");    // the cord
+  R(-7, -8, 1, 4, "folk_1"); R(6, -8, 1, 4, "folk_1");
+  R(-6, -5, 12, 14, "night_0"); R(-7, -3, 14, 10, "night_0");       // the setting: outline, brass, stone
+  R(-5, -4, 10, 12, "folk_2"); R(-6, -2, 12, 8, "folk_2");
+  R(-3, -2, 6, 8, stone); R(-4, 0, 8, 4, stone);
+  R(-2, -1, 2, 2, "light_0"); R(1, 4, 2, 2, mix(stone, "night_0", 0.4));
+}
+// What Mother holds out in the scene: the cards (and a curse that comes with them), else the keepsake, else a parcel.
+function giftHeldOut(g, o) {
+  const bob = calm() ? 0 : Math.sin(S.time * 2.2) * 1.2;
+  const ids = [...(o.cards || []), ...(o.curses || [])];
+  glow(g, 84, 88, 30, GIFT_STYLE[o.kind] ? GIFT_STYLE[o.kind].col : "wolf_eye_0", 0.35);
+  if (ids.length) {
+    const w = ids.length > 1 ? 32 : 38, h = (w * CARD_H) / CARD_W, gap = 4;
+    const x0 = 84 - (ids.length * w + (ids.length - 1) * gap) / 2;
+    ids.forEach((id, k) => drawCard(g, cardInfo(id), x0 + k * (w + gap), 108 - h + bob * (k % 2 ? -1 : 1), { w, rot: (k - (ids.length - 1) / 2) * 0.08 }));
+  } else if (o.keepsakes && o.keepsakes.length) {
+    const k = o.keepsakes[0];
+    if (hasSprite("relic_" + k.id)) icon(g, "relic_" + k.id, 68, 70 + bob, 2);
+    else trinket(g, 84, 86 + bob, { common: "wolf_2", uncommon: "block", rare: "wolf_eye_0", boss: "damage" }[k.tier] || "wolf_eye_0");
+  } else parcel(g, 84, 90, (GIFT_STYLE[o.kind] || GIFT_STYLE.small).row, bob, 1.6);
+}
 function drawBlessing(g) {
   const st = S.view.state, gifts = st.gifts || [], cls = st.class, pick = S.ui.pick;
-  sceneBox(g, 6, 6, 168, 150, 0, (q) => {
-    // the cottage: a plank wall, a warm doorway and a little window
-    q.fillStyle = rgba("folk_3", 1); q.fillRect(98, 20, 80, 140);
-    q.fillStyle = rgba("folk_2", 0.55); for (let y = 24; y < 160; y += 8) q.fillRect(98, y, 80, 1);
-    glow(q, 134, 112, 46, "wolf_eye_0", 0.32);
-    q.fillStyle = rgba("night_0", 1); q.fillRect(112, 62, 44, 96);
-    q.fillStyle = rgba("wolf_eye_0", 0.85); q.fillRect(115, 65, 38, 93);
-    q.fillStyle = rgba("wolf_eye_1", 0.55); q.fillRect(120, 70, 28, 88);
-    q.fillStyle = rgba("night_0", 1); q.fillRect(160, 76, 12, 14);
-    q.fillStyle = rgba("wolf_eye_0", 0.8); q.fillRect(161, 77, 10, 12);
-    q.fillStyle = rgba("folk_3", 1); q.fillRect(165, 77, 1, 12); q.fillRect(161, 82, 10, 1);
+  const sel = pick !== null && gifts[pick] ? gifts[pick] : null;
+  heading(g, "Mother's Parting Gift", "Take one thing for the road");
+  // the scene: the cottage's plank wall and lit doorway on the right, Mother in it, Red on the step
+  sceneBox(g, 8, 31, 164, 80, 0, (q) => {
+    q.fillStyle = rgba("folk_3", 1); q.fillRect(122, 31, 50, 80);
+    q.fillStyle = rgba("folk_2", 0.55); for (let y = 35; y < 111; y += 6) q.fillRect(122, y, 50, 1);
+    glow(q, 143, 92, 34, "wolf_eye_0", 0.32);
+    q.fillStyle = rgba("night_0", 1); q.fillRect(127, 52, 32, 59);
+    q.fillStyle = rgba("wolf_eye_0", 0.85); q.fillRect(129, 54, 28, 57);
+    q.fillStyle = rgba("wolf_eye_1", 0.55); q.fillRect(133, 58, 20, 53);
+    q.fillStyle = rgba("night_0", 1); q.fillRect(162, 58, 9, 11);
+    q.fillStyle = rgba("wolf_eye_0", 0.8); q.fillRect(163, 59, 7, 9);
+    q.fillStyle = rgba("folk_3", 1); q.fillRect(166, 59, 1, 9); q.fillRect(163, 63, 7, 1);
     const breath = !calm() && Math.sin(S.time * 1.6) > 0.3;
-    drawPixelCreature(q, "npc_mother", breath, 94, 78, 1.25);
-    drawPixelRed(q, cls, breath ? "idle2" : "idle1", 34, 108, 1.5);
+    drawPixelCreature(q, "npc_mother", breath, 111, 47, 1);
+    drawPixelRed(q, cls, breath ? "idle2" : "idle1", 14, 71, 1.25);
+    if (sel) giftHeldOut(q, sel);
   });
   // what she says: a greeting, then a word about whichever gift Red looks at
-  const say = pick !== null && gifts[pick] ? gifts[pick].say : st.greeting;
+  const say = sel ? sel.say : st.greeting;
   if (S.giftSay !== say) { S.giftSay = say; S.giftSayT0 = S.time; }
-  speech(g, say, 10, 14, 96, [124, 98], S.giftSayT0, "Mother");
-  // the gifts, laid out in a row
+  speech(g, say, 12, 34, 106, [128, 66], S.giftSayT0, "Mother");
+  // the four gifts: name, kind, what you get, what it costs
   gifts.forEach((o, i) => {
-    const x = 6 + i * 42, y = 160, sel = pick === i;
-    panel(g, x, y, 40, 56, { sel });
-    parcel(g, x + 20, y + 15, o.row, sel ? 2 + Math.sin(S.time * 4) * 0.6 : 0);
-    text(g, GIFT_KIND[o.row] || "", x + 20, y + 26, GIFT_COL[o.row] || "light_1", { size: 4.8, align: "center", maxW: 37 });
-    paragraph(g, o.name, x + 3, y + 33, 34, "wolf_eye_1", { maxLines: 3, size: 5.2, lineHeight: 6, align: "center" });
-    hit(x, y, 40, 56, () => { S.ui.pick = i; }, { ap: 1, kind: "offer", slot: i });
+    const y = 115 + i * 31, on = pick === i, gs = GIFT_STYLE[o.kind] || GIFT_STYLE.small;
+    panel(g, 8, y, 164, 29, { sel: on });
+    parcel(g, 21, y + 16, gs.row, on && !calm() ? 1.5 + Math.sin(S.time * 4) * 0.8 : 0);
+    text(g, o.name, 35, y + 3.6, "wolf_eye_1", { size: 6.8, maxW: 92 });
+    text(g, o.label, 167, y + 4.4, gs.col, { ...TINY, align: "right" });
+    const cost = (o.cost || []).join(", ");
+    text(g, (o.gain || []).join(", "), 35, y + (cost ? 12.2 : 15), "heal", { ...TINY, maxW: 132 });
+    if (cost) text(g, cost, 35, y + 19.8, "damage", { ...TINY, maxW: 132 });
+    hit(8, y, 164, 29, () => { S.ui.pick = i; }, { ap: 1, kind: "offer", slot: i });
   });
-  panel(g, 6, 220, 168, 48);
-  if (pick !== null && gifts[pick]) {
-    text(g, gifts[pick].name, 12, 224, "wolf_eye_1", { size: 7.2, maxW: 156 });
-    paragraph(g, gifts[pick].text, 12, 235, 156, "light_0", { maxLines: 4, ...SMALL });
-  } else paragraph(g, "Tap a gift to look at it. You can take only one.", 12, 230, 156, "light_1", { maxLines: 2, ...SMALL, align: "center" });
+  panel(g, 8, 241, 164, 36);
+  if (sel) paragraph(g, giftDetail(sel), 13, 244.5, 154, "light_0", { maxLines: 5, size: 5.8, lineHeight: 6.3 });
+  else paragraph(g, "Mother packs different gifts every time. Tap one to look at it. You can take only one.", 13, 248, 154, "light_1", { maxLines: 3, ...SMALL, align: "center" });
   const take = pick !== null ? findAct((q) => q.type === "blessing" && q.pick === pick) : null;
-  button(g, take ? "Take it and go" : "Pick a gift", 8, 274, 164, 18, () => take && S.act(take), { disabled: !take, ap: 3, id: "take", edge: "wolf_eye_0", sfx: "heal" });
+  button(g, take ? "Take it and go" : "Pick a gift", 8, 281, 164, 18, () => take && S.act(take), { disabled: !take, ap: 3, id: "take", edge: "wolf_eye_0", sfx: "heal" });
 }
 
 function drawRelic(g) {
