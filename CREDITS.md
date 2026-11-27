@@ -8,7 +8,11 @@ All art is original and **drawn by code**: paper cut-outs, stitches and fabric r
 
 ## Sound and music
 
-All sound effects and both music loops are **synthesized in code** with the Web Audio API (`web/src/audio.js`). There are no audio files, so there is nothing to license.
+All sound effects are **synthesized in code** with the Web Audio API (`web/src/audio.js`).
+
+Music, made by the developer with MusicGPT from original text prompts (the developer holds the rights):
+- **Forest theme** (`web/src/music/forest.mp3`): title screen, the map and every screen between fights.
+- **Fight theme** (`web/src/music/fight.mp3`): every fight.
 
 ## Fonts (SIL Open Font License 1.1)
 

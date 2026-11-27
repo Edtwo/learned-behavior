@@ -83,12 +83,16 @@ def test_class_and_relic_bonuses_cannot_push_a_single_cast_past_the_cap(class_id
 
 
 def test_two_cards_in_one_turn_share_the_same_cap():
-    f = big(make_fight(["festering_mark", "weak_point"], intents=["gather"], mnemos_hp=1000))
-    st.add(f.mnemos, "exposed", 3)
-    play(f, "festering_mark")              # Exposed 1 -> 4
-    play(f, "weak_point")                  # +2 -> still 4
+    # A-054: Simmering Hex is a Brew (Torn 2 + 4 Poison next turn), so a Hex Bolt-style cap check uses Weak Point twice
+    f = big(make_fight(["festering_mark", "weak_point"], class_id="hexweaver", intents=["gather", "gather"], mnemos_hp=1000))
+    st.add(f.mnemos, "exposed", 1)
+    play(f, "weak_point")                  # +2 (+1 Witch passive) -> capped at 4
     assert st.get(f.mnemos, "exposed") == 4
-    assert st.get(f.mnemos, "venom") == 2  # the other half of Festering Mark is untouched by the cap
+    play(f, "festering_mark")              # brewing: nothing yet
+    assert st.get(f.mnemos, "exposed") == 4 and st.get(f.mnemos, "venom") == 0
+    end(f)
+    assert st.get(f.mnemos, "exposed") <= 4     # the Brew goes off but cannot push Torn past the cap
+    assert st.get(f.mnemos, "venom") >= 4
 
 
 def test_dull_the_blade_sapped_caps_for_bastion_too():
@@ -955,9 +959,10 @@ def test_noisy_games_are_deterministic_per_seed_and_complete_cleanly():
 GDD_LOADOUTS = {
     # draw pile (A-015): the starting deck is the old 5 cards + flicker + hold_fast
     "bastion": (90, ("flicker", "hold_fast", "rampart", "answer_in_kind", "shield_bash", "flicker", "hold_fast")),
-    "hexweaver": (80, ("flicker", "hold_fast", "seep", "hex_bolt", "echoing_blow", "flicker", "hold_fast")),
-    "trickster": (90, (   # A-036: Stray HP 84 -> 90
-        "flicker", "hold_fast", "quick_cut", "feint", "echoing_blow", "flicker", "hold_fast")),
+    # A-054: Hedge Witch HP 72 (Kettle replaces Pebble Toss); Huntsman HP 80 (Nock replaces Pebble Toss)
+    "hexweaver": (72, ("flicker", "hold_fast", "seep", "hex_bolt", "bubbling_kettle", "flicker", "hold_fast")),
+    "trickster": (80, (
+        "flicker", "hold_fast", "quick_cut", "feint", "sleight_of_hand", "flicker", "hold_fast")),
 }
 
 

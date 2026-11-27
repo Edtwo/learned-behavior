@@ -41,5 +41,7 @@ def test_shared_pool_size():
 
 
 def test_each_class_has_eight_cards():
+    # A-047: 8 + 3; A-054: +1 each for the Hedge Witch (Bubbling Kettle) and the Huntsman (Fletch Arrows)
+    want = {"bastion": 11, "hexweaver": 12, "trickster": 12}
     for cl in classes().values():
-        assert sum(1 for c in cards().values() if c.owner == cl.id and not c.act_only) == 11, cl.id   # A-047: 8 + 3
+        assert sum(1 for c in cards().values() if c.owner == cl.id and not c.act_only) == want[cl.id], cl.id

@@ -15,7 +15,7 @@
                      "sleight_of_hand", "thousand_cuts", "wrong_footed", "sharpen_the_stick", "second_wind", "reds_courage"],
   "_class_hp_bonus": "A-049: extra max HP per playstyle in act mode only (the old modes keep classes.json), set by the card probe.",
   "class_hp_bonus": {"bastion": 18, "hexweaver": 0, "trickster": 8},
-  "starter_extra": {"default": ["flicker", "hold_fast", "hold_fast"], "bastion": ["flicker", "flicker", "hold_fast"], "trickster": ["flicker", "flicker", "hold_fast"]},
+  "starter_extra": {"default": ["flicker", "hold_fast", "hold_fast"], "bastion": ["flicker", "flicker", "hold_fast"], "trickster": ["quick_cut", "flicker", "hold_fast"]},
   "fixed_rows": {"1": "fight", "6": "treasure", "12": "campfire"},
   "elite_from_row": 5,
   "_node_weights": "Weights for the drawn rows (rows not in fixed_rows). Since A-031 a ? (mystery) is ~22% of all nodes, like Slay the Spire (fight was 50, campfire 14 before).",

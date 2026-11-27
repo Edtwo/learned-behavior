@@ -45,6 +45,12 @@ def tier_cfg(tier: int) -> dict:
 
 # A-036: the Stray's blocked blows Startle beasts, elites and rivals (False = the old passive, for what-if probes)
 STRAY_SLIP = True
+# Classes v2 (A-054, design/CLASSES_V2.md)
+GRIT_MAX = 10           # Woodcutter's Grit
+GRIT_START = 2          # Heartwood: the Woodcutter starts each fight with this much Grit
+ARROWS_START = 6        # the Huntsman's quiver at the start of each fight (A-054 tuning: was 5)
+ARROWS_MAX = 10
+CAULDRON_MAX = 3        # Brews waiting at once
 
 class Fight:
     def __init__(self, player: PlayerFighter, mnemos: Mnemos, policy, *, memory: Memory | None = None,
@@ -133,6 +139,9 @@ class Fight:
         p.draw_pile = list(range(len(p.slots)))
         self.rng.shuffle(p.draw_pile)
         p.hand, p.discard, p.spent = [], [], []
+        p.grit = GRIT_START if p.class_id == "bastion" else 0          # A-054 class resources, fresh each fight
+        p.arrows = ARROWS_START if p.class_id == "trickster" else 0
+        p.aim, p.cauldron = 0, []
         g = self.mnemos.gimmick
         if g and g["op"] == "curse":               # an elite's Curse: Red starts the fight with a debuff
             st.add(p, g["status"], g["amount"], fresh=True)
@@ -255,7 +264,8 @@ class Fight:
             if e.get("op") != "damage":
                 continue
             base = e["amount"]
-            live = st.attack_damage(base, p, m)
+            aim = p.aim if self.player.slots[i].card.is_shot else 0          # A-054: Aim shows on a Shot
+            live = st.attack_damage(base + aim, p, m)
             if live != base:
                 out = out.replace(f"Deal {base}", f"Deal {'«' if live > base else '‹'}{live}{'»' if live > base else '›'}", 1)
         return out
@@ -265,6 +275,10 @@ class Fight:
             return False
         s = self.player.slots[slot_idx]
         if s.card.unplayable:                      # A-049: curses
+            return False
+        if s.card.arrows > self.player.arrows:     # A-054: a Shot needs Arrows in the quiver
+            return False
+        if s.card.is_brew and len(self.player.cauldron) >= CAULDRON_MAX:   # A-054: the Cauldron is full
             return False
         return (not s.used_up) and s.stats.cost <= self.player.energy
 
@@ -365,6 +379,20 @@ class Fight:
             if self.over:
                 return
 
+        # 3b. The Cauldron (A-054): last turn's Brews go off now, in the order they were brewed
+        if p.cauldron:
+            brews, p.cauldron = p.cauldron, []
+            for s in brews:
+                self._event("brew_done", card=s.stats.name)
+                for eff in s.stats.effects:
+                    self._apply_effect(eff, s)
+                    if self.over:
+                        return
+                if p.powers:
+                    self._powers("brew_done", card=s.card)
+                    if self.over:
+                        return
+
         # 4. Start-of-turn Rituals
         if "iron_memory" in p.rituals:
             p.block += p.rituals["iron_memory"]
@@ -435,6 +463,8 @@ class Fight:
             "prediction": pred_cat, "prediction_conf": round(pred_conf, 4),
             "cards": [], "energy_by_tag": {t: 0.0 for t in TAGS}, "first_tag": None,
             "damage_dealt": 0, "healed": 0,
+            # A-054 class resources when the turn opened (for the class habits in engine/habits.py)
+            "grit": p.grit, "arrows": p.arrows, "aim": p.aim, "brewing": len(p.cauldron),
         }
         self._rec_open = True
         if self.predictor is not None and hasattr(self.predictor, "on_turn_open"):
@@ -449,6 +479,8 @@ class Fight:
         spent_energy = p.energy if stats.cost < 0 else stats.cost      # A-049: an X card spends all your Energy
         self._x = spent_energy
         p.energy -= spent_energy
+        if card.arrows:                            # A-054: a Shot spends Arrows
+            p.arrows -= card.arrows
         # Where the card goes: out of the hand now; a normal card joins the discard pile after its effects
         if card.is_ritual or card.is_consume:
             s.used_up = True
@@ -466,10 +498,17 @@ class Fight:
         self._event("play", card=stats.name, slot=slot_idx)
 
         to_discard = not (card.is_ritual or card.is_consume or card.is_echo)
-        for eff in stats.effects:
-            self._apply_effect(eff, s)
-            if self.over:
-                break
+        if card.is_brew:                           # A-054: into the Cauldron; its effects happen next turn
+            p.cauldron.append(s)
+            self._event("brew", card=stats.name, brewing=len(p.cauldron))
+        else:
+            for eff in stats.effects:
+                self._apply_effect(eff, s)
+                if self.over:
+                    break
+        if card.is_shot and not card.is_brew and p.aim:
+            p.aim = 0                              # Aim is used up by the Shot it boosted
+            self._event("aim", total=0)
         if to_discard:
             # After the effects: a card that draws (Catch Your Breath) can never reshuffle and draw itself.
             p.discard.append(slot_idx)
@@ -669,6 +708,7 @@ class Fight:
             st.add(m, "staggered", 2 if trickster else 1)
             if trickster:
                 p.bonus_energy_next += 1     # Unreadable passive
+                p.arrows = min(ARROWS_MAX, p.arrows + 1)     # A-054 Hunter's Patience: and an Arrow back
             return
 
         self.kairos_hits += 1
@@ -724,6 +764,8 @@ class Fight:
         blocked, lost = self._take_damage(p, dmg)
         self._hp_lost_this_enemy_turn += lost
         self._event("damage", target="player", amount=dmg, blocked=blocked, hp_lost=lost)
+        if p.class_id == "bastion" and dmg > 0:     # A-054 Grit: a blow that hurts her, or one she fully blocks
+            self._gain_grit(1)
         self._after_player_hp_loss()
         if self.over:
             return
@@ -762,7 +804,8 @@ class Fight:
         blocked, lost = self._take_damage(m, dmg)
         self.last_blow_enemy = slot.card.id
         self._rival_block_check(block_before)
-        self.turn_rec["damage_dealt"] += blocked + lost
+        if self._rec_open:                         # (a Brew going off at turn start has no open record yet)
+            self.turn_rec["damage_dealt"] += blocked + lost
         cid = slot.card.id
         self.damage_by_card[cid] = self.damage_by_card.get(cid, 0) + lost
         self._event("damage", target="mnemos", amount=dmg, blocked=blocked, hp_lost=lost)
@@ -770,6 +813,15 @@ class Fight:
             self._apply_to_mnemos("venom", 1)
         self._after_mnemos_hp_loss()
         self._beast_thorns()
+
+    def _gain_grit(self, n: int) -> None:
+        p = self.player
+        before = p.grit
+        p.grit = max(0, min(GRIT_MAX, p.grit + n))
+        if p.grit != before:
+            self._event("grit", amount=p.grit - before, total=p.grit)
+            if p.grit > before and p.powers and not self.over:
+                self._powers("grit_gain")                      # A-054 Iron Will
 
     def _heal_player(self, amount: int) -> None:
         p = self.player
@@ -918,6 +970,16 @@ class Fight:
             return len(p.hand)
         if what == "missing_hp_10":      # every 10 HP Red is missing
             return (p.max_hp - p.hp) // 10
+        if what == "grit":               # A-054
+            return p.grit
+        if what == "grit_spent":         # Grit spent by the spend_grit effect running right now
+            return getattr(self, "_grit_spent", 0)
+        if what == "arrows":
+            return p.arrows
+        if what == "aim":
+            return p.aim
+        if what == "brewing":            # Brews in the Cauldron
+            return len(p.cauldron)
         if what == "curses":
             return sum(1 for i in p.hand + p.draw_pile + p.discard if p.slots[i].card.is_curse)
         raise ValueError(f"unknown scale {what!r}")
@@ -938,6 +1000,14 @@ class Fight:
         if "played_at_least" in c and self._measure("cards_played") < c["played_at_least"]:
             return False
         if "fury_at_least" in c and st.get(p, "might") < c["fury_at_least"]:
+            return False
+        if "grit_at_least" in c and p.grit < c["grit_at_least"]:          # A-054
+            return False
+        if "arrows_at_most" in c and p.arrows > c["arrows_at_most"]:
+            return False
+        if "aim_at_least" in c and p.aim < c["aim_at_least"]:
+            return False
+        if "brewing_at_least" in c and len(p.cauldron) < c["brewing_at_least"]:
             return False
         if c.get("first_card") and self._measure("cards_played") != 0:
             return False
@@ -963,7 +1033,8 @@ class Fight:
                 continue                                   # a Ritual never triggers on the card that made it (Spire)
             f = pw.get("filter") or {}
             if card is not None and (("tag" in f and card.tag != f["tag"]) or ("type" in f and card.type != f["type"])
-                                     or ("card_id" in f and card.id != f["card_id"])):
+                                     or ("card_id" in f and card.id != f["card_id"])
+                                     or (f.get("shot") and not card.is_shot)):        # A-054: "whenever you play a Shot"
                 continue
             for _ in range(pw["n"]):
                 for eff in pw["effects"]:
@@ -1015,6 +1086,8 @@ class Fight:
                 base += e["per_enemy_status"] * sum(1 for d in st.DEBUFFS if st.has(m, d))
             if e.get("per_kairos_miss"):
                 base += e["per_kairos_miss"] * self.kairos_misses
+            if slot is not None and slot.card.is_shot and not slot.card.is_brew:
+                base += p.aim                              # A-054 Aim: on every hit of a Shot
             mult = e["staggered_mult"] if e.get("staggered_mult") and st.has(m, "staggered") else 1
             hits = e.get("hits", 1)
             hib = e.get("hits_if_block")                   # A-047 Splitting Maul: more hits while holding Block
@@ -1054,6 +1127,8 @@ class Fight:
             p.hp -= lost
             self._event("damage", target="player", amount=lost, blocked=0, hp_lost=lost)
             self.last_blow_player = "self"
+            if p.class_id == "bastion":               # A-054: pain feeds the Woodcutter's Grit
+                self._gain_grit(1)
             self._after_player_hp_loss()
         elif op == "add_card":
             n = getattr(self, "_x", 0) + e.get("x_plus", 0) if e.get("x") == "count" else e.get("count", 1)
@@ -1127,6 +1202,28 @@ class Fight:
             self._event("block", who="player", amount=amt)
         elif op == "draw_next_turn":                       # A-047 Woodsman's Rhythm
             p.bonus_draw_next += e["amount"]
+        # --- A-054 class resources ---
+        elif op == "grit":
+            self._gain_grit(self._scaled(e))
+        elif op == "spend_grit":                           # "Spend N Grit: ..." (all=True: spend it all, at least N)
+            need = e.get("amount", 1)
+            if p.grit < need:
+                return
+            spent = p.grit if e.get("all") else need
+            p.grit -= spent
+            self._grit_spent = spent
+            self._event("grit", amount=-spent, total=p.grit)
+            for sub_e in e.get("effects", ()):
+                self._apply_effect(sub_e, slot)
+                if self.over:
+                    return
+        elif op == "fletch":                               # Arrows into the quiver
+            before = p.arrows
+            p.arrows = min(ARROWS_MAX, p.arrows + self._scaled(e))
+            self._event("arrows", amount=p.arrows - before, total=p.arrows)
+        elif op == "aim":
+            p.aim += self._scaled(e)
+            self._event("aim", total=p.aim)
         elif op == "kairos_reset":
             # Kairos's cooldown restarts from now: no Kairos for the next few turns.
             m.last_kairos_turn = self.turn
@@ -1214,7 +1311,17 @@ class Fight:
         p, m = self.player, self.mnemos
         s = p.slots[slot_idx]
         out = {"damage": 0, "block": 0, "heal": 0, "applies": {}, "setup": 0}
+        # A-054: a Grit spender's bonus counts only if she has the Grit; its effects are previewed inline
+        effects, saved_spent = [], getattr(self, "_grit_spent", 0)
         for e in s.stats.effects:
+            if e["op"] == "spend_grit":
+                if p.grit >= e.get("amount", 1) and self._cond_ok(e):
+                    self._grit_spent = p.grit if e.get("all") else e.get("amount", 1)
+                    effects += list(e.get("effects", ()))
+                    out["setup"] -= 1                      # spending Grit has a small cost
+            else:
+                effects.append(e)
+        for e in effects:
             op = e["op"]
             if not self._cond_ok(e):
                 continue
@@ -1230,6 +1337,8 @@ class Fight:
                     base += e["per_enemy_status"] * sum(1 for d in st.DEBUFFS if st.has(m, d))
                 if e.get("per_kairos_miss"):
                     base += e["per_kairos_miss"] * self.kairos_misses
+                if s.card.is_shot and not s.card.is_brew:
+                    base += p.aim                              # A-054 Aim
                 mult = e["staggered_mult"] if e.get("staggered_mult") and st.has(m, "staggered") else 1
                 hits = e.get("hits", 1)
                 if e.get("hits_if_block") and p.block + out["block"] >= e["hits_if_block"]["min"]:
@@ -1269,8 +1378,12 @@ class Fight:
                 out["setup"] += 2 * e.get("count", 1)
             elif op == "power":
                 out["setup"] += 4
-            else:  # energy, might, ritual, reveal, obscure, forget
+            else:  # energy, might, ritual, reveal, obscure, forget, grit, fletch, aim
                 out["setup"] += e.get("amount", 2) if op != "ritual" else 4
+        self._grit_spent = saved_spent
+        if s.card.is_brew:          # A-054: nothing happens now; it all goes off next turn, so it counts as setup
+            later = out["damage"] + out["block"] + out["heal"] + out["setup"]
+            out = {"damage": 0, "block": 0, "heal": 0, "applies": {}, "setup": later, "brew": later}
         return out
 
     def kairos_ready_in(self) -> int:
@@ -1324,11 +1437,16 @@ class Fight:
                     {"slot": i, "id": p.slots[i].card.id, "name": p.slots[i].stats.name,
                      "cost": p.slots[i].stats.cost, "type": p.slots[i].card.type, "tag": p.slots[i].card.tag,
                      "text": p.slots[i].stats.text, "live_text": self.live_text(i), "upgraded": p.slots[i].owned.upgraded,
-                     "cooldown_left": 0, "used_up": False, "playable": self.can_play(i)}
+                     "cooldown_left": 0, "used_up": False, "playable": self.can_play(i),
+                     "arrows": p.slots[i].card.arrows, "brew": p.slots[i].card.is_brew}
                     for i in p.hand
                 ],
                 "piles": {"draw": len(p.draw_pile), "discard": len(p.discard), "spent": len(p.spent),
                           "deck": len(p.slots)},
+                # A-054 class resources (the screen shows only the ones her class uses, or any that are non-zero)
+                "grit": p.grit, "grit_max": GRIT_MAX, "arrows": p.arrows, "aim": p.aim,
+                "cauldron": [sl.stats.name for sl in p.cauldron],
+                "cauldron_max": CAULDRON_MAX,
             },
             "mnemos": {
                 "hp": m.hp, "max_hp": m.max_hp, "block": m.block, "statuses": dict(m.statuses),

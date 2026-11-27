@@ -5,6 +5,7 @@
 
 ---
 
+> **A-054 (2026-11-26):** the classes are now **Woodcutter / Hedge Witch / Huntsman** (fighter / mage / archer, each with its own mechanic: Grit, Brews, Arrows and Aim); see `design/CLASSES_V2.md`. The A-038 names (Defender / Poisoner / Trickster) are retired.
 > **A-038 (2026-11-18):** the player-facing class names are now **Defender / Poisoner / Trickster** (named for their playstyles); the upbringing names below are retired from the UI.
 
 ## 0. Ground rules

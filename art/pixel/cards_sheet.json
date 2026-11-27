@@ -7,5 +7,10 @@
  "curse": 5,
  "pebble": 6,
  "splinter": 7,
- "poison_vial": 8
+ "poison_vial": 8,
+ "shot": 9,
+ "brew": 10,
+ "grit": 11,
+ "aim": 12,
+ "fletch": 13
 }

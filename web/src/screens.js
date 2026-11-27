@@ -28,7 +28,7 @@ const legal = () => (S.view && S.view.legal_actions) || [];
 const findAct = (pred) => legal().find(pred);
 const pathName = (r) => (S.content.path_names[r - 1] || `Round ${r}`);
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-const SMALL = { size: 6.2, lineHeight: 6.9 }, TINY = { size: 5.6 };
+const SMALL = { size: 6.6, lineHeight: 7.3 }, TINY = { size: 6.1 };     // UI pass 2026-11-26: was 6.2 / 5.6 (about 12px on a phone)
 const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
 
 // ---------------------------------------------------------------------------
@@ -301,7 +301,7 @@ function intentTag(g, kind, lbl, it) {
     g.restore();
   } else drawSprite(g, INTENT_ICON[kind] || "intent_attack", 4, 11.4);
   if (kind !== "kairos") text(g, lbl, 12, 28.4, shade(color, -0.52), { align: "center", size: lbl.length > 4 ? 6 : 8, maxW: 21 });
-  else text(g, "pounce", 12, 30, "light_0", { align: "center", size: 5.8, maxW: 21 });
+  else text(g, "pounce", 12, 30, "light_0", { align: "center", size: 6.2, maxW: 21 });
   g.restore();
 }
 
@@ -332,12 +332,59 @@ function hoveredCard(n) {
 }
 const TILT = [-0.012, 0.009, -0.006, 0.011, -0.009, 0.007, 0.004, -0.005];
 function qmark(g, x, y) {            // "tap me and I explain myself"
-  blit(g, cached("qmark", 7, 7, 2, (q) => { felt(q, ell(3.5, 3.5, 3.4, 3.4), "night_0", { lift: 0.3, blur: 0.8, stitch: "wolf_2", inset: 0.7, st: { len: 0.6, gap: 0.5, width: 0.2 } }); text(q, "?", 3.5, 0.3, "light_0", { align: "center", size: 5.4 }); }), x - 3.5, y - 3.5);
+  blit(g, cached("qmark", 7, 7, 2, (q) => { felt(q, ell(3.5, 3.5, 3.4, 3.4), "night_0", { lift: 0.3, blur: 0.8, stitch: "wolf_2", inset: 0.7, st: { len: 0.6, gap: 0.5, width: 0.2 } }); text(q, "?", 3.5, 0.3, "light_0", { align: "center", size: 6 }); }), x - 3.5, y - 3.5);
 }
 const HELP = {
   intent: ["The Wolf's next move", "This tag shows what the Wolf will do AFTER your turn. It decides before you act.\n\nA number is the damage coming at you (a blue number is Block it gains). Block it, or strike first.\n\nA violet eye with a ? is the Pounce."],
   gaze: ["The Gaze and the Pounce", "The eye shows how well the Wolf can guess you: lost, guessing, knows you, certain. It learns from your habits: do you attack, defend, heal or prepare?\n\n\"can pounce\" means it may Pounce: it bets on what you will do this turn and brings the perfect counter.\n\nGuessed right: PREDICTED, a critical hit. Guessed wrong: it misses and is Startled, so your hits hurt more. Break your habits and it misses."],
 };
+
+// A-054 (design/CLASSES_V2.md): each class's own resource, drawn in one small row above Red's HP bar.
+// Woodcutter: Grit pips (0-10). Hedge Witch: the Cauldron's 3 pots (filled = a Brew is bubbling). Huntsman: the
+// quiver's Arrows as little upright arrows, then Aim. A resource another class picked up from a card also shows.
+function drawClassResource(g, p, x, y) {
+  const label = (str, col, size = 6) => { const o = { size, outline: true }; text(g, str, x, y, col, o); return textW(str, o); };
+  const parts = [];
+  if (p.class === "bastion" || p.grit) parts.push("grit");
+  if (p.class === "hexweaver" || (p.cauldron || []).length) parts.push("cauldron");
+  if (p.class === "trickster" || p.arrows || p.aim) parts.push("arrows");
+  for (const part of parts) {
+    if (part === "grit") {
+      x += label("Grit", "damage") + 2;
+      for (let i = 0; i < (p.grit_max || 10); i++) {
+        g.fillStyle = rgba("night_0", 0.9); g.fillRect(x + i * 4.2 - 0.4, y + 0.6, 3.6, 5);
+        g.fillStyle = rgba(i < p.grit ? "damage" : "wolf_0", i < p.grit ? 1 : 0.6); g.fillRect(x + i * 4.2, y + 1, 2.8, 4.2);
+      }
+      x += (p.grit_max || 10) * 4.2 + 4;
+    } else if (part === "cauldron") {
+      const n = (p.cauldron || []).length, max = p.cauldron_max || 3;
+      x += label("Cauldron", "poison") + 2;
+      for (let i = 0; i < max; i++) {
+        const cx = x + i * 7 + 3, cy = y + 3.6, on = i < n;
+        g.fillStyle = rgba("night_0", 0.9); g.beginPath(); g.arc(cx, cy, 3, 0, Math.PI * 2); g.fill();
+        g.fillStyle = rgba(on ? "poison" : "wolf_0", on ? 1 : 0.55); g.beginPath(); g.arc(cx, cy, 2.3, 0, Math.PI * 2); g.fill();
+        if (on && !calm()) {          // a bubble rising from a brewing pot
+          const t = (S.time * 0.9 + i * 0.37) % 1;
+          g.fillStyle = rgba("light_0", 0.7 * (1 - t)); g.beginPath(); g.arc(cx + Math.sin(t * 9) * 0.8, cy - 3 - t * 4, 0.7, 0, Math.PI * 2); g.fill();
+        }
+      }
+      x += max * 7 + 4;
+      if (n) x += label(`${n} brewing`, "light_1", 5.6) + 4;
+    } else {
+      x += label("Arrows", "folk_0") + 2;
+      const a = Math.min(10, p.arrows || 0);
+      for (let i = 0; i < a; i++) {
+        const ax = x + i * 3.2;
+        g.fillStyle = rgba("night_0", 0.9); g.fillRect(ax - 0.3, y + 0.4, 1.8, 6.2);
+        g.fillStyle = rgba("folk_1", 1); g.fillRect(ax, y + 2, 1.2, 4.4);           // the shaft
+        g.fillStyle = rgba("light_0", 1); g.fillRect(ax - 0.2, y + 0.7, 1.6, 1.4);  // the head
+      }
+      if (!a) x += label("none", "wolf_1", 5.6);
+      x += a * 3.2 + 4;
+      if (p.aim) x += label(`Aim +${p.aim}`, "wolf_eye_1") + 4;
+    }
+  }
+}
 
 function drawFight(g) {
   const st = S.view.state, f = st.fight, p = f.player, m = f.mnemos, it = m.intent || {};
@@ -382,7 +429,7 @@ function drawFight(g) {
   g.save(); g.globalAlpha *= uiA;
   // header
   text(g, pathName(st.round), 4, 1.6, "light_0", { outline: true, size: 6.6, maxW: 150 });
-  text(g, `round ${st.round} of ${st.rounds}  ·  turn ${f.turn}` + (st.night ? `  ·  ${st.night.name}` : ""), 4, 8.6, "light_1", { outline: true, size: 5.6 });   // the night (A-032): text only until the sky
+  text(g, `round ${st.round} of ${st.rounds}  ·  turn ${f.turn}` + (st.night ? `  ·  ${st.night.name}` : ""), 4, 8.6, "light_1", { outline: true, size: 6.1 });   // the night (A-032): text only until the sky
 
   // intent (left): tap it for an explanation
   let lbl = "";
@@ -418,9 +465,14 @@ function drawFight(g) {
     else { blit(g, hoop, cx - 12, cy - 12); drawSprite(g, "gaze_" + Math.max(0, Math.min(3, m.certainty)), cx - 8, cy - 8); }
     qmark(g, cx - 10.4, cy + 9);
     hit(gx - 12, gy - 4, 32, 46, () => { S.help = "gaze"; }, { ap: 0, id: "help_gaze" });
-    text(g, GAZE_WORD[m.certainty] || "", 177, gy + 23.4, m.certainty >= 2 ? "wolf_eye_1" : "light_1", { align: "right", outline: true, size: 6.2 });
-    if (m.kairos_ready_in === 0) text(g, "can pounce", 177, gy + 30.2, "pounce", { align: "right", outline: true, size: 5.8 });
-    else text(g, `pounce in ${m.kairos_ready_in}`, 177, gy + 30.2, "light_1", { align: "right", outline: true, size: 5.8 });
+    if (st.beast) {             // UI pass: a beast can't Pounce; the Wolf only watches from the trees (it still learns)
+      text(g, "the Wolf", 177, gy + 23.4, "light_1", { align: "right", outline: true, size: 6.4 });
+      text(g, "is watching", 177, gy + 30.4, "wolf_eye_1", { align: "right", outline: true, size: 6.4 });
+    } else {
+    text(g, GAZE_WORD[m.certainty] || "", 177, gy + 23.4, m.certainty >= 2 ? "wolf_eye_1" : "light_1", { align: "right", outline: true, size: 6.4 });
+    if (m.kairos_ready_in === 0) text(g, "can pounce", 177, gy + 30.2, "pounce", { align: "right", outline: true, size: 6.2 });
+    else text(g, `pounce in ${m.kairos_ready_in}`, 177, gy + 30.2, "light_1", { align: "right", outline: true, size: 6.2 });
+    }
   }
 
   // the latest thing that happened, on a dark ribbon (it fades so the Wolf stays in view)
@@ -453,6 +505,7 @@ function drawFight(g) {
   g.save(); g.globalAlpha *= uiA;
   bar(g, 38, 153, 88, 9.4, tween("php", p.hp), p.max_hp, p.hp / p.max_hp < 0.3 ? "damage" : "red_1", `${p.hp} / ${p.max_hp}`);
   icon(g, "icon_block", 130, 153.6); text(g, String(p.block), 139.6, 153.4, p.block ? "block" : "wolf_1", { size: 7 });
+  drawClassResource(g, p, 38, 143.4);   // A-054: Grit / the Cauldron / Arrows and Aim, just above the HP bar
   if (st.remedy_slots) {                // Red's pocket (A-042): tap a remedy to read it, tap again to use it
     for (let i = 0; i < st.remedy_slots; i++) {
       const r = (st.remedies || [])[i], x = 150 + i * 14, y = 150, on = S.ui.rem === i;
@@ -518,7 +571,9 @@ function drawFight(g) {
     if (no && no.slot === i && !calm()) { const age = S.time - no.t0; if (age < 0.32) rot += Math.sin(age * 44) * 0.05 * (1 - age / 0.32); else S.ui.nope = null; }
     const float = d < 1 || calm() || top ? 0 : Math.sin(S.time * 1.5 + i * 1.1) * 0.45;       // a held hand is never quite still
     const lift = top ? 0.6 : hh && isPressed(hh) ? 0.35 : 0;
-    drawCard(g, info, x, y + float, { w, state, cd: c.cooldown_left, lift, rot, selected: top, scale: 0.3 + 0.7 * d, alpha: Math.min(1, d * 2.5) });
+    // a card half-covered by its right-hand neighbour writes its name in the strip that shows (UI pass 2026-11-26)
+    const covered = !top && !peek && i < n - 1 && !(sel === i + 1) ? cardPos(i + 1, n).x - fan.x : 0;
+    drawCard(g, info, x, y + float, { w, state, cd: c.cooldown_left, lift, rot, selected: top, scale: 0.3 + 0.7 * d, alpha: Math.min(1, d * 2.5), nameW: covered });
   };
   p.cards.forEach((c, i) => drawOne(c, i, false, false));
   if (hov !== null && p.cards[hov]) drawOne(p.cards[hov], hov, false, true);   // the peeking card sits on top of its neighbours
@@ -544,7 +599,7 @@ function drawFight(g) {
   } else if (helps.length) {
     helps.forEach((h, i) => {
       const a = findAct((q) => q.type === "help" && q.npc === h.npc);
-      button(g, h.name, 4 + i * 36, CONTROLS_Y, 34, 14, () => a && S.act(a), { disabled: !a, ap: 1.5, bg: "forest_1", edge: "forest_2", size: 5.8 });
+      button(g, h.name, 4 + i * 36, CONTROLS_Y, 34, 14, () => a && S.act(a), { disabled: !a, ap: 1.5, bg: "forest_1", edge: "forest_2", size: 6.2 });
     });
   } else {
     const piles = p.piles;
@@ -554,7 +609,7 @@ function drawFight(g) {
         for (let j = Math.min(2, Math.max(0, cnt - 1)); j >= 0; j--) blit(g, cached("pile|" + c, 6, 8, 2, (q) => paper(q, rr(0, 0, 6, 8, 1), c, { lift: 0.4, blur: 0.8, tone: 0.2, jitter: 0.06, stitch: "folk_1", inset: 0.9, st: { len: 0.8, gap: 0.7, width: 0.22 } })), x + j * 0.9, CONTROLS_Y - 1.6 - j * 0.7, cnt ? undefined : { alpha: 0.35 });
         text(g, `${cnt} ${lbl}`, x + 10, CONTROLS_Y - 1, cnt ? "light_0" : "wolf_1", TINY);
       });
-      text(g, p.energy > 0 ? "Swipe a card up to play it" : "Out of energy: end your turn", 5, CONTROLS_Y + 7.6, "wolf_2", { size: 5.4 });
+      text(g, p.energy > 0 ? "Swipe a card up to play it" : "Out of energy: end your turn", 5, CONTROLS_Y + 7.6, "wolf_2", { size: 6 });
     } else text(g, p.energy > 0 ? "Swipe a card up to play it" : "Out of energy: end your turn", 5, CONTROLS_Y + 3, "wolf_2", SMALL);
   }
   if (end) button(g, "End turn", 112, CONTROLS_Y - 1, 64, 15, () => {
@@ -632,7 +687,7 @@ export function drawOverlays(g) {
         drawSprite(q, kind === "kairos" ? "intent_pounce" : (INTENT_ICON[kind] || "intent_attack"), 6, 6.6);
         text(q, "the Wolf plays", 28, 3, "wolf_2", { size: 5 });
         text(q, wc.name || it.name || "", 28, 8.6, "light_0", { font: "title", size: 10, maxW: 52 });
-        paragraph(q, kind === "kairos" ? "It bet on your move." : (it.text || ""), 6, 26.4, 73, shade(color, 0.3), { maxLines: 2, size: 5.4, lineHeight: 5.9 });
+        paragraph(q, kind === "kairos" ? "It bet on your move." : (it.text || ""), 6, 26.4, 73, shade(color, 0.3), { maxLines: 2, size: 6, lineHeight: 5.9 });
       });
       const out = clamp01((age - 0.95) / 0.3), pop = calm() ? 1 : backOut(age / 0.2), [tx, ty] = redCenter(), atk = kind === "attack" || kind === "kairos";
       g.save(); g.globalAlpha *= 1 - out;
@@ -830,7 +885,7 @@ function drawDraft(g) {
   offers.forEach((o, i) => {
     const x = x0 + i * 53;
     drawCard(g, cardInfo(o.id, { name: o.name, cost: o.cost, text: o.text, upgraded: o.upgraded }), x, 32, { selected: S.ui.pick === i, lift: S.ui.pick === i ? 0.6 : 0 });
-    if (o.upgraded) text(g, "upgraded!", x + 24, 89.5, "heal", { size: 5.2, align: "center", outline: true });   // A-046
+    if (o.upgraded) text(g, "upgraded!", x + 24, 89.5, "heal", { size: 6, align: "center", outline: true });   // A-046
     hit(x, 32, 48, 57, () => { S.ui.pick = i; S.ui.replace = null; }, { ap: 1, kind: "offer", slot: i, cid: o.id });
   });
   const full = false;
@@ -965,7 +1020,7 @@ function drawBlessing(g) {
     hit(8, y, 164, 29, () => { S.ui.pick = i; }, { ap: 1, kind: "offer", slot: i });
   });
   panel(g, 8, 241, 164, 36);
-  if (sel) paragraph(g, giftDetail(sel), 13, 244.5, 154, "light_0", { maxLines: 5, size: 5.8, lineHeight: 6.3 });
+  if (sel) paragraph(g, giftDetail(sel), 13, 244.5, 154, "light_0", { maxLines: 5, size: 6.2, lineHeight: 6.3 });
   else paragraph(g, "Mother packs different gifts every time. Tap one to look at it. You can take only one.", 13, 248, 154, "light_1", { maxLines: 3, ...SMALL, align: "center" });
   const take = pick !== null ? findAct((q) => q.type === "blessing" && q.pick === pick) : null;
   button(g, take ? "Take it and go" : "Pick a gift", 8, 281, 164, 18, () => take && S.act(take), { disabled: !take, ap: 3, id: "take", edge: "wolf_eye_0", sfx: "heal" });
@@ -1090,8 +1145,8 @@ function drawPeddler(g) {
     const sel = S.ui.pick === "r" + i, x = 8 + i * 83;
     panel(g, x, y, 81, 20, { sel });
     bottle(g, x + 4, y + 4, o.id);
-    text(g, o.name, x + 17, y + 3, o.sold ? "wolf_1" : "light_0", { size: 5.6, maxW: 62 });
-    text(g, o.sold ? "sold" : `${o.price}`, x + 17, y + 11, o.sold ? "wolf_1" : o.can_buy ? "wolf_eye_1" : "damage", { size: 5.6 });
+    text(g, o.name, x + 17, y + 3, o.sold ? "wolf_1" : "light_0", { size: 6.1, maxW: 62 });
+    text(g, o.sold ? "sold" : `${o.price}`, x + 17, y + 11, o.sold ? "wolf_1" : o.can_buy ? "wolf_eye_1" : "damage", { size: 6.1 });
     if (!o.sold) hit(x, y, 81, 20, () => { S.ui.pick = "r" + i; }, { ap: o.can_buy ? 1 : 0, kind: "offer", slot: "r" + i });
   });
   if ((p.remedies || []).length) y += 22;
@@ -1200,7 +1255,7 @@ function drawClearing(g) {
   text(g, "rapport", 14 + n.max_rapport * 6, top + 11.8, "wolf_2", TINY);
   const said = calm() || fast() ? n.greeting : n.greeting.slice(0, Math.max(0, Math.floor((age - 0.5) * 48)));        // written out as it is said
   paragraph(g, said, 12, top + 21, 156, "light_0", { maxLines: 4, ...SMALL });
-  paragraph(g, `${n.help.name}: ${n.help.text}`, 12, by0 - 26, 156, "folk_1", { maxLines: 3, size: 5.8, lineHeight: 6.3 });
+  paragraph(g, `${n.help.name}: ${n.help.text}`, 12, by0 - 26, 156, "folk_1", { maxLines: 3, size: 6.2, lineHeight: 6.3 });
   let by = by0;
   [...acts, ...others].forEach((a) => {
     const f = c.folk.find((x) => x.id === a.npc);
@@ -1309,6 +1364,16 @@ function drawHowto(g) {
   button(g, "Into the woods", 20, 292, 140, 20, () => { try { localStorage.setItem("wolf_howto", "1"); } catch (e) { /* ignore */ } S.screen = "class"; }, { ap: 3, id: "howto_ok", edge: "wolf_eye_0", sfx: "begin" });
 }
 
+// UI pass (2026-11-26, A-054 classes): what each class is in two plain lines; the full passive shows once it is picked
+const CLASS_UI = {
+  bastion: { role: "Fighter", mech: "Grit", col: "damage", diff: 1,
+    lines: ["Taking hits builds Grit.", "Spend Grit on huge axe swings."] },
+  hexweaver: { role: "Mage", mech: "Brews", col: "poison", diff: 2,
+    lines: ["Brew spells that go off next turn.", "Poison and hexes wear the foe down."] },
+  trickster: { role: "Archer", mech: "Arrows & Aim", col: "wolf_eye_1", diff: 3,
+    lines: ["Shots cost Arrows; Aim makes them hit.", "Hide and fool the Wolf's guesses."] },
+};
+
 function drawClass(g) {
   heading(g, "How Will Red Fight?", "Choose a playstyle");
   if (!S.unlockInfo) {                // unlocks between runs (A-035): tiers open and the next goal
@@ -1323,10 +1388,23 @@ function drawClass(g) {
     panel(g, 6, y, 168, 75, { sel });
     disc(g, 30, y + 34, 23, sel ? mix("red_0", "night_0", 0.55) : mix("night_1", "night_0", 0.4));
     drawRed(g, id, 8, y + 9, { s: 1.4, still: !sel });
+    const ui = CLASS_UI[id] || { role: "", mech: "", col: "light_1", lines: [c.title], diff: 2 };
+    g.fillStyle = rgba(ui.col, sel ? 1 : 0.7); g.fillRect(6.6, y + 3, 1.6, 69);        // the class colour, down the left edge
     text(g, c.name, 58, y + 4, "wolf_eye_1", { font: "title", size: 9.4, maxW: 84 });
     icon(g, "icon_heart", 146, y + 5.4); text(g, String(c.hp), 155.6, y + 5, "red_2", { size: 7 });
-    paragraph(g, c.title, 58, y + 15, 110, "wolf_2", { maxLines: 2, size: 5.8, lineHeight: 6.3 });
-    paragraph(g, c.passive, 58, y + 29.4, 111, "light_0", { maxLines: 6, size: 6, lineHeight: 6.6 });
+    // role and mechanic, as a small tag: what kind of fighter this is and the one thing to learn
+    const chip = `${ui.role} · ${ui.mech}`, cw = textW(chip, { size: 6.2 }) + 6;
+    g.fillStyle = rgba(ui.col, 0.22); g.fillRect(58, y + 15.4, cw, 9);
+    g.fillStyle = rgba(ui.col, 0.9); g.fillRect(58, y + 15.4, 1, 9);
+    text(g, chip, 61, y + 16.6, ui.col, { size: 6.2 });
+    if (sel) paragraph(g, c.passive, 58, y + 28, 111, "light_0", { maxLines: 6, size: 6.3, lineHeight: 6.9 });   // the full rule once chosen
+    else {
+      ui.lines.forEach((ln, k) => text(g, "• " + ln, 58, y + 28 + k * 8, "light_0", { size: 6.4, maxW: 112 }));
+      text(g, "Tap to read its gift", 58, y + 46.6, "wolf_2", { size: 6 });
+    }
+    // how hard it is to play well, as three dots
+    text(g, ["", "Easy", "Medium", "Tricky"][ui.diff], 170, y + 64, "wolf_2", { size: 6, align: "right" });
+    for (let k = 0; k < 3; k++) { g.fillStyle = rgba(k < ui.diff ? ui.col : "wolf_0", k < ui.diff ? 0.95 : 0.5); g.fillRect(132 - (2 - k) * 5, y + 66, 3.4, 3.4); }
     hit(6, y, 168, 75, () => { S.ui.pick = id; }, { ap: 1, kind: "class", id });
   });
   // the Wolf's Hunger (difficulty tiers): Hunger N+1 opens after a won run at Hunger N
@@ -1339,11 +1417,11 @@ function drawClass(g) {
       const on = S.ui.tier === t, x = 40 + t * 20;
       button(g, String(t), x, 267, 17, 12, () => { S.ui.tier = t; }, { ap: 0, id: "tier" + t, bg: on ? mix("red_0", "night_0", 0.4) : PANEL(), edge: on ? "wolf_eye_0" : "wolf_1", size: 6.4 });
     });
-    if (S.ui.tier > 0) text(g, "the Wolf hits harder", 170, 270, "damage", { size: 5.6, align: "right" });
+    if (S.ui.tier > 0) text(g, "the Wolf hits harder", 170, 270, "damage", { size: 6.1, align: "right" });
   }
   if (info.next && !PT.on) {
     const n = info.next, what = { runs: "nights walked", best_act: "act reached", elites: "elites slain" }[n.need] || n.need;
-    text(g, `Next to find: ${n.name}  (${what} ${n.have}/${n.goal})`, 90, tiers.length > 1 ? 282 : 274, "wolf_eye_1", { size: 5.6, align: "center", maxW: 166 });
+    text(g, `Next to find: ${n.name}  (${what} ${n.have}/${n.goal})`, 90, tiers.length > 1 ? 282 : 274, "wolf_eye_1", { size: 6.1, align: "center", maxW: 166 });
   }
   button(g, S.ui.pick ? "Set out" : "Choose one", 20, 292, 140, 20, () => S.ui.pick && S.start(S.ui.pick), { disabled: !S.ui.pick, ap: 3, id: "setout", edge: "wolf_eye_0", sfx: "begin" });
 }
@@ -1404,7 +1482,7 @@ function drawSettings(g) {
   const tog = (label, id, on, y, fn) => button(g, `${label}: ${on ? "on" : "off"}`, 20, y, 140, 17, fn, { ap: 0, id, bg: on ? "forest_1" : mix("night_1", "night_0", 0.4), edge: on ? "heal" : "wolf_1" });
   tog("Reduced motion", "REDUCED MOTION", S.settings.reduced, 60, () => { S.settings.reduced = !S.settings.reduced; S.saveSettings(); });
   tog("One-tap play", "ONE-TAP PLAY", S.settings.quick, 81, () => { S.settings.quick = !S.settings.quick; S.saveSettings(); });
-  paragraph(g, "One-tap play: a tap plays the card at once. Off: tap once to read, tap again to play.", 21, 100.6, 138, "wolf_2", { maxLines: 3, size: 5.8, lineHeight: 6.3 });
+  paragraph(g, "One-tap play: a tap plays the card at once. Off: tap once to read, tap again to play.", 21, 100.6, 138, "wolf_2", { maxLines: 3, size: 6.2, lineHeight: 6.3 });
   // volume: five amber buttons per row (the first one is "off")
   const vol = (label, key, y, test) => {
     text(g, label, 21, y + 2, "light_0", SMALL);
@@ -1424,7 +1502,7 @@ function drawSettings(g) {
     if (S.ui.confirmRestart) { S.settingsOpen = false; S.restart(); } else S.ui.confirmRestart = true;
   }, { ap: 0, id: "restart", bg: mix("night_1", "night_0", 0.4), edge: "damage" });
   text(g, "The Wolf That Remembers", 90, 246, "wolf_1", { align: "center", font: "title", size: 7.4 });
-  text(g, "sound and music are made in code · fonts: Patrick Hand, IM Fell English SC (OFL)", 90, 258, "wolf_1", { align: "center", size: 4.6, maxW: 150 });
+  text(g, "music by the developer (MusicGPT) · sound made in code · fonts: Patrick Hand, IM Fell English SC (OFL)", 90, 258, "wolf_1", { align: "center", size: 5.2, maxW: 160 });
 }
 
 // ---------------------------------------------------------------------------

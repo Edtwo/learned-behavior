@@ -1,15 +1,15 @@
 {
-  "_comment": "Red's three playstyles (A-038: named for how they play; were the Ways of the Axe, Basket and Stray, design/RETHEME.md 2.2); ids stay bastion/hexweaver/trickster. Passives implemented in engine/combat.py by id.",
+  "_comment": "Red's three classes (A-054 Classes v2, design/CLASSES_V2.md: Woodcutter = fighter with Grit, Hedge Witch = mage with Brews, Huntsman = archer with Arrows and Aim); ids stay bastion/hexweaver/trickster. Passives implemented in engine/combat.py by id.",
   "classes": [
     {
       "id": "bastion",
-      "name": "Defender",
-      "title": "Blocks hard and hits back",
+      "name": "Woodcutter",
+      "title": "Takes the hits, then swings back hard",
       "hp": 90,
       "passive": {
         "id": "bulwark",
-        "name": "Steady Hands",
-        "text": "Keep 15% of your unused Block at the start of your turn."
+        "name": "Woodcutter's Grit",
+        "text": "Gain 1 Grit whenever a blow costs you HP or you block all of it (max 10); start each fight with 2. Keep 15% of your unused Block."
       },
       "starting_deck": [
         "flicker",
@@ -23,40 +23,40 @@
     },
     {
       "id": "hexweaver",
-      "name": "Poisoner",
-      "title": "Weakens and poisons the Wolf",
-      "hp": 80,
+      "name": "Hedge Witch",
+      "title": "Brews spells that go off next turn",
+      "hp": 72,
       "passive": {
         "id": "lingering_hex",
-        "name": "Bitter Herbs",
-        "text": "Statuses you apply to the Wolf last 1 extra turn, and Poison you apply gets +1."
+        "name": "Grandmother's Recipes",
+        "text": "Statuses you apply to the foe get +1 (Poison +1, Torn and Weary last 1 turn longer). Up to 3 Brews can bubble in your Cauldron."
       },
       "starting_deck": [
         "flicker",
         "hold_fast",
         "seep",
         "hex_bolt",
-        "echoing_blow",
+        "bubbling_kettle",
         "flicker",
         "hold_fast"
       ]
     },
     {
       "id": "trickster",
-      "name": "Trickster",
-      "title": "Fools the Wolf's guesses",
-      "hp": 90,
+      "name": "Huntsman",
+      "title": "Aims, shoots and hides from the Wolf's eyes",
+      "hp": 80,
       "passive": {
         "id": "unreadable",
-        "name": "Hard to Read",
-        "text": "When the Wolf's Pounce misses you, Startled lasts 2 turns and you gain 1 Energy next turn. A beast whose blow you fully block is Startled."
+        "name": "Hunter's Patience",
+        "text": "Start each fight with 6 Arrows. When the Wolf's Pounce misses you, it is Startled for 2 turns and you get 1 Energy next turn and 1 Arrow back. A beast whose blow you fully block is Startled."
       },
       "starting_deck": [
         "flicker",
         "hold_fast",
         "quick_cut",
         "feint",
-        "echoing_blow",
+        "sleight_of_hand",
         "flicker",
         "hold_fast"
       ]

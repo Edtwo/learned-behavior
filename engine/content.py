@@ -36,12 +36,21 @@ class CardDef:
     type: str            # strike / technique / ritual
     rarity: str
     tag: str             # attack / defend / heal / setup
-    keywords: tuple      # "echo", "consume"
+    keywords: tuple      # "echo", "consume", "keep", "brew" (A-054), ...
     starter: bool
     base: CardStats
     plus: CardStats
     act_only: bool = False      # A-049: only in act mode (the web game); the old modes keep their golden results
     end_turn: tuple = ()        # A-049 curses: effects that happen if the card is still in the hand at the end of the turn
+    arrows: int = 0             # A-054 Shot cards: Arrows spent to play it (on top of Energy); Aim adds to its hits
+
+    @property
+    def is_shot(self) -> bool:
+        return self.arrows > 0
+
+    @property
+    def is_brew(self) -> bool:          # A-054 Brew: goes into the Cauldron and its effects happen next turn
+        return "brew" in self.keywords
 
     def stats(self, upgraded: bool) -> CardStats:
         return self.plus if upgraded else self.base
@@ -118,6 +127,7 @@ def _card_from_json(d: dict) -> CardDef:
         id=d["id"], name=d["name"], owner=d["owner"], type=d["type"], rarity=d["rarity"],
         tag=d["tag"], keywords=tuple(d.get("keywords", [])), starter=d.get("starter", False),
         base=base, plus=plus, act_only=bool(d.get("act_only", False)), end_turn=tuple(d.get("end_turn", ())),
+        arrows=int(d.get("arrows", 0)),
     )
 
 

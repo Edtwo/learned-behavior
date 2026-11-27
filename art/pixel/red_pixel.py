@@ -189,6 +189,29 @@ def knife(cv: Canvas, hand, dx, dy, n=3):
         cv.set(x + dx * i, y + dy * i, "light_0" if i > 1 else "wolf_2")
 
 
+def bow(cv: Canvas, hand, drawn=False, arrow=True):
+    """The Huntsman's bow (A-054): a wooden curve held in front of her, the string behind it, maybe an arrow."""
+    x, y = hand
+    bend = 3 if drawn else 2
+    for dy in range(-6, 7):
+        bx = x + 2 + round(bend * (1 - (dy / 6) ** 2))      # the curved limb, bulging toward the Wolf
+        cv.set(bx, y + dy, "folk_2" if abs(dy) < 5 else "folk_1")
+    sx = x - (1 if drawn else 0)                              # the string, pulled back when she draws
+    for dy in range(-5, 6):
+        cv.set(sx + (0 if abs(dy) > 2 else 0), y + dy, "light_1")
+    if arrow:
+        for ax in range(sx, x + 8):
+            cv.set(ax, y, "folk_1")
+        cv.set(x + 8, y, "light_0"); cv.set(x + 7, y - 1, "light_0"); cv.set(x + 7, y + 1, "light_0")
+        cv.set(sx, y - 1, "red_1"); cv.set(sx, y + 1, "red_1")         # red fletching
+
+
+def quiver(cv: Canvas, bx: int):
+    """Arrows peeking over her left shoulder."""
+    for k in range(3):
+        cv.set(8 + bx + k, 8 - k, "folk_1"); cv.set(8 + bx + k, 7 - k, "light_0")
+
+
 def sparkle(cv: Canvas, x, y, c="heal"):
     for ax, ay in ((x, y), (x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
         cv.set(ax, ay, c)
@@ -234,15 +257,16 @@ def frame(cls: str, f: str) -> Canvas:
             cv.set(R[0] + 3, R[1] - 3, "poison"); cv.set(R[0] + 4, R[1] - 3, "poison")
             cv.set(R[0] + 3, R[1] - 4, "light_0"); cv.set(R[0] + 5, R[1] - 5, "poison")
             cv.set(R[0] + 6, R[1] - 6, "heal")
-    else:
+    else:                                           # A-054: the Huntsman carries a bow (was the Stray's knife)
+        quiver(cv, bx)
         if f == "attack":
-            knife(cv, (R[0], R[1]), 1, 0, 5)
+            bow(cv, (R[0], R[1] - 2), drawn=True)
         elif f == "block":
-            knife(cv, (R[0], R[1]), 0, -1, 3)
+            bow(cv, (R[0] + 1, R[1] - 2), arrow=False)
         elif f == "hurt":
-            knife(cv, (R[0], R[1] + 1), 1, 1, 2)
+            bow(cv, (R[0], R[1] + 1), arrow=False)
         else:
-            knife(cv, (R[0], R[1]), 1, -1, 3)
+            bow(cv, (R[0], R[1] - 1))
     hands(cv, L, R)
     if f == "heal":
         sparkle(cv, 5, 8); sparkle(cv, 26, 5); sparkle(cv, 27, 20, "heal")
@@ -273,7 +297,7 @@ def main():
     W, H = left + len(FRAMES) * (N * s + pad), top + len(CLASSES) * (N * s + pad)
     prev = Image.new("RGBA", (W, H), PAL["night_1"])
     d = ImageDraw.Draw(prev)
-    names = {"bastion": "Axe", "hexweaver": "Basket", "trickster": "Stray"}
+    names = {"bastion": "Woodcutter", "hexweaver": "Witch", "trickster": "Huntsman"}
     for c, f in enumerate(FRAMES):
         d.text((left + c * (N * s + pad) + 4, 8), f, fill=PAL["wolf_eye_1"])
     for r, cls in enumerate(CLASSES):

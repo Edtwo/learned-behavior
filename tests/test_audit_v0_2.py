@@ -123,7 +123,7 @@ def test_drain_is_attack_category_everywhere():
 def test_stand_unbroken_bonus_on_drain():
     f = make_fight(["stand_unbroken"], intents=["drain"])
     play(f, "stand_unbroken")
-    assert f.player.block == 12
+    assert f.player.block == 8      # A-054: Rooted Like Oak has no intent bonus any more
 
 
 # ======================================================================
@@ -402,9 +402,11 @@ def test_hex_bolt_bonus_for_each_counted_status(status):
 def test_crescendo_counts_only_three_debuffs():
     f = big(make_fight(["crescendo"], class_id="hexweaver", intents=["ward"], mnemos_hp=1000))
     for n in ("exposed", "sapped", "venom", "staggered", "might"):
-        st.add(f.mnemos, n, 1)
+        st.add(f.mnemos, n, 3)
     play(f, "crescendo")
-    assert f.mnemos.hp == 1000 - int(27 * 2.0)   # A-043: 12 (was 10) + 5x3 counted; Exposed+Staggered add to x2
+    f.end_turn()                                 # A-054: Bitter Harvest is a Brew; it goes off at the start of next turn
+    dmg = [e for e in f.events if e["type"] == "damage" and e.get("target") == "mnemos"][-1]
+    assert dmg["amount"] == int((14 + 5 * 3) * 2.0)   # 14 + 5x3 counted; Exposed+Staggered add to x2
 
 
 # ======================================================================

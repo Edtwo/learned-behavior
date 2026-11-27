@@ -41,7 +41,8 @@ def test_fine_tune_matches_pytorch_adam_without_dropout():
     tuned_t = numpy_layers(fine_tune(net, X, y, steps=10, lr=1e-3, seed=0))
     tuned_np = fine_tune_numpy(numpy_layers(net), X, y, steps=10, lr=1e-3, seed=0, dropout=0.0)
     for (Wt, bt), (Wn, bn) in zip(tuned_t, tuned_np):
-        assert np.allclose(Wt, Wn, atol=1e-5) and np.allclose(bt, bn, atol=1e-5)
+        # A-054: 3e-5 (was 1e-5): the 278-input first layer sums more float32 terms, so rounding grows a little
+        assert np.allclose(Wt, Wn, atol=3e-5) and np.allclose(bt, bn, atol=3e-5)
 
 
 def test_fine_tune_lowers_the_loss_and_never_touches_the_base():

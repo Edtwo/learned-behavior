@@ -48,12 +48,13 @@ def test_splitting_maul_hits_twice_with_ten_block():
 
 
 def test_old_oak_falls_bonus_needs_ten_block():
+    # A-054: The Old Oak Falls = "Spend all your Grit: deal 4 for each" (no Block condition any more)
     r, f, i = fight_with("bastion", "old_oak_falls")
     f.mnemos.block = 0
     f.mnemos.hp = f.mnemos.max_hp = 500
-    f.player.block = 10
+    f.player.grit = 5
     f.play(i)
-    assert 500 - f.mnemos.hp == 22                 # 14 + 8 with 10+ Block
+    assert 500 - f.mnemos.hp == 4 * 5 and f.player.grit == 0
 
 
 def test_woodsmans_rhythm_draws_one_more_next_turn():
@@ -82,7 +83,7 @@ def test_thousand_cuts_hits_four_times():
     m.block = 0
     hp = m.hp
     f.play(i)
-    assert hp - m.hp == st.attack_damage(2, f.player, m) * 4
+    assert hp - m.hp == st.attack_damage(3, f.player, m) * 4      # A-054: Volley, a Shot: 3 x 4
 
 
 def test_second_wind_counts_cards_played_before_it():

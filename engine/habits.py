@@ -160,6 +160,17 @@ def measure_all(records: list[dict], paths: list[dict]) -> dict[str, dict]:
     out["rhythm"] = {"rate": hits / n if n else 0.0, "n": n, "params": {}}
 
     # unspent energy only counts when an affordable card was still in her hand (A-015)
+    # A-054 class habits: only turns where the choice was really possible (the card was in her hand)
+    def _has_kind(r, test):
+        return any(test(cards()[cid]) for cid in r.get("available", []) if cid in cards())
+    spends = lambda c: any(e.get("op") == "spend_grit" for e in c.base.effects)
+    put("grit_spend_high", _rate([r for r in R if r.get("grit", 0) >= 5 and _has_kind(r, spends)],
+                                 lambda r: any(spends(cards()[c["id"]]) for c in r["cards"] if c["id"] in cards())))
+    put("brew_on_quiet", _rate([r for r in R if r["intent_cat"] != "attack" and _has_kind(r, lambda c: c.is_brew)],
+                               lambda r: any(cards()[c["id"]].is_brew for c in r["cards"] if c["id"] in cards())))
+    put("shoot_full_aim", _rate([r for r in R if r.get("aim", 0) >= 2 and _has_kind(r, lambda c: c.is_shot)],
+                                lambda r: any(cards()[c["id"]].is_shot for c in r["cards"] if c["id"] in cards())))
+
     put("unspent_energy", _rate(R, lambda r: r["energy_left"] >= 1 and r.get("could_spend", True)))
     put("sanctum_retreat", _rate([p for p in paths if p["hp_pct"] < 0.5 and p["choice"] in ("draft", "forge", "sanctum")],
                                  lambda p: p["choice"] == "sanctum"))

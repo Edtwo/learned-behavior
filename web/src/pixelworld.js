@@ -39,9 +39,19 @@ export function drawPixelFloor(g, band, x = 0, y = 128, s = 1.5) {
 }
 
 // The pixel picture for a card: its own (Pebble, Splinter, Poison Vial), else curse / ritual / its tag. null = none.
+// A-054: the class mechanics get their own pictures (a bow for Shots, a cauldron for Brews, an axe for Grit, ...).
+// They win over a card's older picture, because a rewritten card (Pocket Knife -> Loose an Arrow) kept its id.
+export function mechArtKey(info) {
+  if (!pixelCardsReady() || info.type === "curse" || info.type === "ritual") return null;
+  const t = String(info.text || "");
+  const k = info.arrows ? "shot" : info.brew ? "brew" : /Grit/.test(t) ? "grit" : /Aim/.test(t) ? "aim"
+    : /Arrows?/.test(t) ? "fletch" : null;
+  return k && cardRows[k] !== undefined ? k : null;
+}
 export function pixelCardArt(info) {
   if (!pixelCardsReady()) return null;
-  for (const k of [info.id, info.type === "curse" ? "curse" : null, info.type === "ritual" ? "ritual" : null, info.tag]) {
+  const mech = mechArtKey(info);
+  for (const k of [info.id, info.type === "curse" ? "curse" : null, info.type === "ritual" ? "ritual" : null, mech, info.tag]) {
     if (k && cardRows[k] !== undefined) return k;
   }
   return null;

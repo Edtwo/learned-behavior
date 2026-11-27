@@ -19,49 +19,43 @@ const hexOf = (name) => {
   return m ? [+m[0], +m[1], +m[2]] : [255, 255, 255];
 };
 
-// Pixel lettering: a small canvas (1 px = 1 page unit). top/bottom: two fill colours (a retro gradient),
-// outline: the 1-px edge, shadow: a 1-px drop shadow below. Cached.
+// Lettering (2026-11-26): drawn SHARP at screen resolution (R canvas pixels per page unit), not as chunky pixels,
+// because pixelated letters at 8-12 units were hard to read. Small text (under 14 units) uses the clear handwritten
+// body font; big titles keep the storybook title font. top/bottom: two fill colours (top half / bottom half),
+// outline: a 1-unit edge, shadow: a drop shadow below. Cached.
+const R = 5;
 const textCache = new Map();
 export function pixelText(str, size, o = {}) {
-  const fontReady = !document.fonts || document.fonts.check(`16px "IM Fell English SC"`);
+  const font = o.font === "title" || (o.font !== "body" && size >= 14) ? FONT.title : FONT.body;
+  const fontReady = !document.fonts || (document.fonts.check(`16px "IM Fell English SC"`) && document.fonts.check(`16px "Patrick Hand"`));
   const key = [str, size, o.font, o.top, o.bottom, o.outline, o.shadow, fontReady].join("|");
   if (textCache.has(key)) return textCache.get(key);
-  const font = o.font === "body" ? FONT.body : FONT.title;
+  const px = size * R, pad = 3 * R;
   const m = document.createElement("canvas").getContext("2d");
-  m.font = `${size}px ${font}`;
-  const tw = Math.ceil(m.measureText(str).width) + 6, th = Math.ceil(size * 1.35) + 6;
+  m.font = `${px}px ${font}`;
+  const tw = Math.ceil(m.measureText(str).width) + pad * 2, th = Math.ceil(px * 1.35) + pad * 2;
   const c = document.createElement("canvas"); c.width = tw; c.height = th;
   const q = c.getContext("2d");
-  q.font = `${size}px ${font}`; q.textBaseline = "alphabetic"; q.fillStyle = "#fff";
-  q.fillText(str, 3, 3 + size);
-  const d = q.getImageData(0, 0, tw, th).data;
-  const on = new Uint8Array(tw * th);
-  let y0 = th, y1 = 0;
-  for (let i = 0; i < tw * th; i++) if (d[i * 4 + 3] >= 110) { on[i] = 1; const y = (i / tw) | 0; y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-  const top = hexOf(o.top || "light_0"), bot = hexOf(o.bottom || o.top || "light_1");
-  const edge = hexOf(o.outline || "night_0"), sh = o.shadow ? hexOf(o.shadow) : null;
-  const out = q.createImageData(tw, th), od = out.data;
-  const put = (i, col) => { od[i * 4] = col[0]; od[i * 4 + 1] = col[1]; od[i * 4 + 2] = col[2]; od[i * 4 + 3] = 255; };
-  for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
-    const i = y * tw + x;
-    if (on[i]) { put(i, y <= (y0 + y1) / 2 ? top : bot); continue; }
-    const near = (dx, dy) => { const xx = x + dx, yy = y + dy; return xx >= 0 && yy >= 0 && xx < tw && yy < th && on[yy * tw + xx]; };
-    if (near(1, 0) || near(-1, 0) || near(0, 1) || near(0, -1)) put(i, edge);
-    else if (sh && (near(-1, -2) || near(-2, -2) || near(0, -2))) put(i, sh);
-  }
-  q.putImageData(out, 0, 0);
-  if (textCache.size > 300) textCache.clear();
+  q.font = `${px}px ${font}`; q.textBaseline = "alphabetic"; q.lineJoin = "round"; q.miterLimit = 2;
+  const x = pad, y = pad + px;
+  if (o.shadow) { q.strokeStyle = q.fillStyle = rgba(o.shadow, 1); q.lineWidth = 2 * R; q.strokeText(str, x, y + 1.5 * R); q.fillText(str, x, y + 1.5 * R); }
+  q.strokeStyle = rgba(o.outline || "night_0", 1); q.lineWidth = 2 * R; q.strokeText(str, x, y);
+  const grad = q.createLinearGradient(0, y - px * 0.72, 0, y);         // cap height to baseline, hard step in the middle
+  grad.addColorStop(0, rgba(o.top || "light_0", 1)); grad.addColorStop(0.5, rgba(o.top || "light_0", 1));
+  grad.addColorStop(0.5, rgba(o.bottom || o.top || "light_1", 1)); grad.addColorStop(1, rgba(o.bottom || o.top || "light_1", 1));
+  q.fillStyle = grad; q.fillText(str, x, y);
+  if (textCache.size > 200) textCache.clear();
   textCache.set(key, c);
   return c;
 }
 // align: "center" (default) | "left" | "right"; maxW squeezes it narrower if it is too wide.
 export function drawPixelText(g, str, x, y, size, o = {}) {
   const c = pixelText(str, size, o);
-  let w = c.width;
+  let w = c.width / R;
   if (o.maxW && w > o.maxW + 6) w = o.maxW + 6;
   const left = o.align === "left" ? x - 3 : o.align === "right" ? x - w + 3 : x - w / 2;
-  g.save(); g.imageSmoothingEnabled = false;
-  g.drawImage(c, Math.round(left), Math.round(y) - 3, w, c.height);
+  g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  g.drawImage(c, left, y - 3, w, c.height / R);
   g.restore();
   return w - 6;
 }

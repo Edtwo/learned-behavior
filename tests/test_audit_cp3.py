@@ -6,6 +6,7 @@ import subprocess
 import sys
 
 import numpy as np
+from ai.features import N_CLASS_RES      # A-054: the class-resource inputs now sit after the 3-turn history
 import pytest
 
 from ai.ghost import N_FEATURES, GhostPredictor, build_net, ghost_features
@@ -166,11 +167,11 @@ def test_forget_blanks_ghost_history_input_on_next_turn():
         _play_any_but(f, "forget")
         f.end_turn()
     assert len(f.memory.records) == 3
-    assert np.asarray(f.turn_rec["ghost_x"][-12:]).sum() == 3     # turn 4 sees 3 remembered turns
+    assert np.asarray(f.turn_rec["ghost_x"][-12 - N_CLASS_RES:-N_CLASS_RES]).sum() == 3     # turn 4 sees 3 remembered turns
     f.play([s.card.id for s in f.player.slots].index("forget"))
     f.end_turn()
     assert len(f.memory.records) == 1                             # 3 erased, then this turn's record added
-    tail = np.asarray(f.turn_rec["ghost_x"][-12:])
+    tail = np.asarray(f.turn_rec["ghost_x"][-12 - N_CLASS_RES:-N_CLASS_RES])
     assert tail.sum() == 1 and tail[:8].sum() == 0                # the 3 erased turns are blank padding
     assert f.turn_rec["ghost_x"] == ghost_features(f).tolist()
 
@@ -184,7 +185,7 @@ def test_studied_rows_never_reference_erased_or_future_turns():
         f.end_turn()
     f.memory.forget_recent(2)
     for k, rec in enumerate(f.memory.records):
-        hist = np.asarray(rec["ghost_x"][-12:]).reshape(3, 4)
+        hist = np.asarray(rec["ghost_x"][-12 - N_CLASS_RES:-N_CLASS_RES]).reshape(3, 4)
         assert hist.sum() == min(k, 3)
 
 

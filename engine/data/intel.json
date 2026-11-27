@@ -114,6 +114,24 @@
       "threshold": 0.85,
       "min_n": 10,
       "text": "You only know how to bite back."
+    },
+    {
+      "id": "grit_spend_high",
+      "threshold": 0.7,
+      "min_n": 4,
+      "text": "You swing hardest when your Grit runs high. The Wolf waits for that swing."
+    },
+    {
+      "id": "brew_on_quiet",
+      "threshold": 0.7,
+      "min_n": 4,
+      "text": "You brew while it holds back. It has learned the smell of your Cauldron."
+    },
+    {
+      "id": "shoot_full_aim",
+      "threshold": 0.7,
+      "min_n": 4,
+      "text": "You loose your arrow only once your aim is true. The Wolf watches your bowstring."
     }
   ],
   "relearn": {

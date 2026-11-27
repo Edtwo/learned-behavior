@@ -291,10 +291,10 @@ def test_lost_fight_has_zero_hp_and_no_rest():
 
 # ----------------------------------------------------------------------------- A-003
 def test_class_hp_values():
-    assert (classes()["bastion"].hp, classes()["hexweaver"].hp, classes()["trickster"].hp) == (90, 80, 90)   # A-036
+    assert (classes()["bastion"].hp, classes()["hexweaver"].hp, classes()["trickster"].hp) == (90, 72, 80)   # A-054
 
 
-@pytest.mark.parametrize("cls,hp", [("bastion", 90), ("hexweaver", 80), ("trickster", 90)])   # A-036
+@pytest.mark.parametrize("cls,hp", [("bastion", 90), ("hexweaver", 72), ("trickster", 80)])   # A-054
 def test_runs_and_fights_start_at_the_class_hp(cls, hp):
     r = Run(cls, seed=0)
     assert r.max_hp == r.hp == hp == r.fight.player.max_hp == r.fight.player.hp

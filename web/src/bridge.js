@@ -51,7 +51,7 @@ export async function loadGame(onProgress = () => {}) {
         "from engine.statuses import STATUS_NAMES\n" +
         "json.dumps({'cards': {k: {'name': c.name, 'type': c.type, 'tag': c.tag, 'rarity': c.rarity," +
         " 'keywords': list(c.keywords), 'cost': c.base.cost, 'text': c.base.text, 'plus_cost': c.plus.cost," +
-        " 'plus_text': c.plus.text} for k, c in cards().items()}," +
+        " 'plus_text': c.plus.text, 'arrows': c.arrows, 'owner': c.owner} for k, c in cards().items()}," +
         " 'relics': {k: {'name': r.name, 'text': r.text} for k, r in relics().items()}," +
         " 'status_names': STATUS_NAMES, 'path_names': mnemos_cfg().get('path_names', [])," +
         " 'rounds': mnemos_cfg()['rounds_per_run']," +

@@ -29,9 +29,9 @@ CARD_NAMES = {
     "Bulwark Slam": "Timber!", "Thornwall": "Bramble Hedge", "Reprisal": "Settle the Score",
     "Iron Memory": "Father's Lessons", "Unyielding": "Heartwood",
     "Seep": "Nightshade Drops", "Hex Bolt": "Thorn Dart", "Wither Hex": "Drowsy Poppy",
-    "Festering Mark": "Nettle Rash", "Bloom of Rot": "Let It Steep", "Venom Shroud": "Wormwood Smoke",
+    "Festering Mark": "Simmering Hex", "Bloom of Rot": "Let It Steep", "Venom Shroud": "Wormwood Smoke",
     "Crescendo": "Bitter Harvest", "Eclipse": "Wolfsbane Brew",
-    "Quick Cut": "Pocket Knife", "Feint": "Read the Tracks", "Slip Away": "Duck the Branches",
+    "Quick Cut": "Loose an Arrow", "Feint": "Read the Tracks", "Slip Away": "Duck the Branches",
     "Obscure": "Fog in the Hollow", "Exploit the Gap": "While It Stumbles", "Patient Knife": "Whittled Patience",
     "Thousand Faces": "Many Hoods", "Forget": "Scatter the Scent",
 }
@@ -39,8 +39,9 @@ RELIC_NAMES = {
     "Cracked Hourglass": "Grandmother's Pocket Watch", "Mourning Veil": "Mother's Shawl",
     "Glass of Lethe": "Lavender Sachet", "Ink of Ruin": "Mortar and Pestle", "Seventh Slot": "A Bigger Basket",
 }
-CLASS_NAMES = {"bastion": "Defender", "hexweaver": "Poisoner", "trickster": "Trickster"}   # A-038: playstyle names
-PASSIVE_NAMES = {"bastion": "Steady Hands", "hexweaver": "Bitter Herbs", "trickster": "Hard to Read"}
+# A-054 (Classes v2): Woodcutter / Hedge Witch / Huntsman and their new passives (A-038 had the playstyle names)
+CLASS_NAMES = {"bastion": "Woodcutter", "hexweaver": "Hedge Witch", "trickster": "Huntsman"}
+PASSIVE_NAMES = {"bastion": "Woodcutter's Grit", "hexweaver": "Grandmother's Recipes", "trickster": "Hunter's Patience"}
 INTENT_NAMES = {
     "strike": "Claw", "crush": "Maul", "barrage": "Snapping Frenzy", "ward": "Bristle",
     "guarded": "Circle and Swipe", "gather": "Howl", "unravel": "Stalk", "drain": "Gnaw", "blight": "Foul Bite",
@@ -282,7 +283,8 @@ def test_intel_non_text_fields_identical_to_main():
     assert set(old) == set(new)
     for k in set(old) - {"_comment", "habits", "relearn"}:
         assert old[k] == new[k], k
-    assert [_strip(h) for h in old["habits"]] == [_strip(h) for h in new["habits"]]
+    added = {"grit_spend_high", "brew_on_quiet", "shoot_full_aim"}     # A-054: class habits ADDED after the originals
+    assert [_strip(h) for h in old["habits"]] == [_strip(h) for h in new["habits"] if h["id"] not in added]
     assert set(old["relearn"]) == set(new["relearn"])
 
 
@@ -306,7 +308,7 @@ def test_card_relic_class_ids_and_order_unchanged():
 def test_intel_placeholders_survived():
     old = {h["id"]: h["text"] for h in _main("intel.json")["habits"]}
     new = {h["id"]: h["text"] for h in intel_cfg()["habits"]}
-    assert set(old) == set(new)
+    assert set(old) == set(new) - {"grit_spend_high", "brew_on_quiet", "shoot_full_aim"}     # A-054 added these
     ph = re.compile(r"\{(\w+)\}")
     for hid in old:
         assert sorted(ph.findall(old[hid])) == sorted(ph.findall(new[hid])), (hid, new[hid])

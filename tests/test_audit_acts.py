@@ -263,13 +263,15 @@ def test_act3_late_beasts_are_not_tougher_than_the_act3_boss():
 
 
 # ---------------------------------------------------------------- data keepsake edge cases (combat)
+# A-054: quick_cut is a Shot now (needs Arrows), so these two stand-ins use flicker
 def test_copper_button_two_copies_gives_eight_block_on_the_fourth_card():
-    f = make_fight(["quick_cut"] * 6, relics=("copper_button", "copper_button"))
+    f = make_fight(["flicker"] * 6, relics=("copper_button", "copper_button"))
+    f.player.energy = 99                              # A-054: flicker costs 1 (quick_cut was free)
     b0 = f.player.block
     for _ in range(3):
-        f.play(to_hand(f, "quick_cut"))
+        f.play(to_hand(f, "flicker"))
     assert f.player.block == b0
-    f.play(to_hand(f, "quick_cut"))
+    f.play(to_hand(f, "flicker"))
     assert f.player.block == b0 + 8
 
 
@@ -302,14 +304,15 @@ def test_torn_ribbon_makes_the_first_strike_hit_harder():
 
 
 def test_silver_needle_deals_exactly_8_ignoring_fury():
-    f = make_fight(["quick_cut"] * 6, relics=("silver_needle",), mnemos_hp=200)
+    f = make_fight(["flicker"] * 6, relics=("silver_needle",), mnemos_hp=200)
+    f.player.energy = 99                              # A-054: flicker costs 1 (quick_cut was free)
     for _ in range(4):
-        f.play(to_hand(f, "quick_cut"))
+        f.play(to_hand(f, "flicker"))
     st.add(f.player, "might", 5)
     f.mnemos.block = 0
     before = f.mnemos.hp
-    f.play(to_hand(f, "quick_cut"))
-    assert before - f.mnemos.hp == (4 + 5) + 8       # the card (4 + Fury 5) plus exactly 8 from the needle
+    f.play(to_hand(f, "flicker"))
+    assert before - f.mnemos.hp == (6 + 5) + 8       # the card (6 + Fury 5; A-054: flicker) plus exactly 8 from the needle
 
 
 def test_milk_tooth_enemy_block_absorbs_red_turn_one_strike():

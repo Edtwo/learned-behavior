@@ -93,7 +93,7 @@ def test_wolf_fight_turns_are_numbered_for_the_analysis():
 def test_the_real_ghost_takes_a_steps_option():
     pytest.importorskip("numpy")
     from ai.ghost import GhostPredictor
-    g = GhostPredictor(path="models/ghost_draw.npz", seed=1)
+    g = GhostPredictor(path="models/ghost_v2.npz", seed=1)
     run, bot = make_act_run(seed=2, bot="healer", predictor=g)
     put_on(run, "fight", row=1)
     while run.phase == "fight":

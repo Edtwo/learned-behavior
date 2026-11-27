@@ -34,12 +34,12 @@ from pathlib import Path
 
 import numpy as np
 
-from ai.features import HAND_MAX, N_DECK, N_HAND, deck_features, hand_features
+from ai.features import HAND_MAX, N_CLASS_RES, N_DECK, N_HAND, class_resource_features, deck_features, hand_features
 from engine import statuses as st
 from engine.content import TAGS, classes
 from engine.memory import Prediction, hp_band
 
-DEFAULT_GHOST = "models/ghost_draw.pt"    # the draw-pile Ghost (A-015); ghost_cp3.pt is the old, all-cards one
+DEFAULT_GHOST = "models/ghost_v2.pt"      # A-054 classes v2 (278 inputs); ghost_draw.pt = the pre-v2 draw-pile Ghost
 INTENT_KINDS = ("strike", "crush", "barrage", "ward", "guarded", "gather",
                 "unravel", "drain", "blight", "kairos", "recall")
 INTENT_CATS = ("attack", "defend", "buff", "debuff", "kairos", "special")
@@ -94,13 +94,14 @@ def ghost_features(fight, intent: dict | None = None, hand_known: bool = True) -
     recent = [None] * (HISTORY - len(recent)) + [r["category"] for r in recent]
     for cat in recent:
         o += [1.0 if cat == t else 0.0 for t in TAGS]
+    o += class_resource_features(fight)                  # A-054: Grit, Arrows, Aim, Brews brewing
     x = np.asarray(o, dtype=np.float32)
     return x if hand_known else hide_hand(x)
 
 
 HAND_FLAG = len(INTENT_KINDS) + len(INTENT_CATS) + 6 + 4 + 4 + len(CLASS_IDS) + len(RITUALS) + 3 + 5 + 4
 HAND_COLS = slice(HAND_FLAG, HAND_FLAG + 1 + HAND_MAX * N_HAND)      # the flag and every hand number
-N_FEATURES = HAND_FLAG + 1 + HAND_MAX * N_HAND + N_DECK + HISTORY * len(TAGS)
+N_FEATURES = HAND_FLAG + 1 + HAND_MAX * N_HAND + N_DECK + HISTORY * len(TAGS) + N_CLASS_RES
 
 
 def hide_hand(X: np.ndarray) -> np.ndarray:

@@ -41,7 +41,8 @@ def test_history_comes_from_memory_so_forget_erases_it():
     with_history = ghost_features(f)
     f.memory.forget_recent(3)                  # what the Forget card does
     assert not np.array_equal(with_history, ghost_features(f))
-    assert ghost_features(f)[-12:].sum() == 0  # the "last 3 turns" inputs are now blank
+    from ai.features import N_CLASS_RES        # A-054: the class-resource inputs (Grit, Arrows...) now come last
+    assert ghost_features(f)[-12 - N_CLASS_RES:-N_CLASS_RES].sum() == 0  # the "last 3 turns" inputs are now blank
 
 
 def test_recorder_snapshots_every_turn():

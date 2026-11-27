@@ -8,11 +8,16 @@ def hex_fight(deck, **kw):
     return make_fight(deck, class_id="hexweaver", **kw)
 
 
+def _brew_damage(f):
+    """The damage a Brew dealt to the Wolf when it went off (A-054)."""
+    return [e for e in f.events if e["type"] == "damage" and e.get("target") == "mnemos"][-1]["amount"]
+
+
 def test_hexweaver_hp_and_starting_deck():
     from engine.run import Run
     r = Run("hexweaver", seed=0)
-    assert r.max_hp == 80
-    assert [c.card_id for c in r.deck] == ["flicker", "hold_fast", "seep", "hex_bolt", "echoing_blow", "flicker", "hold_fast"]   # A-015: 7 cards
+    assert r.max_hp == 72      # A-054: Hedge Witch (was 80)
+    assert [c.card_id for c in r.deck] == ["flicker", "hold_fast", "seep", "hex_bolt", "bubbling_kettle", "flicker", "hold_fast"]   # A-015: 7 cards
 
 
 def test_seep_applies_venom_plus_passive():
@@ -50,9 +55,12 @@ def test_wither_hex():
 
 
 def test_festering_mark():
+    # A-054: Simmering Hex is a Brew: Torn 1 + 3 Poison (+1 each from the passive) at the start of next turn
     f = hex_fight(["festering_mark"])
     play(f, "festering_mark")
-    assert st.get(f.mnemos, "exposed") == 2 and st.get(f.mnemos, "venom") == 3
+    assert st.get(f.mnemos, "exposed") == 0 and st.get(f.mnemos, "venom") == 0
+    f.end_turn()
+    assert st.get(f.mnemos, "exposed") == 2 and st.get(f.mnemos, "venom") == 4
 
 
 def test_bloom_of_rot_doubles_venom():
@@ -79,16 +87,18 @@ def test_venom_shroud_blocks_equal_to_venom():
 def test_crescendo_scales_with_distinct_statuses():
     f = hex_fight(["crescendo"])
     st.add(f.mnemos, "venom", 2)
-    st.add(f.mnemos, "sapped", 1)
+    st.add(f.mnemos, "sapped", 3)
     play(f, "crescendo")
-    assert f.mnemos.hp == 100 - (12 + 10)   # A-043: base 12 (was 10)
+    f.end_turn()                            # A-054: Bitter Harvest is a Brew; it goes off at the start of next turn
+    assert _brew_damage(f) == 14 + 5 * 2    # base 14 + 5 per different status
 
 
 def test_crescendo_with_exposed_multiplies():
     f = hex_fight(["crescendo"])
-    st.add(f.mnemos, "exposed", 1)
+    st.add(f.mnemos, "exposed", 3)
     play(f, "crescendo")
-    assert f.mnemos.hp == 100 - int(17 * 1.5)   # A-043: 12 + 5
+    f.end_turn()
+    assert _brew_damage(f) == int((14 + 5) * 1.5)   # A-054: 14 + 5, Torn x1.5
 
 
 def test_eclipse_gives_might_and_venom_on_exposed_hits():

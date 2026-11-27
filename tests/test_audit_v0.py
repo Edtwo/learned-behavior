@@ -111,39 +111,40 @@ def test_exposed_expires_after_two_player_turns_for_bastion():
 
 
 def test_staggered_one_turn_for_non_trickster():
-    f = make_fight(["quick_cut"], intents=[("kairos", "defend"), "gather", "gather", "gather"], mnemos_hp=1000)
-    play(f, "quick_cut")           # attack turn, defend predicted -> miss
+    # A-054: flicker (6 damage) stands in for quick_cut (a Shot now)
+    f = make_fight(["flicker"], intents=[("kairos", "defend"), "gather", "gather", "gather"], mnemos_hp=1000)
+    play(f, "flicker")           # attack turn, defend predicted -> miss
     end(f)
     hits = []
     for _ in range(3):
         b = f.mnemos.hp
-        play(f, "quick_cut")
+        play(f, "flicker")
         hits.append(b - f.mnemos.hp)
         end(f)
-    assert hits == [6, 4, 4]
+    assert hits == [9, 6, 6]
 
 
 def test_staggered_two_turns_for_trickster():
-    f = make_fight(["quick_cut"], class_id="trickster", intents=[("kairos", "defend"), "gather", "gather", "gather"],
-                   mnemos_hp=1000)
-    play(f, "quick_cut")
+    f = make_fight(["flicker"], class_id="trickster", intents=[("kairos", "defend"), "gather", "gather", "gather"],
+                   mnemos_hp=1000)                      # A-054: flicker instead of quick_cut
+    play(f, "flicker")
     end(f)
     hits = []
     for _ in range(3):
         b = f.mnemos.hp
-        play(f, "quick_cut")
+        play(f, "flicker")
         hits.append(b - f.mnemos.hp)
         end(f)
-    assert hits == [6, 6, 4]
+    assert hits == [9, 9, 6]
 
 
 def test_staggered_plus_exposed_adds_to_double():
     """+50% and +50% = +100% (x2), floor after all modifiers."""
     f = make_fight(["weak_point", "sharp_recall"], intents=[("kairos", "defend"), "gather", "gather"], mnemos_hp=1000)
     end(f)                          # empty turn counts as defend -> Kairos hits, no stagger. use miss instead:
-    f = make_fight(["quick_cut", "weak_point", "sharp_recall"], intents=[("kairos", "defend"), "gather", "gather"],
-                   mnemos_hp=1000)
-    play(f, "quick_cut")
+    f = make_fight(["flicker", "weak_point", "sharp_recall"], intents=[("kairos", "defend"), "gather", "gather"],
+                   mnemos_hp=1000)                      # A-054: flicker instead of quick_cut
+    play(f, "flicker")
     end(f)                          # miss -> staggered
     play(f, "weak_point")
     b = f.mnemos.hp
@@ -396,16 +397,16 @@ def test_trickster_passive_only_on_miss():
 
 
 def test_turn_category_tie_zero_cost_cards_first_card_wins():
-    f = make_fight(["quick_cut", "feint"], class_id="trickster", intents=["gather"], upgraded=("feint",))
+    f = make_fight(["pebble", "feint"], class_id="trickster", intents=["gather"], upgraded=("feint",))
     play(f, "feint")           # Feint+ costs 0 -> 0.5 defend
-    play(f, "quick_cut")       # 0.5 attack  -> tie -> first card (defend)
+    play(f, "pebble")          # 0.5 attack (A-054: the free Pebble token stands in for quick_cut)  -> tie -> first card (defend)
     end(f)
     assert f.turn_log[-1]["category"] == "defend"
 
 
 def test_turn_category_zero_cost_vs_one_cost():
-    f = make_fight(["quick_cut", "slip_away"], class_id="trickster", intents=["gather"])
-    play(f, "quick_cut"); play(f, "slip_away")
+    f = make_fight(["pebble", "slip_away"], class_id="trickster", intents=["gather"])      # A-054: Pebble, not quick_cut
+    play(f, "pebble"); play(f, "slip_away")
     end(f)
     assert f.turn_log[-1]["category"] == "defend"      # 1 beats 0.5
 
@@ -570,10 +571,10 @@ def test_phase_change_does_not_revert_after_mnemos_heals():
 
 
 def test_phase_change_kills_nothing_and_staggered_persists():
-    f = make_fight(["quick_cut", "flicker"], intents=[("kairos", "defend"), "gather"], mnemos_hp=100)
-    play(f, "quick_cut"); end(f)           # miss -> staggered
+    f = make_fight(["flicker", "sharp_recall"], intents=[("kairos", "defend"), "gather"], mnemos_hp=100)
+    play(f, "flicker"); end(f)             # miss -> staggered (A-054: flicker instead of quick_cut)
     f.mnemos.hp = 55
-    play(f, "flicker")                      # 6*1.5=9 -> 46 -> phase 2
+    play(f, "sharp_recall")                 # big staggered hit -> under half -> phase 2
     assert f.mnemos.phase == 2 and st.has(f.mnemos, "staggered")
 
 
@@ -761,6 +762,12 @@ def test_rituals_and_consumes_reset_between_fights_in_a_run():
         assert r.fight.can_play(slot_of(r.fight, "thornwall"))
 
 
+def _own_class(cid):
+    """A-054: Shots need Arrows, which only the Huntsman starts with; every other card plays as the Woodcutter
+    (as before; the Hedge Witch passive would add +1 to statuses)."""
+    return "trickster" if cards()[cid].arrows else "bastion"
+
+
 def _plain_cd_cards():
     out = []
     for cid, c in cards().items():
@@ -773,9 +780,11 @@ def _plain_cd_cards():
 @pytest.mark.parametrize("upgraded", [False, True])
 @pytest.mark.parametrize("cid", _plain_cd_cards())
 def test_played_card_goes_to_discard_and_is_playable_again_next_turn(cid, upgraded):
+    # A-054: a Shot needs Arrows, which only the Huntsman starts with, so play each card as its own class
     # draw pile (A-015): replaces the old cooldown test. In a one-card deck a played card is in the discard pile,
     # then redrawn next turn, so it is playable again.
-    f = big(make_fight([cid], intents=["gather"], mnemos_hp=10_000, upgraded=(cid,) if upgraded else ()))
+    f = big(make_fight([cid], class_id=_own_class(cid), intents=["gather"], mnemos_hp=10_000,
+                       upgraded=(cid,) if upgraded else ()))
     f.player.energy = 3
     f.play(0)
     # (Catch Your Breath too: it joins the discard only after its draw, so it can never draw itself)
@@ -812,12 +821,14 @@ SPEC = {
     "seep": (1, 1, "setup", "technique", 1, 1),
     "hex_bolt": (1, 1, "attack", "strike", 1, 1),
     "wither_hex": (1, 2, "setup", "technique", 1, 2),
-    "festering_mark": (1, 2, "setup", "technique", 1, 2),
+    "festering_mark": (1, 2, "setup", "technique", 1, 2),   # A-054: a Brew now
     "bloom_of_rot": (1, 2, "setup", "technique", 0, 2),   # v1.1 (D2): cost 1, CD 2; Card+ cost 0
     "venom_shroud": (1, None, "setup", "ritual", 0, None),
-    "crescendo": (2, 3, "attack", "strike", 2, 3),   # A-043: cost 3 -> 2
+    "crescendo": (2, 3, "setup", "strike", 2, 3),   # A-043: cost 3 -> 2; A-054: a Brew, so tag "setup"
     "eclipse": (2, None, "setup", "ritual", 2, None),
-    "quick_cut": (0, 1, "attack", "strike", 0, 1),
+    "quick_cut": (1, 1, "attack", "strike", 1, 1),   # A-054: Loose an Arrow, a Shot, cost 1
+    "bubbling_kettle": (1, 1, "setup", "strike", 1, 1),   # A-054: new core-set cards (not act-only)
+    "fletch_arrows": (1, 1, "setup", "technique", 1, 1),
     "feint": (1, 3, "defend", "technique", 0, 3),         # v1.1 (C2): CD 3
     "slip_away": (1, 1, "defend", "technique", 1, 1),
     "obscure": (1, 2, "setup", "technique", 1, 2),
@@ -832,7 +843,7 @@ def test_spec_table_covers_all_36_cards():
     # A-047: the 12 act-only cards (acts.json act_only_cards) are checked in tests/test_new_cards.py
     from engine.acts import acts_cfg
     old = {c for c, d in cards().items() if not d.act_only and d.owner not in ("curse", "token")}   # A-049 flag
-    assert set(SPEC) == old - set(acts_cfg()["act_only_cards"]) and len(SPEC) == 36
+    assert set(SPEC) == old - set(acts_cfg()["act_only_cards"]) and len(SPEC) == 38      # A-054: +2 new core-set cards
 
 
 @pytest.mark.parametrize("cid", sorted(SPEC))
@@ -861,9 +872,9 @@ UNCOND = {
     "unyielding": ({"block": 25}, {"block": 34}),   # A-043: was 30/40
     "seep": ({"mstat": {"venom": 3}}, {"mstat": {"venom": 4}}),
     "wither_hex": ({"mstat": {"sapped": 2}}, {"mstat": {"sapped": 3}}),
-    "festering_mark": ({"mstat": {"exposed": 1, "venom": 2}}, {"mstat": {"exposed": 1, "venom": 4}}),
+    # A-054: festering_mark is a Brew now (nothing happens until next turn), so it has no immediate effect to check
     "eclipse": ({"might": 2, "ritual": {"eclipse": 1}}, {"might": 3, "ritual": {"eclipse": 1}}),
-    "quick_cut": ({"dmg": 4}, {"dmg": 6}),
+    "quick_cut": ({"dmg": 7}, {"dmg": 10}),   # A-054: Loose an Arrow (Shot)
     "feint": ({"block": 4}, {"block": 4}),
     "slip_away": ({"block": 10}, {"block": 13}),   # A-036 (was 7 / 10)
     "obscure": ({"block": 5}, {"block": 8}),
@@ -878,7 +889,7 @@ UNCOND = {
 @pytest.mark.parametrize("cid", sorted(UNCOND))
 def test_card_effect_matches_gdd_numbers(cid, upgraded):
     exp = UNCOND[cid][1 if upgraded else 0]
-    f = make_fight([cid], intents=["gather"], mnemos_hp=1000, upgraded=(cid,) if upgraded else ())
+    f = make_fight([cid], class_id=_own_class(cid), intents=["gather"], mnemos_hp=1000, upgraded=(cid,) if upgraded else ())
     f.player.max_hp = 100
     f.player.hp = exp.get("hp_start", 100)
     hp0, m0 = f.player.hp, f.mnemos.hp
@@ -901,7 +912,7 @@ def test_steady_breath_energy(upgraded):
 @pytest.mark.parametrize("cid", sorted(SPEC))
 @pytest.mark.parametrize("upgraded", [False, True])
 def test_energy_spent_equals_cost(cid, upgraded):
-    f = make_fight([cid], intents=["gather"], mnemos_hp=1000, upgraded=(cid,) if upgraded else ())
+    f = make_fight([cid], class_id=_own_class(cid), intents=["gather"], mnemos_hp=1000, upgraded=(cid,) if upgraded else ())
     f.player.hp = 50
     f.player.energy = 3
     f.play(0)
@@ -910,39 +921,41 @@ def test_energy_spent_equals_cost(cid, upgraded):
     assert f.player.energy == 3 - cost + extra
 
 
-@pytest.mark.parametrize("upgraded,exp", [(False, (4, 8)), (True, (6, 11))])
+# A-054: Answer the Axe = "Deal 6. Spend 2 Grit: deal 5 more" (upgraded 8 / 7); the Woodcutter starts with 2 Grit
+@pytest.mark.parametrize("upgraded,exp", [(False, (6, 11)), (True, (8, 15))])
 def test_answer_in_kind(upgraded, exp):
     up = ("answer_in_kind",) if upgraded else ()
     f = make_fight(["answer_in_kind"], intents=["gather"], mnemos_hp=1000, upgraded=up)
+    f.player.grit = 1                      # not enough Grit: only the plain hit
     f.play(0)
-    assert 1000 - f.mnemos.hp == exp[0]
+    assert 1000 - f.mnemos.hp == exp[0] and f.player.grit == 1
     f = make_fight(["answer_in_kind"], intents=["gather"], mnemos_hp=1000, upgraded=up)
-    f.player.block = 1
+    assert f.player.grit == 2              # Heartwood: 2 Grit at the start of a fight
     f.play(0)
-    assert 1000 - f.mnemos.hp == exp[1]
+    assert 1000 - f.mnemos.hp == exp[1] and f.player.grit == 0
 
 
-@pytest.mark.parametrize("upgraded,exp", [(False, (8, 12)), (True, (10, 15))])
+# A-054: Rooted Like Oak = "Gain 8 Block. Gain 1 Grit" (upgraded 11), whatever the Wolf's intent
+@pytest.mark.parametrize("upgraded,exp", [(False, 8), (True, 11)])
 def test_stand_unbroken(upgraded, exp):
     up = ("stand_unbroken",) if upgraded else ()
-    f = make_fight(["stand_unbroken"], intents=["gather"], upgraded=up)
-    f.play(0)
-    assert f.player.block == exp[0]
-    f = make_fight(["stand_unbroken"], intents=["strike"], upgraded=up)
-    f.play(0)
-    assert f.player.block == exp[1]
+    for intent in ("gather", "strike"):
+        f = make_fight(["stand_unbroken"], intents=[intent], upgraded=up)
+        g0 = f.player.grit
+        f.play(0)
+        assert f.player.block == exp and f.player.grit == g0 + 1
 
 
 @pytest.mark.parametrize("intent", ["drain"])   # Decided 2026-11-07: Drain counts as an Attack intent
 def test_stand_unbroken_bonus_vs_drain_attack_intent_SPEC(intent):
-    """GDD: +4 if Mnemos's intent is an Attack. Drain is 'skull + sword: Attack 6, apply Sapped'."""
+    """GDD (old): +4 if Mnemos's intent is an Attack. A-054: the bonus is gone, Rooted Like Oak is a flat 8."""
     f = make_fight(["stand_unbroken"], intents=[intent])
     f.play(0)
-    assert f.player.block == 12
+    assert f.player.block == 8
 
 
 def test_stand_unbroken_bonus_vs_guarded_barrage_crush_kairos():
-    for it, bonus in (("guarded", 4), ("barrage", 4), ("crush", 4), (("kairos", "defend"), 0), ("ward", 0),
+    for it, bonus in (("guarded", 0), ("barrage", 0), ("crush", 0), (("kairos", "defend"), 0), ("ward", 0),   # A-054: no bonus
                       ("gather", 0), ("unravel", 0), ("blight", 0)):
         f = make_fight(["stand_unbroken"], intents=[it])
         f.play(0)
@@ -969,12 +982,17 @@ def test_bulwark_slam_with_exposed_and_might():
     assert 1000 - f.mnemos.hp == int((12 + 2) * 1.5)
 
 
-@pytest.mark.parametrize("upgraded,base", [(False, 11), (True, 15)])   # A-043: was 8/11
-def test_reprisal(upgraded, base):
+# A-054: Settle the Score = "Deal 8. Spend 3 Grit: deal 10 more" (upgraded 10 / 13); HP lost no longer matters
+@pytest.mark.parametrize("upgraded,base,more", [(False, 8, 10), (True, 10, 13)])
+def test_reprisal(upgraded, base, more):
     f = make_fight(["reprisal"], intents=["gather"], mnemos_hp=1000, upgraded=("reprisal",) if upgraded else ())
     f.player.hp_lost_last_enemy_turn = 7
+    f.play(0)                              # 2 Grit at the start: not enough to spend 3
+    assert 1000 - f.mnemos.hp == base
+    f = make_fight(["reprisal"], intents=["gather"], mnemos_hp=1000, upgraded=("reprisal",) if upgraded else ())
+    f.player.grit = 3
     f.play(0)
-    assert 1000 - f.mnemos.hp == base + 7
+    assert 1000 - f.mnemos.hp == base + more and f.player.grit == 0
 
 
 def test_reprisal_counts_hp_lost_not_blocked_and_resets_when_mnemos_skips():
@@ -1010,19 +1028,23 @@ def test_hex_bolt_bonus_ignores_might_and_staggered_DECIDED():
     assert 1000 - f.mnemos.hp == 5
 
 
-@pytest.mark.parametrize("upgraded,base", [(False, 12), (True, 16)])   # A-043: was 10/14
-def test_crescendo(upgraded, base):
+# A-054: Bitter Harvest is a Brew: "Deal 14, +5 per different status on the foe" (upgraded 19 / +6) next turn
+@pytest.mark.parametrize("upgraded,base,per", [(False, 14, 5), (True, 19, 6)])
+def test_crescendo(upgraded, base, per):
     up = ("crescendo",) if upgraded else ()
-    f = make_fight(["crescendo"], intents=["gather"], mnemos_hp=1000, upgraded=up)
-    st.add(f.mnemos, "venom", 3); st.add(f.mnemos, "sapped", 2)
+    f = make_fight(["crescendo"], class_id="hexweaver", intents=["gather", "gather"], mnemos_hp=1000, upgraded=up)
     f.play(0)
-    assert 1000 - f.mnemos.hp == base + 10
-    f = make_fight(["crescendo"], intents=["gather"], mnemos_hp=1000, upgraded=up)
+    assert 1000 - f.mnemos.hp == 0 and len(f.player.cauldron) == 1      # brewing: nothing yet
+    end(f)
+    assert 1000 - f.mnemos.hp == base                                  # no statuses on the foe
+    f = make_fight(["crescendo"], class_id="hexweaver", intents=["gather", "gather"], mnemos_hp=1000, upgraded=up)
     f.play(0)
-    assert 1000 - f.mnemos.hp == base
+    st.add(f.mnemos, "sapped", 3)
+    end(f)
+    assert 1000 - f.mnemos.hp == base + per
 
 
-@pytest.mark.parametrize("upgraded,base", [(False, 11), (True, 14)])   # A-043: was 9/12
+@pytest.mark.parametrize("upgraded,base", [(False, 10), (True, 13)])   # A-054: Shot, 10 / 13 (was 11 / 14)
 def test_exploit_the_gap_staggered_triple(upgraded, base):
     up = ("exploit_the_gap",) if upgraded else ()
     f = make_fight(["exploit_the_gap"], class_id="trickster", intents=["gather"], mnemos_hp=1000, upgraded=up)

@@ -24,7 +24,7 @@ from ai.boss_view import ACTIONS, BossView
 # --player-model ghost. models/mnemos_cp2.zip is kept for comparison.
 # Draw pile (A-015, 2026-11-15): the observation changed, so the wolf was retrained (weights carried over from CP4 by
 # weight surgery, ai/train_boss.py transplant). mnemos_cp4.zip expects the old 223-number observation and no longer runs.
-DEFAULT_MODEL = "models/mnemos_draw.zip"
+DEFAULT_MODEL = "models/mnemos_v2.zip"      # A-054 classes v2 (94 inputs); mnemos_draw.zip = the pre-v2 wolf
 
 _MODEL_CACHE: dict[str, object] = {}
 

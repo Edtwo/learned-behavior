@@ -76,20 +76,21 @@ def test_rampart():
 
 
 def test_answer_in_kind_bonus_only_with_block():
+    # A-054: Answer the Axe = Deal 6, and Spend 2 Grit (Heartwood starts with 2) to deal 5 more
     f = make_fight(["answer_in_kind", "hold_fast"])
     play(f, "answer_in_kind")
-    assert f.mnemos.hp == 96
+    assert f.mnemos.hp == 100 - 11 and f.player.grit == 0     # A-054 tuning: 6 + 5
     f.end_turn()                            # Ward intent; Bulwark keeps 0 of 0
     play(f, "hold_fast")
-    play(f, "answer_in_kind")
-    assert f.mnemos.hp == 96 - max(0, 8 - 14)  # Mnemos warded 14 Block -> all absorbed
-    assert f.mnemos.block == 14 - 8
+    play(f, "answer_in_kind")               # no Grit left: only the plain 6, all absorbed by the Wolf's 14 Block
+    assert f.mnemos.hp == 100 - 11
+    assert f.mnemos.block == 14 - 6
 
 
 def test_stand_unbroken_bonus_vs_attack_intent():
     f = make_fight(["stand_unbroken"], intents=["strike"])
     play(f, "stand_unbroken")
-    assert f.player.block == 12
+    assert f.player.block == 8              # A-054: no intent bonus any more (and +1 Grit)
     f2 = make_fight(["stand_unbroken"], intents=["gather"])
     play(f2, "stand_unbroken")
     assert f2.player.block == 8
@@ -126,9 +127,9 @@ def test_thornwall_is_absorbed_by_mnemos_block():
 
 def test_reprisal_adds_hp_lost_last_enemy_turn():
     f = make_fight(["reprisal"], intents=["crush", "gather"])
-    f.end_turn()                            # lose 11
+    f.end_turn()                            # lose 11 -> +1 Grit (2 -> 3)
     play(f, "reprisal")
-    assert f.mnemos.hp == 100 - (11 + 11)   # A-043: Settle the Score 11 (was 8)
+    assert f.mnemos.hp == 100 - (8 + 10)    # A-054: Deal 8, Spend 3 Grit: 10 more (was: + HP lost)
 
 
 def test_iron_memory_gives_block_each_turn():
