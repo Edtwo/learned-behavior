@@ -1,6 +1,6 @@
 """Pretrain the Ghost with BEHAVIOR CLONING on synthetic bot games (CP3).
 
-    python -m ai.train_ghost --runs-per-combo 60 --seed 100000            (draw pile: --name ghost_draw, the default)
+    python -m ai.train_ghost --runs-per-combo 60 --seed 100000            (classes v2: --name ghost_v2, the default)
 
 Steps:
   1. Play runs with every bot x class x tier (scripted Mnemos). At each player turn, the Ghost's recorder
@@ -187,13 +187,13 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=100_000)
     ap.add_argument("--workers", type=int, default=7)
     ap.add_argument("--epochs", type=int, default=60)
-    ap.add_argument("--name", default="ghost_draw", help="model name: models/<name>.pt and reports/training/<name>_*")
+    ap.add_argument("--name", default="ghost_v2", help="model name: models/<name>.pt and reports/training/<name>_*")
     ap.add_argument("--reuse-data", action="store_true", help="reuse the saved .npz instead of replaying games")
     args = ap.parse_args(argv)
 
     from ai.ghost import N_FEATURES, hide_hand, numpy_forward, numpy_layers, save_ghost
     out_path = f"models/{args.name}.pt"
-    data_path = DATA_DIR / f"ghost_draw_data_s{args.seed}_r{args.runs_per_combo}.npz"
+    data_path = DATA_DIR / f"{args.name}_data_s{args.seed}_r{args.runs_per_combo}.npz"
     t0 = time.time()
     if args.reuse_data and data_path.exists():
         d = dict(np.load(data_path))

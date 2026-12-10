@@ -90,12 +90,12 @@ def test_every_curse_is_unplayable():
 
 # --- made cards and in-fight upgrades never touch the deck -------------------------------------------------------
 def test_made_cards_join_the_hand_for_this_fight_only():
-    f = quick(["stone_toss"], cls="trickster")
+    f = quick(["hop_skip"], cls="trickster")           # A-054: Hop Skip makes the Pebble (Fletch makes Arrows now)
     n_slots = len(f.player.slots)
-    f.play(slot(f, "stone_toss"))
+    f.play(slot(f, "hop_skip"))
     pebbles = [i for i in f.player.hand if f.player.slots[i].card.id == "pebble"]
-    assert len(pebbles) == 2 and all(f.player.slots[i].temp for i in pebbles)
-    assert len(f.player.slots) == n_slots + 2
+    assert len(pebbles) == 1 and all(f.player.slots[i].temp for i in pebbles)
+    assert len(f.player.slots) == n_slots + 1
     f.play(pebbles[0])
     assert pebbles[0] in f.player.spent                # Pebbles are Consumed
 
@@ -123,7 +123,7 @@ def test_scale_by_cards_played_this_turn():
 
 
 def test_condition_below_half_hp():
-    for hp, dealt in ((80, 7), (20, 11)):
+    for hp, dealt in ((80, 7), (20, 7)):               # A-054: Grit Your Teeth has no HP condition any more (Deal 7, +1 Grit)
         f = quick(["grit_your_teeth"], hp=hp)
         f.mnemos.block = 0
         before = f.mnemos.hp
@@ -151,11 +151,12 @@ def test_power_on_card_played_with_a_tag_filter():
 
 
 def test_power_turn_start_and_copies_stack():
-    f = quick(["the_sling", "the_sling"], cls="trickster")
-    for i in [i for i in f.player.hand if f.player.slots[i].card.id == "the_sling"]:
+    # A-054: the Sling is Fletcher's Knife now; the retired Nimble Fingers still adds a Pebble at turn start
+    f = quick(["nimble_fingers", "nimble_fingers"], cls="trickster")
+    for i in [i for i in f.player.hand if f.player.slots[i].card.id == "nimble_fingers"]:
         f.play(i)
-    assert f.player.powers["the_sling"]["n"] == 2
-    assert f.public_state()["player"]["rituals"]["the_sling"] == 2
+    assert f.player.powers["nimble_fingers"]["n"] == 2
+    assert f.public_state()["player"]["rituals"]["nimble_fingers"] == 2
     f.end_turn()
     if not f.over:
         assert sum(1 for i in f.player.hand if f.player.slots[i].card.id == "pebble") == 2
@@ -172,10 +173,10 @@ def test_stacked_cordwood_keeps_block():
 
 
 def test_woodsmoke_triggers_on_consume():
-    f = quick(["woodsmoke", "old_anger"])
+    f = quick(["woodsmoke", "rage_of_the_woods"])      # A-054: Old Anger is no longer Consume
     f.play(slot(f, "woodsmoke"))
     b = f.player.block
-    f.play(slot(f, "old_anger"))
+    f.play(slot(f, "rage_of_the_woods"))
     assert f.player.block == b + 3
 
 
@@ -202,8 +203,8 @@ def test_curse_event_op_adds_a_curse():
 
 # --- batch 2: keepsakes and remedies ----------------------------------------------------------------------------
 def test_keepsake_card_filters_and_shared_ops():
-    f = quick(["stone_toss"], cls="trickster", relics=("slingshot", "slingshot"))
-    f.play(slot(f, "stone_toss"))
+    f = quick(["hop_skip"], cls="trickster", relics=("slingshot", "slingshot"))      # A-054: Hop Skip makes the Pebble
+    f.play(slot(f, "hop_skip"))
     b = f.player.block
     f.play(next(i for i in f.player.hand if f.player.slots[i].card.id == "pebble"))
     assert f.player.block == b + 4                    # 2 copies x 2 Block

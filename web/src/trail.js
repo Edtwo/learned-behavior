@@ -217,12 +217,12 @@ function signpost(g, str, x, y, dim) {
   const tw = Math.max(16, str.length * 2.9 + 6);
   if (pixelMapReady()) {                                // a pixel label under the stop
     pixelBox(g, x - tw / 2, y, tw, 9, dim ? mix("folk_2", "night_0", 0.4) : "folk_0", dim ? null : "light_0", dim ? null : "folk_1");
-    text(g, str, x, y + 0.6, dim ? "night_0" : "folk_3", { align: "center", size: 5.6, maxW: tw - 5 });
+    text(g, str, x, y + 0.6, dim ? "night_0" : "folk_3", { align: "center", size: 6.1, maxW: tw - 5 });
     return;
   }
   blit(g, cached(`trail|sign|${str}|${dim ? 1 : 0}`, tw, 9, 3, (q) => {
     paper(q, [[0, 0.6], [tw - 2.6, 0], [tw, 4.2], [tw - 2.4, 8.2], [0.4, 7.8]], dim ? mix("folk_2", "night_0", 0.4) : "folk_0", { lift: 0.5, blur: 1, tone: 0.14, jitter: 0.1 });
-    text(q, str, (tw - 2) / 2, 0.4, dim ? "night_0" : "folk_3", { align: "center", size: 5.6, maxW: tw - 5 });
+    text(q, str, (tw - 2) / 2, 0.4, dim ? "night_0" : "folk_3", { align: "center", size: 6.1, maxW: tw - 5 });
   }), x - tw / 2, y);
 }
 
@@ -361,9 +361,9 @@ export function drawTrail(g, st, deps) {
   else text(g, "The Path", 90, 4, "wolf_eye_0", { align: "center", font: "title", size: 11.5, maxW: 150, shadow: true });
   const head = st.act ? `${st.act_name}  ·  act ${st.act} of ${st.acts}` : `after ${pathName(st.round)}  ·  next: ${pathName(st.round + 1)}`;
   // the night (A-032): a text label until the darkening sky; beasts and elites grow stronger as it deepens
-  if (st.night) text(g, `${st.night.name}  ·  night ${st.night.value}` + (st.night.next_at !== null ? ` / ${st.night.next_at}` : ""), 90, 25.4, st.night.stage >= 2 ? "wolf_eye_0" : "light_1", { align: "center", size: 5.6, maxW: 150 });
+  if (st.night) text(g, `${st.night.name}  ·  night ${st.night.value}` + (st.night.next_at !== null ? ` / ${st.night.next_at}` : ""), 90, 25.4, st.night.stage >= 2 ? "wolf_eye_0" : "light_1", { align: "center", size: 6.1, maxW: 150 });
   text(g, head, 90, 17.6, "light_1", { align: "center", size: 6.2, maxW: 150 });
-  if (maxLook > 0 && look < 4 && !walking) text(g, "drag down to look ahead toward the Wolf", 90, 33, "wolf_2", { align: "center", size: 5.2, maxW: 160 });
+  if (maxLook > 0 && look < 4 && !walking) text(g, "drag down to look ahead toward the Wolf", 90, 33, "wolf_2", { align: "center", size: 6, maxW: 160 });
 
   drawPanel(g, st, by, walking);
 }
@@ -423,14 +423,14 @@ function drawPanel(g, st, by, walking) {
     text(g, name, 30, y0 + 16, q.act ? "wolf_eye_1" : "wolf_2", { size: 8 });
     paragraph(g, desc, 30, y0 + 26, 86, "light_0", { maxLines: 3, size: 6, lineHeight: 6.6 });
     if (q.act) button(g, "Go", 122, y0 + 22, 46, 18, () => go(q), { ap: 3, id: "go", edge: "wolf_eye_0", sfx: "page", disabled: !!walking });
-    text(g, "tap another stop to compare", 90, y0 + 48.6, "wolf_2", { align: "center", size: 5.4 });
+    text(g, "tap another stop to compare", 90, y0 + 48.6, "wolf_2", { align: "center", size: 6 });
   } else {
     text(g, walking ? "..." : "Choose one stop before the Wolf finds you again", 90, y0 + 16, "light_0", { align: "center", size: 6.2, maxW: 158 });
     let y = y0 + 25;
-    if (S.notes[0]) { paragraph(g, S.notes[0], 12, y, 156, "light_1", { maxLines: 1, size: 5.8, lineHeight: 6.4 }); y += 7; }
-    paragraph(g, `Your basket (${st.deck.length}): ` + st.deck.map((c) => c.name).join(", "), 12, y, 156, "light_0", { maxLines: st.relics.length ? 2 : 3, size: 5.6, lineHeight: 6.1 });
+    if (S.notes[0]) { paragraph(g, S.notes[0], 12, y, 156, "light_1", { maxLines: 1, size: 6.2, lineHeight: 6.4 }); y += 7; }
+    paragraph(g, `Your basket (${st.deck.length}): ` + st.deck.map((c) => c.name).join(", "), 12, y, 156, "light_0", { maxLines: st.relics.length ? 2 : 3, size: 6.1, lineHeight: 6.1 });
     // stacking keepsakes (A-022): one name per keepsake with its count (art: icons with a number badge)
     const keeps = st.keepsakes || st.relics.map((r) => ({ id: r, name: S.content.relics[r] ? S.content.relics[r].name : r, count: 1 }));
-    if (keeps.length) text(g, "Keepsakes: " + keeps.map((k) => k.name + (k.count > 1 ? ` ×${k.count}` : "")).join(", "), 12, y0 + 50, "wolf_eye_0", { size: 5.6, maxW: 156 });
+    if (keeps.length) text(g, "Keepsakes: " + keeps.map((k) => k.name + (k.count > 1 ? ` ×${k.count}` : "")).join(", "), 12, y0 + 50, "wolf_eye_0", { size: 6.1, maxW: 156 });
   }
 }

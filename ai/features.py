@@ -19,13 +19,15 @@ _SPECIAL_OPS = {"damage_equal_block", "double_venom", "cleanse", "ritual", "reve
                 "obscure", "forget", "kairos_reset",
                 "heal_by_poison", "block_per_card", "draw_next_turn",    # A-047
                 "lose_hp", "add_card", "upgrade_hand", "power", "block_next_turn", "energy_next_turn",
-                "discard_draw", "consume_hand", "remove_enemy_block", "self_status", "poison_burst", "chip"}    # A-049
+                "discard_draw", "consume_hand", "remove_enemy_block", "self_status", "poison_burst", "chip",    # A-049
+                "grit", "fletch", "aim"}                                                                        # A-054
 
 CARD_FEATURE_NAMES = (
     [n for n, _ in _NUMERIC]
     + [f"type_{t}" for t in _TYPES]
     + [f"tag_{t}" for t in TAGS]
     + ["echo", "consume", "conditional", "upgraded"]
+    + ["shot", "brew", "grit"]          # A-054 class mechanics: Arrows spent, a Brew (happens next turn), Grit gained/spent
 )
 # One card in the HAND (draw pile, A-015): is there a card here, can she afford it, and what it does.
 HAND_FEATURE_NAMES = ["present", "playable"] + CARD_FEATURE_NAMES
@@ -43,7 +45,19 @@ def card_features(card, stats, upgraded: bool) -> list[float]:
     raw = {n: 0.0 for n, _ in _NUMERIC}
     conditional = 0.0
     raw["cost"] = stats.cost if stats.cost >= 0 else 3      # A-049: an X card counts as costly
-    for e in stats.effects:
+    grit = 0
+    effects = []
+    for e in stats.effects:                                 # A-054: a Grit spender's bonus counts (as conditional)
+        if e["op"] == "spend_grit":
+            grit += e.get("amount", 1)
+            conditional = 1.0
+            effects += list(e.get("effects", ()))
+        elif e["op"] == "grit":
+            grit += e.get("amount", 0)
+            effects.append(e)
+        else:
+            effects.append(e)
+    for e in effects:
         op = e["op"]
         if "if" in e or "scale" in e or "x" in e:
             conditional = 1.0
@@ -73,7 +87,17 @@ def card_features(card, stats, upgraded: bool) -> list[float]:
     out += [1.0 if card.type == t else 0.0 for t in _TYPES]
     out += [1.0 if card.tag == t else 0.0 for t in TAGS]
     out += [float(card.is_echo), float(card.is_consume), conditional, float(upgraded)]
+    out += [_clip(card.arrows / 2), float(card.is_brew), _clip(grit / 5)]
     return out
+
+
+N_CLASS_RES = 4
+
+
+def class_resource_features(fight) -> list[float]:
+    """A-054: each class's own resource (public: the screen shows them to both sides)."""
+    p = fight.player
+    return [_clip(p.grit / 10), _clip(p.arrows / 10), _clip(p.aim / 10), _clip(len(p.cauldron) / 3)]
 
 
 def hand_features(fight, pos: int) -> list[float]:

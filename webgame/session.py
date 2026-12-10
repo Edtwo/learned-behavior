@@ -33,8 +33,8 @@ from engine.content import classes
 from engine.run import Run
 
 CONDITIONS = ("adaptive", "frozen")
-BOSS_NPZ = "models/mnemos_draw.npz"      # the draw-pile wolf and Ghost (A-015); the cp4/cp3 ones need all cards
-GHOST_NPZ = "models/ghost_draw.npz"
+BOSS_NPZ = "models/mnemos_v2.npz"      # the classes-v2 wolf and Ghost (A-054); older ones need older inputs
+GHOST_NPZ = "models/ghost_v2.npz"
 VERSION = "v0.7-mysteries"               # A-031..A-033: ? events, the night, rarer heal cards; v0.6-peddler: thread (A-026..A-028)
 
 

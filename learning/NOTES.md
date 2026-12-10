@@ -410,3 +410,22 @@ in `engine/run.py` ("The night") and `engine/data/acts.json` `night`.
   Wolf depending on how late they arrive. If we compared "did the Wolf beat them" across players without noticing,
   a slow player's losses could look like the Wolf learning better. So every Wolf fight logs `night_stage` and the
   analysis must compare players at the same stage (or include the stage as a variable).
+
+### 2026-11-26 — Classes v2: Woodcutter, Hedge Witch, Huntsman (A-054)
+- You asked for fighter / mage / archer classes. Each now has its own resource: **Grit** (Woodcutter, earned by
+  taking hits, spent on big swings), **Brews** (Hedge Witch, spells that go off next turn) and **Arrows + Aim**
+  (Huntsman). Code: `engine/combat.py` (search A-054), `design/CLASSES_V2.md`.
+- AI lesson, **adding new inputs to a trained network** (builds on transfer learning / weight surgery): the Wolf and
+  the Ghost need to SEE Grit, Arrows, Aim and the Cauldron, so their input grew from 87 to 94 numbers. A network's
+  first layer has one column of weights per input. We copied every old column to where its number now sits and
+  started the 7 new columns at zero (`transplant_v2` in `ai/train_boss.py`), so on day one the new Wolf plays
+  exactly like the old one and training only has to learn what the new numbers are worth. The Ghost was small
+  enough to retrain from scratch in about a minute (`models/ghost_v2.pt`).
+- Why each class has a learnable habit: the experiment needs players the Wolf CAN read (spending Grit when it is
+  high, brewing on quiet turns, shooting at full Aim) and one class with tools to resist being read (the Huntsman).
+- **More exploration is not always better** (builds on concept 38): the new Wolf's learning curve was flat, so a
+  second run turned up the entropy bonus (how much PPO is rewarded for trying different moves) and the step size.
+  It did change the Wolf, it Pounced twice as often, but its Pounces landed less often and it won less. Exploring
+  helps when the good move has never been tried (CP4's missing Pounce); here the Wolf already knew the moves, and
+  extra randomness only made it gamble more. We kept the first model. Lesson: change one thing, measure on fresh
+  seeds, keep the better one.

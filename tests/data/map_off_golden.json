@@ -1,10 +1,10 @@
 {
- "bastion/greedy/1/False/False": "27d644c55be02384e438f0ae9cba810d434f18ff1f55f0934b1eea92dfac1f60",
- "hexweaver/turtle/2/False/False": "26fc1d2a8c6de83c14011e45afa90b905884af2b665d5634a4fb06818b72bd3f",
- "trickster/combo/3/True/False": "cd4405afaf3f309fa261a9d820d02deb7e7eaad890e92a9564d32f6c2bb1322a",
- "bastion/healer/4/True/True": "2309ee45f0d337e2a793bbe1f90b394c7d36bfe23ab097b9432dd52a17e22c42",
- "hexweaver/random/5/False/True": "f229adab99cd3a4cdca6a9ce852c1219699ec7606f5d68d3b59d96cd6af22462",
- "trickster/adaptive/6/True/True": "ca2e61b4164804b052b0b141c7a25312d78f5a80cbd06fdebb67f812141770c5",
- "bastion/noisy/7/False/False": "ed5abeca24d8382fd4b5b394fe6be80c8ca92190161a5b747c996c6a655c8d16",
- "hexweaver/greedy/8/True/True": "fc114d1f897b8959c24685f41d3739754bbbc8b2509c6ae6e62fce2f8aab0c36"
+ "bastion/greedy/1/False/False": "400798eaf37e815570e6ddd929169dd6278fe7ea318622dc71c0f7e0c832324d",
+ "hexweaver/turtle/2/False/False": "1dc4a2c77efa602c319b390186ee7170164d15ba88870f3ba990793ef9dc6934",
+ "trickster/combo/3/True/False": "d5dd7e1184eefad591e71f69692521b3f5b8776d938b48fa5c8f22aa073115ba",
+ "bastion/healer/4/True/True": "5dee71bf5eb0e1970cd923e271feb61789bfbb21c6641a8eb2bc82315e485655",
+ "hexweaver/random/5/False/True": "ca4ebbfd023b64450bc32efc3d114353a64f9c6992a1918645369f034dc4aad2",
+ "trickster/adaptive/6/True/True": "af1a281ef06d7b473636cd9c5790719e50613649468929fd4904655abf70b93c",
+ "bastion/noisy/7/False/False": "c04339bd2634a26b2f9433906876e01d958bdec07728bb61496a913fcbed849a",
+ "hexweaver/greedy/8/True/True": "affac915309a9beff0e4aa4e4d3e1c4305bf6a68f31f3657fcdee4b4735272ec"
 }

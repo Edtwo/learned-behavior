@@ -82,7 +82,7 @@ def test_multi_fight_episodes_are_deterministic():
 # --- NumPy inference and sampling -----------------------------------------------
 @pytest.fixture(scope="module")
 def cp2():
-    return load_model("models/mnemos_draw.zip")   # draw pile (A-015): the new-shape wolf
+    return load_model("models/mnemos_v2.zip")   # classes v2 (A-054): the current-shape wolf
 
 
 def test_numpy_policy_matches_pytorch(cp2):

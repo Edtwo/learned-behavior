@@ -68,11 +68,16 @@ def check_fight(fight, events) -> None:
         elif t == "venom" and e["amount"] <= 0:
             _fail("venom event with no damage")
 
+    # A-054 class resources stay in range
+    if not (0 <= p.grit <= 10 and 0 <= p.arrows <= 10 and p.aim >= 0 and len(p.cauldron) <= 3):
+        _fail(f"class resource out of range: grit {p.grit}, arrows {p.arrows}, aim {p.aim}, brewing {len(p.cauldron)}")
+
     # masking: legal list == truly playable cards
     if not fight.over:
         listed = {a["slot"] for a in fight.legal_actions() if a["type"] == "play"}
         for i, s in enumerate(p.slots):
             truly = i in p.hand and (not s.used_up) and s.stats.cost <= p.energy and not s.card.unplayable
+            truly = truly and s.card.arrows <= p.arrows and not (s.card.is_brew and len(p.cauldron) >= 3)   # A-054
             if truly != (i in listed):
                 _fail(f"mask wrong for slot {i} ({s.card.id}): playable={truly}, listed={i in listed}")
         # draw pile (A-015): every card is in exactly one pile, spent cards are used up, the hand is not too big

@@ -13,14 +13,16 @@ def trick_fight(deck, **kw):
 def test_trickster_hp_and_starting_deck():
     from engine.run import Run
     r = Run("trickster", seed=0)
-    assert r.max_hp == 90 # A-036 (Stray 84 -> 90);                    # decision A-003 (was 80), A-018 (76 -> 84)
-    assert [c.card_id for c in r.deck] == ["flicker", "hold_fast", "quick_cut", "feint", "echoing_blow", "flicker", "hold_fast"]   # A-015: 7 cards
+    assert r.max_hp == 80 # A-054: Huntsman (was 90)
+    assert [c.card_id for c in r.deck] == ["flicker", "hold_fast", "quick_cut", "feint", "sleight_of_hand", "flicker", "hold_fast"]   # A-015: 7 cards
 
 
-def test_quick_cut_costs_zero():
+def test_quick_cut_is_a_shot_costing_one_energy_and_one_arrow():
+    # A-054: Loose an Arrow: cost 1 (was 0), deals 7 (was 4), spends 1 of the 6 starting Arrows (A-054 tuning: was 5)
     f = trick_fight(["quick_cut"])
+    assert f.player.arrows == 6
     play(f, "quick_cut")
-    assert f.player.energy == 3 and f.mnemos.hp == 96
+    assert f.player.energy == 2 and f.mnemos.hp == 93 and f.player.arrows == 5
 
 
 def test_feint_reveals_kairos_prediction():
@@ -77,7 +79,7 @@ def test_exploit_the_gap_triples_on_stagger():
     f = trick_fight(["exploit_the_gap"])
     st.add(f.mnemos, "staggered", 1)
     play(f, "exploit_the_gap")
-    assert f.mnemos.hp == 100 - int(11 * 1.5) * 3   # A-043: base 11 (was 9)
+    assert f.mnemos.hp == 100 - int(10 * 1.5) * 3   # A-054: base 10 (was 11)
 
 
 def test_patient_knife_grows_with_kairos_misses():

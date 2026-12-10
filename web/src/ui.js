@@ -1,7 +1,7 @@
 // ui.js: shared UI state, the tap-target registry and reusable handcrafted widgets (felt buttons, paper panels,
 // ribbon bars, card faces, stitched damage tags, thread sparks).
 import { PIXEL_UI, pixelBox, drawPixelText } from "./pixelui.js";
-import { pixelCardArt, drawPixelCardArt, pixelCardsReady } from "./pixelworld.js";
+import { pixelCardArt, mechArtKey, drawPixelCardArt, pixelCardsReady } from "./pixelworld.js";
 import {
   cached, blit, paper, felt, satin, stitch, seam, cross, knot, hatch, text, textW, wrap, rr, ell, shade, mix, rgba, col, rng, hashStr,
   SIZE, clamp01, easeOut, backOut, glow,
@@ -123,7 +123,8 @@ export function cardInfo(id, o = {}) {      // build the display info for a card
   const c = S.content.cards[id];
   const up = !!o.upgraded;
   return { id, name: o.name || c.name + (up ? "+" : ""), type: c.type, tag: c.tag, rarity: c.rarity,
-           cost: o.cost ?? (up ? c.plus_cost : c.cost), text: o.text ?? (up ? c.plus_text : c.text), upgraded: up };
+           cost: o.cost ?? (up ? c.plus_cost : c.cost), text: o.text ?? (up ? c.plus_text : c.text), upgraded: up,
+           arrows: c.arrows || 0, brew: (c.keywords || []).includes("brew"), owner: c.owner };     // A-054
 }
 export function cardArtId(info) {
   if (hasSprite("card_art_" + info.id)) return "card_art_" + info.id;
@@ -132,7 +133,7 @@ export function cardArtId(info) {
 
 export const CARD_W = 56, CARD_H = 66;
 function clipRR(g, x, y, w, h, r) { const a = rr(x, y, w, h, r); g.beginPath(); g.moveTo(a[0][0], a[0][1]); for (const p of a) g.lineTo(p[0], p[1]); g.closePath(); }
-function cardFace(g, info, state, cd) {
+function cardFace(g, info, state, cd, nameW = 0) {
   const w = CARD_W, h = CARD_H, thread = RARITY_THREAD[info.rarity] || "wolf_2";
   const cloth = (TYPE_COLOR[info.type] || TYPE_COLOR.technique)();
   if (PIXEL_UI) {                     // pixel card: a type-coloured box, the rarity's inner line, a dark picture window
@@ -145,7 +146,7 @@ function cardFace(g, info, state, cd) {
   }
   g.save(); clipRR(g, 4.2, 4.4, 47.6, 20, 1.6); g.clip();
   // A-051: a card with its own paper picture keeps it; the rest get the pixel picture for their kind
-  const px = hasSprite("card_art_" + info.id) ? null : pixelCardArt(info);
+  const px = mechArtKey(info) || (hasSprite("card_art_" + info.id) ? null : pixelCardArt(info));
   if (!(px && drawPixelCardArt(g, px, 4.2, 4.4 - 7.85, 47.6 / 32))) paint(g, cardArtId(info), 4.2, 4.4 - 7.85, 47.6 / 32);
   g.restore();
   // name and rules, handwritten on parchment
@@ -153,6 +154,13 @@ function cardFace(g, info, state, cd) {
   else paper(g, rr(3.4, 26.8, 49.2, 35.8, 2), info.upgraded ? "folk_0" : mix("folk_0", "folk_1", 0.18), { lift: 0.4, blur: 0.9, tone: 0, jitter: 0.14 });
   if (info.upgraded && !PIXEL_UI) stitch(g, rr(4.5, 27.9, 47, 33.6, 1.4), { color: "wolf_eye_0", len: 1.1, gap: 0.9, width: 0.34 });
   if (info.rarity === "rare") for (const x of [5.6, 50.4]) cross(g, x, 60.4, 0.8, "wolf_eye_0", { flat: true });
+  if (nameW && nameW < 44) {
+    // UI pass (2026-11-26): in a crowded hand only the card's left strip shows, so the name is written in that strip
+    // (up to 2 lines, left-aligned) and the rules are left for the lifted card (tap to read it).
+    const nsz = 6, lines = wrap(info.name, nameW - 4, { size: nsz }).slice(0, 3);
+    const lh = nsz * 1.02, y0 = 27.4 + Math.max(0, (34 - lines.length * lh) / 2 - 3);
+    lines.forEach((ln, i) => text(g, ln, 4.8, y0 + i * lh, info.upgraded ? "red_0" : "night_0", { size: nsz, maxW: nameW - 4 }));
+  } else {
   text(g, info.name, 28, 27.4, info.upgraded ? "red_0" : "night_0", { align: "center", size: 6.3, maxW: 46 });
   seam(g, 8, 35.4, 48, 35.4, "folk_2", { len: 1.2, gap: 1, width: 0.28, flat: true });
   let body = String(info.text || "");
@@ -164,6 +172,7 @@ function cardFace(g, info, state, cd) {
   if (lines.length > max) { lines = lines.slice(0, max); lines[max - 1] = lines[max - 1].replace(/[ ,.;:]*\S*$/, "") + "…"; }
   const y0 = 36.6 + Math.max(0, (25.4 - lines.length * size * 1.1) / 2 - 0.6);
   lines.forEach((ln, i) => richLine(g, ln, 28, y0 + i * size * 1.1, "folk_3", size));
+  }
   // the cost, on an amber button
   if (info.type === "curse") {                                       // A-049: no cost, a dark wash over the picture
     g.save(); g.fillStyle = rgba("night_0", 0.55); g.fillRect(4.2, 4.4, 47.6, 20); g.restore();
@@ -203,12 +212,19 @@ export const KEYWORDS = {
   Fury: "Every attack deals that much more damage, for the rest of the fight.",
   Startled: "Takes 50% more damage until its next turn.",
   Block: "Stops that much damage. It goes away at the start of your next turn.",
+  // A-054 class mechanics (design/CLASSES_V2.md)
+  Grit: "Woodcutter: gain 1 whenever a blow costs you HP or you block all of it (up to 10). Cards spend it for a big bonus.",
+  Brew: "Goes into your Cauldron instead of happening now, and goes off at the start of your next turn. Up to 3 can brew.",
+  Shot: "An arrow: costs 1 Arrow as well as Energy (more if it says so). Your Aim adds to every hit, then Aim is used up.",
+  Arrows: "The Huntsman starts each fight with 6 (at most 10). Shots spend them; Fletch cards make more.",
+  Aim: "Adds that much damage to every hit of your next Shot.",
 };
-const KW_RE = /\b(Echo|Consume|Ritual|Keep|Unplayable)\b/g;
+const KW_RE = /\b(Echo|Consume|Ritual|Keep|Unplayable|Brew|Shot)\b/g;
 const kwColor = () => shade("pounce", -0.35);
 // A-046: status words get their own colour, and live numbers (marked «N» higher / ‹N› lower by the engine) go green/red
-const STATUS_COL = { Torn: "damage", Weary: "wolf_1", Poison: "poison", Poisoned: "poison", Fury: "red_1", Startled: "pounce", Block: "block" };
-const RICH_RE = /(\b(?:Echo|Consume|Ritual|Keep|Unplayable|Torn|Weary|Poisoned|Poison|Fury|Startled|Block)\b|«\d+»|‹\d+›)/g;
+const STATUS_COL = { Torn: "damage", Weary: "wolf_1", Poison: "poison", Poisoned: "poison", Fury: "red_1", Startled: "pounce", Block: "block",
+  Grit: "damage", Aim: "wolf_eye_0", Arrow: "folk_2", Arrows: "folk_2" };     // A-054
+const RICH_RE = /(\b(?:Echo|Consume|Ritual|Keep|Unplayable|Brew|Shot|Grit|Arrows|Arrow|Aim|Torn|Weary|Poisoned|Poison|Fury|Startled|Block)\b|«\d+»|‹\d+›)/g;
 const bare = (s) => s.replace(/[«»‹›]/g, "");
 // one centred line where keyword words get the keyword colour
 function richLine(g, ln, cx, y, color, size) {
@@ -242,8 +258,9 @@ function cardKeywords(cid) {
   if (!c) return [];
   const found = new Set((String(c.text) + " " + String(c.plus_text)).match(RICH_RE) || []);
   if (found.has("Poisoned")) found.add("Poison");
+  if (found.has("Arrow")) found.add("Arrows");
   if (c.type === "ritual") found.add("Ritual");
-  return ["Unplayable", "Ritual", "Echo", "Consume", "Keep", "Torn", "Weary", "Poison", "Fury", "Startled"].filter((k) => found.has(k)).slice(0, 3);
+  return ["Unplayable", "Brew", "Shot", "Grit", "Aim", "Arrows", "Ritual", "Echo", "Consume", "Keep", "Torn", "Weary", "Poison", "Fury", "Startled"].filter((k) => found.has(k)).slice(0, 3);
 }
 // h: the card hit under the mouse, or null; falls back to the selected card in a fight or a draft
 export function drawKeywordTip(g, h) {
@@ -276,7 +293,8 @@ export function tag(g, str, cx, cy, color = "damage", size = 6.4) {
 }
 export function cardSprite(info, o = {}) {
   const state = o.state || "";
-  return cached(["card", info.id, info.upgraded, info.cost, info.name, info.text, state, o.cd || 0, pixelCardsReady()].join("|"), CARD_W, CARD_H, 4, (g) => cardFace(g, info, state, o.cd), 1.25);
+  const nameW = o.nameW && o.nameW < 44 ? Math.round(o.nameW) : 0;
+  return cached(["card", info.id, info.upgraded, info.cost, info.name, info.text, state, o.cd || 0, nameW, pixelCardsReady()].join("|"), CARD_W, CARD_H, 4, (g) => cardFace(g, info, state, o.cd, nameW), 1.25);
 }
 // o: {w (h follows the card's shape), state, cd, selected, lift (0..1), rot, alpha, scale}
 export function drawCard(g, info, x, y, o = {}) {

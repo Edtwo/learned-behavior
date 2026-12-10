@@ -100,10 +100,10 @@ def test_rest_then_relic_round_heal_stack():
     go_to_round(r, 3)
     end = win_fight(r, hp_before=5)
     assert r.phase == "relic"
-    rested = min(80, end + int(80 * tier_cfg(0)["rest_heal"]))
+    rested = min(72, end + int(72 * tier_cfg(0)["rest_heal"]))      # A-054: Hedge Witch HP 80 -> 72
     assert r.hp == rested
     r.step({"type": "relic", "skip": True})
-    assert r.hp == min(80, rested + 12)                     # int(80 * 0.15)
+    assert r.hp == min(72, rested + 10)                     # int(72 * 0.15)
 
 
 def test_rest_uses_max_hp_after_skip_reward():
@@ -147,8 +147,8 @@ def test_rest_heal_is_decreasing_and_positive_in_data():
 
 # ---------------------------------------------------------------- A-003 class HP
 def test_class_hp_values_and_fresh_runs():
-    assert {k: v.hp for k, v in classes().items()} == {"bastion": 90, "hexweaver": 80, "trickster": 90}
-    for cid, hp in (("bastion", 90), ("hexweaver", 80), ("trickster", 90)):
+    assert {k: v.hp for k, v in classes().items()} == {"bastion": 90, "hexweaver": 72, "trickster": 80}   # A-054
+    for cid, hp in (("bastion", 90), ("hexweaver", 72), ("trickster", 80)):
         r = Run(cid, seed=1)
         assert r.hp == r.max_hp == hp
         assert r.fight.player.max_hp == hp

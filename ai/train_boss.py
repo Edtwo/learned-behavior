@@ -139,7 +139,10 @@ def train(timesteps: int, seed: int = 0, name: str = "mnemos", n_envs: int = 4, 
         # The observation changed size (draw pile, A-015: 223 -> 87 numbers), so the old weights cannot load as
         # they are. WEIGHT SURGERY: build a fresh network and copy every weight that still means the same thing.
         model = MaskablePPO("MlpPolicy", venv, seed=seed, device="cpu", verbose=verbose, **hp)
-        transplant(old, model)
+        if venv.observation_space.shape[0] - old.observation_space.shape[0] == V2_NEW_INPUTS:
+            transplant_v2(old, model)          # A-054: classes v2 added 7 inputs to the draw-pile wolf
+        else:
+            transplant(old, model)
     else:
         model = MaskablePPO("MlpPolicy", venv, seed=seed, device="cpu", verbose=verbose, **hp)
     cb = EvalLogger(name, eval_freq, eval_episodes, eval_seed, opponents, csv_dir, model_dir, env_kwargs)
@@ -197,6 +200,49 @@ def transplant(old, new) -> dict:
     return {"copied": copied, "surgery": surgery}
 
 
+# A-054 (classes v2): the draw-pile observation grew by 7 numbers: 3 new card features (shot, brew, grit) inside the
+# deck summary's "mean card" block, and 4 class-resource numbers at the very end (Grit, Arrows, Aim, Brews brewing).
+V2_NEW_INPUTS = 7
+
+
+def v2_inserted_columns(n_new: int) -> list[int]:
+    """Column numbers in the NEW observation that did not exist before classes v2."""
+    from ai.boss_view import CLASS_IDS, RITUALS
+    from ai.features import N_CARD, N_CLASS_RES
+    deck_start = 14 + len(CLASS_IDS) + len(RITUALS)
+    mean_start = deck_start + 4 + 4 + 4                    # deck sizes, unseen tags, deck tags, then the mean card
+    new_card_cols = [mean_start + N_CARD - 3 + i for i in range(3)]   # the 3 new card features are its last 3
+    return new_card_cols + [n_new - N_CLASS_RES + i for i in range(N_CLASS_RES)]
+
+
+def transplant_v2(old, new) -> dict:
+    """Weight surgery for classes v2: every old input column is copied to where that number now sits, and the 7
+    new input columns start at ZERO, so on day one the wolf plays exactly like the draw-pile wolf and PPO then
+    learns what Grit, Arrows, Aim and the Cauldron are worth (the same idea as transplant() above)."""
+    import torch
+    o_sd, n_sd = old.policy.state_dict(), new.policy.state_dict()
+    copied, surgery = [], []
+    with torch.no_grad():
+        for k, w in n_sd.items():
+            ow = o_sd.get(k)
+            if ow is None:
+                continue
+            if ow.shape == w.shape:
+                w.copy_(ow)
+                copied.append(k)
+            elif w.dim() == 2 and ow.shape[0] == w.shape[0] and w.shape[1] - ow.shape[1] == V2_NEW_INPUTS:
+                new_cols = set(v2_inserted_columns(w.shape[1]))
+                keep = [c for c in range(w.shape[1]) if c not in new_cols]
+                w.zero_()
+                w[:, keep] = ow
+                surgery.append(k)
+            else:
+                raise ValueError(f"cannot transplant {k}: {tuple(ow.shape)} -> {tuple(w.shape)}")
+    new.policy.load_state_dict(n_sd)
+    print(f"transplant_v2: {len(copied)} tensors copied, first-layer surgery on {surgery}")
+    return {"copied": copied, "surgery": surgery}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Train the base Mnemos with MaskablePPO.")
     ap.add_argument("--timesteps", type=int, default=2_000_000, help="total Mnemos decisions to train on")
@@ -212,6 +258,8 @@ def main(argv=None):
     ap.add_argument("--player-model", choices=("counter", "ghost"), default="counter")
     ap.add_argument("--no-study", action="store_true", help="Ghost never studies between fights (frozen)")
     ap.add_argument("--init-from", default=None, help="start from this model's weights, e.g. models/mnemos_cp2.zip")
+    ap.add_argument("--learning-rate", type=float, default=3e-4, help="PPO step size (A-054: raise to leave a plateau)")
+    ap.add_argument("--ent-coef", type=float, default=0.01, help="entropy bonus: higher = explores more")
     args = ap.parse_args(argv)
     opps = list(BOTS) if args.opponent == "all" else args.opponent.split(",")
     env_kwargs = {}
@@ -219,7 +267,8 @@ def main(argv=None):
         env_kwargs = {"fights_per_episode": args.fights_per_episode, "player_model": args.player_model,
                       "study": not args.no_study}
     _, cb = train(args.timesteps, args.seed, args.name, args.n_envs, args.eval_freq, args.eval_episodes,
-                  opponents=opps, subproc=not args.no_subproc, env_kwargs=env_kwargs, init_from=args.init_from)
+                  opponents=opps, subproc=not args.no_subproc, env_kwargs=env_kwargs, init_from=args.init_from,
+                  learning_rate=args.learning_rate, ent_coef=args.ent_coef)
     if not args.no_plots:
         from ai.plot_training import plot_all
         for p in plot_all(args.name):

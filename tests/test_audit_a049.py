@@ -61,7 +61,8 @@ def _nums(obj):
     out = []
     if isinstance(obj, dict):
         for k, v in obj.items():
-            if k in ("amount", "cap", "x_plus", "hits", "count", "bonus", "min", "max", "block_each", "played_at_least", "fury_at_least", "block_at_least"):
+            if k in ("amount", "cap", "x_plus", "hits", "count", "bonus", "min", "max", "block_each", "played_at_least", "fury_at_least", "block_at_least",
+                     "grit_at_least", "aim_at_least", "brewing_at_least"):   # A-054
                 if isinstance(v, int):
                     out.append(abs(v))
             out += _nums(v)
@@ -86,6 +87,8 @@ def test_card_text_numbers_match_effect_amounts_base_and_plus():
                                       c["plus"].get("effects", c.get("effects", [])) + c.get("end_turn", []))):
             printed = {int(n) for n in re.findall(r"\d+", text)}
             has = set(_nums(effects)) | ({2} if "twice" in text else set()) | ({1} if "Pebble" in text or "Vial" in text else set())
+            if c.get("arrows"):                 # A-054: "Shot (2 Arrows)"
+                has.add(c["arrows"])
             if "every 10 HP" in text:
                 has.add(10)
             if "half HP" in text:
@@ -100,7 +103,7 @@ def test_card_text_numbers_match_effect_amounts_base_and_plus():
                     if "cap" in e["scale"]:
                         amounts.add(e["scale"]["cap"])
             missing = {a for a in amounts if isinstance(a, int) and a > 0 and str(a) not in text and not (a == 1 and re.search(r"\b(a|an|one|1)\b", text))}
-            if re.search(r"Double|counts \w+ times|multiplied|that much", text):   # numbers said in words (batch 2)
+            if re.search(r"Double|counts \w+ times|multiplied|that much|that many", text):   # numbers said in words (batch 2)
                 missing = set()
             if extra or missing:
                 problems.append((c["id"], label, text, sorted(extra), sorted(missing)))
@@ -163,12 +166,15 @@ def test_blight_poison_per_energy_and_avalanche_counts():
     f.play(slot(f, "blight"))
     assert st.get(f.mnemos, "venom") == 2 * 3 + 1 * 0 or st.get(f.mnemos, "venom") >= 6     # +Lingering Hex allowed
 
+    # A-054: Fletch by Firelight gives Arrows (and as much Aim) = Energy spent +1 (+2 upgraded), not Pebbles
     f = fight(["avalanche_of_pebbles"], cls="trickster", energy=3)
+    a0 = f.player.arrows
     f.play(slot(f, "avalanche_of_pebbles"))
-    assert hand_ids(f).count("pebble") == 3
+    assert f.player.arrows - a0 == 3 + 1 and f.player.aim == 3 + 1
     f = fight(["avalanche_of_pebbles"], cls="trickster", upgraded=("avalanche_of_pebbles",), energy=3)
+    a0 = f.player.arrows
     f.play(slot(f, "avalanche_of_pebbles"))
-    assert hand_ids(f).count("pebble") == 4                  # text: "that many Pebbles +1"
+    assert f.player.arrows == min(10, a0 + 3 + 2) and f.player.aim == 3 + 2      # text: "that many Arrows +2"
     ok(f)
 
 
@@ -491,8 +497,8 @@ def test_bottle_it_adds_two_vials_upgraded_three():
 
 
 def test_made_card_consumed_pebbles_are_gone_for_the_fight_but_unplayed_ones_cycle():
-    f = fight(["stone_toss"], cls="trickster")
-    f.play(slot(f, "stone_toss"))
+    f = fight(["hop_skip"], cls="trickster")      # A-054: Fletch no longer makes Pebbles; Hop Skip still does
+    f.play(slot(f, "hop_skip"))
     peb = [i for i in f.player.hand if f.player.slots[i].card.id == "pebble"]
     f.play(peb[0])
     f.end_turn()
@@ -636,9 +642,9 @@ def test_woodsmoke_does_not_trigger_on_ritual_played():
 
 
 def test_ashes_remember_counts_rituals_and_consumed_cards_spent():
-    f = fight(["woodsmoke", "old_anger", "ashes_remember"])
+    f = fight(["woodsmoke", "rage_of_the_woods", "ashes_remember"])     # A-054: Old Anger is no longer Consume
     f.play(slot(f, "woodsmoke"))
-    f.play(slot(f, "old_anger"))
+    f.play(slot(f, "rage_of_the_woods"))
     assert len(f.player.spent) == 2
     assert foe_loss(f, lambda: f.play(slot(f, "ashes_remember"))) == st.attack_damage(5 + 2 * 2, f.player, f.mnemos)
 
@@ -685,8 +691,9 @@ def test_grandmothers_lantern_gives_energy_each_turn_after_playing():
 
 
 def test_sling_and_herb_pouch_add_to_hand_at_turn_start_without_overflow():
-    f = fight(["the_sling"] + ["flicker"] * 8, cls="trickster", hand=["the_sling", "flicker", "flicker", "flicker", "flicker"])
-    f.play(slot(f, "the_sling"))
+    # A-054: the Sling is now Fletcher's Knife (Arrows); the retired Nimble Fingers still adds a Pebble each turn
+    f = fight(["nimble_fingers"] + ["flicker"] * 8, cls="trickster", hand=["nimble_fingers", "flicker", "flicker", "flicker", "flicker"])
+    f.play(slot(f, "nimble_fingers"))
     f.end_turn()
     if not f.over:
         assert hand_ids(f).count("pebble") == 1
@@ -760,20 +767,23 @@ def test_boil_over_upgrade_costs_one():
 
 # ---------------------------------------------------------------------------------------- if / scale details
 def test_grit_your_teeth_threshold_is_strictly_below_half():
-    for hp, extra in ((45, 0), (44, 4), (46, 0)):
+    # A-054: Grit Your Teeth is "Deal 7. Gain 1 Grit" (no HP threshold any more)
+    for hp in (45, 44, 46):
         f = fight(["grit_your_teeth"], hp=hp)
-        assert foe_loss(f, lambda: f.play(slot(f, "grit_your_teeth"))) == 7 + extra
+        g0 = f.player.grit
+        assert foe_loss(f, lambda: f.play(slot(f, "grit_your_teeth"))) == 7
+        assert f.player.grit == g0 + 1
 
 
 def test_grit_your_teeth_upgraded_below_half():
     f = fight(["grit_your_teeth"], hp=10, upgraded=("grit_your_teeth",))
-    assert foe_loss(f, lambda: f.play(slot(f, "grit_your_teeth"))) == 9 + 5
+    assert foe_loss(f, lambda: f.play(slot(f, "grit_your_teeth"))) == 10      # A-054: Deal 10. Gain 1 Grit.
 
 
 def test_grit_checks_hp_after_a_bloodied_axe_dropped_her_below_half():
     f = fight(["bloodied_axe", "grit_your_teeth"], hp=46)
-    f.play(slot(f, "bloodied_axe"))                             # 46 -> 43 (< 45)
-    assert foe_loss(f, lambda: f.play(slot(f, "grit_your_teeth"))) == 11
+    f.play(slot(f, "bloodied_axe"))                             # 46 -> 44 (< 45)
+    assert foe_loss(f, lambda: f.play(slot(f, "grit_your_teeth"))) == 7      # A-054: no HP condition any more
 
 
 @pytest.mark.xfail(reason="AMBIGUITY: 'deal 4 more' is a second hit, so Fury (and Torn rounding) apply twice", strict=True)
@@ -787,7 +797,7 @@ def test_split_the_log_and_stone_rain_apply_fury_per_hit():
     f = fight(["split_the_log", "stone_rain"], cls="trickster")
     st.add(f.player, "might", 2)
     assert foe_loss(f, lambda: f.play(slot(f, "split_the_log"))) == (4 + 2) * 2
-    assert foe_loss(f, lambda: f.play(slot(f, "stone_rain"))) == (3 + 2) * 4
+    assert foe_loss(f, lambda: f.play(slot(f, "stone_rain"))) == (4 + 2) * 5      # A-054: Rain of Arrows = 4 x 5
 
 
 def test_flurry_counts_every_other_card_including_defends_and_echo_replays():
@@ -821,11 +831,11 @@ def test_finishing_cut_counts_attacks_by_tag_not_the_cut_itself_and_not_defends(
 
 
 def test_finishing_cut_counts_pebbles_as_attacks_and_echo_replays():
-    f = fight(["finishing_cut", "stone_toss"], cls="trickster")
-    f.play(slot(f, "stone_toss"))
+    f = fight(["finishing_cut", "hop_skip"], cls="trickster")      # A-054: Hop Skip makes the Pebble now
+    f.play(slot(f, "hop_skip"))
     for i in [i for i in f.player.hand if f.player.slots[i].card.id == "pebble"]:
         f.play(i)
-    assert foe_loss(f, lambda: f.play(slot(f, "finishing_cut"))) == 2 + 4 * 2
+    assert foe_loss(f, lambda: f.play(slot(f, "finishing_cut"))) == 2 + 4 * 1      # A-054: Hop Skip makes ONE Pebble
 
 
 def test_cartwheel_cap_and_first_card():
@@ -922,17 +932,22 @@ def test_bloodied_axe_old_anger_lose_hp_ignores_block_and_can_kill_red():
     f = fight(["old_anger"], hp=30)
     f.player.block = 50
     f.play(slot(f, "old_anger"))
-    assert f.player.hp == 26 and f.player.block == 50 and st.get(f.player, "might") == 2
+    assert f.player.hp == 27 and f.player.block == 50      # A-054: Old Anger = lose 3 HP, gain 3 Grit (no Fury)
+    assert f.player.grit >= 2 + 3
 
 
 def test_old_anger_is_consumed_and_fury_is_permanent():
+    # A-054: Old Anger now gives Grit (not Fury) and is not Consumed; Grit stays for the whole fight
     f = fight(["old_anger", "flicker"])
     i = slot(f, "old_anger")
+    g0 = f.player.grit
     f.play(i)
-    assert i in f.player.spent
+    assert i not in f.player.spent
+    assert f.player.grit >= g0 + 3
+    g1 = f.player.grit
     f.end_turn()
     if not f.over:
-        assert st.get(f.player, "might") == 2
+        assert f.player.grit >= g1
 
 
 def test_lose_hp_does_not_count_as_blow_for_reprisal_style_tracking():

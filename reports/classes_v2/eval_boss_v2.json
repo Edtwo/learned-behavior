@@ -1,0 +1,533 @@
+{
+ "config": {
+  "model": "models/mnemos_v2.zip",
+  "bots": [
+   "random",
+   "greedy",
+   "turtle",
+   "healer",
+   "combo",
+   "adaptive",
+   "noisy"
+  ],
+  "classes": [
+   "bastion",
+   "hexweaver",
+   "trickster"
+  ],
+  "tiers": [
+   0,
+   1
+  ],
+  "episodes": 40,
+  "seed": 2000,
+  "deterministic": true,
+  "synthetic": true,
+  "win_means": "Mnemos won the fight"
+ },
+ "by_bot": {
+  "random": {
+   "episodes": 240,
+   "fights": 240,
+   "mnemos_win_rate": 0.8667,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.7333,
+   "mean_episode_length": 7.504,
+   "kairos_per_fight": 0.0708,
+   "kairos_success_rate": 0.1176
+  },
+  "greedy": {
+   "episodes": 240,
+   "fights": 240,
+   "mnemos_win_rate": 0.3042,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.3917,
+   "mean_episode_length": 5.871,
+   "kairos_per_fight": 0.325,
+   "kairos_success_rate": 0.859
+  },
+  "turtle": {
+   "episodes": 240,
+   "fights": 240,
+   "mnemos_win_rate": 0.6542,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.3083,
+   "mean_episode_length": 7.388,
+   "kairos_per_fight": 0.0667,
+   "kairos_success_rate": 0.5
+  },
+  "healer": {
+   "episodes": 240,
+   "fights": 240,
+   "mnemos_win_rate": 0.2333,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.5333,
+   "mean_episode_length": 5.862,
+   "kairos_per_fight": 0.2792,
+   "kairos_success_rate": 0.8358
+  },
+  "combo": {
+   "episodes": 240,
+   "fights": 240,
+   "mnemos_win_rate": 0.1708,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.6583,
+   "mean_episode_length": 5.725,
+   "kairos_per_fight": 0.2083,
+   "kairos_success_rate": 0.74
+  },
+  "adaptive": {
+   "episodes": 240,
+   "fights": 240,
+   "mnemos_win_rate": 0.4375,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.125,
+   "mean_episode_length": 6.487,
+   "kairos_per_fight": 0.1917,
+   "kairos_success_rate": 0.7826
+  },
+  "noisy": {
+   "episodes": 240,
+   "fights": 240,
+   "mnemos_win_rate": 0.3875,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.225,
+   "mean_episode_length": 6.412,
+   "kairos_per_fight": 0.2292,
+   "kairos_success_rate": 0.5818
+  }
+ },
+ "by_bot_class_tier": {
+  "random/bastion/t0": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.85,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.7,
+   "mean_episode_length": 10.25,
+   "kairos_per_fight": 0.15,
+   "kairos_success_rate": 0.0
+  },
+  "random/bastion/t1": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.95,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.9,
+   "mean_episode_length": 9.475,
+   "kairos_per_fight": 0.125,
+   "kairos_success_rate": 0.0
+  },
+  "random/hexweaver/t0": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.75,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.5,
+   "mean_episode_length": 5.625,
+   "kairos_per_fight": 0.025,
+   "kairos_success_rate": 0.0
+  },
+  "random/hexweaver/t1": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.85,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.7,
+   "mean_episode_length": 5.625,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "random/trickster/t0": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.875,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.75,
+   "mean_episode_length": 7.275,
+   "kairos_per_fight": 0.075,
+   "kairos_success_rate": 0.6667
+  },
+  "random/trickster/t1": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.925,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.85,
+   "mean_episode_length": 6.775,
+   "kairos_per_fight": 0.05,
+   "kairos_success_rate": 0.0
+  },
+  "greedy/bastion/t0": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.2,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.6,
+   "mean_episode_length": 7.325,
+   "kairos_per_fight": 0.75,
+   "kairos_success_rate": 0.9
+  },
+  "greedy/bastion/t1": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.45,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.1,
+   "mean_episode_length": 7.4,
+   "kairos_per_fight": 0.825,
+   "kairos_success_rate": 0.8788
+  },
+  "greedy/hexweaver/t0": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.225,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.55,
+   "mean_episode_length": 4.4,
+   "kairos_per_fight": 0.05,
+   "kairos_success_rate": 1.0
+  },
+  "greedy/hexweaver/t1": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.4,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.2,
+   "mean_episode_length": 4.625,
+   "kairos_per_fight": 0.025,
+   "kairos_success_rate": 0.0
+  },
+  "greedy/trickster/t0": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.225,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.55,
+   "mean_episode_length": 5.975,
+   "kairos_per_fight": 0.15,
+   "kairos_success_rate": 0.6667
+  },
+  "greedy/trickster/t1": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.325,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.35,
+   "mean_episode_length": 5.5,
+   "kairos_per_fight": 0.15,
+   "kairos_success_rate": 0.8333
+  },
+  "turtle/bastion/t0": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.85,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.7,
+   "mean_episode_length": 9.65,
+   "kairos_per_fight": 0.125,
+   "kairos_success_rate": 0.6
+  },
+  "turtle/bastion/t1": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.9,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.8,
+   "mean_episode_length": 9.3,
+   "kairos_per_fight": 0.15,
+   "kairos_success_rate": 0.5
+  },
+  "turtle/hexweaver/t0": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.375,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.25,
+   "mean_episode_length": 5.75,
+   "kairos_per_fight": 0.05,
+   "kairos_success_rate": 0.0
+  },
+  "turtle/hexweaver/t1": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.525,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.05,
+   "mean_episode_length": 5.55,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "turtle/trickster/t0": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.6,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.2,
+   "mean_episode_length": 7.275,
+   "kairos_per_fight": 0.025,
+   "kairos_success_rate": 1.0
+  },
+  "turtle/trickster/t1": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.675,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.35,
+   "mean_episode_length": 6.8,
+   "kairos_per_fight": 0.05,
+   "kairos_success_rate": 0.5
+  },
+  "healer/bastion/t0": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.15,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.7,
+   "mean_episode_length": 7.2,
+   "kairos_per_fight": 0.6,
+   "kairos_success_rate": 0.8333
+  },
+  "healer/bastion/t1": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.325,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.35,
+   "mean_episode_length": 7.2,
+   "kairos_per_fight": 0.75,
+   "kairos_success_rate": 0.8667
+  },
+  "healer/hexweaver/t0": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.15,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.7,
+   "mean_episode_length": 4.55,
+   "kairos_per_fight": 0.05,
+   "kairos_success_rate": 0.5
+  },
+  "healer/hexweaver/t1": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.25,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.5,
+   "mean_episode_length": 4.725,
+   "kairos_per_fight": 0.05,
+   "kairos_success_rate": 0.5
+  },
+  "healer/trickster/t0": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.225,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.55,
+   "mean_episode_length": 5.875,
+   "kairos_per_fight": 0.1,
+   "kairos_success_rate": 1.0
+  },
+  "healer/trickster/t1": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.3,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.4,
+   "mean_episode_length": 5.625,
+   "kairos_per_fight": 0.125,
+   "kairos_success_rate": 0.8
+  },
+  "combo/bastion/t0": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.175,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.65,
+   "mean_episode_length": 7.225,
+   "kairos_per_fight": 0.4,
+   "kairos_success_rate": 0.625
+  },
+  "combo/bastion/t1": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.3,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.4,
+   "mean_episode_length": 7.45,
+   "kairos_per_fight": 0.55,
+   "kairos_success_rate": 0.8182
+  },
+  "combo/hexweaver/t0": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.025,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.95,
+   "mean_episode_length": 4.175,
+   "kairos_per_fight": 0.0,
+   "kairos_success_rate": null
+  },
+  "combo/hexweaver/t1": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.175,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.65,
+   "mean_episode_length": 4.425,
+   "kairos_per_fight": 0.025,
+   "kairos_success_rate": 0.0
+  },
+  "combo/trickster/t0": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.125,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.75,
+   "mean_episode_length": 5.675,
+   "kairos_per_fight": 0.125,
+   "kairos_success_rate": 0.8
+  },
+  "combo/trickster/t1": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.225,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.55,
+   "mean_episode_length": 5.4,
+   "kairos_per_fight": 0.15,
+   "kairos_success_rate": 0.8333
+  },
+  "adaptive/bastion/t0": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.525,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.05,
+   "mean_episode_length": 8.25,
+   "kairos_per_fight": 0.4,
+   "kairos_success_rate": 0.875
+  },
+  "adaptive/bastion/t1": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.6,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.2,
+   "mean_episode_length": 8.225,
+   "kairos_per_fight": 0.475,
+   "kairos_success_rate": 0.7368
+  },
+  "adaptive/hexweaver/t0": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.175,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.65,
+   "mean_episode_length": 4.9,
+   "kairos_per_fight": 0.025,
+   "kairos_success_rate": 1.0
+  },
+  "adaptive/hexweaver/t1": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.375,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.25,
+   "mean_episode_length": 5.05,
+   "kairos_per_fight": 0.025,
+   "kairos_success_rate": 0.0
+  },
+  "adaptive/trickster/t0": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.45,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.1,
+   "mean_episode_length": 6.425,
+   "kairos_per_fight": 0.125,
+   "kairos_success_rate": 0.6
+  },
+  "adaptive/trickster/t1": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.5,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.0,
+   "mean_episode_length": 6.075,
+   "kairos_per_fight": 0.1,
+   "kairos_success_rate": 1.0
+  },
+  "noisy/bastion/t0": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.2,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.6,
+   "mean_episode_length": 8.25,
+   "kairos_per_fight": 0.45,
+   "kairos_success_rate": 0.6111
+  },
+  "noisy/bastion/t1": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.55,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.1,
+   "mean_episode_length": 8.15,
+   "kairos_per_fight": 0.575,
+   "kairos_success_rate": 0.6522
+  },
+  "noisy/hexweaver/t0": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.375,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.25,
+   "mean_episode_length": 4.775,
+   "kairos_per_fight": 0.025,
+   "kairos_success_rate": 0.0
+  },
+  "noisy/hexweaver/t1": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.5,
+   "timeout_rate": 0.0,
+   "mean_reward": 0.0,
+   "mean_episode_length": 4.975,
+   "kairos_per_fight": 0.05,
+   "kairos_success_rate": 0.0
+  },
+  "noisy/trickster/t0": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.275,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.45,
+   "mean_episode_length": 6.55,
+   "kairos_per_fight": 0.1,
+   "kairos_success_rate": 0.75
+  },
+  "noisy/trickster/t1": {
+   "episodes": 40,
+   "fights": 40,
+   "mnemos_win_rate": 0.425,
+   "timeout_rate": 0.0,
+   "mean_reward": -0.15,
+   "mean_episode_length": 5.775,
+   "kairos_per_fight": 0.175,
+   "kairos_success_rate": 0.4286
+  }
+ },
+ "overall": {
+  "episodes": 1680,
+  "fights": 1680,
+  "mnemos_win_rate": 0.4363,
+  "timeout_rate": 0.0,
+  "mean_reward": -0.1274,
+  "mean_episode_length": 6.464,
+  "kairos_per_fight": 0.1958,
+  "kairos_success_rate": 0.7234
+ },
+ "seconds": 8.8
+}

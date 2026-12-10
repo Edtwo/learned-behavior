@@ -30,6 +30,10 @@ models/*
 !models/ghost_draw.npz
 !models/mnemos_draw.zip
 !models/mnemos_draw.npz
+!models/mnemos_v2.zip
+!models/mnemos_v2.npz
+!models/ghost_v2.pt
+!models/ghost_v2.npz
 
 # Bulk simulation output (keep summaries, baseline and the test log)
 reports/runs/

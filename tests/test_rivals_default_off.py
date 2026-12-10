@@ -17,6 +17,7 @@ def test_seeded_runs_match_the_pre_rivals_golden_hashes():
     rivals OFF on the draw-pile engine. They still pin "rivals off = nothing changes" from now on; the
     test_rivals_none_has_no_rival_traces tests below check there are no rival traces.
     2026-11-15: regenerated for A-016 rebalance (rest 0.4 / Consume), via golden_rivals_off.compute() with OPENING_DRAFT_DEFAULT=False as conftest sets it."""
+    # A-054: classes v2 changed every run, so the hashes were regenerated the same way (compute() with OPENING_DRAFT_DEFAULT=False).
     assert compute() == GOLDEN
 
 

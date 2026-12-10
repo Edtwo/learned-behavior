@@ -1,5 +1,5 @@
-// audio.js: every sound and all the music, made in code with the Web Audio API (no audio files, so there is
-// nothing to license: it is all original to this project).
+// audio.js: every sound and the music. Sound effects are made in code with the Web Audio API; the music is two
+// recorded tracks (web/src/music/, see CREDITS.md), each with a generated loop as a fallback.
 //
 //   audio.init(settings)        settings = S.settings ({music 0..1, sfx 0..1, mute})
 //   audio.unlock()              call on the first tap (browsers only allow sound after a touch)
@@ -9,6 +9,13 @@
 let ctx = null, master = null, sfxBus = null, musBus = null, settings = { music: 0.5, sfx: 0.7, mute: false };
 let noiseBuf = null, mode = "none", wanted = "none", timer = null, nextBeat = 0, beat = 0;
 const layers = {};          // mode -> GainNode (so the two loops can cross-fade)
+// Recorded tracks (web/src/music/). A mode with a track plays the file in a loop; if the file is missing or
+// fails to load, that mode falls back to the generated loop below, so the game never goes silent.
+const TRACKS = {
+  forest: "music/forest.mp3",   // title screen, the map and every screen between fights
+  fight: "music/fight.mp3",     // every fight
+};
+const tracks = {};          // mode -> { el: HTMLAudioElement, ok: bool }
 
 function ensure() {
   if (ctx) return true;
@@ -21,6 +28,15 @@ function ensure() {
     sfxBus = ctx.createGain(); sfxBus.connect(comp);
     musBus = ctx.createGain(); musBus.connect(comp);
     for (const m of ["forest", "fight"]) { layers[m] = ctx.createGain(); layers[m].gain.value = 0; layers[m].connect(musBus); }
+    for (const [m, src] of Object.entries(TRACKS)) {
+      try {
+        const el = new Audio(src), tr = { el, ok: true };
+        el.loop = true; el.preload = "auto";
+        el.addEventListener("error", () => { tr.ok = false; });           // fall back to the generated loop
+        ctx.createMediaElementSource(el).connect(layers[m]);             // so the volume slider and fades apply
+        tracks[m] = tr;
+      } catch (e) { /* no track: the generated loop plays */ }
+    }
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -120,6 +136,7 @@ const FIGHT = {
 };
 function schedule() {
   if (!ctx || mode === "none") return;
+  if (tracks[mode] && tracks[mode].ok) return;                                                          // a recorded track is playing
   const song = mode === "fight" ? FIGHT : FOREST, out = layers[mode], step = 60 / song.bpm / 2;       // eighth notes
   while (nextBeat < ctx.currentTime + 0.35) {
     const t = Math.max(nextBeat, ctx.currentTime + 0.02), i = beat % (song.bars * 8), bar = Math.floor(i / 8), e = i % 8, ch = song.chords[bar];
@@ -146,6 +163,10 @@ function music(m) {
   const t = ctx.currentTime;
   for (const k of Object.keys(layers)) { layers[k].gain.cancelScheduledValues(t); layers[k].gain.setTargetAtTime(k === m ? 1 : 0, t, k === m ? 0.5 : 0.35); }
   mode = m; beat = 0; nextBeat = t + 0.12;
+  for (const [k, tr] of Object.entries(tracks)) {
+    if (k === m && tr.ok) tr.el.play().catch(() => { tr.ok = false; });   // carries on where it left off
+    else if (!tr.el.paused) setTimeout(() => { if (mode !== k) tr.el.pause(); }, 1500);   // after the fade-out
+  }
   if (!timer) timer = setInterval(schedule, 110);
 }
 function unlock() {
@@ -154,6 +175,11 @@ function unlock() {
   else if (wanted !== mode) music(wanted);
 }
 function init(s) { settings = s; }
-if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (ctx) { if (document.hidden) ctx.suspend(); else if (wanted !== "none") ctx.resume(); } });
+if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
+  if (!ctx) return;
+  const tr = tracks[mode];
+  if (document.hidden) { ctx.suspend(); if (tr) tr.el.pause(); }
+  else if (wanted !== "none") { ctx.resume(); if (tr && tr.ok) tr.el.play().catch(() => {}); }
+});
 
 export const audio = { init, unlock, sfx, music, apply, names: () => Object.keys(SFX) };

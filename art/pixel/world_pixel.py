@@ -214,8 +214,53 @@ def art_poison_vial(p):
     p.set(13, 14, "light_0"); p.ell(16, 18, 4, 2, "forest_2")
 
 
+# A-054 classes v2: one picture per class mechanic
+def art_shot(p):          # the Huntsman's bow, drawn, an arrow on the string
+    card_bg(p, "forest_0")
+    for y in range(3, 22):                                    # the bow's curve
+        x = 9 + round(((y - 12) / 9) ** 2 * 5)
+        p.set(x, y, "folk_2"); p.set(x + 1, y, "folk_1")
+    p.line(14, 3, 14, 21, "light_1")                          # the string, pulled back
+    p.line(14, 12, 29, 12, "folk_1"); p.tri((27, 10), (31, 12), (27, 14), "light_0")
+    p.set(15, 11, "red_1"); p.set(15, 13, "red_1"); p.set(16, 11, "red_1"); p.set(16, 13, "red_1")
+
+
+def art_brew(p):          # the Witch's cauldron, bubbling green
+    card_bg(p, "night_1")
+    p.ell(16, 17, 10, 6, "wolf_0"); p.ell(16, 16, 9, 5, "night_0"); p.ell(16, 12, 9, 2, "poison")
+    p.ell(16, 12, 7, 1, "forest_2")
+    for (x, y, r) in ((12, 8, 1), (18, 6, 2), (22, 9, 1), (15, 3, 1)):
+        p.ell(x, y, r, r, "poison"); p.set(x, y - r, "light_0")
+    p.rect(6, 21, 8, 23, "wolf_0"); p.rect(24, 21, 26, 23, "wolf_0")
+    p.line(5, 23, 27, 23, "red_0")                            # a little fire under it
+
+
+def art_grit(p):          # the Woodcutter's axe, glowing red with Grit
+    card_bg(p, "forest_0")
+    p.line(8, 22, 21, 6, "folk_2", 2)
+    p.tri((18, 3), (28, 5), (22, 13), "light_1"); p.line(19, 4, 27, 6, "light_0")
+    for (x, y) in ((6, 6), (10, 3), (26, 17), (29, 13), (4, 12)):
+        p.set(x, y, "damage"); p.set(x + 1, y, "red_1")
+
+
+def art_aim(p):           # a target ring and a steady eye
+    card_bg(p, "night_1")
+    p.ell(16, 12, 9, 9, "red_1"); p.ell(16, 12, 7, 7, "folk_0"); p.ell(16, 12, 5, 5, "red_1")
+    p.ell(16, 12, 3, 3, "folk_0"); p.ell(16, 12, 1, 1, "wolf_eye_1")
+    p.line(2, 12, 7, 12, "light_1"); p.line(25, 12, 30, 12, "light_1")
+
+
+def art_fletch(p):        # a bundle of fresh arrows and a feather
+    card_bg(p, "forest_0")
+    for k in range(4):
+        p.line(6 + k * 3, 22, 14 + k * 3, 3, "folk_1")
+        p.set(14 + k * 3, 3, "light_0"); p.set(6 + k * 3, 21, "red_1"); p.set(7 + k * 3, 21, "red_1")
+    p.line(24, 20, 29, 6, "light_1", 2); p.line(25, 19, 28, 8, "folk_0")
+
+
 CARD_ART = {"attack": art_attack, "defend": art_defend, "heal": art_heal, "setup": art_setup, "ritual": art_ritual,
-            "curse": art_curse, "pebble": art_pebble, "splinter": art_splinter, "poison_vial": art_poison_vial}
+            "curse": art_curse, "pebble": art_pebble, "splinter": art_splinter, "poison_vial": art_poison_vial,
+            "shot": art_shot, "brew": art_brew, "grit": art_grit, "aim": art_aim, "fletch": art_fletch}
 
 
 def main():

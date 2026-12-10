@@ -5,6 +5,30 @@ Dated summaries of every test cycle: version, what changed, results, open issues
 ---
 
 
+## 2026-11-26 — A-054: Classes v2 (Woodcutter / Hedge Witch / Huntsman) + UI pass + music (branch `classes-v2`)
+- **Changed:** three class mechanics (Grit, Brews/Cauldron, Shots/Arrows/Aim; `design/CLASSES_V2.md`), card pools
+  re-sorted (33 rewritten, 29 new, 9 to shared, 62 retired), tuning pass from the testers, 3 class habits + intel
+  lines, AI inputs +7 (card features shot/brew/grit, class resources), new `models/ghost_v2` and `models/mnemos_v2`
+  (DEFAULT). Web: sharp handwritten UI text, readable hand names, new class screen, mechanic card art, Huntsman bow
+  sprite, recorded music (`web/src/music/`, the student's MusicGPT tracks).
+- **pytest:** 2,213 passed, 34 skipped, 3 xfailed. New `tests/test_classes_v2_audit.py` (178, rules-auditor);
+  ~90 older tests updated to the new cards (A-054 comments); golden hashes regenerated.
+- **rules-auditor:** no engine mismatches (only doc drift: 6 starting Arrows, now documented).
+- **ai-evaluator:** Wolf 86.7% vs Random (target 90%, prior wolf ~88%), class gap 2.9 pts; Pounce use rises with
+  Ghost confidence 3% -> 7% -> 19% -> 37%; Ghost beats the counter on every bot (hidden hand: random .46, greedy .98,
+  combo .75); study 0.016 s mean. Training curve flat (transplant start ~10 pts below the draw wolf, not recovered).
+  A second run with more exploration (`mnemos_v2b`, lr 4e-4, entropy 0.03) was worse (Pounces more, lands less:
+  77% vs 84% vs Random), so `mnemos_v2` stays.
+- **sim (act mode, neural wolf, 7 bots x 3 classes x 60, tier 0, after tuning):** run wins Woodcutter 10.7% /
+  Witch 13.6% / Huntsman 10.0% (spread 3.6, was 6.0 before tuning and 15 with the scripted wolf); 0 crashes,
+  0 invariant failures, 0 stalls. Reports in `reports/classes_v2/`.
+- **fun-critic:** close games 41% (target 30-35%, still high), comebacks 51%, choices 5.1/turn, run variety 0.86
+  (up from 0.72). Biggest problems: setup cards (Aim, Poison payoffs) under-picked by bots while payoffs dominate;
+  Huntsman tricks unpicked; intel generic (now 3 class habits).
+- **Open:** Wolf below 90% vs Random; Huntsman trick cards still rarely picked by bots (made cheaper; needs human
+  playtests, bots do not understand them); 46 cards under 5% pick rate (bot taste, check with humans);
+  `reports/baseline.json` NOT updated (needs the student's approval).
+
 ## 2026-11-18 — A-034: the night reaches the Wolf, campfires burn low (branch `roguelike-acts`)
 - **Changed:** act mode only. Act boss and stalk get +0/0/0/12% HP and +0/0/0/5% attack damage by night stage
   (Dusk/Dark/Deep Night/Witching Hour); campfire rest heals 30/30/28/24% of max HP by stage (state shows the amount);

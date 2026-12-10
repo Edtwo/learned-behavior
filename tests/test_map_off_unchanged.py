@@ -19,6 +19,7 @@ def compute_golden() -> dict:
     """Hashes of the seeded map-off run summaries. To regenerate after an approved rule change:
     python -c "import json,tests.test_map_off_unchanged as t; t.GOLDEN_FILE.write_text(json.dumps(t.compute_golden(), indent=1))"
     (run with engine.run.OPENING_DRAFT_DEFAULT = False first, as conftest does. 2026-11-15: regenerated for A-016 rebalance (rest 0.4 / Consume))."""
+    # A-054: classes v2 changed every run, so the stored hashes were regenerated the way described above.
     out = {}
     for cls, bot, seed, npcs, rivals in COMBOS:
         r = play_game(cls, 0, bot, seed, True, "scripted", None, "counter", npcs, rivals)

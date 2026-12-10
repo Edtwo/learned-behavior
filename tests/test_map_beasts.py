@@ -139,7 +139,7 @@ def test_thorns_hurt_the_attacker():
     if not attacks:
         pytest.skip("no attack in the opening hand")
     f.step(attacks[0])
-    assert f.player.hp == hp - 2 or f.player.block > 0
+    assert f.player.hp in (hp - 2, hp - 4) or f.player.block > 0     # A-054: a Grit spender can hit twice
 
 
 def test_beast_fights_are_seeded():

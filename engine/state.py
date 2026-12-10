@@ -86,6 +86,12 @@ class PlayerFighter(Combatant):
         # A-049 data Rituals ("power" op): id -> {"hook", "filter", "effects", "n" (copies played), "slot"}
         self.powers: dict[str, dict] = {}
         self.bonus_block_next = 0         # Block promised for the start of next turn
+        # Classes v2 (A-054, design/CLASSES_V2.md): each class's own resource. Any card may touch any of them,
+        # but only the matching class gains them for free (Woodcutter: Grit from hits; Huntsman: a full quiver).
+        self.grit = 0                     # Woodcutter: +1 per blow that costs HP or is fully blocked; cards spend it
+        self.arrows = 0                   # Huntsman: Shot cards cost 1 Arrow each (plus Energy)
+        self.aim = 0                      # Huntsman: + damage on each hit of the next Shot, then back to 0
+        self.cauldron: list = []          # Hedge Witch: Brew cards waiting to go off at the start of the next turn
 
 
 class Mnemos(Combatant):

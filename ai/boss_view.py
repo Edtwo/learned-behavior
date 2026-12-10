@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ai.features import N_DECK, deck_features
+from ai.features import N_CLASS_RES, N_DECK, class_resource_features, deck_features
 from engine import statuses as st
 from engine.content import TAGS, classes, mnemos_cfg
 from engine.mnemos import make_intent
@@ -70,7 +70,7 @@ class BossView:
     # ------------------------------------------------------------------
     def _zero_obs(self) -> list[float]:
         return [0.0] * (14 + len(CLASS_IDS) + len(RITUALS) + N_DECK
-                        + 10 + 6 + 6 + len(ACTIONS))
+                        + 10 + 6 + 6 + len(ACTIONS) + N_CLASS_RES)
 
     def _obs(self) -> np.ndarray:
         f = self.fight
@@ -101,4 +101,6 @@ class BossView:
         # --- Mnemos's PREVIOUS intent (one-hot) ---
         prev = m.intent_history[-1] if m.intent_history else None
         o += [1.0 if prev == a else 0.0 for a in ACTIONS]
+        # --- A-054: her class resource (Grit / Arrows / Aim / Brews brewing), public like her Block ---
+        o += class_resource_features(f)
         return np.asarray(o, dtype=np.float32)
